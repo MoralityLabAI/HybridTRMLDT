@@ -214,27 +214,37 @@ def decide(pred, cand) -> dict:
             "pred_tokens": sum(r["completion_tokens"] for r in pred), "cand_tokens": sum(r["completion_tokens"] for r in cand)}
 
 
-def pick_batch(train, g):
+def family_weights(probe_path: Path | None) -> dict:
+    """0.25 + base error rate per family from the dev probe (fixed before training)."""
+    if not probe_path or not probe_path.exists():
+        return {}
+    acc = defaultdict(lambda: [0, 0])
+    for r in iter_jsonl(probe_path):
+        acc[r["family"]][0] += r["correct"]
+        acc[r["family"]][1] += 1
+    return {f: 0.25 + 1 - c / n for f, (c, n) in acc.items()}
+
+
+def pick_batch(train, g, weights=None):
     rng = random.Random(7_100_000 + g)
     by = defaultdict(list)
     for t in train:
         by[t.family].append(t)
     fams = sorted(by)
-    rng.shuffle(fams)
+    w = [(weights or {}).get(f, 1.0) for f in fams]
     out = []
-    k = 0
     while len(out) < BATCH:
-        f = fams[k % len(fams)]
+        f = rng.choices(fams, weights=w)[0]
         out.append(rng.choice(by[f]))
-        k += 1
     return out
 
 
-def stage_train(nat, out: Path, train, accept, gens: int):
+def stage_train(nat, out: Path, train, accept, gens: int, weights=None):
     led = Ledger(out / "ledger.jsonl")
     if not led.rows:
         led.append("config", {"model": MODEL, "effort": EFFORT, "cap": CAP, "lr": LR, "rank": RANK, "lam": LAM,
-                              "group": GROUP, "batch": BATCH, "n_train": len(train), "n_accept": len(accept)})
+                              "group": GROUP, "batch": BATCH, "n_train": len(train), "n_accept": len(accept),
+                              "family_weights": weights})
     heads = led.kinds("accepted")
     head = heads[-1] if heads else {"tag": "base", "state_path": None, "sampler_path": None}
     done = {b["generation"] for b in led.kinds("generation_done")}
@@ -243,7 +253,7 @@ def stage_train(nat, out: Path, train, accept, gens: int):
             continue
         sc = nat.sampler(head["sampler_path"])
         items, fronts = [], 0
-        for t in pick_batch(train, g):
+        for t in pick_batch(train, g, weights):
             p, samples = nat.sample(sc, t, GROUP, 1.0, None)       # unseeded: seeded groups are identical
             rs = [reward(s) for s in samples]
             adv = group_advantages(rs)
@@ -301,6 +311,7 @@ def main():
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--generations", type=int, default=4)
     ap.add_argument("--probe-per-family", type=int, default=3)
+    ap.add_argument("--probe", type=Path, help="dev probe JSONL used to weight training families")
     a = ap.parse_args()
     if not os.environ.get("TINKER_API_KEY"):
         raise SystemExit("TINKER_API_KEY not set")
@@ -312,7 +323,9 @@ def main():
         rows = evaluate(nat, None, tasks, a.out / "probe_base.jsonl")
         res = {"stage": "probe", "by_family": summarize(rows), "requests": nat.requests, "sample_tokens": nat.sample_tokens}
     elif a.stage == "train":
-        head = stage_train(nat, a.out, load_tasks(a.data / "train.jsonl"), load_tasks(a.data / "accept.jsonl"), a.generations)
+        w = family_weights(a.probe)
+        head = stage_train(nat, a.out, load_tasks(a.data / "train.jsonl"), load_tasks(a.data / "accept.jsonl"),
+                           a.generations, w)
         res = {"stage": "train", "head": head, "chain_ok": Ledger(a.out / "ledger.jsonl").verify_chain(),
                "requests": nat.requests, "sample_tokens": nat.sample_tokens, "train_tokens": nat.train_tokens}
     else:

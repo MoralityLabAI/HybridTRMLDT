@@ -156,13 +156,13 @@ def gen_visit_accounting(rng, i):
     cfg = _rand_config(rng)
     S, B, T = rng.choice([100, 300, 500]), rng.choice([16, 32]), rng.choice([6, 8, 12, 16])
     v = visits_of(cfg)
-    ask = rng.choice(["inference_visits", "train_token_block_visits", "train_block_calls", "prefix_kv_sequential",
-                      "prefix_kv_append", "loop_flops"])
     d = cfg["width"]
-    ans = {"inference_visits": v, "train_token_block_visits": S * B * T * v, "train_block_calls": S * v,
-           "prefix_kv_sequential": T * (T - 1) // 2, "prefix_kv_append": T - 1,
-           "loop_flops": 24 * T * d * d + 4 * T * T * d}[ask]
-    q = {"inference_visits": "module visits per position at inference",
+    allv = {"inference_visits": v, "train_token_block_visits": S * B * T * v, "train_block_calls": S * v,
+            "prefix_kv_sequential": T * (T - 1) // 2, "prefix_kv_append": T - 1,
+            "loop_flops": 24 * T * d * d + 4 * T * T * d}
+    asks = rng.sample(sorted(allv), 3)        # difficulty v2: three quantities in one answer
+    ans = {k: allv[k] for k in asks}
+    q = {"inference_visits": f"module visits per position at inference",
          "train_token_block_visits": f"training token-block visits (updates S = {S}, batch B = {B}, sequence length T = {T}; "
                                      "token-block visits = S * B * T * module visits per position)",
          "train_block_calls": f"forward block calls over training (S = {S} updates; one call per module visit per update)",
@@ -171,9 +171,11 @@ def gen_visit_accounting(rng, i):
          "prefix_kv_append": f"number of prefix K (or V) projections per sequence of length T = {T} for the append-only "
                              "cache, which projects each position that some later position reads exactly once",
          "loop_flops": f"analytic FLOPs of one loop of a dense block of width d = {d} over T = {T} tokens, using "
-                       "loop_flops = 24*T*d^2 + 4*T^2*d"}[ask]
-    prompt = f"{ARCH_DOC}\n\nConfiguration: {json.dumps(cfg)}.\nCompute the {q}. Answer with an integer." + SUFFIX
-    return prompt, ans, {"config": cfg, "ask": ask}
+                       "loop_flops = 24*T*d^2 + 4*T^2*d"}
+    qs = "\n".join(f"- {k}: the {q[k]}" for k in asks)
+    prompt = (f"{ARCH_DOC}\n\nConfiguration: {json.dumps(cfg)}.\nCompute:\n{qs}\nAnswer with a JSON object mapping "
+              f"each of {asks} to an integer." + SUFFIX)
+    return prompt, ans, {"config": cfg, "asks": asks}
 
 
 def _rand_dag(rng, n, maxp=3, maxback=4):
@@ -192,8 +194,8 @@ def dag_depth(parents):
 
 
 def gen_prefix_depth(rng, i):
-    n = rng.randint(6, 14)
-    parents = _rand_dag(rng, n)
+    n = rng.randint(18, 32)
+    parents = _rand_dag(rng, n, maxp=3, maxback=9)
     prompt = ("A strict-prefix recurrence updates every event i synchronously from its own fixed input and the previous "
               "values of its parents (all parents are earlier events). Its depth bound is D = max_i d[i] with "
               "d[i] = 1 + max(d[j] for j in parents[i]) and the empty maximum 0; synchronous updates from any start reach "
@@ -211,9 +213,9 @@ def descendants(parents, changed):
 
 
 def gen_invalidation(rng, i):
-    n = rng.randint(6, 14)
-    parents = _rand_dag(rng, n)
-    changed = sorted(rng.sample(range(n), rng.randint(1, 2)))
+    n = rng.randint(18, 32)
+    parents = _rand_dag(rng, n, maxp=2, maxback=9)
+    changed = sorted(rng.sample(range(n // 2), rng.randint(1, 3)))
     prompt = ("A cache stores the state of every event of a strict-prefix recurrence (parents are earlier events). "
               "When the inputs of some events change, those events and every event that depends on them through any "
               f"chain of parents must be recomputed; every other entry stays valid.\nparents = {json.dumps(parents)}\n"
@@ -239,10 +241,10 @@ def andor_cost(nodes):
 
 
 def gen_proof_depth(rng, i):
-    n = rng.randint(6, 12)
+    n = rng.randint(16, 26)
     nodes = []
     for k in range(n):
-        deps = sorted(rng.sample(range(max(0, k - 4), k), min(k, rng.randint(0, 2)))) if k else []
+        deps = sorted(rng.sample(range(max(0, k - 6), k), min(k, rng.randint(1, 3)))) if k else []
         nodes.append({"ok": rng.random() < 0.9, "mode": rng.choice(["and", "or"]), "deps": deps})
     cost = andor_cost(nodes)
     head = n - 1
@@ -273,7 +275,7 @@ COMPONENTS = [
 
 
 def gen_causality_audit(rng, i):
-    k = rng.randint(3, 5)
+    k = rng.randint(6, 9)
     comps = rng.sample(COMPONENTS, k)
     if rng.random() < 0.5:   # half the designs are causal
         comps = [c for c in comps if c[1]] or [COMPONENTS[0]]
@@ -302,8 +304,8 @@ def gen_design_budget(rng, i):
     probe.update({"routing": routing, "n_types": 1 if routing == "single" else rng.choice([2, 3, 4]), "tie_modules": False,
                   "memory": "prefix"})
     p = params_of(probe, vocab, n_out)
-    lo, hi = int(p * 0.85), int(p * 1.15)
-    vmax = visits_of(probe) + rng.choice([0, 4])
+    lo, hi = int(p * 0.97), int(p * 1.03)          # difficulty v2: +-3% window, exact visit cap
+    vmax = visits_of(probe)
     meta = {"routing": routing, "vocab": vocab, "n_out": n_out, "lo": lo, "hi": hi, "vmax": vmax, "reference": probe}
     prompt = (f"{ARCH_DOC}\n\nDesign a causal looped transformer for vocab = {vocab}, n_out = {n_out} that uses routing "
               f"'{routing}' ({desc}), memory 'prefix', has between {lo} and {hi} trainable parameters, and at most {vmax} "
@@ -330,7 +332,7 @@ MECHANISMS = {"manager": ("routing", "hrm", "mix"), "separate_weights": ("tie_mo
 
 
 def gen_matched_control(rng, i):
-    mech = rng.choice(["manager", "separate_weights", "composition", "params"])
+    mech = rng.choice(["manager", "separate_weights", "composition", "params", "params", "params"])
     vocab, n_out = rng.choice([16, 32, 64]), rng.choice([2, 5, 7])
     heads = rng.choice([1, 2, 4])
     base = {"width": rng.choice([w for w in (16, 20, 24, 32, 40, 48) if w % heads == 0]), "heads": heads,
@@ -359,11 +361,13 @@ def gen_matched_control(rng, i):
         ref["routing"] = "sequential"
     else:
         best = None
-        for w in range(cand["heads"] * 4, 129, cand["heads"]):
+        for w in range(max(8, cand["heads"] * 2), 129, cand["heads"]):
             c = {**cand, "routing": "single", "n_types": 1, "tie_modules": False, "width": w}
             gap = abs(params_formula(c, vocab, n_out) - p)
             if best is None or gap < best[0]:
                 best = (gap, c)
+        if best[0] > 0.05 * p:          # no single-block width lands within 5%: draw another candidate
+            return gen_matched_control(rng, i)
         ref = best[1]
     prompt = (f"{ARCH_DOC}\n\nCandidate (vocab {vocab}, n_out {n_out}; {p} parameters): {json.dumps(cand)}.\n"
               f"Give the discriminating control configuration that {rule}. Answer with a JSON object with exactly the keys "
@@ -462,9 +466,9 @@ def quotient_ok(F, out, part):
 
 
 def gen_quotient_check(rng, i):
-    n = rng.randint(5, 8)
-    na = rng.randint(1, 2)
-    k = rng.randint(2, n - 1)
+    n = rng.randint(9, 13)
+    na = rng.randint(2, 3)
+    k = rng.randint(3, n - 3)
     if rng.random() < 0.5:     # construct a genuine quotient, then maybe perturb
         part = [rng.randrange(k) for _ in range(n)]
         cls_out = [rng.randrange(2) for _ in range(k)]
@@ -490,17 +494,18 @@ def gen_quotient_check(rng, i):
 def gen_lowrank_crossover(rng, i):
     B, d = rng.randint(1, 96), rng.choice(range(16, 513, 16))
     r = rng.randint(1, 160)
-    dense, low = B * d * d, 2 * B * d * r
-    ask = rng.choice(["cheaper", "saving"])
-    if ask == "cheaper":
-        ans = "lowrank" if low < dense else ("dense" if dense < low else "equal")
-        q = "Which is cheaper? Answer with the JSON string 'lowrank', 'dense' or 'equal'."
-    else:
-        ans = dense - low
-        q = "How many multiply-accumulates does the rank-r form save (dense minus rank-r; negative if it costs more)? Answer with an integer."
+    c = rng.choice([1, 2, 3])
+    dense, low = B * d * d, 2 * B * d * r + c * B * d
+    # difficulty v2: an extra c*B*d term for the rank-r path, and the crossover rank
+    r_star = max(rr for rr in range(0, d + 1) if 2 * B * d * rr + c * B * d < dense) if 2 * B * d * 0 + c * B * d < dense else -1
+    ans = {"saving": dense - low, "max_cheaper_rank": r_star}
+    q = ("Give (a) saving = dense cost minus rank-r cost (negative if the rank-r form costs more) and (b) "
+         "max_cheaper_rank = the largest integer rank (0..d) whose rank-r cost is strictly below the dense cost. Answer "
+         "with a JSON object with keys saving and max_cheaper_rank.")
     prompt = (f"A d x d dense projection applied to B vectors costs B*d^2 multiply-accumulates; replacing it by a rank-r "
-              f"factorisation (d x r then r x d) costs 2*B*d*r.\nB = {B}, d = {d}, r = {r}.\n{q}" + SUFFIX)
-    return prompt, ans, {"B": B, "d": d, "r": r, "ask": ask}
+              f"factorisation (d x r then r x d) plus a per-vector correction costs 2*B*d*r + {c}*B*d.\n"
+              f"B = {B}, d = {d}, r = {r}.\n{q}" + SUFFIX)
+    return prompt, ans, {"B": B, "d": d, "r": r, "c": c}
 
 
 def nrf_certificate(eta, a, u, res):
@@ -516,9 +521,9 @@ def nrf_certificate(eta, a, u, res):
 
 def gen_contraction_certificate(rng, i):
     from fractions import Fraction as Fr
-    n = rng.randint(2, 3)
+    n = rng.randint(3, 4)
     eta = [str(Fr(rng.choice([1, 1, 2, 3]), 4)) for _ in range(n)]
-    a = [[rng.randint(-2, 2) for _ in range(rng.randint(1, 2))] for _ in range(n)]
+    a = [[rng.randint(-3, 3) for _ in range(rng.randint(2, 3))] for _ in range(n)]
     u = [str(Fr(rng.choice([1, 1, 2, 3]), 2)) for _ in range(n)]
     res = str(Fr(rng.randint(1, 9), 100))
     prompt = ("Numerical-range fixed-point certificate for a loop update. For each coordinate i, "
@@ -534,11 +539,11 @@ GENERATORS = {"contraction_certificate": gen_contraction_certificate, "param_cou
               "invalidation": gen_invalidation, "proof_depth": gen_proof_depth, "causality_audit": gen_causality_audit,
               "design_budget": gen_design_budget, "matched_control": gen_matched_control, "attribution": gen_attribution,
               "quotient_check": gen_quotient_check, "lowrank_crossover": gen_lowrank_crossover}
-CHECKERS = {"param_count": _eq_int, "visit_accounting": _eq_int, "prefix_depth": _eq_int, "invalidation": _eq_json,
+CHECKERS = {"param_count": _eq_int, "visit_accounting": _eq_json, "prefix_depth": _eq_int, "invalidation": _eq_json,
             "proof_depth": lambda t, a: (a is None and t.answer is None) or (t.answer is not None and _eq_int(t, a)),
             "causality_audit": _eq_json, "design_budget": _check_design, "matched_control": _check_control,
             "attribution": lambda t, a: a == t.answer, "quotient_check": lambda t, a: a is t.answer,
-            "lowrank_crossover": lambda t, a: a == t.answer,
+            "lowrank_crossover": _eq_json,
             "contraction_certificate": lambda t, a: (a is None and t.answer is None) or
             (t.answer is not None and isinstance(a, (int, float)) and not isinstance(a, bool) and abs(a - t.answer) <= 1e-4)}
 
