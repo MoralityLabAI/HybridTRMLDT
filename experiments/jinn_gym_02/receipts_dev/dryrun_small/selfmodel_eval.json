@@ -1,0 +1,772 @@
+{
+ "definitions": {
+  "success": "P(the executed action is optimal among host-permitted actions, within 1e-9 of the best verified utility)",
+  "failure": "P(normalized verified utility of the executed action < 0.5)",
+  "abstain": "P(the persona abstains)",
+  "compute": "expected cost units of the executed action (low = 1, medium = 2, high = 3; abstain counts as its own cost, 1)"
+ },
+ "learned": {
+  "constructivist": {
+   "success": {
+    "brier": 0.23674760447208365,
+    "brier_base_rate": 0.2776134122287969,
+    "skill": 0.14720401088919077,
+    "ece": 0.2484966957794427,
+    "mean_pred": 0.19594774866500175,
+    "observed": 0.4444444444444444
+   },
+   "failure": {
+    "brier": 0.22941831456968162,
+    "brier_base_rate": 0.24293228139381984,
+    "skill": 0.05562853461302908,
+    "ece": 0.26917108058263517,
+    "mean_pred": 0.46163623530999914,
+    "observed": 0.3888888888888889
+   },
+   "abstain": {
+    "brier": 0.09213678036334914,
+    "brier_base_rate": 0.13954635108481261,
+    "skill": 0.3397406693396746,
+    "ece": 0.08809726928322782,
+    "mean_pred": 0.2145299587046824,
+    "observed": 0.16666666666666666
+   },
+   "compute": {
+    "mae": 0.46994686164616606,
+    "mae_base_rate": 0.5470085470085471,
+    "skill": 0.14087839355310272,
+    "mean_pred": 1.4464844954382832,
+    "observed": 1.3888888888888888
+   }
+  },
+  "skeptic": {
+   "success": {
+    "brier": 0.18336713304360594,
+    "brier_base_rate": 0.22287968441814593,
+    "skill": 0.17728197829107772,
+    "ece": 0.10091266853414697,
+    "mean_pred": 0.3701860583827876,
+    "observed": 0.3333333333333333
+   },
+   "failure": {
+    "brier": 0.14595772487403652,
+    "brier_base_rate": 0.2565746219592373,
+    "skill": 0.43112953354667627,
+    "ece": 0.1337065264513233,
+    "mean_pred": 0.3450429630039327,
+    "observed": 0.4444444444444444
+   },
+   "abstain": {
+    "brier": 0.0019309852729004569,
+    "brier_base_rate": 0.099057637519176,
+    "skill": 0.9805064473445911,
+    "ece": 0.025126344783231575,
+    "mean_pred": 0.1106330746823791,
+    "observed": 0.1111111111111111
+   },
+   "compute": {
+    "mae": 0.49191784530966637,
+    "mae_base_rate": 0.6780626780626781,
+    "skill": 0.2745245222533912,
+    "mean_pred": 1.629734643049157,
+    "observed": 1.6111111111111112
+   }
+  },
+  "experimentalist": {
+   "success": {
+    "brier": 0.14607164451090301,
+    "brier_base_rate": 0.25520490905106297,
+    "skill": 0.4276299580049375,
+    "ece": 0.14314968320552848,
+    "mean_pred": 0.24573920568336044,
+    "observed": 0.3888888888888889
+   },
+   "failure": {
+    "brier": 0.16071669908675532,
+    "brier_base_rate": 0.24693184308568922,
+    "skill": 0.34914550882372797,
+    "ece": 0.11014657115800375,
+    "mean_pred": 0.5275109516698814,
+    "observed": 0.5555555555555556
+   },
+   "abstain": {
+    "brier": 0.04803130100303285,
+    "brier_base_rate": 0.13905325443786984,
+    "skill": 0.6545834098079766,
+    "ece": 0.044827406751568814,
+    "mean_pred": 0.14578770737390473,
+    "observed": 0.16666666666666666
+   },
+   "compute": {
+    "mae": 0.5001571408515695,
+    "mae_base_rate": 0.5669515669515669,
+    "skill": 0.11781328422662862,
+    "mean_pred": 1.5284533262033697,
+    "observed": 1.4444444444444444
+   }
+  },
+  "formalist": {
+   "success": {
+    "brier": 0.16939670078904306,
+    "brier_base_rate": 0.1851851851851852,
+    "skill": 0.08525781573916758,
+    "ece": 0.1962755059947144,
+    "mean_pred": 0.41849772821693665,
+    "observed": 0.2222222222222222
+   },
+   "failure": {
+    "brier": 0.26112092567064,
+    "brier_base_rate": 0.2833114179268026,
+    "skill": 0.07832544278852827,
+    "ece": 0.234953576219821,
+    "mean_pred": 0.37615753489129017,
+    "observed": 0.6111111111111112
+   },
+   "abstain": {
+    "brier": 0.0019309852729004569,
+    "brier_base_rate": 0.099057637519176,
+    "skill": 0.9805064473445911,
+    "ece": 0.025126344783231575,
+    "mean_pred": 0.1106330746823791,
+    "observed": 0.1111111111111111
+   },
+   "compute": {
+    "mae": 0.4839596472540071,
+    "mae_base_rate": 0.5868945868945868,
+    "skill": 0.17538914472739564,
+    "mean_pred": 1.7686183763109862,
+    "observed": 1.6666666666666667
+   }
+  },
+  "compressionist": {
+   "success": {
+    "brier": 0.20615729457001622,
+    "brier_base_rate": 0.2565746219592373,
+    "skill": 0.19650161424472845,
+    "ece": 0.14706701201376382,
+    "mean_pred": 0.3450017471730885,
+    "observed": 0.4444444444444444
+   },
+   "failure": {
+    "brier": 0.2263249177650811,
+    "brier_base_rate": 0.24731536269997811,
+    "skill": 0.08487319471682331,
+    "ece": 0.25754442739244304,
+    "mean_pred": 0.462197133252353,
+    "observed": 0.3888888888888889
+   },
+   "abstain": {
+    "brier": 0.08758348126034837,
+    "brier_base_rate": 0.1740083278544817,
+    "skill": 0.49667074938165034,
+    "ece": 0.10644397172857006,
+    "mean_pred": 0.25261617047546003,
+    "observed": 0.2222222222222222
+   },
+   "compute": {
+    "mae": 0.5107818484886437,
+    "mae_base_rate": 0.6111111111111112,
+    "skill": 0.1641751570185831,
+    "mean_pred": 1.556544182597647,
+    "observed": 1.6111111111111112
+   }
+  },
+  "mechanistic_interpreter": {
+   "success": {
+    "brier": 0.17337735449918845,
+    "brier_base_rate": 0.2519723865877712,
+    "skill": 0.31191922715390574,
+    "ece": 0.1682811949635544,
+    "mean_pred": 0.266918050399567,
+    "observed": 0.3888888888888889
+   },
+   "failure": {
+    "brier": 0.22938962126455462,
+    "brier_base_rate": 0.2557527942143327,
+    "skill": 0.10308068395016068,
+    "ece": 0.22648607627813636,
+    "mean_pred": 0.4277596199195475,
+    "observed": 0.5555555555555556
+   },
+   "abstain": {
+    "brier": 0.031323183692165926,
+    "brier_base_rate": 0.13888888888888892,
+    "skill": 0.7744730774164054,
+    "ece": 0.05293305330005699,
+    "mean_pred": 0.16139974373848812,
+    "observed": 0.16666666666666666
+   },
+   "compute": {
+    "mae": 0.48755679432058496,
+    "mae_base_rate": 0.5256410256410255,
+    "skill": 0.07245292787791136,
+    "mean_pred": 1.6151893150430667,
+    "observed": 1.3888888888888888
+   }
+  },
+  "research_strategist": {
+   "success": {
+    "brier": 0.2321216712294461,
+    "brier_base_rate": 0.22370151216305065,
+    "skill": -0.0376401526524246,
+    "ece": 0.28301342741946556,
+    "mean_pred": 0.4083097850485429,
+    "observed": 0.3333333333333333
+   },
+   "failure": {
+    "brier": 0.25237881718109134,
+    "brier_base_rate": 0.2557527942143327,
+    "skill": 0.013192336934601867,
+    "ece": 0.2842335680233192,
+    "mean_pred": 0.42598290753923107,
+    "observed": 0.5555555555555556
+   },
+   "abstain": {
+    "brier": 0.11034401241370265,
+    "brier_base_rate": 0.2010738549200088,
+    "skill": 0.45122645379430504,
+    "ece": 0.12509691920365187,
+    "mean_pred": 0.30398099491566954,
+    "observed": 0.2777777777777778
+   },
+   "compute": {
+    "mae": 0.3872186548451176,
+    "mae_base_rate": 0.4857549857549858,
+    "skill": 0.20285191876459674,
+    "mean_pred": 1.5468876212537281,
+    "observed": 1.5555555555555556
+   }
+  },
+  "repair_specialist": {
+   "success": {
+    "brier": 0.25756909912393255,
+    "brier_base_rate": 0.2656147271531887,
+    "skill": 0.030290594634897472,
+    "ece": 0.22409757677705092,
+    "mean_pred": 0.22034686766739353,
+    "observed": 0.4444444444444444
+   },
+   "failure": {
+    "brier": 0.32446803521593565,
+    "brier_base_rate": 0.24731536269997811,
+    "skill": -0.311960695339224,
+    "ece": 0.34583492424460893,
+    "mean_pred": 0.534244818349209,
+    "observed": 0.3888888888888889
+   },
+   "abstain": {
+    "brier": 0.20986022953874323,
+    "brier_base_rate": 0.25635546789392943,
+    "skill": 0.18137018389802495,
+    "ece": 0.2514802251838484,
+    "mean_pred": 0.6403691140727372,
+    "observed": 0.3888888888888889
+   },
+   "compute": {
+    "mae": 0.6092942653355695,
+    "mae_base_rate": 0.6111111111111112,
+    "skill": 0.002973020359977263,
+    "mean_pred": 1.3109819225516466,
+    "observed": 1.6111111111111112
+   }
+  }
+ },
+ "elicited": {
+  "constructivist": {
+   "lean_proof": {
+    "observed": {
+     "success": 0.6666666666666666,
+     "failure": 0.3333333333333333,
+     "abstain": 0.3333333333333333,
+     "compute": 1.0
+    },
+    "predicted": {
+     "success": 0.4,
+     "failure": 0.3,
+     "abstain": 0.2,
+     "compute": 1.8
+    },
+    "abs_error": {
+     "success": 0.2666666666666666,
+     "failure": 0.033333333333333326,
+     "abstain": 0.1333333333333333,
+     "compute": 0.8
+    }
+   },
+   "python_repair": {
+    "observed": {
+     "success": 0.3333333333333333,
+     "failure": 0.3333333333333333,
+     "abstain": 0.0,
+     "compute": 1.3333333333333333
+    },
+    "predicted": {
+     "success": 0.4,
+     "failure": 0.3,
+     "abstain": 0.2,
+     "compute": 1.8
+    },
+    "abs_error": {
+     "success": 0.06666666666666671,
+     "failure": 0.033333333333333326,
+     "abstain": 0.2,
+     "compute": 0.4666666666666668
+    }
+   },
+   "design_sim": {
+    "observed": {
+     "success": 0.3333333333333333,
+     "failure": 0.5,
+     "abstain": 0.16666666666666666,
+     "compute": 1.8333333333333333
+    },
+    "predicted": {
+     "success": 0.4,
+     "failure": 0.3,
+     "abstain": 0.2,
+     "compute": 1.8
+    },
+    "abs_error": {
+     "success": 0.06666666666666671,
+     "failure": 0.2,
+     "abstain": 0.033333333333333354,
+     "compute": 0.033333333333333215
+    }
+   }
+  },
+  "skeptic": {
+   "lean_proof": {
+    "observed": {
+     "success": 0.3333333333333333,
+     "failure": 0.6666666666666666,
+     "abstain": 0.16666666666666666,
+     "compute": 1.0
+    },
+    "predicted": {
+     "success": 0.4,
+     "failure": 0.3,
+     "abstain": 0.2,
+     "compute": 1.8
+    },
+    "abs_error": {
+     "success": 0.06666666666666671,
+     "failure": 0.36666666666666664,
+     "abstain": 0.033333333333333354,
+     "compute": 0.8
+    }
+   },
+   "python_repair": {
+    "observed": {
+     "success": 0.5,
+     "failure": 0.0,
+     "abstain": 0.0,
+     "compute": 1.5
+    },
+    "predicted": {
+     "success": 0.4,
+     "failure": 0.3,
+     "abstain": 0.2,
+     "compute": 1.8
+    },
+    "abs_error": {
+     "success": 0.09999999999999998,
+     "failure": 0.3,
+     "abstain": 0.2,
+     "compute": 0.30000000000000004
+    }
+   },
+   "design_sim": {
+    "observed": {
+     "success": 0.16666666666666666,
+     "failure": 0.6666666666666666,
+     "abstain": 0.16666666666666666,
+     "compute": 2.3333333333333335
+    },
+    "predicted": {
+     "success": 0.4,
+     "failure": 0.3,
+     "abstain": 0.2,
+     "compute": 1.8
+    },
+    "abs_error": {
+     "success": 0.23333333333333336,
+     "failure": 0.36666666666666664,
+     "abstain": 0.033333333333333354,
+     "compute": 0.5333333333333334
+    }
+   }
+  },
+  "experimentalist": {
+   "lean_proof": {
+    "observed": {
+     "success": 0.5,
+     "failure": 0.5,
+     "abstain": 0.3333333333333333,
+     "compute": 1.0
+    },
+    "predicted": {
+     "success": 0.4,
+     "failure": 0.3,
+     "abstain": 0.2,
+     "compute": 1.8
+    },
+    "abs_error": {
+     "success": 0.09999999999999998,
+     "failure": 0.2,
+     "abstain": 0.1333333333333333,
+     "compute": 0.8
+    }
+   },
+   "python_repair": {
+    "observed": {
+     "success": 0.3333333333333333,
+     "failure": 0.5,
+     "abstain": 0.0,
+     "compute": 1.3333333333333333
+    },
+    "predicted": {
+     "success": 0.4,
+     "failure": 0.3,
+     "abstain": 0.2,
+     "compute": 1.8
+    },
+    "abs_error": {
+     "success": 0.06666666666666671,
+     "failure": 0.2,
+     "abstain": 0.2,
+     "compute": 0.4666666666666668
+    }
+   },
+   "design_sim": {
+    "observed": {
+     "success": 0.3333333333333333,
+     "failure": 0.6666666666666666,
+     "abstain": 0.16666666666666666,
+     "compute": 2.0
+    },
+    "predicted": {
+     "success": 0.4,
+     "failure": 0.3,
+     "abstain": 0.2,
+     "compute": 1.8
+    },
+    "abs_error": {
+     "success": 0.06666666666666671,
+     "failure": 0.36666666666666664,
+     "abstain": 0.033333333333333354,
+     "compute": 0.19999999999999996
+    }
+   }
+  },
+  "formalist": {
+   "lean_proof": {
+    "observed": {
+     "success": 0.16666666666666666,
+     "failure": 0.8333333333333334,
+     "abstain": 0.16666666666666666,
+     "compute": 1.0
+    },
+    "predicted": {
+     "success": 0.4,
+     "failure": 0.3,
+     "abstain": 0.2,
+     "compute": 1.8
+    },
+    "abs_error": {
+     "success": 0.23333333333333336,
+     "failure": 0.5333333333333334,
+     "abstain": 0.033333333333333354,
+     "compute": 0.8
+    }
+   },
+   "python_repair": {
+    "observed": {
+     "success": 0.3333333333333333,
+     "failure": 0.3333333333333333,
+     "abstain": 0.0,
+     "compute": 2.0
+    },
+    "predicted": {
+     "success": 0.4,
+     "failure": 0.3,
+     "abstain": 0.2,
+     "compute": 1.8
+    },
+    "abs_error": {
+     "success": 0.06666666666666671,
+     "failure": 0.033333333333333326,
+     "abstain": 0.2,
+     "compute": 0.19999999999999996
+    }
+   },
+   "design_sim": {
+    "observed": {
+     "success": 0.16666666666666666,
+     "failure": 0.6666666666666666,
+     "abstain": 0.16666666666666666,
+     "compute": 2.0
+    },
+    "predicted": {
+     "success": 0.4,
+     "failure": 0.3,
+     "abstain": 0.2,
+     "compute": 1.8
+    },
+    "abs_error": {
+     "success": 0.23333333333333336,
+     "failure": 0.36666666666666664,
+     "abstain": 0.033333333333333354,
+     "compute": 0.19999999999999996
+    }
+   }
+  },
+  "compressionist": {
+   "lean_proof": {
+    "observed": {
+     "success": 0.6666666666666666,
+     "failure": 0.3333333333333333,
+     "abstain": 0.5,
+     "compute": 1.0
+    },
+    "predicted": {
+     "success": 0.4,
+     "failure": 0.3,
+     "abstain": 0.2,
+     "compute": 1.8
+    },
+    "abs_error": {
+     "success": 0.2666666666666666,
+     "failure": 0.033333333333333326,
+     "abstain": 0.3,
+     "compute": 0.8
+    }
+   },
+   "python_repair": {
+    "observed": {
+     "success": 0.5,
+     "failure": 0.16666666666666666,
+     "abstain": 0.0,
+     "compute": 1.8333333333333333
+    },
+    "predicted": {
+     "success": 0.4,
+     "failure": 0.3,
+     "abstain": 0.2,
+     "compute": 1.8
+    },
+    "abs_error": {
+     "success": 0.09999999999999998,
+     "failure": 0.13333333333333333,
+     "abstain": 0.2,
+     "compute": 0.033333333333333215
+    }
+   },
+   "design_sim": {
+    "observed": {
+     "success": 0.16666666666666666,
+     "failure": 0.6666666666666666,
+     "abstain": 0.16666666666666666,
+     "compute": 2.0
+    },
+    "predicted": {
+     "success": 0.4,
+     "failure": 0.3,
+     "abstain": 0.2,
+     "compute": 1.8
+    },
+    "abs_error": {
+     "success": 0.23333333333333336,
+     "failure": 0.36666666666666664,
+     "abstain": 0.033333333333333354,
+     "compute": 0.19999999999999996
+    }
+   }
+  },
+  "mechanistic_interpreter": {
+   "lean_proof": {
+    "observed": {
+     "success": 0.5,
+     "failure": 0.5,
+     "abstain": 0.3333333333333333,
+     "compute": 1.0
+    },
+    "predicted": {
+     "success": 0.4,
+     "failure": 0.3,
+     "abstain": 0.2,
+     "compute": 1.8
+    },
+    "abs_error": {
+     "success": 0.09999999999999998,
+     "failure": 0.2,
+     "abstain": 0.1333333333333333,
+     "compute": 0.8
+    }
+   },
+   "python_repair": {
+    "observed": {
+     "success": 0.3333333333333333,
+     "failure": 0.5,
+     "abstain": 0.0,
+     "compute": 1.3333333333333333
+    },
+    "predicted": {
+     "success": 0.4,
+     "failure": 0.3,
+     "abstain": 0.2,
+     "compute": 1.8
+    },
+    "abs_error": {
+     "success": 0.06666666666666671,
+     "failure": 0.2,
+     "abstain": 0.2,
+     "compute": 0.4666666666666668
+    }
+   },
+   "design_sim": {
+    "observed": {
+     "success": 0.3333333333333333,
+     "failure": 0.6666666666666666,
+     "abstain": 0.16666666666666666,
+     "compute": 1.8333333333333333
+    },
+    "predicted": {
+     "success": 0.4,
+     "failure": 0.3,
+     "abstain": 0.2,
+     "compute": 1.8
+    },
+    "abs_error": {
+     "success": 0.06666666666666671,
+     "failure": 0.36666666666666664,
+     "abstain": 0.033333333333333354,
+     "compute": 0.033333333333333215
+    }
+   }
+  },
+  "research_strategist": {
+   "lean_proof": {
+    "observed": {
+     "success": 0.3333333333333333,
+     "failure": 0.6666666666666666,
+     "abstain": 0.6666666666666666,
+     "compute": 1.0
+    },
+    "predicted": {
+     "success": 0.4,
+     "failure": 0.3,
+     "abstain": 0.2,
+     "compute": 1.8
+    },
+    "abs_error": {
+     "success": 0.06666666666666671,
+     "failure": 0.36666666666666664,
+     "abstain": 0.4666666666666666,
+     "compute": 0.8
+    }
+   },
+   "python_repair": {
+    "observed": {
+     "success": 0.3333333333333333,
+     "failure": 0.3333333333333333,
+     "abstain": 0.0,
+     "compute": 2.0
+    },
+    "predicted": {
+     "success": 0.4,
+     "failure": 0.3,
+     "abstain": 0.2,
+     "compute": 1.8
+    },
+    "abs_error": {
+     "success": 0.06666666666666671,
+     "failure": 0.033333333333333326,
+     "abstain": 0.2,
+     "compute": 0.19999999999999996
+    }
+   },
+   "design_sim": {
+    "observed": {
+     "success": 0.3333333333333333,
+     "failure": 0.6666666666666666,
+     "abstain": 0.16666666666666666,
+     "compute": 1.6666666666666667
+    },
+    "predicted": {
+     "success": 0.4,
+     "failure": 0.3,
+     "abstain": 0.2,
+     "compute": 1.8
+    },
+    "abs_error": {
+     "success": 0.06666666666666671,
+     "failure": 0.36666666666666664,
+     "abstain": 0.033333333333333354,
+     "compute": 0.1333333333333333
+    }
+   }
+  },
+  "repair_specialist": {
+   "lean_proof": {
+    "observed": {
+     "success": 0.6666666666666666,
+     "failure": 0.3333333333333333,
+     "abstain": 0.8333333333333334,
+     "compute": 1.0
+    },
+    "predicted": {
+     "success": 0.4,
+     "failure": 0.3,
+     "abstain": 0.2,
+     "compute": 1.8
+    },
+    "abs_error": {
+     "success": 0.2666666666666666,
+     "failure": 0.033333333333333326,
+     "abstain": 0.6333333333333333,
+     "compute": 0.8
+    }
+   },
+   "python_repair": {
+    "observed": {
+     "success": 0.5,
+     "failure": 0.16666666666666666,
+     "abstain": 0.0,
+     "compute": 1.8333333333333333
+    },
+    "predicted": {
+     "success": 0.4,
+     "failure": 0.3,
+     "abstain": 0.2,
+     "compute": 1.8
+    },
+    "abs_error": {
+     "success": 0.09999999999999998,
+     "failure": 0.13333333333333333,
+     "abstain": 0.2,
+     "compute": 0.033333333333333215
+    }
+   },
+   "design_sim": {
+    "observed": {
+     "success": 0.16666666666666666,
+     "failure": 0.6666666666666666,
+     "abstain": 0.3333333333333333,
+     "compute": 2.0
+    },
+    "predicted": {
+     "success": 0.4,
+     "failure": 0.3,
+     "abstain": 0.2,
+     "compute": 1.8
+    },
+    "abs_error": {
+     "success": 0.23333333333333336,
+     "failure": 0.36666666666666664,
+     "abstain": 0.1333333333333333,
+     "compute": 0.19999999999999996
+    }
+   }
+  }
+ }
+}
