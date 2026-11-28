@@ -17,7 +17,7 @@ from dataclasses import asdict, dataclass, field
 
 FAMILIES = ("param_count", "visit_accounting", "prefix_depth", "invalidation", "proof_depth", "causality_audit",
             "design_budget", "matched_control", "attribution", "quotient_check", "lowrank_crossover",
-            "contraction_certificate")
+            "contraction_certificate", "frontier_select")
 HELDOUT_FAMILIES = ("quotient_check",)          # never trained; transfer check
 SUFFIX = ("\n\nReason briefly. End with exactly one final line of the form\nANSWER: <json>\n"
           "where <json> is the requested JSON value and nothing follows it.")
@@ -160,7 +160,7 @@ def gen_visit_accounting(rng, i):
     allv = {"inference_visits": v, "train_token_block_visits": S * B * T * v, "train_block_calls": S * v,
             "prefix_kv_sequential": T * (T - 1) // 2, "prefix_kv_append": T - 1,
             "loop_flops": 24 * T * d * d + 4 * T * T * d}
-    asks = rng.sample(sorted(allv), 3)        # difficulty v2: three quantities in one answer
+    asks = rng.sample(sorted(allv), 4)        # difficulty v3: four quantities in one answer
     ans = {k: allv[k] for k in asks}
     q = {"inference_visits": f"module visits per position at inference",
          "train_token_block_visits": f"training token-block visits (updates S = {S}, batch B = {B}, sequence length T = {T}; "
@@ -194,8 +194,8 @@ def dag_depth(parents):
 
 
 def gen_prefix_depth(rng, i):
-    n = rng.randint(18, 32)
-    parents = _rand_dag(rng, n, maxp=3, maxback=9)
+    n = rng.randint(40, 64)
+    parents = _rand_dag(rng, n, maxp=4, maxback=12)
     prompt = ("A strict-prefix recurrence updates every event i synchronously from its own fixed input and the previous "
               "values of its parents (all parents are earlier events). Its depth bound is D = max_i d[i] with "
               "d[i] = 1 + max(d[j] for j in parents[i]) and the empty maximum 0; synchronous updates from any start reach "
@@ -213,9 +213,9 @@ def descendants(parents, changed):
 
 
 def gen_invalidation(rng, i):
-    n = rng.randint(18, 32)
-    parents = _rand_dag(rng, n, maxp=2, maxback=9)
-    changed = sorted(rng.sample(range(n // 2), rng.randint(1, 3)))
+    n = rng.randint(40, 64)
+    parents = _rand_dag(rng, n, maxp=2, maxback=12)
+    changed = sorted(rng.sample(range(n // 2), rng.randint(2, 4)))
     prompt = ("A cache stores the state of every event of a strict-prefix recurrence (parents are earlier events). "
               "When the inputs of some events change, those events and every event that depends on them through any "
               f"chain of parents must be recomputed; every other entry stays valid.\nparents = {json.dumps(parents)}\n"
@@ -241,10 +241,10 @@ def andor_cost(nodes):
 
 
 def gen_proof_depth(rng, i):
-    n = rng.randint(16, 26)
+    n = rng.randint(36, 56)
     nodes = []
     for k in range(n):
-        deps = sorted(rng.sample(range(max(0, k - 6), k), min(k, rng.randint(1, 3)))) if k else []
+        deps = sorted(rng.sample(range(max(0, k - 8), k), min(k, rng.randint(1, 3)))) if k else []
         nodes.append({"ok": rng.random() < 0.9, "mode": rng.choice(["and", "or"]), "deps": deps})
     cost = andor_cost(nodes)
     head = n - 1
@@ -275,7 +275,7 @@ COMPONENTS = [
 
 
 def gen_causality_audit(rng, i):
-    k = rng.randint(6, 9)
+    k = rng.randint(8, 12)
     comps = rng.sample(COMPONENTS, k)
     if rng.random() < 0.5:   # half the designs are causal
         comps = [c for c in comps if c[1]] or [COMPONENTS[0]]
@@ -304,7 +304,7 @@ def gen_design_budget(rng, i):
     probe.update({"routing": routing, "n_types": 1 if routing == "single" else rng.choice([2, 3, 4]), "tie_modules": False,
                   "memory": "prefix"})
     p = params_of(probe, vocab, n_out)
-    lo, hi = int(p * 0.97), int(p * 1.03)          # difficulty v2: +-3% window, exact visit cap
+    lo, hi = int(p * 0.985), int(p * 1.015)        # difficulty v3: +-1.5% window, exact visit cap
     vmax = visits_of(probe)
     meta = {"routing": routing, "vocab": vocab, "n_out": n_out, "lo": lo, "hi": hi, "vmax": vmax, "reference": probe}
     prompt = (f"{ARCH_DOC}\n\nDesign a causal looped transformer for vocab = {vocab}, n_out = {n_out} that uses routing "
@@ -350,7 +350,7 @@ def gen_matched_control(rng, i):
     else:
         cand = {**base, "routing": rng.choice(["hrm", "mix", "sequential"])}
         rule = ("is a single-block model (routing 'single', n_types 1, tie_modules false) with the same heads, loops and memory, "
-                "whose parameter count is within 5% of the candidate's")
+                "whose parameter count is within 2% of the candidate's")
     p = params_of(cand, vocab, n_out)
     ref = dict(cand)
     if mech == "manager":
@@ -366,7 +366,7 @@ def gen_matched_control(rng, i):
             gap = abs(params_formula(c, vocab, n_out) - p)
             if best is None or gap < best[0]:
                 best = (gap, c)
-        if best[0] > 0.05 * p:          # no single-block width lands within 5%: draw another candidate
+        if best[0] > 0.02 * p:          # no single-block width lands within 2%: draw another candidate
             return gen_matched_control(rng, i)
         ref = best[1]
     prompt = (f"{ARCH_DOC}\n\nCandidate (vocab {vocab}, n_out {n_out}; {p} parameters): {json.dumps(cand)}.\n"
@@ -392,7 +392,7 @@ def _check_control(task, ans):
     same = all(ans[k] == cand[k] for k in ("heads", "loops", "memory"))
     single = ans["routing"] == "single" and ans["n_types"] == 1 and ans["tie_modules"] is False
     p = params_of(ans, m["vocab"], m["n_out"])
-    return same and single and abs(p - m["cand_params"]) <= 0.05 * m["cand_params"]
+    return same and single and abs(p - m["cand_params"]) <= 0.02 * m["cand_params"]
 
 
 ATTR_RULES = ("Registered interpretation rules (effect floor 0.05; a difference 'holds' when its 95% CI excludes 0 and its "
@@ -466,9 +466,9 @@ def quotient_ok(F, out, part):
 
 
 def gen_quotient_check(rng, i):
-    n = rng.randint(9, 13)
+    n = rng.randint(14, 20)
     na = rng.randint(2, 3)
-    k = rng.randint(3, n - 3)
+    k = rng.randint(4, n - 4)
     if rng.random() < 0.5:     # construct a genuine quotient, then maybe perturb
         part = [rng.randrange(k) for _ in range(n)]
         cls_out = [rng.randrange(2) for _ in range(k)]
@@ -521,7 +521,7 @@ def nrf_certificate(eta, a, u, res):
 
 def gen_contraction_certificate(rng, i):
     from fractions import Fraction as Fr
-    n = rng.randint(3, 4)
+    n = rng.randint(5, 6)
     eta = [str(Fr(rng.choice([1, 1, 2, 3]), 4)) for _ in range(n)]
     a = [[rng.randint(-3, 3) for _ in range(rng.randint(2, 3))] for _ in range(n)]
     u = [str(Fr(rng.choice([1, 1, 2, 3]), 2)) for _ in range(n)]
@@ -535,7 +535,33 @@ def gen_contraction_certificate(rng, i):
     return prompt, nrf_certificate(eta, a, u, res), {"eta": eta, "a": a, "u": u, "res": res}
 
 
-GENERATORS = {"contraction_certificate": gen_contraction_certificate, "param_count": gen_param_count, "visit_accounting": gen_visit_accounting, "prefix_depth": gen_prefix_depth,
+def gen_frontier_select(rng, i):
+    """Budget-constrained choice among arm receipts (as in a tournament readout)."""
+    n = rng.randint(7, 10)
+    arms = []
+    for k in range(n):
+        arms.append({"arm": f"X{k}", "mean_exact": round(rng.uniform(0.3, 0.8), 3), "ci_half_width": round(rng.uniform(0.01, 0.06), 3),
+                     "params": rng.choice(range(8_000, 170_000, 500)), "visits": rng.choice([4, 8, 12, 16]),
+                     "train_cpu_s": round(rng.uniform(4, 40), 1)})
+    pmax = rng.choice([30_000, 50_000, 80_000, 120_000])
+    vmax = rng.choice([4, 8, 12, 16])
+    cmax = round(rng.uniform(10, 35), 1)
+    ok = [a for a in arms if a["params"] <= pmax and a["visits"] <= vmax and a["train_cpu_s"] <= cmax]
+    if not ok:
+        return gen_frontier_select(rng, i)
+    best = max(ok, key=lambda a: a["mean_exact"])
+    # arms statistically indistinguishable from the best (CI overlap) are tied; break ties by fewer visits, then params
+    tied = [a for a in ok if a["mean_exact"] + a["ci_half_width"] >= best["mean_exact"] - best["ci_half_width"]]
+    pick = min(tied, key=lambda a: (a["visits"], a["params"], a["arm"]))
+    prompt = ("Choose the architecture for deployment from these tournament receipts. Constraints: params <= "
+              f"{pmax}, inference visits <= {vmax}, train_cpu_s <= {cmax}. Among feasible arms, every arm whose interval "
+              "[mean - h, mean + h] overlaps the best feasible arm's interval counts as tied with it; pick the tied arm with "
+              "the fewest visits, then the fewest params, then the smallest name.\n"
+              f"{json.dumps(arms, indent=0)}\nAnswer with the arm name as a JSON string." + SUFFIX)
+    return prompt, pick["arm"], {"arms": arms, "pmax": pmax, "vmax": vmax, "cmax": cmax}
+
+
+GENERATORS = {"frontier_select": gen_frontier_select, "contraction_certificate": gen_contraction_certificate, "param_count": gen_param_count, "visit_accounting": gen_visit_accounting, "prefix_depth": gen_prefix_depth,
               "invalidation": gen_invalidation, "proof_depth": gen_proof_depth, "causality_audit": gen_causality_audit,
               "design_budget": gen_design_budget, "matched_control": gen_matched_control, "attribution": gen_attribution,
               "quotient_check": gen_quotient_check, "lowrank_crossover": gen_lowrank_crossover}
@@ -543,7 +569,7 @@ CHECKERS = {"param_count": _eq_int, "visit_accounting": _eq_json, "prefix_depth"
             "proof_depth": lambda t, a: (a is None and t.answer is None) or (t.answer is not None and _eq_int(t, a)),
             "causality_audit": _eq_json, "design_budget": _check_design, "matched_control": _check_control,
             "attribution": lambda t, a: a == t.answer, "quotient_check": lambda t, a: a is t.answer,
-            "lowrank_crossover": _eq_json,
+            "lowrank_crossover": _eq_json, "frontier_select": lambda t, a: a == t.answer,
             "contraction_certificate": lambda t, a: (a is None and t.answer is None) or
             (t.answer is not None and isinstance(a, (int, float)) and not isinstance(a, bool) and abs(a - t.answer) <= 1e-4)}
 

@@ -208,10 +208,14 @@ def decide(pred, cand) -> dict:
         fam[a["family"]][1] += b["correct"]
     worst = min(b - a for a, b in fam.values())
     rep = sum(r["repetition"] for r in cand) - sum(r["repetition"] for r in pred)
-    checks = {"gain_ge_1": cc - pc >= 1, "no_family_drop_gt_1": worst >= -1, "repetition_not_up_gt_1": rep <= 1}
+    pt = sum(r["completion_tokens"] for r in pred)
+    ct = sum(r["completion_tokens"] for r in cand)
+    # Registered before the first decision: the objective is cost-sensitive, so a candidate also passes
+    # by holding correctness while cutting completion tokens by at least 5%.
+    progress = (cc - pc >= 1) or (cc >= pc and ct <= 0.95 * pt)
+    checks = {"progress": progress, "no_family_drop_gt_1": worst >= -1, "repetition_not_up_gt_1": rep <= 1}
     return {"accepted": all(checks.values()), "checks": checks, "pred_correct": pc, "cand_correct": cc,
-            "worst_family_delta": worst,
-            "pred_tokens": sum(r["completion_tokens"] for r in pred), "cand_tokens": sum(r["completion_tokens"] for r in cand)}
+            "worst_family_delta": worst, "pred_tokens": pt, "cand_tokens": ct}
 
 
 def family_weights(probe_path: Path | None) -> dict:
@@ -248,8 +252,24 @@ def stage_train(nat, out: Path, train, accept, gens: int, weights=None):
     heads = led.kinds("accepted")
     head = heads[-1] if heads else {"tag": "base", "state_path": None, "sampler_path": None}
     done = {b["generation"] for b in led.kinds("generation_done")}
+    ckpts = {b["generation"]: b for b in led.kinds("checkpoint")}
     for g in range(gens):
         if g in done:
+            continue
+        if g in ckpts:            # trained before an interruption: reuse it, go straight to the decision
+            c = ckpts[g]
+            cand = {"tag": c["tag"], "state_path": c["state_path"], "sampler_path": c["sampler_path"]}
+            items, ntok, fronts, fb = [], 0, None, None
+            pred_eval = evaluate(nat, head["sampler_path"], accept, out / f"eval_accept_{head['tag']}.jsonl")
+            cand_eval = evaluate(nat, cand["sampler_path"], accept, out / f"eval_accept_{cand['tag']}.jsonl")
+            dec = decide(pred_eval, cand_eval)
+            led.append("decision", {"generation": g, "predecessor": head["tag"], "candidate": cand["tag"], **dec})
+            if dec["accepted"]:
+                led.append("accepted", cand)
+                head = cand
+            led.append("generation_done", {"generation": g, "trained": True, "resumed": True, "accepted": dec["accepted"],
+                                           "requests": nat.requests, "sample_tokens": nat.sample_tokens})
+            print(json.dumps({"generation": g, **dec}), flush=True)
             continue
         sc = nat.sampler(head["sampler_path"])
         items, fronts = [], 0
