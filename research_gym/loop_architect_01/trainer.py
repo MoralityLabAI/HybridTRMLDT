@@ -44,6 +44,9 @@ RANK = 8
 LAM = 0.5
 GROUP = 4
 BATCH = 12
+SAMPLE_TIMEOUT = 900       # seconds; a stalled remote future must not hang the run
+TRAIN_TIMEOUT = 900
+CHUNK = 8                  # datums per forward_backward request
 
 
 def message_text(msg) -> str:
@@ -136,7 +139,7 @@ class Native:
         for attempt in range(3):
             try:
                 res = sc.sample(prompt=p, num_samples=n, sampling_params=self.types.SamplingParams(
-                    max_tokens=CAP, temperature=temperature, seed=seed, stop=self.r.get_stop_sequences())).result()
+                    max_tokens=CAP, temperature=temperature, seed=seed, stop=self.r.get_stop_sequences())).result(timeout=SAMPLE_TIMEOUT)
                 break
             except Exception:
                 if attempt == 2:
@@ -289,14 +292,27 @@ def stage_train(nat, out: Path, train, accept, gens: int, weights=None):
             led.append("generation_done", {"generation": g, "trained": False, "reason": "no advantage signal",
                                            "frontier_tasks": fronts})
             continue
-        tc = nat.trainer(head["state_path"])
-        fb = tc.forward_backward(items, "gspo", None).result()
-        tc.optim_step(nat.types.AdamParams(learning_rate=LR)).result()
+        tag = f"la01-g{g}-{int(time.time())}"
+        fb = st = sw = None
+        for attempt in range(2):
+            try:
+                tc = nat.trainer(head["state_path"])
+                # Gradients accumulate across forward_backward calls until optim_step; chunking keeps each
+                # request small (a single ~110k-token request stalled on the free tier).
+                fbs = [tc.forward_backward(items[k:k + CHUNK], "gspo", None).result(timeout=TRAIN_TIMEOUT)
+                       for k in range(0, len(items), CHUNK)]
+                fb = fbs[-1]
+                tc.optim_step(nat.types.AdamParams(learning_rate=LR)).result(timeout=TRAIN_TIMEOUT)
+                st = tc.save_state(tag).result(timeout=TRAIN_TIMEOUT)
+                sw = tc.save_weights_for_sampler(tag + "-s").result(timeout=TRAIN_TIMEOUT)
+                break
+            except Exception as exc:     # timeout or remote error: one retry from a fresh training client
+                led.append("train_error", {"generation": g, "attempt": attempt, "error_type": type(exc).__name__})
+        if sw is None:
+            led.append("generation_done", {"generation": g, "trained": False, "reason": "training request failed twice"})
+            continue
         ntok = sum(x.model_input.length for x in items)
         nat.train_tokens += ntok
-        tag = f"la01-g{g}-{int(time.time())}"
-        st = tc.save_state(tag).result()
-        sw = tc.save_weights_for_sampler(tag + "-s").result()
         cand = {"tag": tag, "state_path": st.path, "sampler_path": sw.path}
         led.append("checkpoint", {"generation": g, **cand})
         pred_eval = evaluate(nat, head["sampler_path"], accept, out / f"eval_accept_{head['tag']}.jsonl")
