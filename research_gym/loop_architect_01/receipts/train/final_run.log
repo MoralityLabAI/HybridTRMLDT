@@ -1,0 +1,45 @@
+/mnt/c/Users/patri/OneDrive/Documents/GitHub/HybridTRMLDT-la01/research_gym/loop_architect_01/trainer.py:120: FutureWarning: Using the future as the SamplingClient is deprecated; call .result() on it, or await it, to get the SamplingClient first
+  if sc.get_base_model() != MODEL:
+/mnt/c/Users/patri/OneDrive/Documents/GitHub/HybridTRMLDT-la01/research_gym/loop_architect_01/trainer.py:141: FutureWarning: Using the future as the SamplingClient is deprecated; call .result() on it, or await it, to get the SamplingClient first
+  res = sc.sample(prompt=p, num_samples=n, sampling_params=self.types.SamplingParams(
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/mnt/c/Users/patri/OneDrive/Documents/GitHub/HybridTRMLDT-la01/research_gym/loop_architect_01/trainer.py", line 385, in <module>
+    main()
+  File "/mnt/c/Users/patri/OneDrive/Documents/GitHub/HybridTRMLDT-la01/research_gym/loop_architect_01/trainer.py", line 372, in main
+    base_rows = evaluate(nat, None, test, a.out / "test_base.jsonl")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/patri/OneDrive/Documents/GitHub/HybridTRMLDT-la01/research_gym/loop_architect_01/trainer.py", line 194, in evaluate
+    _, s = nat.sample(sc, t, 1, 0.0, 0)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/patri/OneDrive/Documents/GitHub/HybridTRMLDT-la01/research_gym/loop_architect_01/trainer.py", line 142, in sample
+    max_tokens=CAP, temperature=temperature, seed=seed, stop=self.r.get_stop_sequences())).result(timeout=SAMPLE_TIMEOUT)
+                                                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/tester/.venvs/distill-inky/lib/python3.12/site-packages/tinker/lib/backcompat_concurrent_future.py", line 48, in result
+    return self._future.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 451, in result
+    self._condition.wait(timeout)
+  File "/usr/lib/python3.12/threading.py", line 359, in wait
+    gotit = waiter.acquire(True, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
+Resuming the same frozen evaluation with at most four concurrent sampling requests.
+/mnt/c/Users/patri/OneDrive/Documents/GitHub/HybridTRMLDT-la01/research_gym/loop_architect_01/trainer.py:120: FutureWarning: Using the future as the SamplingClient is deprecated; call .result() on it, or await it, to get the SamplingClient first
+  if sc.get_base_model() != MODEL:
+test_base: resuming at 29/78
+/mnt/c/Users/patri/OneDrive/Documents/GitHub/HybridTRMLDT-la01/research_gym/loop_architect_01/trainer.py:141: FutureWarning: Using the future as the SamplingClient is deprecated; call .result() on it, or await it, to get the SamplingClient first
+  res = sc.sample(prompt=p, num_samples=n, sampling_params=self.types.SamplingParams(
+test_base: 39/78
+test_base: 52/78
+test_base: 65/78
+test_base: 78/78
+test_la01-g0-1795888176: resuming at 0/78
+test_la01-g0-1795888176: 13/78
+test_la01-g0-1795888176: 26/78
+test_la01-g0-1795888176: 39/78
+test_la01-g0-1795888176: 52/78
+test_la01-g0-1795888176: 65/78
+test_la01-g0-1795888176: 78/78
+{"stage": "final", "head": "la01-g0-1795888176", "base": {"attribution": {"correct": 5, "n": 6, "mean_tokens": 1840.5}, "causality_audit": {"correct": 6, "n": 6, "mean_tokens": 688.3}, "contraction_certificate": {"correct": 6, "n": 6, "mean_tokens": 1542.2}, "design_budget": {"correct": 6, "n": 6, "mean_tokens": 2688.3}, "frontier_select": {"correct": 6, "n": 6, "mean_tokens": 471.3}, "invalidation": {"correct": 2, "n": 6, "mean_tokens": 3250.5}, "lowrank_crossover": {"correct": 6, "n": 6, "mean_tokens": 651.7}, "matched_control": {"correct": 5, "n": 6, "mean_tokens": 909.8}, "param_count": {"correct": 6, "n": 6, "mean_tokens": 872.3}, "prefix_depth": {"correct": 6, "n": 6, "mean_tokens": 1498.2}, "proof_depth": {"correct": 5, "n": 6, "mean_tokens": 2107.8}, "quotient_check": {"correct": 6, "n": 6, "mean_tokens": 516.3}, "visit_accounting": {"correct": 6, "n": 6, "mean_tokens": 1882.3}}, "adapter": {"attribution": {"correct": 4, "n": 6, "mean_tokens": 1422.0}, "causality_audit": {"correct": 6, "n": 6, "mean_tokens": 600.3}, "contraction_certificate": {"correct": 6, "n": 6, "mean_tokens": 1448.5}, "design_budget": {"correct": 3, "n": 6, "mean_tokens": 2845.3}, "frontier_select": {"correct": 6, "n": 6, "mean_tokens": 468.8}, "invalidation": {"correct": 6, "n": 6, "mean_tokens": 3181.0}, "lowrank_crossover": {"correct": 6, "n": 6, "mean_tokens": 678.3}, "matched_control": {"correct": 5, "n": 6, "mean_tokens": 844.5}, "param_count": {"correct": 6, "n": 6, "mean_tokens": 872.5}, "prefix_depth": {"correct": 6, "n": 6, "mean_tokens": 1830.8}, "proof_depth": {"correct": 6, "n": 6, "mean_tokens": 1897.8}, "quotient_check": {"correct": 6, "n": 6, "mean_tokens": 454.2}, "visit_accounting": {"correct": 5, "n": 6, "mean_tokens": 1701.2}}, "paired": {"base_only": 5, "adapter_only": 5, "both": 66, "n": 78}, "requests": 127, "sample_tokens": 167377}
