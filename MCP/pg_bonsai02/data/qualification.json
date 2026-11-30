@@ -1,0 +1,58 @@
+{
+  "format": "pg02-synthetic-navigation-v2",
+  "qualification": "executed exact teacher and replay in ECMAScript isolate",
+  "stats": {
+    "train": 4096,
+    "dev": 512,
+    "test": 1024,
+    "decisions": 35164,
+    "outer_text_bytes": 11116596,
+    "assistant_chars": 1338282,
+    "max_calls": 11,
+    "max_packet": 512
+  },
+  "committed_preview": {
+    "split": "train",
+    "range": [
+      0,
+      512
+    ],
+    "shards": [
+      {
+        "path": "data/train-000.jsonl",
+        "rows": 119,
+        "bytes": 795107,
+        "commit": "6c4b50cceb924a2a6673a86c879e1a010984111f"
+      },
+      {
+        "path": "data/train-001.jsonl",
+        "rows": 123,
+        "bytes": 794680,
+        "commit": "4b1d055335a57faa18d470c9741549df50335b5e"
+      },
+      {
+        "path": "data/train-002.jsonl",
+        "rows": 120,
+        "bytes": 799560,
+        "commit": "2f648527ad116b1b48ca60132b57195a0543493a"
+      },
+      {
+        "path": "data/train-003.jsonl",
+        "rows": 120,
+        "bytes": 799132,
+        "commit": "aa80d5c0f69573ae044813e09fcfc85178c40b1c"
+      },
+      {
+        "path": "data/train-004.jsonl",
+        "rows": 30,
+        "bytes": 205397,
+        "commit": "c1fd40d641fd3d12eb8affe83d33e8cbde21bbdb"
+      }
+    ]
+  },
+  "notes": [
+    "No native inference or model training in this qualification.",
+    "All train/development/test roots procedurally generated and replayed; committed shards are train only.",
+    "Byte budgets, not tokenizer counts. Same templates across splits; semantic transfer untested."
+  ]
+}
