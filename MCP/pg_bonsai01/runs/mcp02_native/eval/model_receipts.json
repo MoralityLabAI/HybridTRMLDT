@@ -1,0 +1,534 @@
+{
+ "deterministic_rules": {
+  "name": "deterministic_rules",
+  "family": "deterministic",
+  "parameters": 0,
+  "recurrent_depth": 0,
+  "proposer": "symbolic",
+  "uses_private_oracle": false
+ },
+ "lexical_bm25": {
+  "name": "lexical_bm25",
+  "family": "lexical",
+  "parameters": 0,
+  "recurrent_depth": 0,
+  "proposer": "symbolic",
+  "uses_private_oracle": false
+ },
+ "sham_random": {
+  "name": "sham_random",
+  "family": "sham",
+  "parameters": 0,
+  "recurrent_depth": 0,
+  "proposer": "symbolic",
+  "uses_private_oracle": false
+ },
+ "oracle_upper_bound": {
+  "name": "oracle_upper_bound",
+  "family": "oracle",
+  "parameters": 0,
+  "recurrent_depth": 0,
+  "proposer": "symbolic",
+  "uses_private_oracle": true
+ },
+ "dense_d48": {
+  "name": "dense_d48",
+  "family": "dense",
+  "config": {
+   "arch": "dense",
+   "d": 48
+  },
+  "parameters": {
+   "total": 219985,
+   "non_embedding": 22993,
+   "embedding": 196992,
+   "bytes_fp32": 879940
+  },
+  "recurrent_depth": 0,
+  "depth_override": null,
+  "flops_per_candidate": {
+   "flops": 37728,
+   "method": "torch.utils.flop_counter.FlopCounterMode",
+   "scope": "one candidate, fixed sequence length; padded positions included",
+   "sequence_length": 74,
+   "recurrent_depth": 0
+  },
+  "proposer": "symbolic",
+  "checkpoint_sha256": "c9af640db72d63ac4443f2f7675c1391d8a75a35c8d86b1305fb403da9053158",
+  "encoder": "mcp02-hash4096-seq74-v1/tokens",
+  "uses_private_oracle": false,
+  "training": {
+   "config": {
+    "arch": "dense",
+    "d": 48
+   },
+   "epochs": 3,
+   "lr": 0.0015,
+   "batch_states": 32,
+   "seed": 7,
+   "shuffle_labels": false,
+   "shuffle_utilities_only": false,
+   "device": "cpu",
+   "threads": 4,
+   "train_seconds": 31.395947300014086,
+   "steps": 1620,
+   "loss_curve": [
+    {
+     "epoch": 1,
+     "mean_loss": 1.3366513501714776
+    },
+    {
+     "epoch": 2,
+     "mean_loss": 0.8408933154410786
+    },
+    {
+     "epoch": 3,
+     "mean_loss": 0.7174685680755862
+    }
+   ],
+   "train_states": 17265,
+   "train_row_states": 0,
+   "objective": "binary-listwise",
+   "train_flops_estimate": 59556062592,
+   "train_flops_method": "3 x measured forward FLOPs per candidate at fixed length x candidates seen (upper bound; batches use shorter dynamic padding)",
+   "parameters": {
+    "total": 219985,
+    "non_embedding": 22993,
+    "embedding": 196992,
+    "bytes_fp32": 879940
+   },
+   "memory": {
+    "process_peak_rss_bytes": 746770432,
+    "scope": "whole training process, including the in-memory dataset"
+   },
+   "dev_ranking": {
+    "top1_positive": 0.5069113981418536,
+    "states": 4413
+   },
+   "model_name": "dense_d48",
+   "checkpoint_sha256": "c9af640db72d63ac4443f2f7675c1391d8a75a35c8d86b1305fb403da9053158"
+  }
+ },
+ "transformer_l2_d48": {
+  "name": "transformer_l2_d48",
+  "family": "transformer",
+  "config": {
+   "arch": "transformer",
+   "d": 48,
+   "heads": 4,
+   "layers": 2
+  },
+  "parameters": {
+   "total": 257809,
+   "non_embedding": 60817,
+   "embedding": 196992,
+   "bytes_fp32": 1031236
+  },
+  "recurrent_depth": 2,
+  "depth_override": null,
+  "flops_per_candidate": {
+   "flops": 10287552,
+   "method": "torch.utils.flop_counter.FlopCounterMode",
+   "scope": "one candidate, fixed sequence length; padded positions included",
+   "sequence_length": 74,
+   "recurrent_depth": 2
+  },
+  "proposer": "symbolic",
+  "checkpoint_sha256": "f6027104ddd9e41f1af4e64fe15c44ce85038eb6b4cf5ef268285fc467726611",
+  "encoder": "mcp02-hash4096-seq74-v1/tokens",
+  "uses_private_oracle": false,
+  "training": {
+   "config": {
+    "arch": "transformer",
+    "d": 48,
+    "heads": 4,
+    "layers": 2
+   },
+   "epochs": 3,
+   "lr": 0.0015,
+   "batch_states": 32,
+   "seed": 7,
+   "shuffle_labels": false,
+   "shuffle_utilities_only": false,
+   "device": "cpu",
+   "threads": 4,
+   "train_seconds": 265.96151249995455,
+   "steps": 1620,
+   "loss_curve": [
+    {
+     "epoch": 1,
+     "mean_loss": 1.0834680535727077
+    },
+    {
+     "epoch": 2,
+     "mean_loss": 0.6050296693488404
+    },
+    {
+     "epoch": 3,
+     "mean_loss": 0.4179608483971269
+    }
+   ],
+   "train_states": 17265,
+   "train_row_states": 0,
+   "objective": "binary-listwise",
+   "train_flops_estimate": 16239559235328,
+   "train_flops_method": "3 x measured forward FLOPs per candidate at fixed length x candidates seen (upper bound; batches use shorter dynamic padding)",
+   "parameters": {
+    "total": 257809,
+    "non_embedding": 60817,
+    "embedding": 196992,
+    "bytes_fp32": 1031236
+   },
+   "memory": {
+    "process_peak_rss_bytes": 1040904192,
+    "scope": "whole training process, including the in-memory dataset"
+   },
+   "dev_ranking": {
+    "top1_positive": 0.6043507817811012,
+    "states": 4413
+   },
+   "model_name": "transformer_l2_d48",
+   "checkpoint_sha256": "f6027104ddd9e41f1af4e64fe15c44ce85038eb6b4cf5ef268285fc467726611"
+  }
+ },
+ "looped_p4_d48": {
+  "name": "looped_p4_d48",
+  "family": "looped",
+  "config": {
+   "arch": "looped",
+   "d": 48,
+   "heads": 4,
+   "passes": 4
+  },
+  "parameters": {
+   "total": 231073,
+   "non_embedding": 34081,
+   "embedding": 196992,
+   "bytes_fp32": 924292
+  },
+  "recurrent_depth": 4,
+  "depth_override": null,
+  "flops_per_candidate": {
+   "flops": 20574144,
+   "method": "torch.utils.flop_counter.FlopCounterMode",
+   "scope": "one candidate, fixed sequence length; padded positions included",
+   "sequence_length": 74,
+   "recurrent_depth": 4
+  },
+  "proposer": "symbolic",
+  "checkpoint_sha256": "294b532919c3334093d8f3b3c662418ee1f54ec9a6c041fb546a7d91bba98839",
+  "encoder": "mcp02-hash4096-seq74-v1/tokens",
+  "uses_private_oracle": false,
+  "training": {
+   "config": {
+    "arch": "looped",
+    "d": 48,
+    "heads": 4,
+    "passes": 4
+   },
+   "epochs": 3,
+   "lr": 0.0015,
+   "batch_states": 32,
+   "seed": 7,
+   "shuffle_labels": false,
+   "shuffle_utilities_only": false,
+   "device": "cpu",
+   "threads": 4,
+   "train_seconds": 372.1102084000013,
+   "steps": 1620,
+   "loss_curve": [
+    {
+     "epoch": 1,
+     "mean_loss": 1.1783136363382694
+    },
+    {
+     "epoch": 2,
+     "mean_loss": 0.6775041569438246
+    },
+    {
+     "epoch": 3,
+     "mean_loss": 0.5102134774128596
+    }
+   ],
+   "train_states": 17265,
+   "train_row_states": 0,
+   "objective": "binary-listwise",
+   "train_flops_estimate": 32477603049216,
+   "train_flops_method": "3 x measured forward FLOPs per candidate at fixed length x candidates seen (upper bound; batches use shorter dynamic padding)",
+   "parameters": {
+    "total": 231073,
+    "non_embedding": 34081,
+    "embedding": 196992,
+    "bytes_fp32": 924292
+   },
+   "memory": {
+    "process_peak_rss_bytes": 1245757440,
+    "scope": "whole training process, including the in-memory dataset"
+   },
+   "dev_ranking": {
+    "top1_positive": 0.5844096986177204,
+    "states": 4413
+   },
+   "model_name": "looped_p4_d48",
+   "checkpoint_sha256": "294b532919c3334093d8f3b3c662418ee1f54ec9a6c041fb546a7d91bba98839"
+  }
+ },
+ "trm_c2i1_d48": {
+  "name": "trm_c2i1_d48",
+  "family": "trm",
+  "config": {
+   "arch": "trm",
+   "d": 48,
+   "heads": 4,
+   "net_layers": 1,
+   "inner": 1,
+   "cycles": 2
+  },
+  "parameters": {
+   "total": 229633,
+   "non_embedding": 32641,
+   "embedding": 196992,
+   "bytes_fp32": 918532
+  },
+  "recurrent_depth": 4,
+  "depth_override": null,
+  "flops_per_candidate": {
+   "flops": 20574144,
+   "method": "torch.utils.flop_counter.FlopCounterMode",
+   "scope": "one candidate, fixed sequence length; padded positions included",
+   "sequence_length": 74,
+   "recurrent_depth": 4
+  },
+  "proposer": "symbolic",
+  "checkpoint_sha256": "a751ca600463d092b8bc53351681be20491bc5787ab44bb92e99c0d7651d1f13",
+  "encoder": "mcp02-hash4096-seq74-v1/tokens",
+  "uses_private_oracle": false,
+  "training": {
+   "config": {
+    "arch": "trm",
+    "d": 48,
+    "heads": 4,
+    "net_layers": 1,
+    "inner": 1,
+    "cycles": 2
+   },
+   "epochs": 3,
+   "lr": 0.0015,
+   "batch_states": 32,
+   "seed": 7,
+   "shuffle_labels": false,
+   "shuffle_utilities_only": false,
+   "device": "cpu",
+   "threads": 4,
+   "train_seconds": 481.97426380001707,
+   "steps": 1620,
+   "loss_curve": [
+    {
+     "epoch": 1,
+     "mean_loss": 1.1322226467507857
+    },
+    {
+     "epoch": 2,
+     "mean_loss": 0.6622274931934145
+    },
+    {
+     "epoch": 3,
+     "mean_loss": 0.5089357386308687
+    }
+   ],
+   "train_states": 17265,
+   "train_row_states": 0,
+   "objective": "binary-listwise",
+   "train_flops_estimate": 32477603049216,
+   "train_flops_method": "3 x measured forward FLOPs per candidate at fixed length x candidates seen (upper bound; batches use shorter dynamic padding)",
+   "parameters": {
+    "total": 229633,
+    "non_embedding": 32641,
+    "embedding": 196992,
+    "bytes_fp32": 918532
+   },
+   "memory": {
+    "process_peak_rss_bytes": 1206865920,
+    "scope": "whole training process, including the in-memory dataset"
+   },
+   "dev_ranking": {
+    "top1_positive": 0.6125084976206662,
+    "states": 4413
+   },
+   "model_name": "trm_c2i1_d48",
+   "checkpoint_sha256": "a751ca600463d092b8bc53351681be20491bc5787ab44bb92e99c0d7651d1f13"
+  }
+ },
+ "trm_ldt_c2i1_d48": {
+  "name": "trm_ldt_c2i1_d48",
+  "family": "trm_ldt",
+  "config": {
+   "arch": "trm_ldt",
+   "d": 48,
+   "heads": 4,
+   "net_layers": 1,
+   "inner": 1,
+   "cycles": 2
+  },
+  "parameters": {
+   "total": 229878,
+   "non_embedding": 32886,
+   "embedding": 196992,
+   "bytes_fp32": 919512
+  },
+  "recurrent_depth": 4,
+  "depth_override": null,
+  "flops_per_candidate": {
+   "flops": 20574624,
+   "method": "torch.utils.flop_counter.FlopCounterMode",
+   "scope": "one candidate, fixed sequence length; padded positions included",
+   "sequence_length": 74,
+   "recurrent_depth": 4
+  },
+  "proposer": "learned",
+  "checkpoint_sha256": "ac1ac6cadbd50c41537b7fbc1be582726af00cbe3cf0ae49216b8bf97daefbb6",
+  "encoder": "mcp02-hash4096-seq74-v1/tokens",
+  "uses_private_oracle": false,
+  "training": {
+   "config": {
+    "arch": "trm_ldt",
+    "d": 48,
+    "heads": 4,
+    "net_layers": 1,
+    "inner": 1,
+    "cycles": 2
+   },
+   "epochs": 3,
+   "lr": 0.0015,
+   "batch_states": 32,
+   "seed": 7,
+   "shuffle_labels": false,
+   "shuffle_utilities_only": false,
+   "device": "cpu",
+   "threads": 4,
+   "train_seconds": 650.5477465000004,
+   "steps": 1620,
+   "loss_curve": [
+    {
+     "epoch": 1,
+     "mean_loss": 1.394305787373472
+    },
+    {
+     "epoch": 2,
+     "mean_loss": 0.7898368081008946
+    },
+    {
+     "epoch": 3,
+     "mean_loss": 0.6086467449311856
+    }
+   ],
+   "train_states": 17265,
+   "train_row_states": 6586,
+   "objective": "binary-listwise",
+   "train_flops_estimate": 36857299135104,
+   "train_flops_method": "3 x measured forward FLOPs per candidate at fixed length x candidates seen (upper bound; batches use shorter dynamic padding)",
+   "parameters": {
+    "total": 229878,
+    "non_embedding": 32886,
+    "embedding": 196992,
+    "bytes_fp32": 919512
+   },
+   "memory": {
+    "process_peak_rss_bytes": 1262235648,
+    "scope": "whole training process, including the in-memory dataset"
+   },
+   "dev_ranking": {
+    "top1_positive": 0.5873555404486743,
+    "states": 4413
+   },
+   "model_name": "trm_ldt_c2i1_d48",
+   "checkpoint_sha256": "ac1ac6cadbd50c41537b7fbc1be582726af00cbe3cf0ae49216b8bf97daefbb6"
+  }
+ },
+ "trm_ldt_c2i1_d96": {
+  "name": "trm_ldt_c2i1_d96",
+  "family": "trm_ldt",
+  "config": {
+   "arch": "trm_ldt",
+   "d": 96,
+   "heads": 4,
+   "net_layers": 1,
+   "inner": 1,
+   "cycles": 2
+  },
+  "parameters": {
+   "total": 515046,
+   "non_embedding": 121062,
+   "embedding": 393984,
+   "bytes_fp32": 2060184
+  },
+  "recurrent_depth": 4,
+  "depth_override": null,
+  "flops_per_candidate": {
+   "flops": 73884480,
+   "method": "torch.utils.flop_counter.FlopCounterMode",
+   "scope": "one candidate, fixed sequence length; padded positions included",
+   "sequence_length": 74,
+   "recurrent_depth": 4
+  },
+  "proposer": "learned",
+  "checkpoint_sha256": "934fe77fb216135a0e911844934fa670358099ff2a09e579e3177ee74cea7f6a",
+  "encoder": "mcp02-hash4096-seq74-v1/tokens",
+  "uses_private_oracle": false,
+  "training": {
+   "config": {
+    "arch": "trm_ldt",
+    "d": 96,
+    "heads": 4,
+    "net_layers": 1,
+    "inner": 1,
+    "cycles": 2
+   },
+   "epochs": 3,
+   "lr": 0.0015,
+   "batch_states": 32,
+   "seed": 7,
+   "shuffle_labels": false,
+   "shuffle_utilities_only": false,
+   "device": "cpu",
+   "threads": 4,
+   "train_seconds": 1454.1778571999748,
+   "steps": 1620,
+   "loss_curve": [
+    {
+     "epoch": 1,
+     "mean_loss": 1.174235403151424
+    },
+    {
+     "epoch": 2,
+     "mean_loss": 0.6002309024058007
+    },
+    {
+     "epoch": 3,
+     "mean_loss": 0.34242372903282997
+    }
+   ],
+   "train_states": 17265,
+   "train_row_states": 6586,
+   "objective": "binary-listwise",
+   "train_flops_estimate": 132356361934080,
+   "train_flops_method": "3 x measured forward FLOPs per candidate at fixed length x candidates seen (upper bound; batches use shorter dynamic padding)",
+   "parameters": {
+    "total": 515046,
+    "non_embedding": 121062,
+    "embedding": 393984,
+    "bytes_fp32": 2060184
+   },
+   "memory": {
+    "process_peak_rss_bytes": 1585709056,
+    "scope": "whole training process, including the in-memory dataset"
+   },
+   "dev_ranking": {
+    "top1_positive": 0.58758214366644,
+    "states": 4413
+   },
+   "model_name": "trm_ldt_c2i1_d96",
+   "checkpoint_sha256": "934fe77fb216135a0e911844934fa670358099ff2a09e579e3177ee74cea7f6a"
+  }
+ }
+}

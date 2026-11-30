@@ -1,0 +1,65 @@
+{
+  "name": "pg-bonsai01-mcp02-native-cpu",
+  "purpose": "PG-BONSAI-01 native MCP-02 TRM/LDT training and evaluation, CPU-only, 4 threads, <=3 GiB RSS",
+  "dataset": {
+    "worlds": {
+      "train": 256,
+      "dev": 64
+    },
+    "seed": {
+      "train": 1101,
+      "dev": 2202
+    },
+    "catalog_size": 256,
+    "arm_configs": [
+      ["search", ""],
+      ["layered", "SCB"],
+      ["layered_ldt", "PSCB"]
+    ],
+    "epsilons": [0.0, 0.35],
+    "max_candidates": 12,
+    "max_tool_calls": 40
+  },
+  "training": {
+    "epochs": 3,
+    "lr": 0.0015,
+    "batch_states": 32,
+    "seed": 7,
+    "threads": 4
+  },
+  "models": {
+    "dense_d48": {
+      "config": {"arch": "dense", "d": 48}
+    },
+    "transformer_l2_d48": {
+      "config": {"arch": "transformer", "d": 48, "heads": 4, "layers": 2}
+    },
+    "looped_p4_d48": {
+      "config": {"arch": "looped", "d": 48, "heads": 4, "passes": 4}
+    },
+    "trm_c2i1_d48": {
+      "config": {"arch": "trm", "d": 48, "heads": 4, "net_layers": 1, "inner": 1, "cycles": 2}
+    },
+    "trm_ldt_c2i1_d48": {
+      "config": {"arch": "trm_ldt", "d": 48, "heads": 4, "net_layers": 1, "inner": 1, "cycles": 2}
+    },
+    "trm_ldt_c2i1_d96": {
+      "config": {"arch": "trm_ldt", "d": 96, "heads": 4, "net_layers": 1, "inner": 1, "cycles": 2}
+    }
+  },
+  "evaluation": {
+    "split": "test",
+    "seed": 3303,
+    "worlds": 32,
+    "catalog_sizes": [256],
+    "arm_configs": [
+      ["search", ""],
+      ["layered", "SCB"],
+      ["layered_ldt", "PSCB"]
+    ],
+    "max_tool_calls": [40],
+    "prefilter_k": 32,
+    "handoff_budget_bytes": 2048,
+    "controls": ["deterministic_rules", "lexical_bm25", "sham_random", "oracle_upper_bound"]
+  }
+}
