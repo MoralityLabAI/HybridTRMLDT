@@ -124,3 +124,5 @@ function replay(rec){
  return true;
 }
 export { FAMILIES, makeWorld, newState, act, publicOptions, certificate, support, answerFrom, trajectory, replay, bytes, invariant };
+
+export { feat, teacher, complete, label, rankLabel, userTask, systemText, render };
