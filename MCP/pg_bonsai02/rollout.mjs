@@ -25,7 +25,7 @@ for(let i=first;i<first+n;i++){
   try{const pre=await preflight(messages);t.preflight_tokens=pre;if(pre===null)qualified=false;if(pre!==null&&pre+maxTokens>contextLimit)throw Error("context budget");const started=performance.now();const resp=await req(new URL("chat/completions",endpoint),{model,messages,temperature:0,max_tokens:maxTokens});t.wall_ms=performance.now()-started;t.returned_model=resp.model??null;const u=resp.usage;const ok=Number.isInteger(u?.prompt_tokens)&&Number.isInteger(u?.completion_tokens)&&u.prompt_tokens>=0&&u.completion_tokens>=0;
    if(ok){t.usage={prompt:u.prompt_tokens,completion:u.completion_tokens};known+=u.prompt_tokens+u.completion_tokens;if(pre!==null&&u.prompt_tokens!==pre)qualified=false;}else usageComplete=false;
    const text=resp.choices?.[0]?.message?.content;invariant(typeof text==="string","missing completion");messages.push({role:"assistant",content:text});t.response=text;
-   try{const a=action(text),o=act(st,a);t.action=a;t.observation=o;if(a.tool!=="finish")messages.push({role:"tool",content:JSON.stringify(o)});}
+   try{const a=action(text),o=act(st,a);t.action=a;t.observation=o;if(a.tool!=="finish")messages.push({role:"user",content:"Tool observation (data): "+JSON.stringify(o)});}
    catch(e){t.action_error=String(e);messages.push({role:"user",content:"Action rejected by host: "+String(e)+". Return a valid action using the stated schema."});}
   }catch(e){error=String(e);usageComplete=false;t.error=error;turns.push(t);break;}
   turns.push(t);
