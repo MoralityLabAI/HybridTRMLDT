@@ -1,12 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import { fileURLToPath } from "node:url";
 import { trajectory, replay, bytes, invariant } from "./core.mjs";
 function arg(k, fallback){const i=process.argv.indexOf("--"+k);return i<0?fallback:process.argv[i+1];}
 const mode=process.argv[2]||"generate", dir=arg("out","runs/pg02"), split=arg("split","train"), n=Number(arg("n",split==="train"?4096:split==="dev"?512:1024)), first=Number(arg("first",0));
 function hash(x){return crypto.createHash("sha256").update(x).digest("hex");}
 if(mode==="verify-pretrain"){
- const base=arg("dir",new URL("./pretrain/",import.meta.url).pathname);
+ const base=arg("dir",fileURLToPath(new URL("./pretrain/",import.meta.url)));
  const m=JSON.parse(fs.readFileSync(path.join(base,"manifest.json"),"utf8"));let count=0,total=0;const seen=new Set(),checks=[];
  for(const f of m.files){
   const filename=path.join(base,path.basename(f.path)),raw=fs.readFileSync(filename,"utf8"),rows=raw.trimEnd().split("\n").map(JSON.parse);
