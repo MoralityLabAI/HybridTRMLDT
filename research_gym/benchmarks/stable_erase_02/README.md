@@ -26,3 +26,9 @@ Exact pair: A1=[[16/25,0],[-12/25,1]], A2=[[1,-12/25],[0,16/25]]. Conjugate thei
 - SelfModels: test controller switching with reset and forcing isolated; compare common quadratic metric certificates to per-mode eigenvalue tests. Include retention and policy reward alongside stability.
 
 No real model checkpoint experiments were run. No architectural claim beyond the stated mathematical update is supported.
+
+## Numerical follow-up
+
+Run `OPENBLAS_NUM_THREADS=1 python regression.py` after matched.py. All 300 randomized matrix/energy oracle cases passed in the local environment; the exact rational pair certificate also passed. One width-32 seed-100 raw replay, storing state at the specified dtype every step: asymmetric first nonfinite state at token 1299 (float32) and 9861 (float64); all other arms finite through 65536. Symmetric final norm ratio 0.975423 in both. Normalized and symmetric-decay states reach tiny values; a zero reported float64 norm may be squared-norm underflow and is not evidence of an exactly zero state.
+
+Seed-block bootstrap (eight seeds, widths kept together, 20000 resamples): symmetric +1.693 pp [0.391, 2.995], normalized +8.854 [5.208, 12.760], projection +19.531 [16.927, 22.396], symmetric-decay +19.531 [16.016, 23.307]. Exploratory synthetic intervals only. The regression script generates the raw result file.
