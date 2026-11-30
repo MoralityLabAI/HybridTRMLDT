@@ -1,0 +1,69 @@
+{
+  "campaign": "PG-BONSAI-02",
+  "synthetic": {
+    "train": 4096,
+    "dev": 512,
+    "test_locked": 1024,
+    "fixture_budget_unit": "utf8_bytes"
+  },
+  "native": {
+    "initial_train_roots": 256,
+    "max_turns": 8,
+    "packet_tokens": [
+      256,
+      512,
+      1024,
+      2048
+    ],
+    "base": "MCP03 GoblinService",
+    "test_split": "fresh repository groups, PG01 roots excluded"
+  },
+  "router": {
+    "widths": [
+      48,
+      96
+    ],
+    "visits": [
+      2,
+      4,
+      8
+    ],
+    "device": "cpu",
+    "threads": 4,
+    "rss_gib_cap_external": 3,
+    "lr": 0.0003,
+    "weight_decay": 0.01,
+    "grad_clip": 1,
+    "bptt": 16,
+    "initial_steps": 1000,
+    "max_steps": 10000,
+    "ldt_labels": [
+      "keep",
+      "unknown",
+      "exclude"
+    ],
+    "gate": "independent certificate"
+  },
+  "bonsai": {
+    "tiers": [
+      "2B",
+      "4B",
+      "8B",
+      "9B"
+    ],
+    "sft_initial_assistant_tokens": 64000,
+    "lora_rank": [
+      16,
+      32
+    ],
+    "freeze_inference_only": true,
+    "dpo": "same prefix verified negative"
+  },
+  "pretrain": {
+    "glob": "pretrain/train-*.jsonl",
+    "text_field": "text",
+    "root_field": "root",
+    "assistant_spans": "character offsets",
+    "train_only": true
+  }
+}
