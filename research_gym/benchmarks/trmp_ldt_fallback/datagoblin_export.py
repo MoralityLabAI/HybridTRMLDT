@@ -39,6 +39,7 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
+from closeout_guards import validate_export_manifest
 from controller import run_direct_exact, run_static_candidate_policy, run_tuned_static
 from families import (
     assert_seed_custody,
@@ -324,7 +325,7 @@ def build_datagoblin_record(
 
 # ---------------- Mandatory Post-Serialization Independent Replay ----------------
 
-def replay_verify_exported_dataset(export_dir: Path) -> Dict[str, Any]:
+def replay_verify_exported_dataset(export_dir: Path, *, expected_manifest_sha256: Optional[str] = None) -> Dict[str, Any]:
     """Read back serialized JSONL + CAS artifacts from disk and independently replay EVERY certificate.
 
     Verifies:
@@ -337,10 +338,14 @@ def replay_verify_exported_dataset(export_dir: Path) -> Dict[str, Any]:
       - Every record explicitly distinguishes verified outcome from optimal action label.
       - Display excerpts are kept strictly separate (`is_excerpt_only: true`).
     """
-    train_path = export_dir / "verifier_backed_training_candidates.jsonl"
+    # Check the envelope before reading any proof or trusting a record count.
+    try:
+        train_rows, routing_rows, _manifest_digest = validate_export_manifest(
+            export_dir, expected_manifest_sha256=expected_manifest_sha256,
+        )
+    except (ValueError, OSError, KeyError, TypeError, AttributeError) as exc:
+        raise RuntimeError(f"Export manifest validation FAILED: {exc}") from exc
     routing_path = export_dir / "routing_eval_records.jsonl"
-    if not train_path.exists():
-        raise FileNotFoundError(f"Missing {train_path}")
 
     sat_replayed = 0
     drat_replayed = 0
@@ -348,7 +353,6 @@ def replay_verify_exported_dataset(export_dir: Path) -> Dict[str, Any]:
     total_drat_lines_replayed = 0
     errors: List[str] = []
 
-    train_rows = [json.loads(line) for line in train_path.read_text(encoding="utf-8").splitlines() if line.strip()]
     for idx, rec in enumerate(train_rows):
         iid = rec.get("instance_id", f"row_{idx}")
         # 1. Verify action_supervision boundary
@@ -442,7 +446,6 @@ def replay_verify_exported_dataset(export_dir: Path) -> Dict[str, Any]:
     routing_count = 0
     routing_cnf_checked = 0
     if routing_path.exists():
-        routing_rows = [json.loads(l) for l in routing_path.read_text(encoding="utf-8").splitlines() if l.strip()]
         routing_count = len(routing_rows)
         train_hashes = {r["formula_sha256"] for r in train_rows}
         for r in routing_rows:
@@ -541,6 +544,7 @@ def export_dataset(
                 seen_formula_hashes_by_split["train"].add(inst.formula_sha256)
                 per_root_counts[inst.root_id] += 1
             else:
+                dg_rec["split"] = "dev_routing"
                 routing_eval_records.append(dg_rec)
 
     # 2. Separate routing eval stream with Z3 trusted_solver_verdict (UNSAT without proof) & explicit UNKNOWN
@@ -623,8 +627,8 @@ def export_dataset(
     train_path.write_text(train_text, encoding="utf-8")
     routing_path.write_text(routing_text, encoding="utf-8")
 
-    # Mandatory independent post-serialization replay of EVERY exported certificate!
-    replay_audit = replay_verify_exported_dataset(out_dir)
+    # Write a provisional manifest before mandatory independent replay.
+    replay_audit = {"passed": False, "status": "pending_independent_replay"}
 
     cas_files = list((out_dir / "cas").rglob("*")) if (out_dir / "cas").exists() else []
     cas_file_count = sum(1 for p in cas_files if p.is_file())
@@ -689,6 +693,11 @@ def export_dataset(
     }
     manifest_out = out_dir / "verifier_backed_training_manifest.json"
     manifest_out.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    # A failed replay leaves the provisional manifest explicitly unqualified.
+    manifest["post_serialization_replay"] = replay_verify_exported_dataset(out_dir)
+    pending = manifest_out.with_suffix(".json.tmp")
+    pending.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    pending.replace(manifest_out)
     return manifest
 
 
@@ -697,9 +706,10 @@ def main() -> None:
     ap.add_argument("--out-dir", type=Path, default=HERE / "results" / "datagoblin_v2")
     ap.add_argument("--max-per-root", type=int, default=25)
     ap.add_argument("--replay-only", action="store_true", help="Only run independent post-serialization replay on --out-dir")
+    ap.add_argument("--expected-manifest-sha256", help="Independently pinned manifest SHA-256 for admission replay")
     args = ap.parse_args()
     if args.replay_only:
-        print(json.dumps(replay_verify_exported_dataset(args.out_dir), indent=2))
+        print(json.dumps(replay_verify_exported_dataset(args.out_dir, expected_manifest_sha256=args.expected_manifest_sha256), indent=2))
     else:
         m = export_dataset(args.out_dir, max_per_root=args.max_per_root)
         print(json.dumps(m, indent=2))
