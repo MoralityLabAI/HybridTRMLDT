@@ -17,23 +17,29 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from typing import Any
 
 os.environ.setdefault("OMP_NUM_THREADS", "4")
 os.environ.setdefault("MKL_NUM_THREADS", "4")
-
-import torch
-import torch.nn as nn
-import torch.nn.functional as F
-
-torch.set_num_threads(4)
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PG06_DIR = Path(__file__).resolve().parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+try:
+    import torch
+    import torch.nn as nn
+    import torch.nn.functional as F
+    torch.set_num_threads(4)
+    from MCP.pg_bonsai06.models import Pg06Controller  # noqa: E402
+except ImportError:
+    torch = None  # type: ignore[assignment]
+    nn = None  # type: ignore[assignment]
+    F = None  # type: ignore[assignment]
+    Pg06Controller = Any  # type: ignore[assignment,misc]
+
 from MCP.pg_bonsai06.gym import ACTIONS, N_ACTIONS, OUTCOMES, PgBonsai06Env, exact_oracle_action, make_world  # noqa: E402
-from MCP.pg_bonsai06.models import Pg06Controller  # noqa: E402
 
 ALLOWED_TRAIN_SPLITS = {"train", "dev"}
 QUARANTINED_SPLITS = {"test_locked", "transfer_ood", "confirm_sealed", "test"}
@@ -46,34 +52,39 @@ def _portable_path(p: Path) -> str:
         return p.name
 
 
-def _binary_ste(w: torch.Tensor) -> torch.Tensor:
+def _binary_ste(w):
     scale = w.abs().mean().clamp_min(1e-8)
     q = w.sign() * scale
     return w + (q - w).detach()
 
 
-class LoRALinear(nn.Module):
-    """Rank-r LoRA wrapper (FP or 1-bit binary_ste) over a frozen nn.Linear."""
+if nn is not None:
+    class LoRALinear(nn.Module):
+        """Rank-r LoRA wrapper (FP or 1-bit binary_ste) over a frozen nn.Linear."""
 
-    def __init__(self, base: nn.Linear, rank: int = 4, alpha: float = 8.0, quant: str = "binary_ste"):
-        super().__init__()
-        self.base = base
-        for p in self.base.parameters():
-            p.requires_grad = False
-        self.rank = rank
-        self.scale = alpha / float(rank)
-        self.quant = quant
-        self.lora_A = nn.Parameter(torch.randn(rank, base.in_features) * 0.02)
-        self.lora_B = nn.Parameter(torch.zeros(base.out_features, rank))
+        def __init__(self, base: nn.Linear, rank: int = 4, alpha: float = 8.0, quant: str = "binary_ste"):
+            super().__init__()
+            self.base = base
+            for p in self.base.parameters():
+                p.requires_grad = False
+            self.rank = rank
+            self.scale = alpha / float(rank)
+            self.quant = quant
+            self.lora_A = nn.Parameter(torch.randn(rank, base.in_features) * 0.02)
+            self.lora_B = nn.Parameter(torch.zeros(base.out_features, rank))
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        a = _binary_ste(self.lora_A) if self.quant == "binary_ste" else self.lora_A
-        b = _binary_ste(self.lora_B) if self.quant == "binary_ste" else self.lora_B
-        return self.base(x) + (F.linear(F.linear(x, a), b)) * self.scale
+        def forward(self, x: torch.Tensor) -> torch.Tensor:
+            a = _binary_ste(self.lora_A) if self.quant == "binary_ste" else self.lora_A
+            b = _binary_ste(self.lora_B) if self.quant == "binary_ste" else self.lora_B
+            return self.base(x) + (F.linear(F.linear(x, a), b)) * self.scale
+else:
+    LoRALinear = Any  # type: ignore[assignment,misc]
 
 
-def attach_controller_lora(model: Pg06Controller, rank: int = 4, alpha: float = 8.0, quant: str = "binary_ste") -> list[nn.Parameter]:
+def attach_controller_lora(model: Pg06Controller, rank: int = 4, alpha: float = 8.0, quant: str = "binary_ste") -> list:
     """Freeze base controller and wrap linear projections with trainable LoRA adapters."""
+    if torch is None:
+        raise RuntimeError("torch is required for neural adapter attachment")
     for p in model.parameters():
         p.requires_grad = False
 
@@ -329,21 +340,23 @@ def _load_controller(ckpt_path: Path) -> Pg06Controller:
     return m
 
 
-@torch.no_grad()
 def eval_controller_split(model: Pg06Controller, split: str, n_worlds: int = 64) -> dict:
+    if torch is None:
+        raise RuntimeError("torch is required for neural controller evaluation")
     model.eval()
     acc = fa = ext = 0
-    for i in range(n_worlds):
-        w = make_world(split, i)
-        env = PgBonsai06Env(w)
-        h, hm, em = model.init_state(1)
-        while not env.s.done:
-            out = model.step_forward(torch.tensor([env.obs_vector()], dtype=torch.float32), h, hm, em, ext_step=env.s.step)
-            h, hm, em = out["h"], out["h_macro"], out["ep_mem"]
-            env.step(int(out["action_logits"].argmax(dim=-1).item()))
-        acc += int(env.s.accepted)
-        fa += int(env.s.false_auth)
-        ext += env.s.ext_used
+    with torch.no_grad():
+        for i in range(n_worlds):
+            w = make_world(split, i)
+            env = PgBonsai06Env(w)
+            h, hm, em = model.init_state(1)
+            while not env.s.done:
+                out = model.step_forward(torch.tensor([env.obs_vector()], dtype=torch.float32), h, hm, em, ext_step=env.s.step)
+                h, hm, em = out["h"], out["h_macro"], out["ep_mem"]
+                env.step(int(out["action_logits"].argmax(dim=-1).item()))
+            acc += int(env.s.accepted)
+            fa += int(env.s.false_auth)
+            ext += env.s.ext_used
     return {
         "n": n_worlds,
         "accepted": acc,

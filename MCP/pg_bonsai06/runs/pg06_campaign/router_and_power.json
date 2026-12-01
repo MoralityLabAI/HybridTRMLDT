@@ -1,4 +1,5 @@
 {
+  "peak_rss_mib": 304.46,
   "resource_routers": [
     {
       "policy": "exact_oracle",
@@ -10,10 +11,12 @@
         "ext_calls": 577,
         "comp_units": 27,
         "internal_recur_actions": 0,
+        "internal_passes": 0,
+        "mean_passes_per_step": 0.0,
         "verify_calls": 154,
         "mem_reads": 53,
         "repairs": 27,
-        "wall_ms": 3.9
+        "wall_ms": 3.8
       },
       "ext_cost_per_accept": 9.02
     },
@@ -27,10 +30,12 @@
         "ext_calls": 914,
         "comp_units": 19,
         "internal_recur_actions": 0,
+        "internal_passes": 0,
+        "mean_passes_per_step": 0.0,
         "verify_calls": 137,
         "mem_reads": 297,
         "repairs": 19,
-        "wall_ms": 5.3
+        "wall_ms": 4.6
       },
       "ext_cost_per_accept": 15.76
     },
@@ -44,10 +49,12 @@
         "ext_calls": 716,
         "comp_units": 20,
         "internal_recur_actions": 0,
+        "internal_passes": 3064,
+        "mean_passes_per_step": 4.0,
         "verify_calls": 146,
         "mem_reads": 60,
         "repairs": 20,
-        "wall_ms": 877.1
+        "wall_ms": 354.2
       },
       "ext_cost_per_accept": 12.56
     },
@@ -61,31 +68,301 @@
         "ext_calls": 657,
         "comp_units": 35,
         "internal_recur_actions": 0,
+        "internal_passes": 2960,
+        "mean_passes_per_step": 4.0,
         "verify_calls": 166,
         "mem_reads": 56,
         "repairs": 35,
-        "wall_ms": 949.2
+        "wall_ms": 402.7
       },
       "ext_cost_per_accept": 11.95
     },
     {
       "policy": "selfmodel_adaptive_router",
       "n": 64,
-      "accepted": 55,
-      "success_rate": 0.8594,
-      "false_auth": 7,
+      "accepted": 57,
+      "success_rate": 0.8906,
+      "false_auth": 6,
       "resource_vector": {
-        "ext_calls": 646,
-        "comp_units": 33,
+        "ext_calls": 658,
+        "comp_units": 28,
         "internal_recur_actions": 0,
-        "verify_calls": 163,
-        "mem_reads": 54,
-        "repairs": 33,
-        "wall_ms": 1173.8
+        "internal_passes": 2779,
+        "mean_passes_per_step": 3.791,
+        "verify_calls": 180,
+        "mem_reads": 56,
+        "repairs": 28,
+        "wall_ms": 483.2
       },
-      "ext_cost_per_accept": 11.75
+      "ext_cost_per_accept": 11.54
     }
   ],
+  "self_model_detailed": {
+    "n_train_steps": 1177,
+    "n_test_steps": 740,
+    "models": {
+      "self_model": {
+        "mean_brier": 0.0175,
+        "mean_mae": 0.0587,
+        "mean_ece": 0.0232,
+        "selective_risk_valid_completion": {
+          "cov_1.00_risk": 0.0743,
+          "cov_0.80_risk": 0.0372,
+          "cov_0.50_risk": 0.0027
+        },
+        "per_target": {
+          "repairability": {
+            "brier": 0.028,
+            "mae": 0.0707,
+            "ece": 0.0332
+          },
+          "pass_utility": {
+            "brier": 0.0128,
+            "mae": 0.075,
+            "ece": 0.0193
+          },
+          "sufficient_evidence": {
+            "brier": 0.0005,
+            "mae": 0.0077,
+            "ece": 0.0077
+          },
+          "marginal_tool_value": {
+            "brier": 0.0008,
+            "mae": 0.0218,
+            "ece": 0.0218
+          },
+          "remaining_verify_cost": {
+            "brier": 0.0032,
+            "mae": 0.0454,
+            "ece": 0.0267
+          },
+          "valid_completion": {
+            "brier": 0.0599,
+            "mae": 0.1315,
+            "ece": 0.0302
+          }
+        }
+      },
+      "explicit_state_baseline": {
+        "mean_brier": 0.0595,
+        "mean_mae": 0.1843,
+        "mean_ece": 0.0892,
+        "selective_risk_valid_completion": {
+          "cov_1.00_risk": 0.1878,
+          "cov_0.80_risk": 0.1182,
+          "cov_0.50_risk": 0.0838
+        },
+        "per_target": {
+          "repairability": {
+            "brier": 0.0823,
+            "mae": 0.2497,
+            "ece": 0.153
+          },
+          "pass_utility": {
+            "brier": 0.0247,
+            "mae": 0.137,
+            "ece": 0.0643
+          },
+          "sufficient_evidence": {
+            "brier": 0.0878,
+            "mae": 0.2562,
+            "ece": 0.1481
+          },
+          "marginal_tool_value": {
+            "brier": 0.003,
+            "mae": 0.0329,
+            "ece": 0.0329
+          },
+          "remaining_verify_cost": {
+            "brier": 0.0224,
+            "mae": 0.1209,
+            "ece": 0.0499
+          },
+          "valid_completion": {
+            "brier": 0.1368,
+            "mae": 0.309,
+            "ece": 0.0867
+          }
+        }
+      },
+      "logistic_obs_only": {
+        "mean_brier": 0.0717,
+        "mean_mae": 0.2084,
+        "mean_ece": 0.0957,
+        "selective_risk_valid_completion": {
+          "cov_1.00_risk": 0.1959,
+          "cov_0.80_risk": 0.1368,
+          "cov_0.50_risk": 0.0784
+        },
+        "per_target": {
+          "repairability": {
+            "brier": 0.1242,
+            "mae": 0.3208,
+            "ece": 0.1606
+          },
+          "pass_utility": {
+            "brier": 0.0279,
+            "mae": 0.1424,
+            "ece": 0.065
+          },
+          "sufficient_evidence": {
+            "brier": 0.0926,
+            "mae": 0.269,
+            "ece": 0.1559
+          },
+          "marginal_tool_value": {
+            "brier": 0.0039,
+            "mae": 0.0311,
+            "ece": 0.0311
+          },
+          "remaining_verify_cost": {
+            "brier": 0.037,
+            "mae": 0.1582,
+            "ece": 0.0556
+          },
+          "valid_completion": {
+            "brier": 0.1444,
+            "mae": 0.3287,
+            "ece": 0.1062
+          }
+        }
+      },
+      "empirical_frequency": {
+        "mean_brier": 0.1275,
+        "mean_mae": 0.2988,
+        "mean_ece": 0.0328,
+        "selective_risk_valid_completion": {
+          "cov_1.00_risk": 0.2459,
+          "cov_0.80_risk": 0.2939,
+          "cov_0.50_risk": 0.3
+        },
+        "per_target": {
+          "repairability": {
+            "brier": 0.1865,
+            "mae": 0.4075,
+            "ece": 0.1013
+          },
+          "pass_utility": {
+            "brier": 0.05,
+            "mae": 0.2041,
+            "ece": 0.0343
+          },
+          "sufficient_evidence": {
+            "brier": 0.2232,
+            "mae": 0.4522,
+            "ece": 0.02
+          },
+          "marginal_tool_value": {
+            "brier": 0.0387,
+            "mae": 0.1078,
+            "ece": 0.0034
+          },
+          "remaining_verify_cost": {
+            "brier": 0.0796,
+            "mae": 0.231,
+            "ece": 0.0001
+          },
+          "valid_completion": {
+            "brier": 0.1869,
+            "mae": 0.3901,
+            "ece": 0.0378
+          }
+        }
+      },
+      "constant_0.5": {
+        "mean_brier": 0.1784,
+        "mean_mae": 0.3888,
+        "mean_ece": 0.2033,
+        "selective_risk_valid_completion": {
+          "cov_1.00_risk": 0.2459,
+          "cov_0.80_risk": 0.2939,
+          "cov_0.50_risk": 0.3
+        },
+        "per_target": {
+          "repairability": {
+            "brier": 0.25,
+            "mae": 0.5,
+            "ece": 0.2716
+          },
+          "pass_utility": {
+            "brier": 0.1817,
+            "mae": 0.3822,
+            "ece": 0.3646
+          },
+          "sufficient_evidence": {
+            "brier": 0.25,
+            "mae": 0.5,
+            "ece": 0.1649
+          },
+          "marginal_tool_value": {
+            "brier": 0.0582,
+            "mae": 0.2259,
+            "ece": 0.1395
+          },
+          "remaining_verify_cost": {
+            "brier": 0.0802,
+            "mae": 0.225,
+            "ece": 0.025
+          },
+          "valid_completion": {
+            "brier": 0.25,
+            "mae": 0.5,
+            "ece": 0.2541
+          }
+        }
+      }
+    }
+  },
+  "bpd_component_probes": {
+    "n_train_steps": 1534,
+    "n_test_steps": 807,
+    "distinct_top_components": 4,
+    "factors": {
+      "source_identity": {
+        "n_test_steps": 807,
+        "test_r2": 0.9925,
+        "test_mae": 0.0316,
+        "top_component_idx": 6,
+        "top_component_abs_corr": 0.6828,
+        "top_component_max_cross_corr": 0.5038,
+        "test_acc": 1.0
+      },
+      "revision_epoch": {
+        "n_test_steps": 807,
+        "test_r2": 0.2771,
+        "test_mae": 0.0495,
+        "top_component_idx": 17,
+        "top_component_abs_corr": 0.2307,
+        "top_component_max_cross_corr": 0.5237,
+        "test_acc": 0.9901
+      },
+      "unresolved_obligations": {
+        "n_test_steps": 807,
+        "test_r2": 0.6974,
+        "test_mae": 0.1654,
+        "top_component_idx": 44,
+        "top_component_abs_corr": 0.6387,
+        "top_component_max_cross_corr": 0.9405,
+        "test_acc": 0.9257
+      },
+      "workflow_position": {
+        "n_test_steps": 807,
+        "test_r2": 0.9998,
+        "test_mae": 0.0024,
+        "top_component_idx": 44,
+        "top_component_abs_corr": 0.9405,
+        "top_component_max_cross_corr": 0.768
+      },
+      "remaining_budget": {
+        "n_test_steps": 807,
+        "test_r2": 0.9783,
+        "test_mae": 0.0267,
+        "top_component_idx": 11,
+        "top_component_abs_corr": 0.8066,
+        "top_component_max_cross_corr": 0.8742
+      }
+    }
+  },
   "evalmath_power_preflight": {
     "n_contrasts": 4,
     "alpha": 0.05,

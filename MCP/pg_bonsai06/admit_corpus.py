@@ -5,13 +5,15 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
 
 from tokenizers import Tokenizer
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = Path(__file__).resolve().parent / "corpus"
-SMOL_TOK = next(Path(r"C:\Users\patri\.cache\huggingface\hub\models--HuggingFaceTB--SmolLM2-135M").rglob("tokenizer.json"))
+_DEFAULT_SMOL_DIR = Path.home() / ".cache" / "huggingface" / "hub" / "models--HuggingFaceTB--SmolLM2-135M"
+SMOL_TOK = Path(os.environ["PG06_SMOL_TOK"]) if "PG06_SMOL_TOK" in os.environ else next(_DEFAULT_SMOL_DIR.rglob("tokenizer.json"))
 
 
 def sha256_bytes(data: bytes) -> str:

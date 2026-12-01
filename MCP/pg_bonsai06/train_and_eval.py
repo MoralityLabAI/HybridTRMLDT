@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import ctypes
+import ctypes.wintypes as wintypes
 import hashlib
 import json
 import math
@@ -27,7 +28,7 @@ import torch.nn.functional as F
 torch.set_num_threads(4)
 
 ROOT = Path(__file__).resolve().parents[2]
-EVALMATH_BPD = Path(r"C:\Users\patri\OneDrive\Documents\GitHub\EvalMath\mechinterp-reverb")
+EVALMATH_BPD = Path(os.environ.get("EVALMATH_BPD", str(ROOT.parent / "EvalMath" / "mechinterp-reverb")))
 if EVALMATH_BPD.exists():
     sys.path.insert(0, str(EVALMATH_BPD))
 from mechinterp.bpd.nulls import empirical_upper_rank_p, holm_adjust  # noqa: E402
@@ -41,7 +42,7 @@ def peak_rss_mib() -> float:
     try:
         class PMC(ctypes.Structure):
             _fields_ = [
-                ("cb", ctypes.c_ulong), ("PageFaultCount", ctypes.c_ulong),
+                ("cb", wintypes.DWORD), ("PageFaultCount", wintypes.DWORD),
                 ("PeakWorkingSetSize", ctypes.c_size_t), ("WorkingSetSize", ctypes.c_size_t),
                 ("QuotaPeakPagedPoolUsage", ctypes.c_size_t), ("QuotaPagedPoolUsage", ctypes.c_size_t),
                 ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t), ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
@@ -50,14 +51,19 @@ def peak_rss_mib() -> float:
         pmc = PMC()
         pmc.cb = ctypes.sizeof(PMC)
         k32 = ctypes.windll.kernel32
-        k32.GetCurrentProcess.restype = ctypes.c_void_p
-        k32.K32GetProcessMemoryInfo.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_ulong]
-        k32.K32GetProcessMemoryInfo.restype = ctypes.c_int
+        k32.GetCurrentProcess.restype = wintypes.HANDLE
+        k32.K32GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.POINTER(PMC), wintypes.DWORD]
+        k32.K32GetProcessMemoryInfo.restype = wintypes.BOOL
         h = k32.GetCurrentProcess()
         if k32.K32GetProcessMemoryInfo(h, ctypes.byref(pmc), pmc.cb):
             return round(pmc.PeakWorkingSetSize / (1024 * 1024), 2)
     except Exception:
-        pass
+        try:
+            for line in Path("/proc/self/status").read_text(encoding="utf-8").splitlines():
+                if line.startswith("VmHWM:"):
+                    return round(int(line.split()[1]) / 1024.0, 2)
+        except Exception:
+            pass
     return 0.0
 
 
