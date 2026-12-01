@@ -2,8 +2,8 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from gym import ACTIONS, PgBonsai05Env, exact_planner_action, rollout_episode, split_root
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from MCP.pg_bonsai05.gym import ACTIONS, PgBonsai05Env, exact_planner_action, rollout_episode, split_root
 
 
 class TestPgBonsai05Gym(unittest.TestCase):
