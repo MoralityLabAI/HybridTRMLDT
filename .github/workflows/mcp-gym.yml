@@ -67,5 +67,10 @@ jobs:
         run: |
           python -m pip install pytest
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
-      - name: Run PG-BONSAI neural regression lane (PG01/05/06)
-        run: python -m pytest -q MCP/pg_bonsai01/test_gym.py MCP/pg_bonsai05 MCP/pg_bonsai06
+      - name: Run PG-BONSAI neural regression lane
+        run: |
+          targets="MCP/pg_bonsai01/test_gym.py"
+          for d in MCP/pg_bonsai05 MCP/pg_bonsai06 MCP/pg_bonsai07; do
+            if [ -e "$d" ]; then targets="$targets $d"; fi
+          done
+          python -m pytest -q $targets
