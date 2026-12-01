@@ -16,10 +16,11 @@ import sys
 from pathlib import Path
 
 PG06_DIR = Path(__file__).resolve().parents[2]
-if str(PG06_DIR) not in sys.path:
-    sys.path.insert(0, str(PG06_DIR))
+REPO_ROOT = Path(__file__).resolve().parents[4]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
-from gym import ACTIONS, PgBonsai06Env, exact_oracle_action, make_world  # noqa: E402
+from MCP.pg_bonsai06.gym import ACTIONS, PgBonsai06Env, exact_oracle_action, make_world  # noqa: E402
 
 
 class ResearchControllerGDK:
@@ -37,7 +38,7 @@ class ResearchControllerGDK:
         if checkpoint and Path(checkpoint).exists():
             try:
                 import torch
-                from models import Pg06Controller
+                from MCP.pg_bonsai06.models import Pg06Controller
                 torch.set_num_threads(4)
                 ckpt_p = Path(checkpoint)
                 self.checkpoint_sha256 = hashlib.sha256(ckpt_p.read_bytes()).hexdigest()

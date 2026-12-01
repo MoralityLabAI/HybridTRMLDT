@@ -4,8 +4,8 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "gdk_app"))
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from gym import make_world
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from MCP.pg_bonsai06.gym import make_world
 from pg06_gdk.app import ResearchControllerGDK
 
 

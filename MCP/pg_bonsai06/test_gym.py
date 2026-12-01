@@ -3,8 +3,8 @@ import unittest
 from collections import defaultdict
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from gym import ACTIONS, PgBonsai06Env, exact_oracle_action, make_world, rollout
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from MCP.pg_bonsai06.gym import ACTIONS, PgBonsai06Env, exact_oracle_action, make_world, rollout
 
 
 class TestPg06Gym(unittest.TestCase):
