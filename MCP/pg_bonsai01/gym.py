@@ -1,9 +1,14 @@
 """Synthetic CPU qualification for PG-BONSAI-01, separate from native MCP."""
 import argparse, hashlib, json, random, time
 from pathlib import Path
-import torch
-from torch import nn
-import torch.nn.functional as F
+try:
+    import torch
+    from torch import nn
+    import torch.nn.functional as F
+except ImportError:
+    torch = None  # type: ignore[assignment]
+    nn = None  # type: ignore[assignment]
+    F = None  # type: ignore[assignment]
 
 FAMILIES=('lookup','join','stale','missing','conflict','unknown','repair','budget')
 ACT=('query','expand','read','reuse','submit','abstain')
@@ -90,8 +95,13 @@ class Env:
         self.tape.append({'action':{'kind':k,'index':idx,'ref':r['ref'] if r else None},'observation':obs})
         if self.steps>=w['budget']:self.done=True
 
-class Router(nn.Module):
+_ROUTER_BASE = nn.Module if nn is not None else object
+
+
+class Router(_ROUTER_BASE):
     def __init__(self,width=48,loops=4):
+        if nn is None:
+            raise RuntimeError("torch is required to instantiate PG-BONSAI-01 Router")
         super().__init__();self.width=width;self.loops=loops;self.enc=nn.Linear(D,width);self.cell=nn.GRUCell(width,width);self.rank=nn.Sequential(nn.Linear(width*2,width),nn.Tanh(),nn.Linear(width,1));self.ldt=nn.Linear(width,1)
     def forward(self,x,h=None):
         z=torch.tanh(self.enc(x));p=z.mean(0,keepdim=True);h=torch.zeros_like(p) if h is None else h
@@ -113,7 +123,11 @@ def train(n,epochs,seed,width,loops):
         losses.append(total/n)
     return m,losses
 
-@torch.no_grad()
+def _no_grad_if_torch(fn):
+    return torch.no_grad()(fn) if torch is not None else fn
+
+
+@_no_grad_if_torch
 def evaluate(m,split,n):
     rows=[];arms=('oracle','lexical','lexical_gate','trm','trm_gate','trm_reset_gate','trm_ldt')
     for i in range(n):

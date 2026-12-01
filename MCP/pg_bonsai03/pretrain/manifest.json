@@ -1,0 +1,91 @@
+{
+  "dataset": "PG-BONSAI-03 decision hierarchy",
+  "format": "pg03-train-text-v1",
+  "data_commit": "eab293be4a477d5331312530d7c21a92e3d4be3d",
+  "source_commit": "c731bdab452050e4086c4465abde226cc2c71e1f",
+  "split": "train",
+  "totals": {
+    "rows": 5376,
+    "source_groups": 3776,
+    "text_utf8_bytes": 5222736,
+    "assistant_characters": 529374,
+    "jsonl_utf8_bytes": 6843669
+  },
+  "files": [
+    {
+      "path": "pretrain/train-000.jsonl",
+      "blob_sha": "17e86beb8a4838f68d71b64d09ce444e217868ef",
+      "rows": 1121,
+      "utf8_bytes": 849298,
+      "text_utf8_bytes": 619696
+    },
+    {
+      "path": "pretrain/train-001.jsonl",
+      "blob_sha": "f13b4206f0df052e82f443de5022ae3857d13d26",
+      "rows": 954,
+      "utf8_bytes": 849904,
+      "text_utf8_bytes": 637013
+    },
+    {
+      "path": "pretrain/train-002.jsonl",
+      "blob_sha": "e970e579a06e865e1a895a6541bb0f351d0ec30b",
+      "rows": 795,
+      "utf8_bytes": 849726,
+      "text_utf8_bytes": 639052
+    },
+    {
+      "path": "pretrain/train-003.jsonl",
+      "blob_sha": "abf0b74433de1e28cc2f174f08897d6ec9aa84f0",
+      "rows": 511,
+      "utf8_bytes": 848655,
+      "text_utf8_bytes": 643300
+    },
+    {
+      "path": "pretrain/train-004.jsonl",
+      "blob_sha": "a21c680821a619f1dddf0c783d163af4c385e8eb",
+      "rows": 510,
+      "utf8_bytes": 848485,
+      "text_utf8_bytes": 643177
+    },
+    {
+      "path": "pretrain/train-005.jsonl",
+      "blob_sha": "eb59c955b17cae7bf734b29147bb22325ef72984",
+      "rows": 509,
+      "utf8_bytes": 849471,
+      "text_utf8_bytes": 648811
+    },
+    {
+      "path": "pretrain/train-006.jsonl",
+      "blob_sha": "6cce269114b94d9df1572e0d0f6a77dcbc673e7d",
+      "rows": 513,
+      "utf8_bytes": 848643,
+      "text_utf8_bytes": 658058
+    },
+    {
+      "path": "pretrain/train-007.jsonl",
+      "blob_sha": "6907bcbb7f6eb1bee1363ccce3e9aaf5aad6610a",
+      "rows": 440,
+      "utf8_bytes": 849939,
+      "text_utf8_bytes": 692842
+    },
+    {
+      "path": "pretrain/train-008.jsonl",
+      "blob_sha": "3306e6e3c4eba6089df50eeccf4a40e5443880bc",
+      "rows": 23,
+      "utf8_bytes": 49548,
+      "text_utf8_bytes": 40787
+    }
+  ],
+  "ingest": {
+    "glob": "pretrain/train-*.jsonl",
+    "text_field": "text",
+    "dedup_key": "root",
+    "group_key": "group",
+    "assistant_spans": "half-open character offsets in text",
+    "notes": [
+      "All remote shards fetched and exactly matched to executed deterministic generation.",
+      "Train-only synthetic finite data. No native model outputs. Group repeated memory requests and paired proof perturbations.",
+      "Use actual tokenizer to count training tokens. Public deterministic test roots are not a blind confirmation set."
+    ]
+  }
+}
