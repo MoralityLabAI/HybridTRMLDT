@@ -1,0 +1,1814 @@
+{
+  "device": "cpu",
+  "threads": 4,
+  "rss_cap_gib": 3.0,
+  "sealed_confirm_sha256": "d02c99b9616495a9022070f7edcaf92a2f8e809da725d862abc45524eebbdd81",
+  "oracle_upper_bound": {
+    "test_locked": {
+      "n": 64,
+      "accepted": 64,
+      "success_rate": 1.0,
+      "mean_ext": 9.02
+    },
+    "transfer_ood": {
+      "n": 64,
+      "accepted": 64,
+      "success_rate": 1.0,
+      "mean_ext": 14.56
+    },
+    "confirm_sealed": {
+      "n": 64,
+      "accepted": 64,
+      "success_rate": 1.0,
+      "mean_ext": 8.45
+    }
+  },
+  "models": {
+    "reset_trm_k4_d48": {
+      "seeds": [
+        {
+          "seed": 7,
+          "train": {
+            "seed": 7,
+            "wall_s": 73.43,
+            "params": 16634,
+            "losses": [
+              1.383,
+              0.8867,
+              0.8172,
+              0.7725,
+              0.745,
+              0.7235,
+              0.694,
+              0.6729,
+              0.6513,
+              0.6447
+            ],
+            "rss_mib": 0.0
+          },
+          "test_locked": {
+            "n": 64,
+            "accepted": 40,
+            "success_rate": 0.625,
+            "wilson_95": [
+              0.5025,
+              0.7333
+            ],
+            "false_auth": 24,
+            "abstain_cov": 1.0,
+            "mean_ext": 17.06,
+            "mean_comp": 0.0,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 27.3,
+            "wall_ms": 706.2,
+            "raw_ldt_proposed": 9,
+            "ldt_certified": 9,
+            "ldt_rejected": 0
+          },
+          "transfer_ood": {
+            "n": 64,
+            "accepted": 9,
+            "success_rate": 0.1406,
+            "wilson_95": [
+              0.0758,
+              0.2462
+            ],
+            "false_auth": 55,
+            "abstain_cov": null,
+            "mean_ext": 38.28,
+            "mean_comp": 0.0,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 272.22,
+            "wall_ms": 1265.0,
+            "raw_ldt_proposed": 19,
+            "ldt_certified": 19,
+            "ldt_rejected": 0
+          },
+          "confirm_sealed": {
+            "n": 64,
+            "accepted": 35,
+            "success_rate": 0.5469,
+            "wilson_95": [
+              0.4257,
+              0.6627
+            ],
+            "false_auth": 29,
+            "abstain_cov": 1.0,
+            "mean_ext": 15.55,
+            "mean_comp": 0.0,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 28.43,
+            "wall_ms": 590.0,
+            "raw_ldt_proposed": 10,
+            "ldt_certified": 10,
+            "ldt_rejected": 0
+          }
+        },
+        {
+          "seed": 19,
+          "train": {
+            "seed": 19,
+            "wall_s": 70.19,
+            "params": 16634,
+            "losses": [
+              1.423,
+              0.9329,
+              0.8295,
+              0.7544,
+              0.73,
+              0.7063,
+              0.6988,
+              0.687,
+              0.6753,
+              0.6616
+            ],
+            "rss_mib": 0.0
+          },
+          "test_locked": {
+            "n": 64,
+            "accepted": 33,
+            "success_rate": 0.5156,
+            "wilson_95": [
+              0.3958,
+              0.6337
+            ],
+            "false_auth": 31,
+            "abstain_cov": 1.0,
+            "mean_ext": 18.19,
+            "mean_comp": 0.0,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 35.27,
+            "wall_ms": 621.4,
+            "raw_ldt_proposed": 10,
+            "ldt_certified": 10,
+            "ldt_rejected": 0
+          },
+          "transfer_ood": {
+            "n": 64,
+            "accepted": 9,
+            "success_rate": 0.1406,
+            "wilson_95": [
+              0.0758,
+              0.2462
+            ],
+            "false_auth": 55,
+            "abstain_cov": null,
+            "mean_ext": 31.36,
+            "mean_comp": 0.0,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 223.0,
+            "wall_ms": 885.2,
+            "raw_ldt_proposed": 19,
+            "ldt_certified": 19,
+            "ldt_rejected": 0
+          },
+          "confirm_sealed": {
+            "n": 64,
+            "accepted": 31,
+            "success_rate": 0.4844,
+            "wilson_95": [
+              0.3663,
+              0.6042
+            ],
+            "false_auth": 33,
+            "abstain_cov": 1.0,
+            "mean_ext": 16.06,
+            "mean_comp": 0.0,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 33.16,
+            "wall_ms": 657.2,
+            "raw_ldt_proposed": 14,
+            "ldt_certified": 14,
+            "ldt_rejected": 0
+          }
+        }
+      ],
+      "mean_test_rate": 0.5703,
+      "mean_ood_rate": 0.1406,
+      "mean_conf_rate": 0.5157
+    },
+    "matched_ffn_k4_d48": {
+      "seeds": [
+        {
+          "seed": 7,
+          "train": {
+            "seed": 7,
+            "wall_s": 70.68,
+            "params": 58826,
+            "losses": [
+              1.351,
+              0.8813,
+              0.7837,
+              0.7418,
+              0.7127,
+              0.6811,
+              0.6629,
+              0.6483,
+              0.6389,
+              0.6437
+            ],
+            "rss_mib": 0.0
+          },
+          "test_locked": {
+            "n": 64,
+            "accepted": 39,
+            "success_rate": 0.6094,
+            "wilson_95": [
+              0.4869,
+              0.7194
+            ],
+            "false_auth": 25,
+            "abstain_cov": 1.0,
+            "mean_ext": 16.16,
+            "mean_comp": 0.0,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 26.51,
+            "wall_ms": 625.9,
+            "raw_ldt_proposed": 8,
+            "ldt_certified": 8,
+            "ldt_rejected": 0
+          },
+          "transfer_ood": {
+            "n": 64,
+            "accepted": 4,
+            "success_rate": 0.0625,
+            "wilson_95": [
+              0.0246,
+              0.15
+            ],
+            "false_auth": 60,
+            "abstain_cov": null,
+            "mean_ext": 39.5,
+            "mean_comp": 0.0,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 632.0,
+            "wall_ms": 1319.7,
+            "raw_ldt_proposed": 19,
+            "ldt_certified": 19,
+            "ldt_rejected": 0
+          },
+          "confirm_sealed": {
+            "n": 64,
+            "accepted": 35,
+            "success_rate": 0.5469,
+            "wilson_95": [
+              0.4257,
+              0.6627
+            ],
+            "false_auth": 29,
+            "abstain_cov": 1.0,
+            "mean_ext": 14.66,
+            "mean_comp": 0.0,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 26.8,
+            "wall_ms": 507.3,
+            "raw_ldt_proposed": 10,
+            "ldt_certified": 10,
+            "ldt_rejected": 0
+          }
+        },
+        {
+          "seed": 19,
+          "train": {
+            "seed": 19,
+            "wall_s": 72.58,
+            "params": 58826,
+            "losses": [
+              1.3536,
+              0.9146,
+              0.8132,
+              0.7632,
+              0.7211,
+              0.6891,
+              0.6705,
+              0.66,
+              0.6487,
+              0.6491
+            ],
+            "rss_mib": 0.0
+          },
+          "test_locked": {
+            "n": 64,
+            "accepted": 29,
+            "success_rate": 0.4531,
+            "wilson_95": [
+              0.3373,
+              0.5743
+            ],
+            "false_auth": 35,
+            "abstain_cov": 1.0,
+            "mean_ext": 20.14,
+            "mean_comp": 0.0,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 44.45,
+            "wall_ms": 756.5,
+            "raw_ldt_proposed": 11,
+            "ldt_certified": 11,
+            "ldt_rejected": 0
+          },
+          "transfer_ood": {
+            "n": 64,
+            "accepted": 2,
+            "success_rate": 0.0312,
+            "wilson_95": [
+              0.0086,
+              0.107
+            ],
+            "false_auth": 62,
+            "abstain_cov": null,
+            "mean_ext": 36.58,
+            "mean_comp": 0.0,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 1170.5,
+            "wall_ms": 1236.7,
+            "raw_ldt_proposed": 19,
+            "ldt_certified": 19,
+            "ldt_rejected": 0
+          },
+          "confirm_sealed": {
+            "n": 64,
+            "accepted": 28,
+            "success_rate": 0.4375,
+            "wilson_95": [
+              0.3229,
+              0.5591
+            ],
+            "false_auth": 36,
+            "abstain_cov": 1.0,
+            "mean_ext": 17.92,
+            "mean_comp": 0.0,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 40.96,
+            "wall_ms": 700.8,
+            "raw_ldt_proposed": 13,
+            "ldt_certified": 13,
+            "ldt_rejected": 0
+          }
+        }
+      ],
+      "mean_test_rate": 0.5312,
+      "mean_ood_rate": 0.0469,
+      "mean_conf_rate": 0.4922,
+      "paired_diff_vs_reset_s7_95ci": [
+        -0.0625,
+        0.0312
+      ]
+    },
+    "persistent_trm_k1_d48": {
+      "seeds": [
+        {
+          "seed": 7,
+          "train": {
+            "seed": 7,
+            "wall_s": 41.08,
+            "params": 16634,
+            "losses": [
+              2.0368,
+              1.067,
+              0.691,
+              0.568,
+              0.4789,
+              0.4125,
+              0.3591,
+              0.3247,
+              0.3019,
+              0.2857
+            ],
+            "rss_mib": 0.0
+          },
+          "test_locked": {
+            "n": 64,
+            "accepted": 54,
+            "success_rate": 0.8438,
+            "wilson_95": [
+              0.7357,
+              0.9129
+            ],
+            "false_auth": 4,
+            "abstain_cov": 1.0,
+            "mean_ext": 14.78,
+            "mean_comp": 0.06,
+            "mean_passes": 1.0,
+            "ext_cost_per_accept": 17.52,
+            "wall_ms": 236.5,
+            "raw_ldt_proposed": 120,
+            "ldt_certified": 17,
+            "ldt_rejected": 103
+          },
+          "transfer_ood": {
+            "n": 64,
+            "accepted": 36,
+            "success_rate": 0.5625,
+            "wilson_95": [
+              0.4409,
+              0.6771
+            ],
+            "false_auth": 2,
+            "abstain_cov": null,
+            "mean_ext": 22.22,
+            "mean_comp": 0.22,
+            "mean_passes": 1.0,
+            "ext_cost_per_accept": 39.5,
+            "wall_ms": 286.4,
+            "raw_ldt_proposed": 321,
+            "ldt_certified": 40,
+            "ldt_rejected": 281
+          },
+          "confirm_sealed": {
+            "n": 64,
+            "accepted": 45,
+            "success_rate": 0.7031,
+            "wilson_95": [
+              0.5823,
+              0.801
+            ],
+            "false_auth": 10,
+            "abstain_cov": 1.0,
+            "mean_ext": 18.14,
+            "mean_comp": 0.09,
+            "mean_passes": 1.0,
+            "ext_cost_per_accept": 25.8,
+            "wall_ms": 245.4,
+            "raw_ldt_proposed": 179,
+            "ldt_certified": 19,
+            "ldt_rejected": 160
+          }
+        },
+        {
+          "seed": 19,
+          "train": {
+            "seed": 19,
+            "wall_s": 42.76,
+            "params": 16634,
+            "losses": [
+              2.0201,
+              1.0652,
+              0.7148,
+              0.5924,
+              0.4842,
+              0.4103,
+              0.3615,
+              0.3315,
+              0.3077,
+              0.2901
+            ],
+            "rss_mib": 0.0
+          },
+          "test_locked": {
+            "n": 64,
+            "accepted": 57,
+            "success_rate": 0.8906,
+            "wilson_95": [
+              0.791,
+              0.946
+            ],
+            "false_auth": 2,
+            "abstain_cov": 1.0,
+            "mean_ext": 12.36,
+            "mean_comp": 0.53,
+            "mean_passes": 1.0,
+            "ext_cost_per_accept": 13.88,
+            "wall_ms": 188.1,
+            "raw_ldt_proposed": 159,
+            "ldt_certified": 13,
+            "ldt_rejected": 146
+          },
+          "transfer_ood": {
+            "n": 64,
+            "accepted": 38,
+            "success_rate": 0.5938,
+            "wilson_95": [
+              0.4714,
+              0.7054
+            ],
+            "false_auth": 4,
+            "abstain_cov": null,
+            "mean_ext": 24.94,
+            "mean_comp": 0.7,
+            "mean_passes": 1.0,
+            "ext_cost_per_accept": 42.0,
+            "wall_ms": 406.3,
+            "raw_ldt_proposed": 819,
+            "ldt_certified": 33,
+            "ldt_rejected": 786
+          },
+          "confirm_sealed": {
+            "n": 64,
+            "accepted": 50,
+            "success_rate": 0.7812,
+            "wilson_95": [
+              0.6657,
+              0.865
+            ],
+            "false_auth": 4,
+            "abstain_cov": 1.0,
+            "mean_ext": 14.8,
+            "mean_comp": 0.66,
+            "mean_passes": 1.0,
+            "ext_cost_per_accept": 18.94,
+            "wall_ms": 313.4,
+            "raw_ldt_proposed": 294,
+            "ldt_certified": 12,
+            "ldt_rejected": 282
+          }
+        }
+      ],
+      "mean_test_rate": 0.8672,
+      "mean_ood_rate": 0.5781,
+      "mean_conf_rate": 0.7421,
+      "paired_diff_vs_reset_s7_95ci": [
+        0.125,
+        0.3125
+      ]
+    },
+    "persistent_trm_k4_d48": {
+      "seeds": [
+        {
+          "seed": 7,
+          "train": {
+            "seed": 7,
+            "wall_s": 71.93,
+            "params": 16634,
+            "losses": [
+              1.9377,
+              0.9497,
+              0.6596,
+              0.4959,
+              0.4077,
+              0.3676,
+              0.3296,
+              0.3033,
+              0.2818,
+              0.2505
+            ],
+            "rss_mib": 0.0
+          },
+          "test_locked": {
+            "n": 64,
+            "accepted": 57,
+            "success_rate": 0.8906,
+            "wilson_95": [
+              0.791,
+              0.946
+            ],
+            "false_auth": 5,
+            "abstain_cov": 1.0,
+            "mean_ext": 11.19,
+            "mean_comp": 0.31,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 12.56,
+            "wall_ms": 388.5,
+            "raw_ldt_proposed": 92,
+            "ldt_certified": 18,
+            "ldt_rejected": 74
+          },
+          "transfer_ood": {
+            "n": 64,
+            "accepted": 43,
+            "success_rate": 0.6719,
+            "wilson_95": [
+              0.55,
+              0.7743
+            ],
+            "false_auth": 1,
+            "abstain_cov": null,
+            "mean_ext": 29.05,
+            "mean_comp": 1.64,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 43.23,
+            "wall_ms": 869.4,
+            "raw_ldt_proposed": 579,
+            "ldt_certified": 33,
+            "ldt_rejected": 546
+          },
+          "confirm_sealed": {
+            "n": 64,
+            "accepted": 56,
+            "success_rate": 0.875,
+            "wilson_95": [
+              0.7723,
+              0.9353
+            ],
+            "false_auth": 3,
+            "abstain_cov": 1.0,
+            "mean_ext": 12.64,
+            "mean_comp": 1.34,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 14.45,
+            "wall_ms": 419.7,
+            "raw_ldt_proposed": 134,
+            "ldt_certified": 16,
+            "ldt_rejected": 118
+          }
+        },
+        {
+          "seed": 19,
+          "train": {
+            "seed": 19,
+            "wall_s": 62.86,
+            "params": 16634,
+            "losses": [
+              1.9252,
+              0.8899,
+              0.6553,
+              0.5032,
+              0.3999,
+              0.3359,
+              0.3102,
+              0.2743,
+              0.2553,
+              0.2427
+            ],
+            "rss_mib": 0.0
+          },
+          "test_locked": {
+            "n": 64,
+            "accepted": 54,
+            "success_rate": 0.8438,
+            "wilson_95": [
+              0.7357,
+              0.9129
+            ],
+            "false_auth": 0,
+            "abstain_cov": 1.0,
+            "mean_ext": 15.55,
+            "mean_comp": 0.09,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 18.43,
+            "wall_ms": 537.9,
+            "raw_ldt_proposed": 278,
+            "ldt_certified": 15,
+            "ldt_rejected": 263
+          },
+          "transfer_ood": {
+            "n": 64,
+            "accepted": 35,
+            "success_rate": 0.5469,
+            "wilson_95": [
+              0.4257,
+              0.6627
+            ],
+            "false_auth": 0,
+            "abstain_cov": null,
+            "mean_ext": 35.8,
+            "mean_comp": 0.64,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 65.46,
+            "wall_ms": 1051.1,
+            "raw_ldt_proposed": 1143,
+            "ldt_certified": 19,
+            "ldt_rejected": 1124
+          },
+          "confirm_sealed": {
+            "n": 64,
+            "accepted": 45,
+            "success_rate": 0.7031,
+            "wilson_95": [
+              0.5823,
+              0.801
+            ],
+            "false_auth": 2,
+            "abstain_cov": 1.0,
+            "mean_ext": 20.69,
+            "mean_comp": 0.12,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 29.42,
+            "wall_ms": 559.2,
+            "raw_ldt_proposed": 496,
+            "ldt_certified": 15,
+            "ldt_rejected": 481
+          }
+        }
+      ],
+      "mean_test_rate": 0.8672,
+      "mean_ood_rate": 0.6094,
+      "mean_conf_rate": 0.7891,
+      "paired_diff_vs_reset_s7_95ci": [
+        0.1562,
+        0.375
+      ]
+    },
+    "persistent_trm_k8_d48": {
+      "seeds": [
+        {
+          "seed": 7,
+          "train": {
+            "seed": 7,
+            "wall_s": 93.54,
+            "params": 16634,
+            "losses": [
+              2.0747,
+              0.9318,
+              0.6796,
+              0.5096,
+              0.4252,
+              0.3845,
+              0.3396,
+              0.2906,
+              0.2914,
+              0.2632
+            ],
+            "rss_mib": 0.0
+          },
+          "test_locked": {
+            "n": 64,
+            "accepted": 57,
+            "success_rate": 0.8906,
+            "wilson_95": [
+              0.791,
+              0.946
+            ],
+            "false_auth": 2,
+            "abstain_cov": 1.0,
+            "mean_ext": 13.69,
+            "mean_comp": 0.22,
+            "mean_passes": 8.0,
+            "ext_cost_per_accept": 15.37,
+            "wall_ms": 790.5,
+            "raw_ldt_proposed": 54,
+            "ldt_certified": 17,
+            "ldt_rejected": 37
+          },
+          "transfer_ood": {
+            "n": 64,
+            "accepted": 51,
+            "success_rate": 0.7969,
+            "wilson_95": [
+              0.6829,
+              0.8773
+            ],
+            "false_auth": 0,
+            "abstain_cov": null,
+            "mean_ext": 26.38,
+            "mean_comp": 1.02,
+            "mean_passes": 8.0,
+            "ext_cost_per_accept": 33.1,
+            "wall_ms": 1330.7,
+            "raw_ldt_proposed": 207,
+            "ldt_certified": 67,
+            "ldt_rejected": 140
+          },
+          "confirm_sealed": {
+            "n": 64,
+            "accepted": 47,
+            "success_rate": 0.7344,
+            "wilson_95": [
+              0.6152,
+              0.827
+            ],
+            "false_auth": 6,
+            "abstain_cov": 1.0,
+            "mean_ext": 19.25,
+            "mean_comp": 0.2,
+            "mean_passes": 8.0,
+            "ext_cost_per_accept": 26.21,
+            "wall_ms": 991.2,
+            "raw_ldt_proposed": 91,
+            "ldt_certified": 18,
+            "ldt_rejected": 73
+          }
+        },
+        {
+          "seed": 19,
+          "train": {
+            "seed": 19,
+            "wall_s": 102.05,
+            "params": 16634,
+            "losses": [
+              1.9672,
+              0.9341,
+              0.6456,
+              0.4824,
+              0.4009,
+              0.3396,
+              0.2968,
+              0.2694,
+              0.2264,
+              0.2268
+            ],
+            "rss_mib": 0.0
+          },
+          "test_locked": {
+            "n": 64,
+            "accepted": 55,
+            "success_rate": 0.8594,
+            "wilson_95": [
+              0.7538,
+              0.9242
+            ],
+            "false_auth": 2,
+            "abstain_cov": 1.0,
+            "mean_ext": 14.66,
+            "mean_comp": 0.02,
+            "mean_passes": 8.0,
+            "ext_cost_per_accept": 17.05,
+            "wall_ms": 815.3,
+            "raw_ldt_proposed": 335,
+            "ldt_certified": 11,
+            "ldt_rejected": 324
+          },
+          "transfer_ood": {
+            "n": 64,
+            "accepted": 43,
+            "success_rate": 0.6719,
+            "wilson_95": [
+              0.55,
+              0.7743
+            ],
+            "false_auth": 0,
+            "abstain_cov": null,
+            "mean_ext": 30.12,
+            "mean_comp": 0.2,
+            "mean_passes": 8.0,
+            "ext_cost_per_accept": 44.84,
+            "wall_ms": 1968.1,
+            "raw_ldt_proposed": 995,
+            "ldt_certified": 33,
+            "ldt_rejected": 962
+          },
+          "confirm_sealed": {
+            "n": 64,
+            "accepted": 45,
+            "success_rate": 0.7031,
+            "wilson_95": [
+              0.5823,
+              0.801
+            ],
+            "false_auth": 3,
+            "abstain_cov": 1.0,
+            "mean_ext": 20.62,
+            "mean_comp": 0.0,
+            "mean_passes": 8.0,
+            "ext_cost_per_accept": 29.33,
+            "wall_ms": 1398.3,
+            "raw_ldt_proposed": 758,
+            "ldt_certified": 11,
+            "ldt_rejected": 747
+          }
+        }
+      ],
+      "mean_test_rate": 0.875,
+      "mean_ood_rate": 0.7344,
+      "mean_conf_rate": 0.7188,
+      "paired_diff_vs_reset_s7_95ci": [
+        0.1562,
+        0.375
+      ]
+    },
+    "persistent_trm_adaptive_d48": {
+      "seeds": [
+        {
+          "seed": 7,
+          "train": {
+            "seed": 7,
+            "wall_s": 132.74,
+            "params": 16634,
+            "losses": [
+              2.0706,
+              0.9309,
+              0.7227,
+              0.5546,
+              0.4823,
+              0.4544,
+              0.4205,
+              0.3835,
+              0.3191,
+              0.2931
+            ],
+            "rss_mib": 0.0
+          },
+          "test_locked": {
+            "n": 64,
+            "accepted": 52,
+            "success_rate": 0.8125,
+            "wilson_95": [
+              0.7003,
+              0.8894
+            ],
+            "false_auth": 7,
+            "abstain_cov": 1.0,
+            "mean_ext": 13.45,
+            "mean_comp": 0.14,
+            "mean_passes": 7.61,
+            "ext_cost_per_accept": 16.56,
+            "wall_ms": 944.7,
+            "raw_ldt_proposed": 30,
+            "ldt_certified": 17,
+            "ldt_rejected": 13
+          },
+          "transfer_ood": {
+            "n": 64,
+            "accepted": 42,
+            "success_rate": 0.6562,
+            "wilson_95": [
+              0.534,
+              0.7608
+            ],
+            "false_auth": 1,
+            "abstain_cov": null,
+            "mean_ext": 32.06,
+            "mean_comp": 0.56,
+            "mean_passes": 7.91,
+            "ext_cost_per_accept": 48.86,
+            "wall_ms": 1921.6,
+            "raw_ldt_proposed": 137,
+            "ldt_certified": 52,
+            "ldt_rejected": 85
+          },
+          "confirm_sealed": {
+            "n": 64,
+            "accepted": 42,
+            "success_rate": 0.6562,
+            "wilson_95": [
+              0.534,
+              0.7608
+            ],
+            "false_auth": 13,
+            "abstain_cov": 1.0,
+            "mean_ext": 17.52,
+            "mean_comp": 0.19,
+            "mean_passes": 7.71,
+            "ext_cost_per_accept": 26.69,
+            "wall_ms": 1534.1,
+            "raw_ldt_proposed": 35,
+            "ldt_certified": 16,
+            "ldt_rejected": 19
+          }
+        },
+        {
+          "seed": 19,
+          "train": {
+            "seed": 19,
+            "wall_s": 102.59,
+            "params": 16634,
+            "losses": [
+              1.9733,
+              0.9007,
+              0.6806,
+              0.5465,
+              0.4807,
+              0.4602,
+              0.3991,
+              0.3237,
+              0.2808,
+              0.2905
+            ],
+            "rss_mib": 0.0
+          },
+          "test_locked": {
+            "n": 64,
+            "accepted": 53,
+            "success_rate": 0.8281,
+            "wilson_95": [
+              0.7179,
+              0.9012
+            ],
+            "false_auth": 1,
+            "abstain_cov": 1.0,
+            "mean_ext": 16.06,
+            "mean_comp": 0.02,
+            "mean_passes": 7.64,
+            "ext_cost_per_accept": 19.4,
+            "wall_ms": 1130.8,
+            "raw_ldt_proposed": 280,
+            "ldt_certified": 10,
+            "ldt_rejected": 270
+          },
+          "transfer_ood": {
+            "n": 64,
+            "accepted": 31,
+            "success_rate": 0.4844,
+            "wilson_95": [
+              0.3663,
+              0.6042
+            ],
+            "false_auth": 0,
+            "abstain_cov": null,
+            "mean_ext": 39.17,
+            "mean_comp": 0.16,
+            "mean_passes": 7.91,
+            "ext_cost_per_accept": 80.87,
+            "wall_ms": 2312.4,
+            "raw_ldt_proposed": 1109,
+            "ldt_certified": 19,
+            "ldt_rejected": 1090
+          },
+          "confirm_sealed": {
+            "n": 64,
+            "accepted": 44,
+            "success_rate": 0.6875,
+            "wilson_95": [
+              0.5661,
+              0.7877
+            ],
+            "false_auth": 3,
+            "abstain_cov": 1.0,
+            "mean_ext": 21.42,
+            "mean_comp": 0.0,
+            "mean_passes": 7.76,
+            "ext_cost_per_accept": 31.16,
+            "wall_ms": 1398.1,
+            "raw_ldt_proposed": 573,
+            "ldt_certified": 11,
+            "ldt_rejected": 562
+          }
+        }
+      ],
+      "mean_test_rate": 0.8203,
+      "mean_ood_rate": 0.5703,
+      "mean_conf_rate": 0.6719,
+      "paired_diff_vs_reset_s7_95ci": [
+        0.0625,
+        0.3125
+      ]
+    },
+    "persistent_trm_clocked_d48": {
+      "seeds": [
+        {
+          "seed": 7,
+          "train": {
+            "seed": 7,
+            "wall_s": 83.31,
+            "params": 16730,
+            "losses": [
+              1.8251,
+              0.8884,
+              0.6346,
+              0.48,
+              0.3975,
+              0.3356,
+              0.3057,
+              0.272,
+              0.2654,
+              0.2369
+            ],
+            "rss_mib": 0.0
+          },
+          "test_locked": {
+            "n": 64,
+            "accepted": 54,
+            "success_rate": 0.8438,
+            "wilson_95": [
+              0.7357,
+              0.9129
+            ],
+            "false_auth": 5,
+            "abstain_cov": 1.0,
+            "mean_ext": 12.81,
+            "mean_comp": 0.17,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 15.19,
+            "wall_ms": 479.9,
+            "raw_ldt_proposed": 216,
+            "ldt_certified": 14,
+            "ldt_rejected": 202
+          },
+          "transfer_ood": {
+            "n": 64,
+            "accepted": 36,
+            "success_rate": 0.5625,
+            "wilson_95": [
+              0.4409,
+              0.6771
+            ],
+            "false_auth": 5,
+            "abstain_cov": null,
+            "mean_ext": 30.94,
+            "mean_comp": 0.17,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 55.0,
+            "wall_ms": 1000.9,
+            "raw_ldt_proposed": 1203,
+            "ldt_certified": 43,
+            "ldt_rejected": 1160
+          },
+          "confirm_sealed": {
+            "n": 64,
+            "accepted": 48,
+            "success_rate": 0.75,
+            "wilson_95": [
+              0.6318,
+              0.8399
+            ],
+            "false_auth": 6,
+            "abstain_cov": 1.0,
+            "mean_ext": 16.31,
+            "mean_comp": 0.41,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 21.75,
+            "wall_ms": 555.2,
+            "raw_ldt_proposed": 453,
+            "ldt_certified": 14,
+            "ldt_rejected": 439
+          }
+        },
+        {
+          "seed": 19,
+          "train": {
+            "seed": 19,
+            "wall_s": 68.31,
+            "params": 16730,
+            "losses": [
+              1.9434,
+              0.928,
+              0.677,
+              0.5216,
+              0.4231,
+              0.3699,
+              0.3333,
+              0.3116,
+              0.282,
+              0.2654
+            ],
+            "rss_mib": 0.0
+          },
+          "test_locked": {
+            "n": 64,
+            "accepted": 55,
+            "success_rate": 0.8594,
+            "wilson_95": [
+              0.7538,
+              0.9242
+            ],
+            "false_auth": 0,
+            "abstain_cov": 1.0,
+            "mean_ext": 11.53,
+            "mean_comp": 0.12,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 13.42,
+            "wall_ms": 462.6,
+            "raw_ldt_proposed": 94,
+            "ldt_certified": 15,
+            "ldt_rejected": 79
+          },
+          "transfer_ood": {
+            "n": 64,
+            "accepted": 36,
+            "success_rate": 0.5625,
+            "wilson_95": [
+              0.4409,
+              0.6771
+            ],
+            "false_auth": 0,
+            "abstain_cov": null,
+            "mean_ext": 16.62,
+            "mean_comp": 0.14,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 29.56,
+            "wall_ms": 502.0,
+            "raw_ldt_proposed": 368,
+            "ldt_certified": 33,
+            "ldt_rejected": 335
+          },
+          "confirm_sealed": {
+            "n": 64,
+            "accepted": 46,
+            "success_rate": 0.7188,
+            "wilson_95": [
+              0.5987,
+              0.8141
+            ],
+            "false_auth": 0,
+            "abstain_cov": 1.0,
+            "mean_ext": 14.03,
+            "mean_comp": 0.2,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 19.52,
+            "wall_ms": 442.2,
+            "raw_ldt_proposed": 216,
+            "ldt_certified": 15,
+            "ldt_rejected": 201
+          }
+        }
+      ],
+      "mean_test_rate": 0.8516,
+      "mean_ood_rate": 0.5625,
+      "mean_conf_rate": 0.7344,
+      "paired_diff_vs_reset_s7_95ci": [
+        0.125,
+        0.3125
+      ]
+    },
+    "persistent_trm_ldt_mem_d48": {
+      "seeds": [
+        {
+          "seed": 7,
+          "train": {
+            "seed": 7,
+            "wall_s": 71.72,
+            "params": 21386,
+            "losses": [
+              1.8271,
+              0.9034,
+              0.6659,
+              0.5147,
+              0.4226,
+              0.3683,
+              0.324,
+              0.2907,
+              0.2793,
+              0.263
+            ],
+            "rss_mib": 0.0
+          },
+          "test_locked": {
+            "n": 64,
+            "accepted": 51,
+            "success_rate": 0.7969,
+            "wilson_95": [
+              0.6829,
+              0.8773
+            ],
+            "false_auth": 5,
+            "abstain_cov": 1.0,
+            "mean_ext": 12.92,
+            "mean_comp": 0.08,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 16.22,
+            "wall_ms": 467.0,
+            "raw_ldt_proposed": 27,
+            "ldt_certified": 10,
+            "ldt_rejected": 17
+          },
+          "transfer_ood": {
+            "n": 64,
+            "accepted": 33,
+            "success_rate": 0.5156,
+            "wilson_95": [
+              0.3958,
+              0.6337
+            ],
+            "false_auth": 0,
+            "abstain_cov": null,
+            "mean_ext": 34.22,
+            "mean_comp": 0.41,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 66.36,
+            "wall_ms": 1294.0,
+            "raw_ldt_proposed": 74,
+            "ldt_certified": 19,
+            "ldt_rejected": 55
+          },
+          "confirm_sealed": {
+            "n": 64,
+            "accepted": 45,
+            "success_rate": 0.7031,
+            "wilson_95": [
+              0.5823,
+              0.801
+            ],
+            "false_auth": 6,
+            "abstain_cov": 1.0,
+            "mean_ext": 16.06,
+            "mean_comp": 0.23,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 22.84,
+            "wall_ms": 739.6,
+            "raw_ldt_proposed": 47,
+            "ldt_certified": 11,
+            "ldt_rejected": 36
+          }
+        },
+        {
+          "seed": 19,
+          "train": {
+            "seed": 19,
+            "wall_s": 70.79,
+            "params": 21386,
+            "losses": [
+              1.9494,
+              0.9177,
+              0.6505,
+              0.4991,
+              0.3887,
+              0.3435,
+              0.3055,
+              0.2721,
+              0.2489,
+              0.2395
+            ],
+            "rss_mib": 0.0
+          },
+          "test_locked": {
+            "n": 64,
+            "accepted": 52,
+            "success_rate": 0.8125,
+            "wilson_95": [
+              0.7003,
+              0.8894
+            ],
+            "false_auth": 3,
+            "abstain_cov": 1.0,
+            "mean_ext": 14.86,
+            "mean_comp": 0.08,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 18.29,
+            "wall_ms": 547.6,
+            "raw_ldt_proposed": 11,
+            "ldt_certified": 11,
+            "ldt_rejected": 0
+          },
+          "transfer_ood": {
+            "n": 64,
+            "accepted": 45,
+            "success_rate": 0.7031,
+            "wilson_95": [
+              0.5823,
+              0.801
+            ],
+            "false_auth": 0,
+            "abstain_cov": null,
+            "mean_ext": 29.44,
+            "mean_comp": 0.67,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 41.87,
+            "wall_ms": 876.4,
+            "raw_ldt_proposed": 31,
+            "ldt_certified": 19,
+            "ldt_rejected": 12
+          },
+          "confirm_sealed": {
+            "n": 64,
+            "accepted": 44,
+            "success_rate": 0.6875,
+            "wilson_95": [
+              0.5661,
+              0.7877
+            ],
+            "false_auth": 7,
+            "abstain_cov": 1.0,
+            "mean_ext": 20.0,
+            "mean_comp": 0.12,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 29.09,
+            "wall_ms": 645.6,
+            "raw_ldt_proposed": 16,
+            "ldt_certified": 16,
+            "ldt_rejected": 0
+          }
+        }
+      ],
+      "mean_test_rate": 0.8047,
+      "mean_ood_rate": 0.6093,
+      "mean_conf_rate": 0.6953,
+      "paired_diff_vs_reset_s7_95ci": [
+        0.0469,
+        0.2812
+      ]
+    },
+    "persistent_trm_ldt_mem_d96": {
+      "seeds": [
+        {
+          "seed": 7,
+          "train": {
+            "seed": 7,
+            "wall_s": 89.82,
+            "params": 79610,
+            "losses": [
+              1.8129,
+              0.77,
+              0.5241,
+              0.4186,
+              0.3328,
+              0.2991,
+              0.2475,
+              0.2513,
+              0.2284,
+              0.2138
+            ],
+            "rss_mib": 0.0
+          },
+          "test_locked": {
+            "n": 64,
+            "accepted": 55,
+            "success_rate": 0.8594,
+            "wilson_95": [
+              0.7538,
+              0.9242
+            ],
+            "false_auth": 4,
+            "abstain_cov": 1.0,
+            "mean_ext": 14.53,
+            "mean_comp": 0.02,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 16.91,
+            "wall_ms": 705.3,
+            "raw_ldt_proposed": 22,
+            "ldt_certified": 14,
+            "ldt_rejected": 8
+          },
+          "transfer_ood": {
+            "n": 64,
+            "accepted": 43,
+            "success_rate": 0.6719,
+            "wilson_95": [
+              0.55,
+              0.7743
+            ],
+            "false_auth": 2,
+            "abstain_cov": null,
+            "mean_ext": 30.12,
+            "mean_comp": 0.2,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 44.84,
+            "wall_ms": 1249.6,
+            "raw_ldt_proposed": 54,
+            "ldt_certified": 54,
+            "ldt_rejected": 0
+          },
+          "confirm_sealed": {
+            "n": 64,
+            "accepted": 45,
+            "success_rate": 0.7031,
+            "wilson_95": [
+              0.5823,
+              0.801
+            ],
+            "false_auth": 9,
+            "abstain_cov": 1.0,
+            "mean_ext": 20.02,
+            "mean_comp": 0.0,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 28.47,
+            "wall_ms": 860.4,
+            "raw_ldt_proposed": 28,
+            "ldt_certified": 12,
+            "ldt_rejected": 16
+          }
+        },
+        {
+          "seed": 19,
+          "train": {
+            "seed": 19,
+            "wall_s": 171.8,
+            "params": 79610,
+            "losses": [
+              1.752,
+              0.7609,
+              0.5603,
+              0.4466,
+              0.3432,
+              0.3114,
+              0.265,
+              0.2829,
+              0.2276,
+              0.2227
+            ],
+            "rss_mib": 0.0
+          },
+          "test_locked": {
+            "n": 64,
+            "accepted": 54,
+            "success_rate": 0.8438,
+            "wilson_95": [
+              0.7357,
+              0.9129
+            ],
+            "false_auth": 0,
+            "abstain_cov": 1.0,
+            "mean_ext": 15.66,
+            "mean_comp": 0.06,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 18.56,
+            "wall_ms": 3518.5,
+            "raw_ldt_proposed": 326,
+            "ldt_certified": 13,
+            "ldt_rejected": 313
+          },
+          "transfer_ood": {
+            "n": 64,
+            "accepted": 37,
+            "success_rate": 0.5781,
+            "wilson_95": [
+              0.4561,
+              0.6913
+            ],
+            "false_auth": 0,
+            "abstain_cov": null,
+            "mean_ext": 35.36,
+            "mean_comp": 0.55,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 61.16,
+            "wall_ms": 5998.5,
+            "raw_ldt_proposed": 1252,
+            "ldt_certified": 47,
+            "ldt_rejected": 1205
+          },
+          "confirm_sealed": {
+            "n": 64,
+            "accepted": 45,
+            "success_rate": 0.7031,
+            "wilson_95": [
+              0.5823,
+              0.801
+            ],
+            "false_auth": 0,
+            "abstain_cov": 1.0,
+            "mean_ext": 20.97,
+            "mean_comp": 0.05,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 29.82,
+            "wall_ms": 2858.1,
+            "raw_ldt_proposed": 638,
+            "ldt_certified": 13,
+            "ldt_rejected": 625
+          }
+        }
+      ],
+      "mean_test_rate": 0.8516,
+      "mean_ood_rate": 0.625,
+      "mean_conf_rate": 0.7031,
+      "paired_diff_vs_reset_s7_95ci": [
+        0.125,
+        0.3281
+      ]
+    },
+    "hierarchical_trm_d48": {
+      "seeds": [
+        {
+          "seed": 7,
+          "train": {
+            "seed": 7,
+            "wall_s": 215.64,
+            "params": 30794,
+            "losses": [
+              1.8677,
+              0.9387,
+              0.6514,
+              0.4723,
+              0.398,
+              0.3631,
+              0.3125,
+              0.2759,
+              0.2596,
+              0.2463
+            ],
+            "rss_mib": 0.0
+          },
+          "test_locked": {
+            "n": 64,
+            "accepted": 55,
+            "success_rate": 0.8594,
+            "wilson_95": [
+              0.7538,
+              0.9242
+            ],
+            "false_auth": 8,
+            "abstain_cov": 1.0,
+            "mean_ext": 10.27,
+            "mean_comp": 0.55,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 11.95,
+            "wall_ms": 1647.6,
+            "raw_ldt_proposed": 17,
+            "ldt_certified": 13,
+            "ldt_rejected": 4
+          },
+          "transfer_ood": {
+            "n": 64,
+            "accepted": 53,
+            "success_rate": 0.8281,
+            "wilson_95": [
+              0.7179,
+              0.9012
+            ],
+            "false_auth": 0,
+            "abstain_cov": null,
+            "mean_ext": 21.56,
+            "mean_comp": 3.2,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 26.04,
+            "wall_ms": 3189.0,
+            "raw_ldt_proposed": 115,
+            "ldt_certified": 48,
+            "ldt_rejected": 67
+          },
+          "confirm_sealed": {
+            "n": 64,
+            "accepted": 56,
+            "success_rate": 0.875,
+            "wilson_95": [
+              0.7723,
+              0.9353
+            ],
+            "false_auth": 2,
+            "abstain_cov": 1.0,
+            "mean_ext": 12.44,
+            "mean_comp": 2.16,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 14.21,
+            "wall_ms": 2170.0,
+            "raw_ldt_proposed": 94,
+            "ldt_certified": 14,
+            "ldt_rejected": 80
+          }
+        },
+        {
+          "seed": 19,
+          "train": {
+            "seed": 19,
+            "wall_s": 202.73,
+            "params": 30794,
+            "losses": [
+              1.897,
+              0.9666,
+              0.6734,
+              0.5094,
+              0.4047,
+              0.3592,
+              0.3143,
+              0.2911,
+              0.2531,
+              0.2528
+            ],
+            "rss_mib": 0.0
+          },
+          "test_locked": {
+            "n": 64,
+            "accepted": 60,
+            "success_rate": 0.9375,
+            "wilson_95": [
+              0.85,
+              0.9754
+            ],
+            "false_auth": 0,
+            "abstain_cov": 1.0,
+            "mean_ext": 11.91,
+            "mean_comp": 0.25,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 12.7,
+            "wall_ms": 1452.5,
+            "raw_ldt_proposed": 69,
+            "ldt_certified": 14,
+            "ldt_rejected": 55
+          },
+          "transfer_ood": {
+            "n": 64,
+            "accepted": 44,
+            "success_rate": 0.6875,
+            "wilson_95": [
+              0.5661,
+              0.7877
+            ],
+            "false_auth": 2,
+            "abstain_cov": null,
+            "mean_ext": 27.67,
+            "mean_comp": 0.41,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 40.25,
+            "wall_ms": 4064.1,
+            "raw_ldt_proposed": 120,
+            "ldt_certified": 52,
+            "ldt_rejected": 68
+          },
+          "confirm_sealed": {
+            "n": 64,
+            "accepted": 54,
+            "success_rate": 0.8438,
+            "wilson_95": [
+              0.7357,
+              0.9129
+            ],
+            "false_auth": 0,
+            "abstain_cov": 1.0,
+            "mean_ext": 15.56,
+            "mean_comp": 0.47,
+            "mean_passes": 4.0,
+            "ext_cost_per_accept": 18.44,
+            "wall_ms": 2155.3,
+            "raw_ldt_proposed": 114,
+            "ldt_certified": 12,
+            "ldt_rejected": 102
+          }
+        }
+      ],
+      "mean_test_rate": 0.8984,
+      "mean_ood_rate": 0.7578,
+      "mean_conf_rate": 0.8594,
+      "paired_diff_vs_reset_s7_95ci": [
+        0.0938,
+        0.375
+      ]
+    }
+  },
+  "checkpoints": {
+    "reset_trm_k4_d48": {
+      "bytes": 73029,
+      "sha256": "b30e995afc815207c82aeb0eac710f9a2f9f1c0ed33246438404e38f8d04114e"
+    },
+    "matched_ffn_k4_d48": {
+      "bytes": 247685,
+      "sha256": "fe6ff9b36e8bef1105e3a432569ff9c185ef78e081edd774da3eaea6b9d28393"
+    },
+    "persistent_trm_k1_d48": {
+      "bytes": 73149,
+      "sha256": "5dce63fa013974092d80007867d5ad02fb2e5a30a371d141e806414a61808fc7"
+    },
+    "persistent_trm_k4_d48": {
+      "bytes": 73149,
+      "sha256": "90d961059b7b9fba6ba5824220cdbbc90b045b6e51a508e149fd9b328b6061df"
+    },
+    "persistent_trm_k8_d48": {
+      "bytes": 73149,
+      "sha256": "f0487756a2a701fc0c763c27f9a40b3c3a6d6c9b725ce334d276e93ce3d5112b"
+    },
+    "persistent_trm_adaptive_d48": {
+      "bytes": 73357,
+      "sha256": "b3d2fb65be39dec2b45bfdcab5917c23fdee1b87593c362ce7a393a4a0ae2750"
+    },
+    "persistent_trm_clocked_d48": {
+      "bytes": 73717,
+      "sha256": "6c1fab8f8be5d55835437bfc42bf263fb34176b4f10264d830a96632af6ce70c"
+    },
+    "persistent_trm_ldt_mem_d48": {
+      "bytes": 92949,
+      "sha256": "c0f7ba63d5bc64afb71fffae8cdf07348dcb60e25691d53996fcd8a8aaf7132e"
+    },
+    "persistent_trm_ldt_mem_d96": {
+      "bytes": 325845,
+      "sha256": "ee3d2ef09bcd52b3a9441784ca6dc0afe1337ea329515414bb5f3790e0add914"
+    },
+    "hierarchical_trm_d48": {
+      "bytes": 131553,
+      "sha256": "c741658a40cc80b50b9a3b9c59e0becc43a5461f9b7fa1b46092b5a3f2d7bc0f"
+    }
+  },
+  "bpd_interventions": {
+    "identity_sham": {
+      "accepted": 51,
+      "n": 64,
+      "rate": 0.7969,
+      "drop_vs_80": 13.0,
+      "rank_p_vs_rot_null": 1.0
+    },
+    "norm_matched_pert": {
+      "accepted": 22,
+      "n": 64,
+      "rate": 0.3438,
+      "drop_vs_80": 42.0,
+      "rank_p_vs_rot_null": 0.4848
+    },
+    "random_subspace_orth": {
+      "accepted": 21,
+      "n": 64,
+      "rate": 0.3281,
+      "drop_vs_80": 43.0,
+      "rank_p_vs_rot_null": 0.303
+    },
+    "cov_matched_replace": {
+      "accepted": 34,
+      "n": 64,
+      "rate": 0.5312,
+      "drop_vs_80": 30.0,
+      "rank_p_vs_rot_null": 1.0
+    },
+    "same_slot_donor": {
+      "accepted": 45,
+      "n": 64,
+      "rate": 0.7031,
+      "drop_vs_80": 19.0,
+      "rank_p_vs_rot_null": 1.0,
+      "holm_adjusted_p": 1.0
+    },
+    "opposite_slot_donor": {
+      "accepted": 14,
+      "n": 64,
+      "rate": 0.2188,
+      "drop_vs_80": 50.0,
+      "rank_p_vs_rot_null": 0.0303,
+      "holm_adjusted_p": 0.1212
+    },
+    "corrupt_then_restore": {
+      "accepted": 49,
+      "n": 64,
+      "rate": 0.7656,
+      "drop_vs_80": 15.0,
+      "rank_p_vs_rot_null": 1.0
+    },
+    "truncate_k1": {
+      "accepted": 50,
+      "n": 64,
+      "rate": 0.7812,
+      "drop_vs_80": 14.0,
+      "rank_p_vs_rot_null": 1.0,
+      "holm_adjusted_p": 1.0
+    },
+    "state_vs_clock": {
+      "accepted": 28,
+      "n": 64,
+      "rate": 0.4375,
+      "drop_vs_80": 36.0,
+      "rank_p_vs_rot_null": 1.0,
+      "holm_adjusted_p": 1.0
+    }
+  },
+  "self_model_eval": {
+    "n_train_steps": 1298,
+    "n_test_steps": 871,
+    "brier_self_model": 0.0323,
+    "brier_logistic_obs_only": 0.0399,
+    "brier_empirical_freq": 0.1528,
+    "brier_constant_0.5": 0.1699
+  },
+  "peak_rss_mib": 0.0
+}
