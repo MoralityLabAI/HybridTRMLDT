@@ -1,0 +1,82 @@
+{
+  "schema": "TRMP-LDT-FALLBACK-GYM-01/failure_ledger/v1",
+  "entries": [
+    {
+      "stage": "A",
+      "category": "abi_incompatibility",
+      "item": "Ubuntu 24.04 system libz3-4 (4.8.12-3.1build1)",
+      "detail": "System /lib/x86_64-linux-gnu/libz3.so.4 lacks Z3_solver_set_initial_value symbol required by native.cpp. Resolved by pinning z3-solver==4.13.3.0 in local venv and verifying 180 exhaustive + 20 reset + 200 incremental ABI checks.",
+      "severity": "resolved_with_pinned_env"
+    },
+    {
+      "stage": "D",
+      "category": "evalmath_preflight",
+      "item": "EvalMath mechanistic-power preflight",
+      "detail": "Preflight returned REDESIGN_OR_PILOT_ONLY with reasons=['target_below_mechanistic_variation_floor', 'confirmation_underpowered'].",
+      "severity": "gate_blocker"
+    },
+    {
+      "stage": "D",
+      "category": "negative_result",
+      "item": "VOI metareasoner vs strongest static mean CPU saving",
+      "detail": "Aggregate relative saving -8.87% did not reach preregistered >=5.0% threshold vs tuned_static.",
+      "severity": "gate_blocker"
+    },
+    {
+      "stage": "D",
+      "category": "negative_result",
+      "item": "Tail latency p95 noninferiority margin",
+      "detail": "VOI p95=212.632ms vs tuned_static p95=192.456ms (ratio=1.105 > 1.05).",
+      "severity": "gate_blocker"
+    },
+    {
+      "stage": "D",
+      "category": "negative_result",
+      "item": "Phase hint preference control (voi_phase_hint vs voi_metareasoner)",
+      "detail": "Phase hint saving vs no-hint VOI was -4.85% (confirmed negative/null phase-hint effect from 14C).",
+      "severity": "preserved_negative_result"
+    },
+    {
+      "stage": "D",
+      "category": "per_family_negative_or_subthreshold",
+      "item": "Family random_3sat: VOI vs tuned_static",
+      "detail": "Relative CPU saving -5.65% (root wins 5/16, Holm p_gt5=1.0000).",
+      "severity": "preserved_negative_result"
+    },
+    {
+      "stage": "D",
+      "category": "per_family_negative_or_subthreshold",
+      "item": "Family planted_3sat: VOI vs tuned_static",
+      "detail": "Relative CPU saving -5.36% (root wins 5/16, Holm p_gt5=1.0000).",
+      "severity": "preserved_negative_result"
+    },
+    {
+      "stage": "D",
+      "category": "per_family_negative_or_subthreshold",
+      "item": "Family circuit_equiv: VOI vs tuned_static",
+      "detail": "Relative CPU saving -73.84% (root wins 2/16, Holm p_gt5=1.0000).",
+      "severity": "preserved_negative_result"
+    },
+    {
+      "stage": "D",
+      "category": "per_family_negative_or_subthreshold",
+      "item": "Family exact_cover: VOI vs tuned_static",
+      "detail": "Relative CPU saving -32.78% (root wins 4/16, Holm p_gt5=1.0000).",
+      "severity": "preserved_negative_result"
+    },
+    {
+      "stage": "D",
+      "category": "per_family_negative_or_subthreshold",
+      "item": "Family graph_coloring: VOI vs tuned_static",
+      "detail": "Relative CPU saving -43.31% (root wins 1/16, Holm p_gt5=1.0000).",
+      "severity": "preserved_negative_result"
+    },
+    {
+      "stage": "D",
+      "category": "negative_result",
+      "item": "Z3 14C random_3sat parity: VOI vs frozen_14c_static",
+      "detail": "On pure random_3sat with Z3, VOI saving vs frozen_14c_static was -11.52% (preserving 14A-C finding on homogeneous random 3-SAT).",
+      "severity": "preserved_negative_result"
+    }
+  ]
+}

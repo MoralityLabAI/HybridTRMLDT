@@ -1,0 +1,93 @@
+{
+  "schema": "datagoblin.hillclimb.recipe.v1",
+  "recipe_group": "trmp_ldt_fallback_gym01",
+  "benchmark_id": "TRMP-LDT-FALLBACK-GYM-01",
+  "provenance": {
+    "hybrid_repo_pr": "https://github.com/MoralityLabAI/HybridTRMLDT/pull/55",
+    "bpd_research_pr": "https://github.com/MoralityLabAI/BPD/pull/219",
+    "working_directory": "research_gym/benchmarks/trmp_ldt_fallback/"
+  },
+  "custody": {
+    "cpu_only": true,
+    "max_workers": 3,
+    "max_aggregate_ram_gib": 6,
+    "sealed_seeds_forbidden": "610000..610063",
+    "sealed_cohort_forbidden": "ARG-03-N"
+  },
+  "mcp_stdio_entrypoint": {
+    "protocol_version": "2025-06-18",
+    "argv": ["{python}", "research_gym/benchmarks/trmp_ldt_fallback/gdk_recipe.py", "serve-mcp"]
+  },
+  "recipes": {
+    "trmp_fallback_smoke": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {"ram": "2G", "max_workers": 1},
+      "description": "Run a deterministic CPU-only smoke across all 5 constraint families with LDT membrane and independent SAT/DRAT verification.",
+      "argv": [
+        "{python}",
+        "research_gym/benchmarks/trmp_ldt_fallback/gdk_recipe.py",
+        "smoke",
+        "--root-index",
+        "{root_index}",
+        "--out",
+        "{out}"
+      ],
+      "params": {
+        "root_index": {"type": "int", "min": 0, "max": 999, "default": 0}
+      },
+      "produces": {
+        "smoke_completed_rate": {"artifact": "gdk_smoke_receipt.json", "pointer": "/completion_rate"},
+        "proof_verified_count": {"artifact": "gdk_smoke_receipt.json", "pointer": "/proof_export_eligible_count"}
+      }
+    },
+    "trmp_fallback_episode": {
+      "tier": "offline",
+      "timeout_seconds": 30,
+      "resources": {"ram": "1G", "max_workers": 1},
+      "description": "Execute a single bounded LDT episode on a deterministic non-sealed seed using the frozen metareasoning controller or baseline policy.",
+      "argv": [
+        "{python}",
+        "research_gym/benchmarks/trmp_ldt_fallback/gdk_recipe.py",
+        "episode",
+        "--family",
+        "{family}",
+        "--seed",
+        "{seed}",
+        "--policy",
+        "{policy}",
+        "--timeout-s",
+        "{timeout_s}",
+        "--out",
+        "{out}"
+      ],
+      "params": {
+        "family": {
+          "type": "enum",
+          "choices": ["random_3sat", "planted_3sat", "circuit_equiv", "exact_cover", "graph_coloring"],
+          "default": "circuit_equiv"
+        },
+        "seed": {"type": "int", "min": 5200000, "max": 99999999, "default": 6000100},
+        "policy": {
+          "type": "enum",
+          "choices": ["direct_exact", "tuned_static", "voi_metareasoner", "progress_control", "portfolio_control"],
+          "default": "voi_metareasoner"
+        },
+        "timeout_s": {"type": "float", "min": 0.05, "max": 10.0, "default": 2.0}
+      }
+    },
+    "trmp_fallback_export": {
+      "tier": "offline",
+      "timeout_seconds": 180,
+      "resources": {"ram": "2G", "max_workers": 1},
+      "description": "Export DataGoblin-compatible verifier-backed SAT/DRAT training candidates separately from trusted-UNSAT and UNKNOWN routing evaluation records.",
+      "argv": [
+        "{python}",
+        "research_gym/benchmarks/trmp_ldt_fallback/datagoblin_export.py",
+        "--out-dir",
+        "{out}"
+      ],
+      "params": {}
+    }
+  }
+}

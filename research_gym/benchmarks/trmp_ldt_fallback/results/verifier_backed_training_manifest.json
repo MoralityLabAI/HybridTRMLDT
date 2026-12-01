@@ -1,0 +1,49 @@
+{
+  "custody": {
+    "arg03n_excluded": true,
+    "confirm_roots_excluded": true,
+    "cross_split_formula_overlap": 0,
+    "local_paths_and_secrets_scrubbed": true,
+    "max_per_root": 25,
+    "reserved_seeds_610000_610063_excluded": true,
+    "training_split_source": "dev_only",
+    "trusted_unsat_in_training_candidates": 0,
+    "unknown_in_training_candidates": 0
+  },
+  "files": {
+    "routing_eval_records": {
+      "bytes": 40312,
+      "filename": "routing_eval_records.jsonl",
+      "records": 26,
+      "sha256": "bedc6dfd9a47b10ce2a86a7d910cad4632ead5481559ced1a4fa103399d0f70b"
+    },
+    "verifier_backed_training_candidates": {
+      "bytes": 379373,
+      "filename": "verifier_backed_training_candidates.jsonl",
+      "records": 100,
+      "sha256": "456d6460bae4380a31b0b3d80ac3a7b04663b435456491ee8843f428812c3ff8"
+    }
+  },
+  "routing_eval_breakdown": {
+    "by_epistemic_label": {
+      "independent_sat_certificate": 13,
+      "trusted_unsat_verdict_no_proof": 11,
+      "unknown_outcome:abstained": 1,
+      "unknown_outcome:hard_timeout": 1
+    }
+  },
+  "schema": "TRMP-LDT-FALLBACK-GYM-01/verifier_backed_training_manifest/v1",
+  "training_candidate_breakdown": {
+    "by_epistemic_label": {
+      "independent_sat_certificate": 57,
+      "verified_unsat_drat_proof": 43
+    },
+    "by_family": {
+      "circuit_equiv": 16,
+      "exact_cover": 16,
+      "graph_coloring": 16,
+      "planted_3sat": 16,
+      "random_3sat": 36
+    }
+  }
+}
