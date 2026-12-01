@@ -56,7 +56,11 @@ class TestExtendedGym(unittest.TestCase):
         self.assertEqual(h1, h2)
         dev = build_root_suite("dev", [0], include_unseen=False)
         cal = build_root_suite("calibration", [0], include_unseen=False)
-        conf = build_root_suite("confirm_v2", [0], include_unseen=True)
+        conf = build_root_suite("synthetic_custody_test", [0], include_unseen=True)
+        with self.assertRaises(ValueError):
+            build_root_suite("confirm_v2", [0], include_unseen=True)
+        with self.assertRaises(ValueError):
+            build_root_suite("confirm_v2", [1], include_unseen=True)
         with self.assertRaises(ValueError):
             build_root_suite("confirm", [0], include_unseen=True)
         self.assertEqual({x.family for x in conf}, set(FAMILIES))
