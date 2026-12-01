@@ -62,8 +62,16 @@ class TestGym02Closeout(unittest.TestCase):
         # Accessible explicitly as exposed_gym01_diagnostic
         diag = build_root_suite("exposed_gym01_diagnostic", [0], include_unseen=False)
         self.assertGreater(len(diag), 0)
-        # Fresh confirm_v2 is disjoint from exposed_gym01_diagnostic
-        v2 = build_root_suite("confirm_v2", [0], include_unseen=False)
+        # Test disjointness with synthetic data only; never generate confirmation formulas.
+        v2 = build_root_suite("synthetic_custody_test", [0], include_unseen=False)
+        with self.assertRaises(ValueError):
+            build_root_suite("confirm_v2", [0], include_unseen=False)
+        with self.assertRaises(ValueError):
+            build_root_suite("confirm_v2", [1], include_unseen=False)
+        with self.assertRaises(ValueError):
+            generate_circuit_equiv(9_010_100, 8, 10, inject_fault=False)
+        with self.assertRaises(ValueError):
+            run_gdk_episode(family="circuit_equiv", seed=9_010_100)
         self.assertTrue({x.formula_sha256 for x in diag}.isdisjoint({x.formula_sha256 for x in v2}))
 
     def test_dimacs_roundtrip_and_cas_replay_fails_closed_on_tamper(self) -> None:
