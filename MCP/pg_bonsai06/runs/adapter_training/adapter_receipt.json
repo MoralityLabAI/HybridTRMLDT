@@ -1,0 +1,66 @@
+{
+  "base_checkpoint": "persistent_trm_ldt_mem_d48.pt",
+  "adapter_path": "MCP/pg_bonsai06/runs/adapter_training/persistent_trm_ldt_mem_d48_lora_binary_ste.pt",
+  "adapter_sha256": "cc07307c81fcc18cd9856c7894125b94d2a97be35f42cac2568ad5d9b600ce55",
+  "adapter_params": 3092,
+  "rank": 4,
+  "alpha": 8.0,
+  "quant": "binary_ste",
+  "wall_s": 75.2,
+  "sft_losses": [
+    0.5835,
+    0.3569,
+    0.2361,
+    0.2164
+  ],
+  "dpo_losses": [
+    0.7515,
+    0.679
+  ],
+  "zero_init_parity": true,
+  "reload_parity": true,
+  "evals": {
+    "base_test_locked": {
+      "n": 64,
+      "accepted": 51,
+      "success_rate": 0.7969,
+      "false_auth": 5,
+      "ext_cost_per_accept": 16.22
+    },
+    "base_transfer_ood": {
+      "n": 64,
+      "accepted": 33,
+      "success_rate": 0.5156,
+      "false_auth": 0,
+      "ext_cost_per_accept": 66.36
+    },
+    "after_sft_test_locked": {
+      "n": 64,
+      "accepted": 54,
+      "success_rate": 0.8438,
+      "false_auth": 2,
+      "ext_cost_per_accept": 17.91
+    },
+    "final_test_locked": {
+      "n": 64,
+      "accepted": 51,
+      "success_rate": 0.7969,
+      "false_auth": 1,
+      "ext_cost_per_accept": 22.18
+    },
+    "final_transfer_ood": {
+      "n": 64,
+      "accepted": 29,
+      "success_rate": 0.4531,
+      "false_auth": 0,
+      "ext_cost_per_accept": 94.34
+    },
+    "final_confirm_sealed": {
+      "n": 64,
+      "accepted": 50,
+      "success_rate": 0.7812,
+      "false_auth": 3,
+      "ext_cost_per_accept": 22.0
+    }
+  }
+}
