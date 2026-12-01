@@ -1,0 +1,52 @@
+name: TRMP LDT fallback engineering checks
+
+on:
+  pull_request:
+    paths:
+      - 'research_gym/benchmarks/trmp_ldt_fallback/**'
+      - '.github/workflows/trmp-ldt-closeout.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qualification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    defaults:
+      run:
+        working-directory: research_gym/benchmarks/trmp_ldt_fallback
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Dependency-free guard regression tests
+        run: python -m unittest -v test_closeout_guards
+      - name: Install qualification dependencies
+        run: |
+          python -m pip install numpy==2.5.5 scipy==1.18.1 scikit-learn==1.9.1 psutil==7.2.2 z3-solver==4.13.3.0 python-sat==1.9.dev25
+      - name: Compile CPU bridges
+        run: |
+          Z3LIB=$(python -c 'import z3, pathlib; print(pathlib.Path(z3.__file__).parent / "lib")')
+          g++ -O3 -std=c++17 -shared -fPIC native.cpp -L"$Z3LIB" -Wl,-rpath,"$Z3LIB" -l:libz3.so -o native.so
+          g++ -O3 -std=c++17 -shared -fPIC native_ext.cpp -o native_ext.so
+      - name: Contract and integration tests
+        run: |
+          export PYTHONPATH="$GITHUB_WORKSPACE"
+          python -m unittest -v test_gym test_extended_gym test_gym02_closeout test_closeout_guards
+      - name: Replay committed certificate corpus
+        run: |
+          export PYTHONPATH="$GITHUB_WORKSPACE"
+          python datagoblin_export.py --replay-only --out-dir results/datagoblin_v2
+      - name: GDK smoke
+        run: |
+          export PYTHONPATH="$GITHUB_WORKSPACE"
+          python gdk_recipe.py smoke --root-index 0
