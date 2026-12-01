@@ -1,0 +1,106 @@
+{
+  "resource_routers": [
+    {
+      "policy": "exact_oracle",
+      "n": 64,
+      "accepted": 64,
+      "success_rate": 1.0,
+      "false_auth": 0,
+      "resource_vector": {
+        "ext_calls": 577,
+        "comp_units": 27,
+        "internal_recur_actions": 0,
+        "verify_calls": 154,
+        "mem_reads": 53,
+        "repairs": 27,
+        "wall_ms": 3.9
+      },
+      "ext_cost_per_accept": 9.02
+    },
+    {
+      "policy": "greedy_acquisition",
+      "n": 64,
+      "accepted": 58,
+      "success_rate": 0.9062,
+      "false_auth": 0,
+      "resource_vector": {
+        "ext_calls": 914,
+        "comp_units": 19,
+        "internal_recur_actions": 0,
+        "verify_calls": 137,
+        "mem_reads": 297,
+        "repairs": 19,
+        "wall_ms": 5.3
+      },
+      "ext_cost_per_accept": 15.76
+    },
+    {
+      "policy": "fixed_recur_trm_k4",
+      "n": 64,
+      "accepted": 57,
+      "success_rate": 0.8906,
+      "false_auth": 5,
+      "resource_vector": {
+        "ext_calls": 716,
+        "comp_units": 20,
+        "internal_recur_actions": 0,
+        "verify_calls": 146,
+        "mem_reads": 60,
+        "repairs": 20,
+        "wall_ms": 877.1
+      },
+      "ext_cost_per_accept": 12.56
+    },
+    {
+      "policy": "macro_lookahead_hier_trm",
+      "n": 64,
+      "accepted": 55,
+      "success_rate": 0.8594,
+      "false_auth": 8,
+      "resource_vector": {
+        "ext_calls": 657,
+        "comp_units": 35,
+        "internal_recur_actions": 0,
+        "verify_calls": 166,
+        "mem_reads": 56,
+        "repairs": 35,
+        "wall_ms": 949.2
+      },
+      "ext_cost_per_accept": 11.95
+    },
+    {
+      "policy": "selfmodel_adaptive_router",
+      "n": 64,
+      "accepted": 55,
+      "success_rate": 0.8594,
+      "false_auth": 7,
+      "resource_vector": {
+        "ext_calls": 646,
+        "comp_units": 33,
+        "internal_recur_actions": 0,
+        "verify_calls": 163,
+        "mem_reads": 54,
+        "repairs": 33,
+        "wall_ms": 1173.8
+      },
+      "ext_cost_per_accept": 11.75
+    }
+  ],
+  "evalmath_power_preflight": {
+    "n_contrasts": 4,
+    "alpha": 0.05,
+    "min_nulls_required_for_holm_0_05": 80,
+    "pg06_pilot_nulls_used": 32,
+    "pilot_min_possible_holm_p": 0.1212
+  },
+  "powered_96null_donor_contrast": {
+    "n_nulls": 96,
+    "opp_slot_drop": 50.0,
+    "same_slot_drop": 19.0,
+    "orth_null_mean_drop": 41.42,
+    "p_opp_raw": 0.0103,
+    "p_same_raw": 1.0,
+    "holm_p_opp": 0.0206,
+    "holm_p_same": 1.0
+  }
+}

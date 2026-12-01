@@ -1,0 +1,156 @@
+"""Installable Goose GDK Research Controller for PG-BONSAI-06.
+
+Features:
+- Persistent investigation state & typed evidence ledger with revocable provenance
+- Revision-safe certificate cache
+- Neural controller checkpoint loading + deterministic planner fallback
+- Separate tracking of raw controller proposals/errors vs host-mediated recovery
+- Session replay & corpus export
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+PG06_DIR = Path(__file__).resolve().parents[2]
+if str(PG06_DIR) not in sys.path:
+    sys.path.insert(0, str(PG06_DIR))
+
+from gym import ACTIONS, PgBonsai06Env, exact_oracle_action, make_world  # noqa: E402
+
+
+class ResearchControllerGDK:
+    def __init__(self, state_dir: Path, checkpoint: Path | None = None, d: int = 48):
+        self.state_dir = Path(state_dir)
+        self.state_dir.mkdir(parents=True, exist_ok=True)
+        self.ledger_path = self.state_dir / "ledger.json"
+        self.cache_path = self.state_dir / "cert_cache.json"
+        self.ledger: list[dict] = json.loads(self.ledger_path.read_text(encoding="utf-8")) if self.ledger_path.exists() else []
+        self.cert_cache: dict[str, dict] = json.loads(self.cache_path.read_text(encoding="utf-8")) if self.cache_path.exists() else {}
+        self.model = None
+        self.mode = "deterministic_fallback"
+        self.checkpoint_sha256: str | None = None
+
+        if checkpoint and Path(checkpoint).exists():
+            try:
+                import torch
+                from models import Pg06Controller
+                torch.set_num_threads(4)
+                ckpt_p = Path(checkpoint)
+                self.checkpoint_sha256 = hashlib.sha256(ckpt_p.read_bytes()).hexdigest()
+                sd = torch.load(ckpt_p, map_location="cpu", weights_only=True)
+                in_w = sd["in_proj.weight"]
+                det_d, in_dim = int(in_w.shape[0]), int(in_w.shape[1])
+                det_clocks = (in_dim == 28)
+                det_hier = any(k.startswith("macro_cell.") for k in sd)
+                det_ep = any(k.startswith("ep_mem_gate.") for k in sd)
+                det_ffn = any(k.startswith("ffn_blocks.") for k in sd)
+                m = Pg06Controller(d=det_d, loops=4, persistent=True, use_ldt=True, hierarchical=det_hier, use_clocks=det_clocks, use_episodic_mem=det_ep, matched_ffn=det_ffn)
+                m.load_state_dict(sd)
+                m.eval()
+                self.model = m
+                self.mode = f"neural:{ckpt_p.name}"
+            except Exception as exc:
+                self.model = None
+                self.mode = f"deterministic_fallback (load_error={type(exc).__name__})"
+
+    def _save_state(self) -> None:
+        self.ledger_path.write_text(json.dumps(self.ledger, indent=2) + "\n", encoding="utf-8")
+        self.cache_path.write_text(json.dumps(self.cert_cache, indent=2) + "\n", encoding="utf-8")
+
+    def revoke_source(self, source: str, max_rev: int) -> int:
+        before = len(self.ledger)
+        self.ledger = [e for e in self.ledger if not (e.get("source") == source and e.get("rev", 0) <= max_rev)]
+        for k in [k for k, v in self.cert_cache.items() if v.get("source") == source and v.get("rev", 0) <= max_rev]:
+            del self.cert_cache[k]
+        self._save_state()
+        return before - len(self.ledger)
+
+    def run_episode(self, world: dict, allow_host_recovery: bool = False) -> dict:
+        env = PgBonsai06Env(world)
+        h = hm = em = None
+        if self.model is not None:
+            h, hm, em = self.model.init_state(1)
+
+        tape = []
+        raw_errors = 0
+        host_recoveries = 0
+        while not env.s.done:
+            if self.model is not None and h is not None:
+                import torch
+                with torch.no_grad():
+                    obs_t = torch.tensor([env.obs_vector()], dtype=torch.float32)
+                    out = self.model.step_forward(obs_t, h, hm, em, ext_step=env.s.step)
+                    h, hm, em = out["h"], out["h_macro"], out["ep_mem"]
+                    raw_act = int(out["action_logits"].argmax(dim=-1).item())
+            else:
+                raw_act = exact_oracle_action(env)
+
+            chosen_act = raw_act
+            # Separate raw controller failure from optional host recovery
+            if ACTIONS[raw_act] == "final_commit" and (world["is_unknown"] or env.s.subgoal_idx < world["n_subgoals"]):
+                raw_errors += 1
+                if allow_host_recovery:
+                    chosen_act = exact_oracle_action(env)
+                    host_recoveries += 1
+
+            _, rew, done = env.step(chosen_act)
+            tape.append({
+                "step": env.s.step,
+                "raw_action": ACTIONS[raw_act],
+                "executed_action": ACTIONS[chosen_act],
+                "reward": round(rew, 4),
+                "done": done,
+            })
+
+        receipt = {
+            "root_id": world["root_id"],
+            "mode": self.mode,
+            "checkpoint_sha256": self.checkpoint_sha256,
+            "accepted": env.s.accepted,
+            "false_auth": env.s.false_auth,
+            "raw_errors": raw_errors,
+            "host_recoveries": host_recoveries,
+            "ext_used": env.s.ext_used,
+            "comp_used": env.s.comp_used,
+            "reason": env.s.reason,
+            "tape_sha256": hashlib.sha256(json.dumps(tape).encode("utf-8")).hexdigest(),
+        }
+        self.ledger.append({"source": world["root_id"], "rev": 1, "receipt": receipt})
+        if env.s.accepted:
+            self.cert_cache[world["root_id"]] = {"source": world["root_id"], "rev": 1, "tape_sha256": receipt["tape_sha256"]}
+        self._save_state()
+        return {"receipt": receipt, "tape": tape}
+
+    def export_corpus(self, out_jsonl: Path) -> int:
+        count = 0
+        with Path(out_jsonl).open("w", encoding="utf-8") as f:
+            for item in self.ledger:
+                f.write(json.dumps(item) + "\n")
+                count += 1
+        return count
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="PG-BONSAI-06 Goose GDK Research Controller")
+    ap.add_argument("--state-dir", type=Path, default=PG06_DIR / "runs" / "gdk_state")
+    ap.add_argument("--checkpoint", type=Path, default=None)
+    ap.add_argument("--n", type=int, default=8)
+    ap.add_argument("--out", type=Path, default=PG06_DIR / "runs" / "gdk_receipts.json")
+    args = ap.parse_args()
+
+    app = ResearchControllerGDK(args.state_dir, args.checkpoint)
+    sessions = [app.run_episode(make_world("dev", i), allow_host_recovery=False) for i in range(args.n)]
+    acc = sum(s["receipt"]["accepted"] for s in sessions)
+    out = {"mode": app.mode, "n": len(sessions), "accepted": acc, "receipts": [s["receipt"] for s in sessions]}
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({"mode": app.mode, "n": len(sessions), "accepted": acc}))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
