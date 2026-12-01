@@ -1,5 +1,12 @@
+import sys
 import unittest
-from gym import *
+from pathlib import Path
+
+try:
+    from gym import *
+except ImportError:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from gym import *
 class TestGym(unittest.TestCase):
     def test_oracle(self):
         for i in range(64):
@@ -19,5 +26,6 @@ class TestGym(unittest.TestCase):
     def test_stale(self):
         e=Env(world('test',2));e.step(e.options()[0]);e.step(next(o for o in e.options() if o[0]=='reuse'));self.assertEqual(e.rejects,1);self.assertFalse(e.read)
     def test_shapes(self):
+        if torch is None:self.skipTest('torch not installed')
         m=Router();e=Env(world('dev',0));l,d,h=m(feats(e.options()));self.assertEqual(len(l),len(e.options()));self.assertEqual(h.shape,(1,48))
 if __name__=='__main__':unittest.main()
