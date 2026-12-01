@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pg07-gdk"
+version = "0.1.0"
+description = "Installable Goose GDK Joint Research Controller for PG-BONSAI-07 (Causal Epistemic Control)"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+pg07-gdk = "pg07_gdk.app:main"
+
+[tool.setuptools.packages.find]
+include = ["pg07_gdk*"]
