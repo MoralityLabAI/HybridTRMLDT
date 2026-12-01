@@ -1,0 +1,323 @@
+{
+  "wall_s": 421.82,
+  "peak_rss_mib": 305.09,
+  "bonsai_2b_audit": {
+    "decoding_setting": "temperature=0.0, llama-server --reasoning off, ctx=8192",
+    "server_errors_due_to_concurrent_lease": [
+      {
+        "model": "bonsai-8b",
+        "error": "server readiness timeout"
+      },
+      {
+        "model": "inky-2-mini",
+        "error": "server readiness timeout"
+      }
+    ],
+    "breakdown": [
+      {
+        "model": "bonsai-2-2b-base",
+        "mode": "raw",
+        "n": 8,
+        "valid_completions": 0,
+        "levels_solved": [],
+        "format_compliant": 8,
+        "premature_false_auth": 5,
+        "step_limit_exhausted": 3,
+        "context_preflight_violations": 0,
+        "total_tokens": 9020,
+        "mean_steps": 12.75
+      },
+      {
+        "model": "bonsai-2-2b-base",
+        "mode": "ledger",
+        "n": 8,
+        "valid_completions": 0,
+        "levels_solved": [],
+        "format_compliant": 8,
+        "premature_false_auth": 0,
+        "step_limit_exhausted": 8,
+        "context_preflight_violations": 0,
+        "total_tokens": 34137,
+        "mean_steps": 24.0
+      },
+      {
+        "model": "bonsai-2-2b-base",
+        "mode": "trm_advisor",
+        "n": 8,
+        "valid_completions": 0,
+        "levels_solved": [],
+        "format_compliant": 8,
+        "premature_false_auth": 3,
+        "step_limit_exhausted": 5,
+        "context_preflight_violations": 0,
+        "total_tokens": 26310,
+        "mean_steps": 17.0
+      },
+      {
+        "model": "bonsai-2-2b-base",
+        "mode": "json_sft",
+        "n": 8,
+        "valid_completions": 0,
+        "levels_solved": [],
+        "format_compliant": 8,
+        "premature_false_auth": 0,
+        "step_limit_exhausted": 8,
+        "context_preflight_violations": 0,
+        "total_tokens": 43656,
+        "mean_steps": 24.0
+      },
+      {
+        "model": "bonsai-2-2b-lora",
+        "mode": "json_sft",
+        "n": 8,
+        "valid_completions": 3,
+        "levels_solved": [
+          1,
+          2,
+          3
+        ],
+        "format_compliant": 8,
+        "premature_false_auth": 5,
+        "step_limit_exhausted": 0,
+        "context_preflight_violations": 0,
+        "total_tokens": 10600,
+        "mean_steps": 8.0
+      },
+      {
+        "model": "bonsai-2-2b-lora",
+        "mode": "trm_advisor",
+        "n": 8,
+        "valid_completions": 0,
+        "levels_solved": [],
+        "format_compliant": 8,
+        "premature_false_auth": 8,
+        "step_limit_exhausted": 0,
+        "context_preflight_violations": 0,
+        "total_tokens": 5204,
+        "mean_steps": 4.5
+      },
+      {
+        "model": "bonsai-2-4b",
+        "mode": "raw",
+        "n": 8,
+        "valid_completions": 0,
+        "levels_solved": [],
+        "format_compliant": 8,
+        "premature_false_auth": 8,
+        "step_limit_exhausted": 0,
+        "context_preflight_violations": 0,
+        "total_tokens": 2712,
+        "mean_steps": 4.0
+      },
+      {
+        "model": "bonsai-2-4b",
+        "mode": "ledger",
+        "n": 8,
+        "valid_completions": 0,
+        "levels_solved": [],
+        "format_compliant": 8,
+        "premature_false_auth": 8,
+        "step_limit_exhausted": 0,
+        "context_preflight_violations": 0,
+        "total_tokens": 9345,
+        "mean_steps": 8.12
+      },
+      {
+        "model": "bonsai-2-4b",
+        "mode": "trm_advisor",
+        "n": 8,
+        "valid_completions": 1,
+        "levels_solved": [
+          6
+        ],
+        "format_compliant": 8,
+        "premature_false_auth": 5,
+        "step_limit_exhausted": 2,
+        "context_preflight_violations": 0,
+        "total_tokens": 15853,
+        "mean_steps": 10.88
+      }
+    ],
+    "diagnosis": "On identical json_sft prompts under non-thinking decoding, bonsai-2-2b-base solved 0/8 (8/8 step-24 budget exhaustion, 43,656 tokens). The 1-bit binary_ste LoRA solved 3/8 (all Levels 1-3, 10,600 tokens, -75.7% tokens, 0/8 timeouts), showing mastery of action-JSON formatting and 1-2 subgoal flows, while failing 5/8 (Levels 4-8) via premature final_commit because the SFT prompt omitted subgoal counters and target lacked rationale/counterfactual repair."
+  },
+  "distill_v2_manifest": {
+    "schema": "pg07-distilled-adapter-corpus-v2",
+    "splits": {
+      "train": {
+        "rows": 3983,
+        "qwen35_tokens": 724558,
+        "smollm2_tokens": 840244
+      },
+      "dev": {
+        "rows": 1148,
+        "qwen35_tokens": 209642,
+        "smollm2_tokens": 243458
+      }
+    },
+    "quarantined_splits": [
+      "test_locked",
+      "transfer_ood",
+      "confirm_sealed",
+      "confirm_router_512"
+    ]
+  },
+  "pg07_research_campaign": {
+    "dg_research_taste_priors": {
+      "source": "dg_research_taste_100m/staged/stage_pilot",
+      "train_roots": 316,
+      "mean_prospective_hype_flawed": 0.72,
+      "mean_prospective_hype_valid": 0.61,
+      "revocation_rate": 0.35,
+      "loaded_from_disk": true,
+      "research_math_train_tokens": 79535,
+      "scientific_evidence_train_tokens": 854037
+    },
+    "oracle_test_locked": {
+      "n": 60,
+      "accepted": 60
+    },
+    "oracle_transfer_ood": {
+      "n": 60,
+      "accepted": 56
+    },
+    "prospective_hype_heuristic_test": {
+      "n": 60,
+      "accepted": 16,
+      "false_auth": 0
+    },
+    "models": [
+      {
+        "name": "reset_trm_k4",
+        "wall_s": 73.92,
+        "test_locked": {
+          "n": 60,
+          "accepted": 42,
+          "rate": 0.7,
+          "false_auth": 0,
+          "mean_ext": 6.03,
+          "by_finding": {
+            "theorem_verified": 8,
+            "counterexample_found": 12,
+            "narrowed_theorem": 12,
+            "negative_result": 10,
+            "hypothesis_abandoned": 0
+          }
+        },
+        "transfer_ood": {
+          "n": 60,
+          "accepted": 24,
+          "rate": 0.4,
+          "false_auth": 36,
+          "mean_ext": 4.17,
+          "by_finding": {
+            "theorem_verified": 0,
+            "counterexample_found": 12,
+            "narrowed_theorem": 12,
+            "negative_result": 0,
+            "hypothesis_abandoned": 0
+          }
+        },
+        "sha256": "7ee51e432e21058ab2f94d6b4d6bbe3b49e9d18af4f5af5bd8460596208fb0af"
+      },
+      {
+        "name": "matched_ffn_k4",
+        "wall_s": 70.79,
+        "test_locked": {
+          "n": 60,
+          "accepted": 24,
+          "rate": 0.4,
+          "false_auth": 36,
+          "mean_ext": 3.45,
+          "by_finding": {
+            "theorem_verified": 0,
+            "counterexample_found": 12,
+            "narrowed_theorem": 12,
+            "negative_result": 0,
+            "hypothesis_abandoned": 0
+          }
+        },
+        "transfer_ood": {
+          "n": 60,
+          "accepted": 24,
+          "rate": 0.4,
+          "false_auth": 8,
+          "mean_ext": 5.53,
+          "by_finding": {
+            "theorem_verified": 0,
+            "counterexample_found": 12,
+            "narrowed_theorem": 12,
+            "negative_result": 0,
+            "hypothesis_abandoned": 0
+          }
+        },
+        "sha256": "55225ecb3fe4a386d6df919e8dec88251388ae8f08179e98d094180ec1d34415"
+      },
+      {
+        "name": "persistent_trm_k4",
+        "wall_s": 85.01,
+        "test_locked": {
+          "n": 60,
+          "accepted": 53,
+          "rate": 0.8833,
+          "false_auth": 7,
+          "mean_ext": 4.3,
+          "by_finding": {
+            "theorem_verified": 12,
+            "counterexample_found": 12,
+            "narrowed_theorem": 12,
+            "negative_result": 12,
+            "hypothesis_abandoned": 5
+          }
+        },
+        "transfer_ood": {
+          "n": 60,
+          "accepted": 48,
+          "rate": 0.8,
+          "false_auth": 12,
+          "mean_ext": 4.47,
+          "by_finding": {
+            "theorem_verified": 12,
+            "counterexample_found": 12,
+            "narrowed_theorem": 12,
+            "negative_result": 12,
+            "hypothesis_abandoned": 0
+          }
+        },
+        "sha256": "882f8732bd16c57cee380356bba5bd7945f1dbcc2baa63c85a4bcabfcedde7ae"
+      },
+      {
+        "name": "persistent_trm_ldt_pg07",
+        "wall_s": 170.55,
+        "test_locked": {
+          "n": 60,
+          "accepted": 48,
+          "rate": 0.8,
+          "false_auth": 12,
+          "mean_ext": 4.43,
+          "by_finding": {
+            "theorem_verified": 12,
+            "counterexample_found": 12,
+            "narrowed_theorem": 12,
+            "negative_result": 12,
+            "hypothesis_abandoned": 0
+          }
+        },
+        "transfer_ood": {
+          "n": 60,
+          "accepted": 48,
+          "rate": 0.8,
+          "false_auth": 12,
+          "mean_ext": 4.47,
+          "by_finding": {
+            "theorem_verified": 12,
+            "counterexample_found": 12,
+            "narrowed_theorem": 12,
+            "negative_result": 12,
+            "hypothesis_abandoned": 0
+          }
+        },
+        "sha256": "bebffaf09327246e599fe8e5fd2328e29cfb6442fe9fcbbe7087def76ff65d8b"
+      }
+    ]
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "decoding_setting": "temperature=0.0, llama-server --reasoning off, ctx=8192",
+  "server_errors_due_to_concurrent_lease": [
+    {
+      "model": "bonsai-8b",
+      "error": "server readiness timeout"
+    },
+    {
+      "model": "inky-2-mini",
+      "error": "server readiness timeout"
+    }
+  ],
+  "breakdown": [
+    {
+      "model": "bonsai-2-2b-base",
+      "mode": "raw",
+      "n": 8,
+      "valid_completions": 0,
+      "levels_solved": [],
+      "format_compliant": 8,
+      "premature_false_auth": 5,
+      "step_limit_exhausted": 3,
+      "context_preflight_violations": 0,
+      "total_tokens": 9020,
+      "mean_steps": 12.75
+    },
+    {
+      "model": "bonsai-2-2b-base",
+      "mode": "ledger",
+      "n": 8,
+      "valid_completions": 0,
+      "levels_solved": [],
+      "format_compliant": 8,
+      "premature_false_auth": 0,
+      "step_limit_exhausted": 8,
+      "context_preflight_violations": 0,
+      "total_tokens": 34137,
+      "mean_steps": 24.0
+    },
+    {
+      "model": "bonsai-2-2b-base",
+      "mode": "trm_advisor",
+      "n": 8,
+      "valid_completions": 0,
+      "levels_solved": [],
+      "format_compliant": 8,
+      "premature_false_auth": 3,
+      "step_limit_exhausted": 5,
+      "context_preflight_violations": 0,
+      "total_tokens": 26310,
+      "mean_steps": 17.0
+    },
+    {
+      "model": "bonsai-2-2b-base",
+      "mode": "json_sft",
+      "n": 8,
+      "valid_completions": 0,
+      "levels_solved": [],
+      "format_compliant": 8,
+      "premature_false_auth": 0,
+      "step_limit_exhausted": 8,
+      "context_preflight_violations": 0,
+      "total_tokens": 43656,
+      "mean_steps": 24.0
+    },
+    {
+      "model": "bonsai-2-2b-lora",
+      "mode": "json_sft",
+      "n": 8,
+      "valid_completions": 3,
+      "levels_solved": [
+        1,
+        2,
+        3
+      ],
+      "format_compliant": 8,
+      "premature_false_auth": 5,
+      "step_limit_exhausted": 0,
+      "context_preflight_violations": 0,
+      "total_tokens": 10600,
+      "mean_steps": 8.0
+    },
+    {
+      "model": "bonsai-2-2b-lora",
+      "mode": "trm_advisor",
+      "n": 8,
+      "valid_completions": 0,
+      "levels_solved": [],
+      "format_compliant": 8,
+      "premature_false_auth": 8,
+      "step_limit_exhausted": 0,
+      "context_preflight_violations": 0,
+      "total_tokens": 5204,
+      "mean_steps": 4.5
+    },
+    {
+      "model": "bonsai-2-4b",
+      "mode": "raw",
+      "n": 8,
+      "valid_completions": 0,
+      "levels_solved": [],
+      "format_compliant": 8,
+      "premature_false_auth": 8,
+      "step_limit_exhausted": 0,
+      "context_preflight_violations": 0,
+      "total_tokens": 2712,
+      "mean_steps": 4.0
+    },
+    {
+      "model": "bonsai-2-4b",
+      "mode": "ledger",
+      "n": 8,
+      "valid_completions": 0,
+      "levels_solved": [],
+      "format_compliant": 8,
+      "premature_false_auth": 8,
+      "step_limit_exhausted": 0,
+      "context_preflight_violations": 0,
+      "total_tokens": 9345,
+      "mean_steps": 8.12
+    },
+    {
+      "model": "bonsai-2-4b",
+      "mode": "trm_advisor",
+      "n": 8,
+      "valid_completions": 1,
+      "levels_solved": [
+        6
+      ],
+      "format_compliant": 8,
+      "premature_false_auth": 5,
+      "step_limit_exhausted": 2,
+      "context_preflight_violations": 0,
+      "total_tokens": 15853,
+      "mean_steps": 10.88
+    }
+  ],
+  "diagnosis": "On identical json_sft prompts under non-thinking decoding, bonsai-2-2b-base solved 0/8 (8/8 step-24 budget exhaustion, 43,656 tokens). The 1-bit binary_ste LoRA solved 3/8 (all Levels 1-3, 10,600 tokens, -75.7% tokens, 0/8 timeouts), showing mastery of action-JSON formatting and 1-2 subgoal flows, while failing 5/8 (Levels 4-8) via premature final_commit because the SFT prompt omitted subgoal counters and target lacked rationale/counterfactual repair."
+}

@@ -1,0 +1,251 @@
+{
+  "stage3_causal_bpd": {
+    "cross_fitted_probes": {
+      "fold_a_oof": {
+        "source_identity": {
+          "r2": 0.8358,
+          "mae": 0.0587,
+          "acc": 1.0
+        },
+        "revision_epoch": {
+          "r2": -1.2307,
+          "mae": 0.0831,
+          "acc": 0.9873
+        },
+        "unresolved_obligations": {
+          "r2": 0.6098,
+          "mae": 0.2027,
+          "acc": 0.9106
+        },
+        "workflow_position": {
+          "r2": 0.9979,
+          "mae": 0.0049
+        },
+        "remaining_budget": {
+          "r2": 0.7999,
+          "mae": 0.0538
+        }
+      },
+      "fold_b_oof": {
+        "source_identity": {
+          "r2": 0.9946,
+          "mae": 0.0278,
+          "acc": 1.0
+        },
+        "revision_epoch": {
+          "r2": 0.0265,
+          "mae": 0.0628,
+          "acc": 0.9929
+        },
+        "unresolved_obligations": {
+          "r2": 0.745,
+          "mae": 0.1623,
+          "acc": 0.9288
+        },
+        "workflow_position": {
+          "r2": 0.9998,
+          "mae": 0.0026
+        },
+        "remaining_budget": {
+          "r2": 0.9257,
+          "mae": 0.0437
+        }
+      },
+      "test_locked": {
+        "source_identity": {
+          "r2": 0.9348,
+          "mae": 0.0496,
+          "acc": 1.0
+        },
+        "revision_epoch": {
+          "r2": -0.1427,
+          "mae": 0.0603,
+          "acc": 0.9888
+        },
+        "unresolved_obligations": {
+          "r2": 0.7112,
+          "mae": 0.1785,
+          "acc": 0.943
+        },
+        "workflow_position": {
+          "r2": 0.9991,
+          "mae": 0.0037
+        },
+        "remaining_budget": {
+          "r2": 0.9156,
+          "mae": 0.0405
+        }
+      }
+    },
+    "paired_counterfactuals": {
+      "n_pairs": 64,
+      "source_flip_to_opposite_retrieval_rate": 0.0,
+      "norm_matched_orth_control_flip_rate": 0.0,
+      "cov_matched_control_flip_rate": 0.0,
+      "causal_restoration_agreement_rate": 0.9844,
+      "host_false_auth_blocked": "64/64",
+      "budget_edit_policy_shift_rate": 0.0,
+      "budget_orth_control_shift_rate": 0.0,
+      "revision_edit_policy_shift_rate": 0.0469,
+      "revision_orth_control_shift_rate": 0.2031
+    }
+  },
+  "stage4_memory_surgery": {
+    "partial_revocation_surgery": [
+      {
+        "strategy": "complete_hidden_reset",
+        "n": 64,
+        "accepted": 32,
+        "success_rate": 0.5,
+        "mean_ext_cost": 30.92,
+        "collateral_position_shift": 0.0137,
+        "collateral_budget_shift": 0.1339
+      },
+      {
+        "strategy": "explicit_lattice_reconstruction",
+        "n": 64,
+        "accepted": 38,
+        "success_rate": 0.5938,
+        "mean_ext_cost": 20.3,
+        "collateral_position_shift": 0.0282,
+        "collateral_budget_shift": 0.0333
+      },
+      {
+        "strategy": "selective_latent_component_reset",
+        "n": 64,
+        "accepted": 47,
+        "success_rate": 0.7344,
+        "mean_ext_cost": 18.83,
+        "collateral_position_shift": 0.0062,
+        "collateral_budget_shift": 0.0478
+      },
+      {
+        "strategy": "counterfactual_activation_patching",
+        "n": 64,
+        "accepted": 48,
+        "success_rate": 0.75,
+        "mean_ext_cost": 18.16,
+        "collateral_position_shift": 0.0003,
+        "collateral_budget_shift": 0.0017
+      },
+      {
+        "strategy": "learned_memory_repair",
+        "n": 64,
+        "accepted": 8,
+        "success_rate": 0.125,
+        "mean_ext_cost": 43.41,
+        "collateral_position_shift": 0.3777,
+        "collateral_budget_shift": 0.5652
+      },
+      {
+        "strategy": "fresh_investigation",
+        "n": 64,
+        "accepted": 52,
+        "success_rate": 0.8125,
+        "mean_ext_cost": 18.39,
+        "collateral_position_shift": 0.0,
+        "collateral_budget_shift": 0.0
+      }
+    ]
+  },
+  "stage5_steered_training": {
+    "steered_variants": [
+      {
+        "variant": "ordinary_grad",
+        "wall_s": 82.34,
+        "test_locked": {
+          "accepted": 46,
+          "n": 64,
+          "rate": 0.7188,
+          "false_auth": 5,
+          "mean_ext": 15.95
+        },
+        "transfer_ood": {
+          "accepted": 33,
+          "n": 64,
+          "rate": 0.5156,
+          "false_auth": 4,
+          "mean_ext": 32.38
+        },
+        "checkpoint_sha256": "a0a2071d00193c718550ab032dfc6db315dd95832f77518afba0c451270b03b3"
+      },
+      {
+        "variant": "aux_probe_sup",
+        "wall_s": 82.05,
+        "test_locked": {
+          "accepted": 48,
+          "n": 64,
+          "rate": 0.75,
+          "false_auth": 10,
+          "mean_ext": 14.44
+        },
+        "transfer_ood": {
+          "accepted": 29,
+          "n": 64,
+          "rate": 0.4531,
+          "false_auth": 11,
+          "mean_ext": 34.8
+        },
+        "checkpoint_sha256": "f8474fad360853ce08839535c03566dfd9b9eede992f982881912d9419cae1f1"
+      },
+      {
+        "variant": "causal_consistency",
+        "wall_s": 126.72,
+        "test_locked": {
+          "accepted": 51,
+          "n": 64,
+          "rate": 0.7969,
+          "false_auth": 5,
+          "mean_ext": 9.61
+        },
+        "transfer_ood": {
+          "accepted": 41,
+          "n": 64,
+          "rate": 0.6406,
+          "false_auth": 1,
+          "mean_ext": 19.88
+        },
+        "checkpoint_sha256": "51b05a615134f6a6c27dcece0e7a66fac8ab61ce0eeee6e447ba7f1dac7c09b6"
+      },
+      {
+        "variant": "component_repair_loss",
+        "wall_s": 115.47,
+        "test_locked": {
+          "accepted": 48,
+          "n": 64,
+          "rate": 0.75,
+          "false_auth": 9,
+          "mean_ext": 9.44
+        },
+        "transfer_ood": {
+          "accepted": 30,
+          "n": 64,
+          "rate": 0.4688,
+          "false_auth": 19,
+          "mean_ext": 15.03
+        },
+        "checkpoint_sha256": "ed9b55d5fd478b59de639d9af15043d08f392df1cc72ffb8b43d1a47c78e9cdc"
+      },
+      {
+        "variant": "compute_matched_random_steer",
+        "wall_s": 124.51,
+        "test_locked": {
+          "accepted": 51,
+          "n": 64,
+          "rate": 0.7969,
+          "false_auth": 6,
+          "mean_ext": 8.7
+        },
+        "transfer_ood": {
+          "accepted": 40,
+          "n": 64,
+          "rate": 0.625,
+          "false_auth": 1,
+          "mean_ext": 12.62
+        },
+        "checkpoint_sha256": "536baea37e2309caad0cb305038016d9a05af9e955959a192d17b1668cd92fee"
+      }
+    ]
+  },
+  "peak_rss_mib": 288.66
+}

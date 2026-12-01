@@ -1,0 +1,291 @@
+{
+  "n_roots": 512,
+  "split": "confirm_router_512",
+  "selfmodel_k4_fraction": 0.3681,
+  "power_preflight": {
+    "n_roots": 512,
+    "min_mde_at_80pct_power_alpha05": 0.044,
+    "note": "Prospective N=512 paired design achieves >80% power for >=4.4% discordant edge."
+  },
+  "policies": [
+    {
+      "policy": "selfmodel_adaptive_routing",
+      "n": 512,
+      "accepted": 154,
+      "success_rate": 0.3008,
+      "wilson_95": [
+        0.2627,
+        0.3419
+      ],
+      "false_auth": 135,
+      "ext_calls_total": 11836,
+      "mean_ext_per_ep": 23.117,
+      "ext_cost_per_accept": 76.86,
+      "comp_units_total": 161,
+      "total_internal_passes": 25765,
+      "mean_passes_per_ep": 50.322,
+      "mean_passes_per_step": 2.1043,
+      "mean_reward": -5.4182,
+      "mean_priced_utility": -5.9812,
+      "cpu_wall_ms": 29413.8
+    },
+    {
+      "policy": "oracle_routing",
+      "n": 512,
+      "accepted": 512,
+      "success_rate": 1.0,
+      "wilson_95": [
+        0.9926,
+        1.0
+      ],
+      "false_auth": 0,
+      "ext_calls_total": 4551,
+      "mean_ext_per_ep": 8.889,
+      "ext_cost_per_accept": 8.89,
+      "comp_units_total": 421,
+      "total_internal_passes": 0,
+      "mean_passes_per_ep": 0.0,
+      "mean_passes_per_step": 0.0,
+      "mean_reward": 0.5038,
+      "mean_priced_utility": 0.3261,
+      "cpu_wall_ms": 25.1
+    },
+    {
+      "policy": "fixed_depth_trm",
+      "n": 512,
+      "accepted": 430,
+      "success_rate": 0.8398,
+      "wilson_95": [
+        0.8056,
+        0.8691
+      ],
+      "false_auth": 37,
+      "ext_calls_total": 7115,
+      "mean_ext_per_ep": 13.896,
+      "ext_cost_per_accept": 16.55,
+      "comp_units_total": 476,
+      "total_internal_passes": 30128,
+      "mean_passes_per_ep": 58.844,
+      "mean_passes_per_step": 4.0,
+      "mean_reward": -1.0877,
+      "mean_priced_utility": -1.4834,
+      "cpu_wall_ms": 14661.8
+    },
+    {
+      "policy": "macro_lookahead",
+      "n": 512,
+      "accepted": 441,
+      "success_rate": 0.8613,
+      "wilson_95": [
+        0.8287,
+        0.8886
+      ],
+      "false_auth": 38,
+      "ext_calls_total": 6446,
+      "mean_ext_per_ep": 12.59,
+      "ext_cost_per_accept": 14.62,
+      "comp_units_total": 486,
+      "total_internal_passes": 28728,
+      "mean_passes_per_ep": 56.109,
+      "mean_passes_per_step": 4.0,
+      "mean_reward": -0.7908,
+      "mean_priced_utility": -1.1548,
+      "cpu_wall_ms": 16821.3
+    },
+    {
+      "policy": "explicit_state_allocation",
+      "n": 512,
+      "accepted": 331,
+      "success_rate": 0.6465,
+      "wilson_95": [
+        0.6041,
+        0.6867
+      ],
+      "false_auth": 158,
+      "ext_calls_total": 8152,
+      "mean_ext_per_ep": 15.922,
+      "ext_cost_per_accept": 24.63,
+      "comp_units_total": 2975,
+      "total_internal_passes": 37813,
+      "mean_passes_per_ep": 73.854,
+      "mean_passes_per_step": 3.3492,
+      "mean_reward": -2.9606,
+      "mean_priced_utility": -3.4268,
+      "cpu_wall_ms": 6672.3
+    },
+    {
+      "policy": "shuffled_selfmodel_predictions",
+      "n": 512,
+      "accepted": 230,
+      "success_rate": 0.4492,
+      "wilson_95": [
+        0.4067,
+        0.4925
+      ],
+      "false_auth": 90,
+      "ext_calls_total": 11846,
+      "mean_ext_per_ep": 23.137,
+      "ext_cost_per_accept": 51.5,
+      "comp_units_total": 239,
+      "total_internal_passes": 26024,
+      "mean_passes_per_ep": 50.828,
+      "mean_passes_per_step": 2.1342,
+      "mean_reward": -4.4778,
+      "mean_priced_utility": -5.0421,
+      "cpu_wall_ms": 18561.2
+    },
+    {
+      "policy": "constant_compute_matched_control",
+      "n": 512,
+      "accepted": 322,
+      "success_rate": 0.6289,
+      "wilson_95": [
+        0.5862,
+        0.6696
+      ],
+      "false_auth": 52,
+      "ext_calls_total": 9937,
+      "mean_ext_per_ep": 19.408,
+      "ext_cost_per_accept": 30.86,
+      "comp_units_total": 206,
+      "total_internal_passes": 25890,
+      "mean_passes_per_ep": 50.566,
+      "mean_passes_per_step": 2.5,
+      "mean_reward": -2.7842,
+      "mean_priced_utility": -3.2735,
+      "cpu_wall_ms": 16349.8
+    },
+    {
+      "policy": "learned_router_no_aux_selfpred",
+      "n": 512,
+      "accepted": 381,
+      "success_rate": 0.7441,
+      "wilson_95": [
+        0.7046,
+        0.78
+      ],
+      "false_auth": 24,
+      "ext_calls_total": 7117,
+      "mean_ext_per_ep": 13.9,
+      "ext_cost_per_accept": 18.68,
+      "comp_units_total": 184,
+      "total_internal_passes": 20433,
+      "mean_passes_per_ep": 39.908,
+      "mean_passes_per_step": 2.6658,
+      "mean_reward": -1.41,
+      "mean_priced_utility": -1.7678,
+      "cpu_wall_ms": 12324.6
+    }
+  ],
+  "paired_comparisons": {
+    "selfmodel_vs_macro_lookahead": {
+      "both_ok": 154,
+      "selfmodel_only_ok": 0,
+      "comparator_only_ok": 287,
+      "both_fail": 71,
+      "mcnemar_exact_p": 0.0,
+      "paired_success_diff": -0.5605,
+      "paired_success_diff_95ci": [
+        -0.6035,
+        -0.5195
+      ],
+      "paired_utility_diff": -4.8264,
+      "paired_utility_diff_95ci": [
+        -5.3494,
+        -4.2608
+      ]
+    },
+    "selfmodel_vs_fixed_depth_trm": {
+      "both_ok": 144,
+      "selfmodel_only_ok": 10,
+      "comparator_only_ok": 286,
+      "both_fail": 72,
+      "mcnemar_exact_p": 0.0,
+      "paired_success_diff": -0.5391,
+      "paired_success_diff_95ci": [
+        -0.584,
+        -0.4902
+      ],
+      "paired_utility_diff": -4.4978,
+      "paired_utility_diff_95ci": [
+        -5.1222,
+        -3.8549
+      ]
+    },
+    "selfmodel_vs_explicit_state_allocation": {
+      "both_ok": 116,
+      "selfmodel_only_ok": 38,
+      "comparator_only_ok": 215,
+      "both_fail": 143,
+      "mcnemar_exact_p": 0.0,
+      "paired_success_diff": -0.3457,
+      "paired_success_diff_95ci": [
+        -0.3965,
+        -0.2949
+      ],
+      "paired_utility_diff": -2.5544,
+      "paired_utility_diff_95ci": [
+        -3.132,
+        -1.9214
+      ]
+    },
+    "selfmodel_vs_shuffled_selfmodel_predictions": {
+      "both_ok": 114,
+      "selfmodel_only_ok": 40,
+      "comparator_only_ok": 116,
+      "both_fail": 242,
+      "mcnemar_exact_p": 0.0,
+      "paired_success_diff": -0.1484,
+      "paired_success_diff_95ci": [
+        -0.1914,
+        -0.1035
+      ],
+      "paired_utility_diff": -0.939,
+      "paired_utility_diff_95ci": [
+        -1.5081,
+        -0.3038
+      ]
+    },
+    "selfmodel_vs_constant_compute_matched_control": {
+      "both_ok": 122,
+      "selfmodel_only_ok": 32,
+      "comparator_only_ok": 200,
+      "both_fail": 158,
+      "mcnemar_exact_p": 0.0,
+      "paired_success_diff": -0.3281,
+      "paired_success_diff_95ci": [
+        -0.377,
+        -0.2773
+      ],
+      "paired_utility_diff": -2.7076,
+      "paired_utility_diff_95ci": [
+        -3.3566,
+        -2.0059
+      ]
+    },
+    "selfmodel_vs_learned_router_no_aux_selfpred": {
+      "both_ok": 130,
+      "selfmodel_only_ok": 24,
+      "comparator_only_ok": 251,
+      "both_fail": 107,
+      "mcnemar_exact_p": 0.0,
+      "paired_success_diff": -0.4434,
+      "paired_success_diff_95ci": [
+        -0.4922,
+        -0.3926
+      ],
+      "paired_utility_diff": -4.2133,
+      "paired_utility_diff_95ci": [
+        -4.7753,
+        -3.6304
+      ]
+    }
+  },
+  "conditional_on_explicit_lattice": {
+    "n_explicit_failed": 181,
+    "selfmodel_solve_when_explicit_fails": 0.2099,
+    "n_explicit_succeeded": 331,
+    "selfmodel_solve_when_explicit_succeeds": 0.3505
+  },
+  "peak_rss_mib": 288.45
+}
