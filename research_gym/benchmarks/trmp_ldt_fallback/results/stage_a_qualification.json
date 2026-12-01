@@ -1,0 +1,58 @@
+{
+  "schema": "TRMP-LDT-FALLBACK-GYM-01/stage_a_qualification/v1",
+  "environment": {
+    "os": "Linux 6.18.58.1-microsoft-standard-WSL2 x86_64 (Ubuntu 24.04)",
+    "cpu": "AMD Ryzen AI 9 365 w/ Radeon 880M (20 logical CPUs)",
+    "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "python": "3.12.3",
+    "system_libz3_audit": {
+      "package": "libz3-4 4.8.12-3.1build1",
+      "abi_compatible": false,
+      "missing_symbol": "Z3_solver_set_initial_value"
+    },
+    "pinned_solver_env": {
+      "z3_solver_wheel": "z3-solver==4.13.3.0",
+      "native_version_reported": "4.13.3.0",
+      "libz3_so_sha256": "fa2f59a2be4292e8eefc4928f9cdc8eaad6f2ae8e44476fd67c1f03ab86e767f",
+      "native_so_sha256": "0a3e8e7521737335d2f0c2c3bf6e88d278123a609693a0e0c8dcfa769998dd4d",
+      "python_sat_version": "1.9.dev25",
+      "numpy_version": "2.5.5",
+      "scipy_version": "1.18.1",
+      "scikit_learn_version": "1.9.1"
+    }
+  },
+  "original_source_sha256": {
+    "AGENT_PROMPT.md": "19d56cfa6dc56f13aaa08f0ccf492a310cfb96c8d08501a0f5cbc6492ff69038",
+    "GYM_SPEC.md": "0e7c6ebd23b3e1b33ebb73a0e95fffdd0f16f6b79ce31e82618a0f93229766ad",
+    "README.md": "161176d0ab80cf7573ba9e235ad91a622faaaca8cd48d2b0de99de6aeffbddf7",
+    "RESEARCH_REPORT.md": "bcb1664bbb0d24fcd9359b3fb603e1fa176a387aafade7825100faa53b6afbca",
+    "frozen_policy.json": "918422397b33d438ad9dd0b47d2b41fa99b70338446d66c3601a4e3f9acda54f",
+    "gym.py": "5241553a92047e67fca8d256f5375c51304c077be1d7f6c3ff6bb0b49bdf89fc",
+    "native.cpp": "7059eb2a7a7e544e408dafe29f9fcf07f0951748c026781560154d356189502a",
+    "native_api.py": "dd7f7de5f4e46731fe729e5eb052bb79845e590804396fb4792fe65bb4755d11",
+    "test_gym.py": "5a16d68f9cff2d60958c1da9e807f10611bb305f106c05fd912d93707cca459f"
+  },
+  "qualification_checks": {
+    "contract_tests_passed": 6,
+    "contract_tests_total": 6,
+    "smoke_episodes_completed": 36,
+    "smoke_episodes_total": 36,
+    "smoke_summary": {
+      "direct": {"n": 9, "mean_cpu_ms": 15.1445, "completed": 9, "verified_sat": 3},
+      "static": {"n": 9, "mean_cpu_ms": 12.0309, "completed": 9, "verified_sat": 3},
+      "hint": {"n": 9, "mean_cpu_ms": 15.1861, "completed": 9, "verified_sat": 3},
+      "shuffled_hint": {"n": 9, "mean_cpu_ms": 17.6469, "completed": 9, "verified_sat": 3}
+    },
+    "abi_parity": {
+      "status": "PASSED",
+      "exhaustive_truth_table_checks": 180,
+      "reset_isolation_pairs": 20,
+      "incremental_search_invariant_checks": 200
+    }
+  },
+  "frozen_static_baseline_preserved": true,
+  "sealed_partitions_untouched": {
+    "arg03n": true,
+    "reserved_seeds_610000_610063": true
+  }
+}

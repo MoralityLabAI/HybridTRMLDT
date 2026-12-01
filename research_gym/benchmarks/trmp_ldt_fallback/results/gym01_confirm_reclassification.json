@@ -1,0 +1,30 @@
+{
+  "schema": "TRMP-LDT-FALLBACK-GYM-02/confirm_reclassification/v1",
+  "reclassified_split": "confirm",
+  "new_classification": "exposed_frozen_policy_diagnostics",
+  "new_split_alias": "exposed_gym01_diagnostic",
+  "seed_range": [8000000, 8159999],
+  "root_ids": [
+    "confirm_root_000", "confirm_root_001", "confirm_root_002", "confirm_root_003",
+    "confirm_root_004", "confirm_root_005", "confirm_root_006", "confirm_root_007",
+    "confirm_root_008", "confirm_root_009", "confirm_root_010", "confirm_root_011",
+    "confirm_root_012", "confirm_root_013", "confirm_root_014", "confirm_root_015"
+  ],
+  "reason": "Evaluated during TRMP-LDT-FALLBACK-GYM-01 after EvalMath preflight returned REDESIGN_OR_PILOT_ONLY. Reclassified permanently as exposed frozen-policy diagnostics and programmatically blocked from reuse as fresh confirmation roots in families.py and run_campaign.py. All original GYM-01 receipts and negative results are preserved untouched.",
+  "preserved_gym01_artifacts": {
+    "summary": "results/stage_d_confirm_summary.json",
+    "paired_receipts_gz": "results/stage_d_paired_root_receipts.jsonl.gz",
+    "evalmath_preflight": "results/evalmath_preflight.json",
+    "frozen_manifest": "results/frozen_controller_manifest.json",
+    "failure_ledger": "results/failure_ledger.json"
+  },
+  "reserved_fresh_confirmation_namespace": {
+    "split": "confirm_v2",
+    "seed_base": 9000000,
+    "status": "sealed_untouched_pending_evalmath_preflight_pass"
+  },
+  "existing_seals_preserved": {
+    "arg03n": true,
+    "reserved_seeds_610000_610063": true
+  }
+}
