@@ -2,8 +2,8 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from oracles import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from MCP.pg_bonsai05.math.oracles import (
     fano_lower_bound_bits,
     minimal_hitting_sets,
     pairwise_projection_separable,
