@@ -1,7 +1,9 @@
 {
   "schema": "datagoblin.hillclimb.recipe.v1",
-  "recipe_group": "trmp_ldt_fallback_gym01",
-  "benchmark_id": "TRMP-LDT-FALLBACK-GYM-01",
+  "recipe_group": "trmp_ldt_fallback_gym02",
+  "benchmark_id": "TRMP-LDT-FALLBACK-GYM-02",
+  "deployment_reference_policy": "tuned_static",
+  "learned_policies_experimental_only": true,
   "provenance": {
     "hybrid_repo_pr": "https://github.com/MoralityLabAI/HybridTRMLDT/pull/55",
     "bpd_research_pr": "https://github.com/MoralityLabAI/BPD/pull/219",
@@ -12,7 +14,8 @@
     "max_workers": 3,
     "max_aggregate_ram_gib": 6,
     "sealed_seeds_forbidden": "610000..610063",
-    "sealed_cohort_forbidden": "ARG-03-N"
+    "sealed_cohort_forbidden": "ARG-03-N",
+    "exposed_gym01_confirm_blocked": "8000000..8159999"
   },
   "mcp_stdio_entrypoint": {
     "protocol_version": "2025-06-18",
@@ -23,7 +26,7 @@
       "tier": "offline",
       "timeout_seconds": 120,
       "resources": {"ram": "2G", "max_workers": 1},
-      "description": "Run a deterministic CPU-only smoke across all 5 constraint families with LDT membrane and independent SAT/DRAT verification.",
+      "description": "Run a deterministic CPU-only smoke across all 5 constraint families using the deployment reference policy (tuned_static) with LDT membrane and independent SAT/DRAT verification.",
       "argv": [
         "{python}",
         "research_gym/benchmarks/trmp_ldt_fallback/gdk_recipe.py",
@@ -45,7 +48,7 @@
       "tier": "offline",
       "timeout_seconds": 30,
       "resources": {"ram": "1G", "max_workers": 1},
-      "description": "Execute a single bounded LDT episode on a deterministic non-sealed seed using the frozen metareasoning controller or baseline policy.",
+      "description": "Execute a single bounded LDT episode on a deterministic non-sealed seed. Defaults to deployment reference policy 'tuned_static'; 'selective_deliberation' remains experimental unless all EvalMath gates pass.",
       "argv": [
         "{python}",
         "research_gym/benchmarks/trmp_ldt_fallback/gdk_recipe.py",
@@ -70,8 +73,8 @@
         "seed": {"type": "int", "min": 5200000, "max": 99999999, "default": 6000100},
         "policy": {
           "type": "enum",
-          "choices": ["direct_exact", "tuned_static", "voi_metareasoner", "progress_control", "portfolio_control"],
-          "default": "voi_metareasoner"
+          "choices": ["tuned_static", "direct_exact", "progress_control", "portfolio_control", "selective_deliberation"],
+          "default": "tuned_static"
         },
         "timeout_s": {"type": "float", "min": 0.05, "max": 10.0, "default": 2.0}
       }
@@ -80,7 +83,7 @@
       "tier": "offline",
       "timeout_seconds": 180,
       "resources": {"ram": "2G", "max_workers": 1},
-      "description": "Export DataGoblin-compatible verifier-backed SAT/DRAT training candidates separately from trusted-UNSAT and UNKNOWN routing evaluation records.",
+      "description": "Export hardened DataGoblin records with content-addressed original CNF, complete SAT witnesses, complete DRAT proofs, and mandatory post-serialization independent replay.",
       "argv": [
         "{python}",
         "research_gym/benchmarks/trmp_ldt_fallback/datagoblin_export.py",
@@ -88,6 +91,22 @@
         "{out}"
       ],
       "params": {}
+    },
+    "trmp_fallback_replay_verify": {
+      "tier": "offline",
+      "timeout_seconds": 120,
+      "resources": {"ram": "2G", "max_workers": 1},
+      "description": "Independently replay every serialized CNF, SAT witness, and complete DRAT UNSAT proof in a DataGoblin export directory.",
+      "argv": [
+        "{python}",
+        "research_gym/benchmarks/trmp_ldt_fallback/datagoblin_export.py",
+        "--replay-only",
+        "--out-dir",
+        "{export_dir}"
+      ],
+      "params": {
+        "export_dir": {"type": "path", "kind": "dir"}
+      }
     }
   }
 }

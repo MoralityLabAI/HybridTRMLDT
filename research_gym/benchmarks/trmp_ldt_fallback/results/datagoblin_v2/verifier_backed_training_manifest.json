@@ -1,0 +1,78 @@
+{
+  "custody": {
+    "arg03n_excluded": true,
+    "confirm_roots_excluded": true,
+    "confirm_v2_excluded": true,
+    "cross_split_formula_overlap": 0,
+    "exposed_gym01_confirm_excluded": true,
+    "local_paths_and_secrets_scrubbed": true,
+    "max_per_root": 25,
+    "reserved_seeds_610000_610063_excluded": true,
+    "training_split_source": "dev_only",
+    "trusted_unsat_in_training_candidates": 0,
+    "unknown_in_training_candidates": 0
+  },
+  "deployment_reference_policy": "tuned_static",
+  "files": {
+    "content_addressed_store": {
+      "directory": "cas/",
+      "excerpts_strictly_separate": true,
+      "file_count": 237,
+      "stores_complete_drat_proofs": true,
+      "stores_complete_sat_witnesses": true,
+      "stores_original_cnf": true,
+      "total_bytes": 472233
+    },
+    "routing_eval_records": {
+      "bytes": 63129,
+      "filename": "routing_eval_records.jsonl",
+      "records": 26,
+      "sha256": "f93948231bbb1386af895998b2ddd382ce3cbf78b2eb597478a827329c5204e5"
+    },
+    "verifier_backed_training_candidates": {
+      "bytes": 312885,
+      "filename": "verifier_backed_training_candidates.jsonl",
+      "records": 100,
+      "sha256": "7edeeb182f1a8690ca95ac5e737b12665ccdd4f83a645d8d0ef4a57192541aff"
+    }
+  },
+  "post_serialization_replay": {
+    "cnf_artifacts_replayed": 100,
+    "drat_proofs_replayed": 43,
+    "errors": [],
+    "passed": true,
+    "routing_cnf_artifacts_present": 26,
+    "routing_eval_records_checked": 26,
+    "sat_witnesses_replayed": 57,
+    "schema": "TRMP-LDT-FALLBACK-GYM-02/post_serialization_replay_audit/v1",
+    "total_drat_lines_replayed": 39334,
+    "training_records_total": 100
+  },
+  "routing_eval_breakdown": {
+    "by_epistemic_label": {
+      "independent_sat_certificate": 13,
+      "trusted_unsat_verdict_no_proof": 11,
+      "unknown_outcome:abstained": 1,
+      "unknown_outcome:hard_timeout": 1
+    }
+  },
+  "schema": "TRMP-LDT-FALLBACK-GYM-02/verifier_backed_training_manifest/v2",
+  "supervision_semantics": {
+    "action_label_status": "executed_trajectory_only_not_optimal_oracle",
+    "is_optimal_action_label": false,
+    "verified_outcomes_distinguished_from_optimal_actions": true
+  },
+  "training_candidate_breakdown": {
+    "by_epistemic_label": {
+      "independent_sat_certificate": 57,
+      "verified_unsat_drat_proof": 43
+    },
+    "by_family": {
+      "circuit_equiv": 16,
+      "exact_cover": 16,
+      "graph_coloring": 16,
+      "planted_3sat": 16,
+      "random_3sat": 36
+    }
+  }
+}

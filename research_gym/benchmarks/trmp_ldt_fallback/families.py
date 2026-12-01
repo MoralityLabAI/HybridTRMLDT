@@ -26,11 +26,17 @@ import numpy as np
 RESERVED_SEED_MIN = 610000
 RESERVED_SEED_MAX = 610063
 HISTORICAL_MIN_SAFE_SEED = 5_200_000
+EXPOSED_GYM01_CONFIRM_SEED_MIN = 8_000_000
+EXPOSED_GYM01_CONFIRM_SEED_MAX = 8_159_999
 
 SPLIT_SEED_BASES: Dict[str, int] = {
     "dev": 6_000_000,
     "calibration": 7_000_000,
-    "confirm": 8_000_000,
+    "exposed_gym01_diagnostic": 8_000_000,
+    "confirm": 8_000_000,       # Historical GYM-01 namespace; root indices 0..15 are EXPOSED and blocked for fresh confirmation
+    "confirm_v2": 9_000_000,    # Prospectively reserved GYM-02 confirmation namespace (sealed until EvalMath preflight passes)
+    "dev_v2": 10_000_000,       # GYM-02 development roots
+    "pilot_v2": 11_000_000,     # GYM-02 independent pilot roots for EvalMath preflight
 }
 
 # Preserve exact 14C 9 strata + unseen size 168
@@ -90,6 +96,48 @@ def canonical_formula_hash(n: int, clauses: Sequence[Sequence[int]]) -> str:
     canon = canonicalize_clauses(clauses)
     payload = json.dumps({"n": int(n), "clauses": canon}, separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(payload).hexdigest()
+
+
+def clauses_to_dimacs(n: int, clauses: Sequence[Sequence[int]]) -> str:
+    """Serialize canonical CNF to standard DIMACS text (lossless)."""
+    canon = canonicalize_clauses(clauses)
+    lines = [f"p cnf {int(n)} {len(canon)}"]
+    for cl in canon:
+        lines.append(" ".join(str(int(l)) for l in cl) + " 0")
+    return "\n".join(lines) + "\n"
+
+
+def dimacs_to_clauses(text: str) -> Tuple[int, List[Tuple[int, ...]]]:
+    """Parse standard DIMACS CNF text back into (n, canonical_clauses)."""
+    n_vars = 0
+    declared_m = None
+    clauses: List[Tuple[int, ...]] = []
+    cur: List[int] = []
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("c"):
+            continue
+        if line.startswith("p "):
+            parts = line.split()
+            if len(parts) < 4 or parts[1] != "cnf":
+                raise ValueError(f"Invalid DIMACS header: {line!r}")
+            n_vars = int(parts[2])
+            declared_m = int(parts[3])
+            continue
+        for tok in line.split():
+            lit = int(tok)
+            if lit == 0:
+                if not cur:
+                    raise ValueError("Empty clause in DIMACS CNF")
+                clauses.append(tuple(cur))
+                cur = []
+            else:
+                cur.append(lit)
+    if cur:
+        raise ValueError("Unterminated clause in DIMACS CNF")
+    if declared_m is not None and len(clauses) != declared_m:
+        raise ValueError(f"DIMACS clause count mismatch: header={declared_m}, parsed={len(clauses)}")
+    return n_vars, canonicalize_clauses(clauses)
 
 
 def pack_csr(clauses: Sequence[Sequence[int]]) -> Tuple[np.ndarray, np.ndarray]:
@@ -469,15 +517,27 @@ def build_root_suite(
     root_indices: Sequence[int],
     *,
     include_unseen: bool = False,
+    allow_exposed_gym01_confirm: bool = False,
 ) -> List[CNFInstance]:
     """Generate an independent suite of CNF instances across all 5 families.
 
     Every root_index produces a completely independent set of instances across
     random_3sat, planted_3sat, circuit_equiv, exact_cover, and graph_coloring.
     Duplicate canonical hashes across roots are verified to be absent.
+
+    Custody: GYM-01 confirm_root_000..015 are reclassified as exposed frozen-policy
+    diagnostics (`exposed_gym01_diagnostic`) and cannot be reused for fresh confirmation.
     """
     if split not in SPLIT_SEED_BASES:
         raise ValueError(f"Unknown split {split!r}; expected one of {tuple(SPLIT_SEED_BASES)}")
+    if split == "confirm" and not allow_exposed_gym01_confirm:
+        exposed_hit = [int(r) for r in root_indices if 0 <= int(r) <= 15]
+        if exposed_hit:
+            raise ValueError(
+                f"Custody violation: GYM-01 confirm_root indices {exposed_hit} are reclassified as "
+                f"'exposed_gym01_diagnostic' (frozen-policy diagnostics). Use split='confirm_v2' "
+                f"for fresh prospective confirmation or split='exposed_gym01_diagnostic' for diagnostics."
+            )
     base = SPLIT_SEED_BASES[split]
     instances: List[CNFInstance] = []
     seen_hashes = set()

@@ -1,13 +1,15 @@
 """Goose/GDK Callable Research-Gym Recipe & MCP Stdio Server (Protocol 2025-06-18).
 
-Exposes TRMP-LDT-FALLBACK-GYM-01 as:
-  1. Direct CLI offline recipes (`smoke`, `episode`) matching gdk_recipe.json.
-  2. Newline-delimited JSON-RPC 2.0 MCP stdio server (`serve-mcp`) compatible with
-     HybridTRMLDT/MCP/goose_gdk_app and DataGoblin/gdk.
+TRMP-LDT-FALLBACK-GYM-02 qualification:
+  - Preserves `tuned_static` as the default deployment reference policy.
+  - Marks `selective_deliberation` (and legacy `voi_metareasoner`) explicitly as
+    `experimental_only` unless all registered EvalMath confirmation gates pass.
+  - Exposes `trmp_fallback_replay_verify` to independently replay every serialized
+    CAS CNF, complete SAT witness, and complete DRAT UNSAT proof in a DataGoblin export.
 
 Evidence boundary:
-  This module provides a tested GDK/Goose-callable MCP recipe and CLI entrypoint.
-  It does NOT claim to modify or replace a globally installed Goose desktop app binary.
+  Provides a tested GDK/Goose-callable MCP stdio recipe and CLI entrypoint.
+  Does NOT claim to modify or replace a globally installed Goose desktop app binary.
 """
 from __future__ import annotations
 
@@ -22,13 +24,13 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 from controller import (
-    VOIController,
     run_direct_exact,
     run_portfolio_control,
     run_progress_control,
     run_static_candidate_policy,
     run_tuned_static,
 )
+from datagoblin_export import replay_verify_exported_dataset
 from families import (
     FAMILIES,
     assert_seed_custody,
@@ -41,16 +43,23 @@ from families import (
     generate_random_3sat,
 )
 from ldt_env import LDTFallbackEpisode
+from selective_controller import SelectiveDeliberationController
 from solver_backends import HardLimitedSubprocessBackend, ProofProducingExactBackend
 
 PROTOCOL_VERSION = "2025-06-18"
-SERVER_INFO = {"name": "trmp-ldt-fallback-gym01", "version": "1.0.0"}
+SERVER_INFO = {"name": "trmp-ldt-fallback-gym02", "version": "2.0.0"}
+DEPLOYMENT_REFERENCE_POLICY = "tuned_static"
 
 
-def _load_frozen_manifest(manifest_path: Optional[Path] = None) -> Optional[Dict[str, Any]]:
-    p = manifest_path or (HERE / "results" / "frozen_controller_manifest.json")
-    if p.exists():
-        return json.loads(p.read_text(encoding="utf-8"))
+def _load_gym02_manifest(manifest_path: Optional[Path] = None) -> Optional[Dict[str, Any]]:
+    candidates = [
+        manifest_path,
+        HERE / "results" / "gym02" / "frozen_selective_manifest.json",
+        HERE / "results" / "frozen_controller_manifest.json",
+    ]
+    for p in candidates:
+        if p is not None and p.exists():
+            return json.loads(p.read_text(encoding="utf-8"))
     return None
 
 
@@ -73,7 +82,7 @@ def run_gdk_episode(
     *,
     family: str = "circuit_equiv",
     seed: int = 6_000_100,
-    policy: str = "voi_metareasoner",
+    policy: str = DEPLOYMENT_REFERENCE_POLICY,
     timeout_s: float = 2.0,
     max_rss_mb: int = 1024,
     isolated: bool = False,
@@ -90,7 +99,13 @@ def run_gdk_episode(
         "source": "gdk_recipe",
     }
 
-    manifest = _load_frozen_manifest(manifest_path)
+    manifest = _load_gym02_manifest(manifest_path)
+    tuned_baselines = manifest.get("tuned_baselines") if manifest else None
+    policy_status = "deployment_reference" if policy == DEPLOYMENT_REFERENCE_POLICY else "comparator"
+    if policy == "selective_deliberation":
+        promoted = bool(manifest.get("experimental_policy_promoted", False)) if manifest else False
+        policy_status = "promoted" if promoted else "experimental_only"
+
     backend: Any = (
         HardLimitedSubprocessBackend("pysat:cadical195", timeout_s=timeout_s, max_rss_mb=max_rss_mb, verify_proofs=True)
         if isolated
@@ -105,14 +120,16 @@ def run_gdk_episode(
             elif policy == "portfolio_control":
                 rec = run_portfolio_control(ep)
             elif policy == "tuned_static":
-                if manifest and "tuned_baselines" in manifest:
-                    rec = run_tuned_static(ep, manifest["tuned_baselines"])
+                if tuned_baselines is not None:
+                    rec = run_tuned_static(ep, tuned_baselines)
                 else:
                     rec = run_static_candidate_policy(ep, 1024, 0.55, 1)
-            elif policy == "voi_metareasoner":
-                if manifest and "voi_controller" in manifest:
-                    ctrl = VOIController.from_dict(manifest["voi_controller"])
-                    rec = ctrl.run_episode(ep)
+            elif policy == "selective_deliberation":
+                if manifest and "selective_controller" in manifest and tuned_baselines is not None:
+                    ctrl = SelectiveDeliberationController.from_dict(manifest["selective_controller"])
+                    rec, _info = ctrl.run_episode(ep, tuned_baselines)
+                elif tuned_baselines is not None:
+                    rec = run_tuned_static(ep, tuned_baselines)
                 else:
                     rec = run_static_candidate_policy(ep, 1024, 0.55, 1)
             else:
@@ -120,11 +137,12 @@ def run_gdk_episode(
     finally:
         backend.close()
 
-    # Keep receipt bounded (omit full clauses array)
     rec.pop("clauses", None)
     return {
-        "schema": "TRMP-LDT-FALLBACK-GYM-01/gdk_episode_receipt/v1",
+        "schema": "TRMP-LDT-FALLBACK-GYM-02/gdk_episode_receipt/v2",
+        "deployment_reference_policy": DEPLOYMENT_REFERENCE_POLICY,
         "policy": policy,
+        "policy_status": policy_status,
         "used_frozen_manifest": bool(manifest is not None),
         "isolated_subprocess": bool(isolated),
         "receipt": rec,
@@ -132,9 +150,8 @@ def run_gdk_episode(
 
 
 def run_gdk_smoke(root_index: int = 0, manifest_path: Optional[Path] = None) -> Dict[str, Any]:
-    """One-command CPU smoke across all 5 constraint families."""
+    """One-command CPU smoke across all 5 constraint families using deployment reference tuned_static."""
     suite = build_root_suite("dev", [int(root_index)], include_unseen=False)
-    # Pick 2 instances per family (10 total) for a fast ~1s smoke
     picked = []
     counts: Dict[str, int] = {}
     for inst in suite:
@@ -143,15 +160,15 @@ def run_gdk_smoke(root_index: int = 0, manifest_path: Optional[Path] = None) -> 
             picked.append(inst)
             counts[inst.family] = c + 1
 
-    manifest = _load_frozen_manifest(manifest_path)
-    voi_ctrl = VOIController.from_dict(manifest["voi_controller"]) if (manifest and "voi_controller" in manifest) else None
+    manifest = _load_gym02_manifest(manifest_path)
+    tuned_baselines = manifest.get("tuned_baselines") if manifest else None
 
     rows: List[Dict[str, Any]] = []
     with ProofProducingExactBackend("cadical195", verify_proofs=True) as pb:
         for inst in picked:
             with LDTFallbackEpisode.from_instance(inst, pb) as ep:
-                if voi_ctrl is not None:
-                    rec = voi_ctrl.run_episode(ep)
+                if tuned_baselines is not None:
+                    rec = run_tuned_static(ep, tuned_baselines)
                 else:
                     rec = run_static_candidate_policy(ep, 1024, 0.55, 1)
             rows.append(
@@ -171,14 +188,16 @@ def run_gdk_smoke(root_index: int = 0, manifest_path: Optional[Path] = None) -> 
     completed = sum(int(r["completed"]) for r in rows)
     eligible = sum(1 for r in rows if r["proof_export_eligible"])
     return {
-        "schema": "TRMP-LDT-FALLBACK-GYM-01/gdk_smoke_receipt/v1",
+        "schema": "TRMP-LDT-FALLBACK-GYM-02/gdk_smoke_receipt/v2",
+        "deployment_reference_policy": DEPLOYMENT_REFERENCE_POLICY,
+        "policy_executed": DEPLOYMENT_REFERENCE_POLICY,
         "root_index": int(root_index),
         "n_episodes": len(rows),
         "families_covered": sorted(counts.keys()),
         "completed": completed,
         "completion_rate": completed / max(1, len(rows)),
         "proof_export_eligible_count": eligible,
-        "used_frozen_manifest": bool(voi_ctrl is not None),
+        "used_frozen_manifest": bool(manifest is not None),
         "episodes": rows,
     }
 
@@ -188,7 +207,7 @@ def run_gdk_smoke(root_index: int = 0, manifest_path: Optional[Path] = None) -> 
 MCP_TOOLS: List[Dict[str, Any]] = [
     {
         "name": "trmp_fallback_smoke",
-        "description": "Run deterministic CPU smoke across all 5 constraint families with LDT membrane and independent SAT/DRAT verification.",
+        "description": "Run deterministic CPU smoke across all 5 constraint families using deployment reference tuned_static with LDT membrane and independent SAT/DRAT verification.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -199,7 +218,7 @@ MCP_TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "trmp_fallback_episode",
-        "description": "Run one bounded LDT certificate-aware fallback episode on a non-sealed seed.",
+        "description": "Run one bounded LDT certificate-aware fallback episode on a non-sealed seed. Defaults to deployment reference 'tuned_static'; 'selective_deliberation' is experimental only.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -207,11 +226,22 @@ MCP_TOOLS: List[Dict[str, Any]] = [
                 "seed": {"type": "integer", "minimum": 5200000, "default": 6000100},
                 "policy": {
                     "type": "string",
-                    "enum": ["direct_exact", "tuned_static", "voi_metareasoner", "progress_control", "portfolio_control"],
-                    "default": "voi_metareasoner",
+                    "enum": ["tuned_static", "direct_exact", "progress_control", "portfolio_control", "selective_deliberation"],
+                    "default": "tuned_static",
                 },
                 "timeout_s": {"type": "number", "minimum": 0.05, "maximum": 10.0, "default": 2.0},
                 "isolated": {"type": "boolean", "default": False},
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "trmp_fallback_replay_verify",
+        "description": "Independently replay every serialized CAS CNF, complete SAT witness, and complete DRAT UNSAT proof in a DataGoblin export directory.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "export_dir": {"type": "string", "default": "results/datagoblin_v2"}
             },
             "additionalProperties": False,
         },
@@ -248,10 +278,18 @@ def handle_mcp_request(req: Dict[str, Any]) -> Optional[Dict[str, Any]]:
                 out = run_gdk_episode(
                     family=str(args.get("family", "circuit_equiv")),
                     seed=int(args.get("seed", 6_000_100)),
-                    policy=str(args.get("policy", "voi_metareasoner")),
+                    policy=str(args.get("policy", DEPLOYMENT_REFERENCE_POLICY)),
                     timeout_s=float(args.get("timeout_s", 2.0)),
                     isolated=bool(args.get("isolated", False)),
                 )
+            elif name == "trmp_fallback_replay_verify":
+                rel = Path(str(args.get("export_dir", "results/datagoblin_v2")))
+                target = rel if rel.is_absolute() else (HERE / rel)
+                # Restrict replay path inside benchmark directory
+                resolved = target.resolve()
+                if not str(resolved).startswith(str(HERE.resolve())):
+                    raise ValueError("export_dir must stay within benchmark directory")
+                out = replay_verify_exported_dataset(resolved)
             else:
                 return {
                     "jsonrpc": "2.0",
@@ -313,12 +351,16 @@ def main() -> None:
     p_ep.add_argument("--seed", type=int, default=6_000_100)
     p_ep.add_argument(
         "--policy",
-        choices=["direct_exact", "tuned_static", "voi_metareasoner", "progress_control", "portfolio_control"],
-        default="voi_metareasoner",
+        choices=["tuned_static", "direct_exact", "progress_control", "portfolio_control", "selective_deliberation"],
+        default=DEPLOYMENT_REFERENCE_POLICY,
     )
     p_ep.add_argument("--timeout-s", type=float, default=2.0)
     p_ep.add_argument("--isolated", action="store_true")
     p_ep.add_argument("--out", type=Path, default=None)
+
+    p_rep = sub.add_parser("replay-verify")
+    p_rep.add_argument("--export-dir", type=Path, default=HERE / "results" / "datagoblin_v2")
+    p_rep.add_argument("--out", type=Path, default=None)
 
     sub.add_parser("serve-mcp")
 
@@ -329,6 +371,8 @@ def main() -> None:
 
     if args.cmd == "smoke":
         res = run_gdk_smoke(root_index=args.root_index)
+    elif args.cmd == "replay-verify":
+        res = replay_verify_exported_dataset(args.export_dir)
     else:
         res = run_gdk_episode(
             family=args.family,
