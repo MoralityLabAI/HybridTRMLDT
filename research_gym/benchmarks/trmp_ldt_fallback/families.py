@@ -23,6 +23,8 @@ from typing import Dict, Iterable, List, Sequence, Tuple
 
 import numpy as np
 
+from closeout_guards import assert_confirmation_seed, generation_scope
+
 RESERVED_SEED_MIN = 610000
 RESERVED_SEED_MAX = 610063
 HISTORICAL_MIN_SAFE_SEED = 5_200_000
@@ -37,6 +39,7 @@ SPLIT_SEED_BASES: Dict[str, int] = {
     "confirm_v2": 9_000_000,    # Prospectively reserved GYM-02 confirmation namespace (sealed until EvalMath preflight passes)
     "dev_v2": 10_000_000,       # GYM-02 development roots
     "pilot_v2": 11_000_000,     # GYM-02 independent pilot roots for EvalMath preflight
+    "synthetic_custody_test": 12_000_000,  # unit-test namespace only
 }
 
 # Preserve exact 14C 9 strata + unseen size 168
@@ -65,6 +68,7 @@ FAMILIES: Tuple[str, ...] = (
 def assert_seed_custody(seed: int, tag: str = "") -> None:
     """Enforce reserved-seed and ARG-03-N seal custody."""
     s = int(seed)
+    assert_confirmation_seed(s)
     if RESERVED_SEED_MIN <= s <= RESERVED_SEED_MAX:
         raise ValueError(
             f"Custody violation: seed {s} is in reserved sealed range {RESERVED_SEED_MIN}..{RESERVED_SEED_MAX}"
@@ -188,6 +192,7 @@ class CNFInstance:
 # ---------------- Family 1: Unconditioned Random 3-SAT ----------------
 
 def generate_random_3sat(seed: int, n: int, density: float) -> Tuple[int, List[Tuple[int, ...]]]:
+    assert_seed_custody(seed)
     rng = random.Random(seed)
     target_m = round(n * density)
     rows = set()
@@ -203,6 +208,7 @@ def generate_planted_3sat(seed: int, n: int, density: float, plant: bool) -> Tup
     """Generate either a quiet/balanced planted 3-CNF or a matched-dimension unconditioned dense 3-CNF.
     The planted assignment is discarded immediately and never exposed.
     """
+    assert_seed_custody(seed)
     rng = random.Random(seed)
     target_m = round(n * density)
     if not plant:
@@ -260,6 +266,7 @@ def generate_circuit_equiv(
     - inject_fault=False: Circuit B is functionally equivalent via De Morgan / NAND-XOR rewrites -> miter UNSAT.
     - inject_fault=True: Single-gate structural fault in Circuit B -> miter usually SAT (inequivalent).
     """
+    assert_seed_custody(seed)
     rng = random.Random(seed)
     next_var = n_inputs + 1
     clauses: List[Tuple[int, ...]] = []
@@ -369,6 +376,7 @@ def generate_exact_cover(
     - feasible=True: embeds a valid exact partition plus random distractor subsets -> SAT.
     - feasible=False: forces an exact-cover parity/pigeonhole obstruction (no element trivially empty!) -> UNSAT.
     """
+    assert_seed_custody(seed)
     rng = random.Random(seed)
     subsets: List[Tuple[int, ...]] = []
 
@@ -455,6 +463,7 @@ def generate_graph_coloring(
     - colorable=True: dense k-partite graph near threshold (guaranteed k-colorable, hidden coloring discarded).
     - colorable=False: matched-edge-count graph containing a planted (k+1)-clique (guaranteed UNSAT).
     """
+    assert_seed_custody(seed)
     rng = random.Random(seed)
     target_edges = int(round(n_vertices * (k_colors + 1.35)))
     edges = set()
@@ -513,6 +522,23 @@ def generate_graph_coloring(
 # ---------------- Suite Builder with Strict Split Custody ----------------
 
 def build_root_suite(
+    split: str,
+    root_indices: Sequence[int],
+    *,
+    include_unseen: bool = False,
+    allow_exposed_gym01_confirm: bool = False,
+    confirmation_registration: dict | None = None,
+) -> List[CNFInstance]:
+    """Build only within a validated split scope; root 0 of confirm_v2 is retired."""
+    roots = tuple(root_indices)
+    with generation_scope(split, roots, confirmation_registration):
+        return _build_root_suite_impl(
+            split, roots, include_unseen=include_unseen,
+            allow_exposed_gym01_confirm=allow_exposed_gym01_confirm,
+        )
+
+
+def _build_root_suite_impl(
     split: str,
     root_indices: Sequence[int],
     *,
