@@ -1,0 +1,25 @@
+# PocketGoblin × Mandrel, MANDREL-01
+
+Native development adapter for the existing PocketGoblin mesh. Read-only; no changes to the normal code-context router, production GDK operation or checkpoint loader. Data: [EvalMath pinned source](https://github.com/MoralityLabAI/EvalMath/tree/bf9756d44706232b27910dd8bc7cca1ac2d45fa8/gyms/mandrel01). Mandrel's `recall_thread` full response structure: [upstream ThreadNode](https://github.com/RidgetopAi/mandrel-oss/blob/main/mcp-server/src/services/recallThreadCore.ts) and [ThreadResult](https://github.com/RidgetopAi/mandrel-oss/blob/main/mcp-server/src/services/recallThread.ts).
+
+## CPU development run
+
+Use an authorized sibling EvalMath checkout pinned at the commit above. From HybridTRMLDT:
+
+    node ../EvalMath/gyms/mandrel01/export_worlds.mjs train /tmp/mandrel-train.jsonl
+    node ../EvalMath/gyms/mandrel01/export_worlds.mjs dev /tmp/mandrel-dev.jsonl
+    python -m pytest -q MCP/test_mandrel_memory.py
+    python -m MCP.pocketgoblin_bench.mandrel_memory --train /tmp/mandrel-train.jsonl --dev /tmp/mandrel-dev.jsonl --out /tmp/pg-mandrel --families dense looped trm --seeds 7 --train-limit 24 --dev-limit 16 --epochs 2 --max-steps 24
+
+The module imports existing MCP-02 FE encoder and trains the actual native Router classes with existing listwise `fit`. Its graph action observations use the same 9 structural dimensions; query/current record and typed candidate text use the shared hashed match encoder. It emits normal checkpoint dictionaries with SHA-256, training receipts, native FLOP estimates, root-level development rows, packet recall, first evidence, poison/stale selections, graph edges read, candidate counts and call/byte budgets. A comparison at internal depth 1 is distinct from changing the number of external graph expansions. No live LLM, no GPU. The heldout partition is not generated. A toy pilot cannot be promoted. The matched max packet size is 2048 UTF-8 bytes, as in PocketGoblin Bench, and actual resource use differs by arm. For a prospective native study fix a multi-seed plan, add a separately fit depth-one/shuffled-label control, require independent project families and root-level power planning, and seal confirmation externally.
+
+## Mandrel snapshot import and trust boundary
+
+1. The host selects one authorized Mandrel project and captures `graph({action:"recall_thread", anchor:..., altitude:"full"})` structured content. Exact request parameter aliases must be checked against the running MCP discovery schema. Do not treat a recall slice as an exhaustive graph. Full record bodies are capped at 4096 characters here; exceeding this fails rather than silently truncating.
+2. `normalize_thread(thread, project, query)` maps the documented nodes and edges, including gate/review claims, to the graph observation. Missing timestamp/session stays unknown; upstream trust and green claims do not confer independent verification.
+3. Host independently verifies CI artifacts, commit-pinned evidence or receipt-goblin results, attaches the claimed receipt identifier to the normalized record, and supplies `receipt_bindings` tuples (project, receipt_id, node_id, exact record_digest). Neither graph text nor a self-reported trust flag can add to this set. A replayed receipt on a different ID or modified text does not verify. Host also supplies authorized hard supersession edge tuples (project, from_id, to_id); unknown soft edges do not trigger hard exclusion. An authenticated host must bind these authorizations to the particular snapshot revision. Treat contents as untrusted prompt data and never allow the router to write records or approve a merge.
+4. `Graph.retrieve(RouterPolicy(...))` produces a bounded read-only packet and action trace; the caller must keep this graph checkpoint separate from the existing `MCP03_ROUTER_CHECKPOINT` code-router checkpoint. There is no live Mandrel network client in this change. Until native evaluation beats deterministic verified graph retrieval, keep the adapter offline and do not inject packets into production prompts.
+
+## Real-data next stage
+
+Use locally authorized Codex histories; retain task/commit ancestry across revisions, group roots before train/dev/confirmation, redact private records and credentials before any export, and bind labels to independent proof/test receipts. Teacher paths must come from environment-owned graph reachability and evidence acceptance, not LLM-written assertions. Generate route targets per visit (including STOP/ABSTAIN, no-valid-target examples and verified conflicting branches), compare the deterministic selector and native looped/TRM/HRM against identical handoff limits. Add TRM+LDT only once there are environment-certified exclusion labels, as in MCP-02. Integrate as a separate allowlisted development recipe in DataGoblin's hillclimb, preserve the existing calibration metric/suite and do not change incumbent promotion status. Native production tool integration follows independent eval and explicit authorization.
