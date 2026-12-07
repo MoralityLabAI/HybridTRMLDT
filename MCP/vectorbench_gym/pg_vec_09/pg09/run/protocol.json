@@ -1,0 +1,58 @@
+{
+  "arms": [
+    "uniform",
+    "idf",
+    "mixed"
+  ],
+  "audit": [
+    3601,
+    3602,
+    3603,
+    3604,
+    3605,
+    3606,
+    3607,
+    3608
+  ],
+  "batch": 16,
+  "dev": [
+    3501,
+    3502,
+    3503,
+    3504
+  ],
+  "epochs": 2,
+  "lr": 0.003,
+  "mixed": "idf if (root+qi+noise//3)%2 else uniform",
+  "noise": [
+    0,
+    3,
+    6
+  ],
+  "parent_checkpoints": {
+    "aux_17": "1318b6ddbfa9d2f40f6fdeb63f52c1f0045cae8d67a62c491c333d3e22248988",
+    "aux_29": "d9c338bb4246530b91d696d99fdf439acf0a72075038fafffe2cc7991ea012b9"
+  },
+  "parent_freeze_sha256": "5486d6ab70176a807726e4f88b54a49d71a9f9a2711f05e733fd8ff5d4d3c4c7",
+  "pools": [
+    "uniform",
+    "idf",
+    "learned"
+  ],
+  "primary": "IDF-trained minus uniform-trained on IDF pool at +6 terms; clean floor -0.02 vs frozen same-pool ranker; no selection; mixed secondary",
+  "seeds": [
+    17,
+    29
+  ],
+  "source_sha256": "540449a487a2bda9abfd90e1622a7d27fc826da17c0c68b989b643e2a26c50a9",
+  "train": [
+    3401,
+    3402,
+    3403,
+    3404,
+    3405,
+    3406,
+    3407,
+    3408
+  ]
+}
