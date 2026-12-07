@@ -13,7 +13,7 @@ def main():
     elif a.mode=='natural':assert a.beir is not None;plan=[(1902,1008,a.limit)]
     else:plan=[(1903,1008,8)]
     out=a.out.resolve();out.mkdir(parents=True,exist_ok=False);jobs=[]
-    env=dict(os.environ,OPENBLAS_NUM_THREADS='1',MKL_NUM_THREADS='1',OMP_NUM_THREADS='1',NUMEXPR_NUM_THREADS='1',CUDA_VISIBLE_DEVICES='',PYTHONUNBUFFERED='1')
+    env=dict(os.environ,OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1',MKL_NUM_THREADS='1',NUMEXPR_NUM_THREADS='1',CUDA_VISIBLE_DEVICES='',PYTHONUNBUFFERED='1')
     for r,n,k in plan:
         name=str(n) if a.mode=='scale' else str(r);path=out/f'{name}.json';log=out/f'{name}.log';cmd=[sys.executable,'-m','MCP.vectorbench_gym.pilot05','--root',str(r),'--docs',str(n),'--limit',str(k),'--reps',str(a.reps),'--cache-mib',str(a.cache_mib),'--out',str(path)]
         if a.mode=='natural':cmd+=['--beir',str(a.beir.resolve())]
