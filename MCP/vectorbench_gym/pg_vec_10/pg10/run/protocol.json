@@ -1,0 +1,60 @@
+{
+  "arms": [
+    "listwise",
+    "pairwise",
+    "hard"
+  ],
+  "audit": [
+    4001,
+    4002,
+    4003,
+    4004,
+    4005,
+    4006,
+    4007,
+    4008
+  ],
+  "batch": 16,
+  "dev": [
+    3901,
+    3902,
+    3903,
+    3904
+  ],
+  "epochs": 2,
+  "hard_weight": "1+3*sigmoid(detached lower-grade score minus higher-grade score); per-query normalized",
+  "lr": 0.003,
+  "noise": [
+    0,
+    3,
+    6
+  ],
+  "parents": {
+    "17": "9a73c5477d8f679f45d58fa0333f2bf185c3353edbf10769426eff525f038483",
+    "29": "6de0f6e3a0ca61cf86a5682780344b1cd35f56fa2db97cc47f4d14e123a5c0c6"
+  },
+  "pg08_freeze_sha256": "5486d6ab70176a807726e4f88b54a49d71a9f9a2711f05e733fd8ff5d4d3c4c7",
+  "pg09_freeze_sha256": "0896edca9a6729806bdffcf63dc87d47db6047dd42604abd7df61e3e7a6942ae",
+  "pools": [
+    "uniform",
+    "idf",
+    "learned"
+  ],
+  "primary": "hard minus listwise on IDF pool at +6 terms; clean floor -0.02 vs listwise; pairwise secondary; all arms reported; no selection",
+  "seeds": [
+    17,
+    29
+  ],
+  "source_sha256": "2052ef3cad1d5610506617dd31b7074883a1682dbc520fa1d039392faf9e6bbf",
+  "train": [
+    3801,
+    3802,
+    3803,
+    3804,
+    3805,
+    3806,
+    3807,
+    3808
+  ],
+  "train_pool": "idf"
+}

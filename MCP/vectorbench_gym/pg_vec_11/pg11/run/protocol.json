@@ -1,0 +1,73 @@
+{
+  "audit": [
+    4301,
+    4302,
+    4303,
+    4304,
+    4305,
+    4306,
+    4307,
+    4308
+  ],
+  "candidate_budget": 96,
+  "dev": [
+    4201,
+    4202,
+    4203,
+    4204
+  ],
+  "lengths": [
+    3,
+    5,
+    6,
+    8,
+    9,
+    11,
+    12,
+    17
+  ],
+  "noise": [
+    0,
+    3,
+    6
+  ],
+  "parent_freeze_sha256": "e0b256521465dbe3dab2d5676d5ec207c9816c1fac044958c255f92f7bf33d15",
+  "parents": {
+    "hard_17": "0d1808fe5cb7efe1d4d6f022107792c4dad1bb238758fc7ec7d7bef4a3e608fd",
+    "hard_29": "0d531ce192a444493fff317a126488416bd5f83d0ef147b2ea76f18d2ace2733",
+    "pairwise_17": "6b4b23799a56a8457b70f0a89c624216701d75ad4a9529c338208fb76f939903",
+    "pairwise_29": "d40baf95be2e62c8196a85ceb9cebac850916b2358bc45e7970b3c84e408af20"
+  },
+  "pool": "idf",
+  "primary": "learned minus pairwise at +6 terms; clean floor -0.02; length control; all arms; single expert per seed per execution",
+  "reps": 2,
+  "ridge_alpha": 10.0,
+  "seeds": [
+    17,
+    29
+  ],
+  "selection": "maximize dev +6 delta subject to clean delta >= -.02; ties choose more conservative threshold",
+  "source_sha256": "bf24e713db81ebbba441ccd388400ed08de0d2166c0708ca083e8ecf8c66b85c",
+  "thresholds": [
+    0.0,
+    0.01,
+    0.02,
+    0.03,
+    0.04,
+    0.06,
+    0.08,
+    0.1,
+    1.0
+  ],
+  "timing": "warm shared index/query features/IDF pool excluded; include gate feature extraction, decision, tensor input assembly, single forward, top10; randomized arms per seed and repetition",
+  "train": [
+    4101,
+    4102,
+    4103,
+    4104,
+    4105,
+    4106,
+    4107,
+    4108
+  ]
+}
