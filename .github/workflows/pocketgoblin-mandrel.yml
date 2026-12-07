@@ -1,0 +1,43 @@
+name: PocketGoblin Mandrel development
+on:
+  pull_request:
+    paths:
+      - 'MCP/pocketgoblin_bench/mandrel_memory.py'
+      - 'MCP/test_mandrel_memory.py'
+      - '.github/workflows/pocketgoblin-mandrel.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cpu-native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      CUDA_VISIBLE_DEVICES: ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: MoralityLabAI/EvalMath
+          ref: bf9756d44706232b27910dd8bc7cca1ac2d45fa8
+          path: evalmath-source
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pytest
+      - run: python -m pytest -q MCP/test_mandrel_memory.py
+      - run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Train native CPU mesh on public synthetic data
+        run: |
+          node evalmath-source/gyms/mandrel01/export_worlds.mjs train /tmp/mandrel-train.jsonl
+          node evalmath-source/gyms/mandrel01/export_worlds.mjs dev /tmp/mandrel-dev.jsonl
+          python -m MCP.pocketgoblin_bench.mandrel_memory --train /tmp/mandrel-train.jsonl --dev /tmp/mandrel-dev.jsonl --out /tmp/pg-mandrel --families dense looped trm --seeds 7 --train-limit 24 --dev-limit 16 --epochs 2 --max-steps 24
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pocketgoblin-mandrel-development
+          path: /tmp/pg-mandrel/report.json
