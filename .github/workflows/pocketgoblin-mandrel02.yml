@@ -1,0 +1,33 @@
+name: PocketGoblin Mandrel-02 frontier
+on:
+  pull_request:
+    paths:
+      - 'MCP/pocketgoblin_bench/mandrel_frontier.py'
+      - 'MCP/test_mandrel_frontier.py'
+      - '.github/workflows/pocketgoblin-mandrel02.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  frontier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      CUDA_VISIBLE_DEVICES: ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pytest
+      - run: python -m pytest -q MCP/test_mandrel_frontier.py MCP/test_mandrel_memory.py
+      - run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Native public development
+        run: |
+          python -m MCP.pocketgoblin_bench.mandrel_frontier --out /tmp/m02 --train-roots 64 --dev-roots 64 --families dense looped trm --seeds 7 --epochs 3 --max-steps 128
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pocketgoblin-mandrel02
+          path: /tmp/m02/report.json
