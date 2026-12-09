@@ -1,0 +1,567 @@
+"""Phase G: Lightweight localhost browser dashboard for PocketTl0n.
+
+Binds strictly to 127.0.0.1 by default (zero external web framework dependencies).
+Inspects all 9 required surfaces:
+  1. Research corpus coverage (per-repo chunks, unique vs raw Bonsai tokens, snapshot hash)
+  2. Active model & GPU telemetry (live nvidia-smi, vramorama, optional llama-server /slots)
+  3. Working context utilization (system, pinned prefix, expansion tail, reserves)
+  4. Retrieved evidence & citations (interactive search + citation verifier + injection badges)
+  5. Research dependency graphs (interactive SVG network across all 9 typed edges)
+  6. Context expansion decisions (live adaptive 8K->100K ladder & prefix cache survival)
+  7. Persistent sessions & structured receipts
+  8. Benchmark outcomes (Phase A GPU ladder + Phase F gym strategy tables)
+  9. Contradictory, falsified & superseded claims + unresolved questions
+
+Run:
+    python -m MCP.PocketTl0n.dashboard /path/to/corpus.db [--dense-dir DIR]
+        [--session-db SESSIONS.db] [--results-dir RESULTS_DIR]
+        [--llama-url http://127.0.0.1:18847] [--port 18765]
+"""
+from __future__ import annotations
+
+import argparse
+import http.server
+import json
+import subprocess
+import urllib.parse
+import urllib.request
+from pathlib import Path
+from typing import Any
+
+from .qualify_bonsai import DEFAULT_VRAMORAMA, query_host_resources, query_nvidia_smi
+from .retrieval import DenseIndex
+from .server import PocketTl0nService
+from .store import ResearchIndex, SessionStore
+from .tokenizer import load_bonsai_tokenizer
+
+DASHBOARD_HTML = r"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>PocketTl0n — Research-Program Context Engine</title>
+<style>
+  :root {
+    --bg: #0b0f17; --panel: #121926; --panel2: #182234; --border: #25334d;
+    --text: #e6edf7; --muted: #8fa3bf; --accent: #4cc9f0; --ok: #38d39f;
+    --warn: #f4a261; --bad: #f25f5c; --purple: #9b72ff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+         background: var(--bg); color: var(--text); }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 14px 22px;
+           background: var(--panel); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 5; }
+  header h1 { margin: 0; font-size: 18px; letter-spacing: 0.4px; }
+  header .meta { font-size: 12px; color: var(--muted); font-family: ui-monospace, Consolas, monospace; }
+  .tabs { display: flex; gap: 6px; padding: 10px 22px; background: #0e1420; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .tab { background: var(--panel); color: var(--muted); border: 1px solid var(--border); padding: 6px 12px;
+         border-radius: 6px; cursor: pointer; font-size: 13px; }
+  .tab.active { background: var(--panel2); color: var(--accent); border-color: var(--accent); }
+  main { padding: 18px 22px; max-width: 1440px; margin: 0 auto; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+  .card h3 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.5px; }
+  .metric { font-size: 24px; font-weight: 600; color: var(--text); }
+  .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  th { background: var(--panel2); color: var(--muted); font-weight: 600; }
+  code, pre { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  .badge { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+  .ok { background: rgba(56,211,159,0.16); color: var(--ok); }
+  .warn { background: rgba(244,162,97,0.18); color: var(--warn); }
+  .bad { background: rgba(242,95,92,0.18); color: var(--bad); }
+  .info { background: rgba(76,201,240,0.16); color: var(--accent); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  input, select, button { background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+                          border-radius: 6px; padding: 7px 10px; font-size: 13px; }
+  button { cursor: pointer; border-color: var(--accent); color: var(--accent); }
+  button:hover { background: rgba(76,201,240,0.14); }
+  .bar-wrap { height: 22px; background: #0d1320; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; display: flex; margin: 8px 0; }
+  .bar-seg { height: 100%; font-size: 11px; display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; }
+  svg.graph { width: 100%; height: 420px; background: #0c121e; border: 1px solid var(--border); border-radius: 8px; }
+  .chunk-box { background: #0d1422; border: 1px solid var(--border); border-radius: 6px; padding: 10px; margin-bottom: 10px; }
+  .chunk-text { white-space: pre-wrap; max-height: 180px; overflow-y: auto; color: #c7d5e8; margin-top: 6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>PocketTl0n — Research-Program Context Engine</h1>
+  <div class="meta" id="hdr-meta">Loading snapshot…</div>
+</header>
+<div class="tabs">
+  <button class="tab active" onclick="showTab('overview', this)">Corpus &amp; GPU</button>
+  <button class="tab" onclick="showTab('search', this)">Evidence &amp; Context</button>
+  <button class="tab" onclick="showTab('graph', this)">Dependency Graph</button>
+  <button class="tab" onclick="showTab('conflicts', this)">Contradictions &amp; Claims</button>
+  <button class="tab" onclick="showTab('sessions', this)">Sessions &amp; Receipts</button>
+  <button class="tab" onclick="showTab('benchmarks', this)">Benchmarks</button>
+</div>
+<main>
+  <!-- 1. Corpus Coverage + Active Model & GPU Telemetry -->
+  <section id="sec-overview" class="section active">
+    <div class="grid" id="kpi-grid"></div>
+    <div class="grid" id="gpu-grid"></div>
+    <h3>Research Repository Coverage</h3>
+    <table id="repo-table"><thead><tr>
+      <th>Repo</th><th>Commit</th><th>Chunks</th><th>Unique Blobs</th>
+      <th>Unique Bonsai Tokens</th><th>Total Tokens</th><th>Active / Conflict Claims</th>
+    </tr></thead><tbody></tbody></table>
+  </section>
+
+  <!-- 2. Evidence Search, Context Utilization, Adaptive Expansion & Citation Verifier -->
+  <section id="sec-search" class="section">
+    <div class="card" style="margin-bottom:14px">
+      <h3>Working Context Utilization &amp; Adaptive Expansion</h3>
+      <div class="row">
+        <input id="q-input" style="flex:1;min-width:260px" placeholder="Enter research query (e.g., NC09 Fixed12 FC05 sham NLL or PTL-01 scale receipt)..." />
+        <select id="q-mode">
+          <option value="graph">graph (RRF + edges)</option>
+          <option value="hybrid">hybrid (RRF)</option>
+          <option value="lexical">lexical (FTS5/BM25)</option>
+          <option value="dense">dense (CPU BGE)</option>
+        </select>
+        <select id="q-budget">
+          <option value="8192">8,192</option>
+          <option value="16384">16,384</option>
+          <option value="32768">32,768</option>
+          <option value="65536">65,536</option>
+          <option value="100000">100,000</option>
+        </select>
+        <button onclick="runSearch()">Search Evidence</button>
+        <button onclick="runExpand()">Adaptive Expand</button>
+      </div>
+      <div class="bar-wrap" id="ctx-bar"></div>
+      <div id="ctx-summary" class="sub">Run a query or adaptive expansion to inspect working context allocation and prefix survival.</div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <h3>Citation Verifier</h3>
+      <div class="row">
+        <input id="cit-id" style="width:360px" placeholder="64-hex chunk_id" />
+        <input id="cit-span" style="flex:1" placeholder="Optional quoted span to verify" />
+        <button onclick="verifyCite()">Verify Citation</button>
+      </div>
+      <pre id="cit-out" style="margin:4px 0 0;color:var(--muted)"></pre>
+    </div>
+
+    <div id="expand-decisions"></div>
+    <div id="search-results"></div>
+  </section>
+
+  <!-- 3. Research Dependency Graph -->
+  <section id="sec-graph" class="section">
+    <div class="row">
+      <input id="g-node" style="width:380px" placeholder="Optional chunk_id or claim_id (leave blank for sample research graph)" />
+      <select id="g-hops"><option value="1">1 hop</option><option value="2" selected>2 hops</option></select>
+      <button onclick="loadGraph()">Load Graph</button>
+    </div>
+    <svg class="graph" id="graph-svg" viewBox="0 0 1100 420"></svg>
+    <div id="graph-edges" style="margin-top:12px"></div>
+  </section>
+
+  <!-- 4. Contradictory Claims & Unresolved Questions -->
+  <section id="sec-conflicts" class="section">
+    <h3>Disputed, Falsified, and Superseded Claims</h3>
+    <table id="conflict-table"><thead><tr>
+      <th>Status</th><th>Type</th><th>Repo</th><th>Revision</th><th>Statement</th><th>Primary Evidence ID</th>
+    </tr></thead><tbody></tbody></table>
+  </section>
+
+  <!-- 5. Persistent Sessions & Receipts -->
+  <section id="sec-sessions" class="section">
+    <h3>Persistent Research Sessions</h3>
+    <table id="sessions-table"><thead><tr>
+      <th>Session ID</th><th>Snapshot</th><th>Budget</th><th>Pinned Chunks</th><th>Turns</th><th>Updated</th>
+    </tr></thead><tbody></tbody></table>
+    <h3 style="margin-top:16px">Structured Inference &amp; Retrieval Receipts</h3>
+    <table id="receipts-table"><thead><tr>
+      <th>Receipt ID</th><th>Session</th><th>Turn</th><th>Created</th><th>Summary</th>
+    </tr></thead><tbody></tbody></table>
+  </section>
+
+  <!-- 6. Benchmarks -->
+  <section id="sec-benchmarks" class="section">
+    <h3>Phase A — Bonsai 2.5 27B GPU Context Capacity Ladder</h3>
+    <table id="bench-a"><thead><tr>
+      <th>Rung</th><th>KV</th><th>Rendered Tokens</th><th>Cold Prefill (tok/s)</th><th>Warm Cache Hit</th>
+      <th>Cold / Warm TTFT (ms)</th><th>Decode (tok/s)</th><th>VRAM (MiB)</th><th>Needle Acc / Cite</th>
+    </tr></thead><tbody></tbody></table>
+
+    <h3 style="margin-top:18px">Phase F — Research Memory Gym Strategy Comparison</h3>
+    <table id="bench-f"><thead><tr>
+      <th>Strategy</th><th>Budget</th><th>Tasks</th><th>Evidence Recall</th><th>Citation Correct</th>
+      <th>Verified Support</th><th>Unsupported Rate</th><th>Mean Prompt Toks</th><th>Latency (ms)</th>
+    </tr></thead><tbody></tbody></table>
+  </section>
+</main>
+<script>
+const fmt = n => (n === null || n === undefined) ? "—" : Number(n).toLocaleString();
+function showTab(name, btn) {
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+  document.getElementById("sec-" + name).classList.add("active");
+  btn.classList.add("active");
+  if (name === "graph") loadGraph();
+  if (name === "conflicts") loadConflicts();
+  if (name === "sessions") loadSessions();
+  if (name === "benchmarks") loadBenchmarks();
+}
+
+async function api(url, opts) {
+  const r = await fetch(url, opts);
+  return await r.json();
+}
+
+async function loadOverview() {
+  const [ov, tel] = await Promise.all([api("/api/overview"), api("/api/telemetry")]);
+  const st = ov.status || {};
+  document.getElementById("hdr-meta").textContent =
+    `snapshot:${(st.snapshot||"").slice(0,12)} | tok:${st.tokenizer_id||""} | dense:${st.dense_model||"none"}`;
+  document.getElementById("kpi-grid").innerHTML = [
+    ["Unique Bonsai Tokens", fmt(st.unique_bonsai_tokens), `Total w/ overlap: ${fmt(st.total_bonsai_tokens)}`],
+    ["Indexed Chunks", fmt(st.chunks), `Unique blobs: ${fmt(st.unique_blobs)}`],
+    ["Repositories", fmt(st.repos_count), `DB size: ${((st.db_bytes||0)/1e6).toFixed(1)} MB`],
+    ["Research Graph", `${fmt(st.claims_count)} claims`, `${fmt(st.edges_count)} typed edges`],
+  ].map(([h,m,s]) => `<div class="card"><h3>${h}</h3><div class="metric">${m}</div><div class="sub">${s}</div></div>`).join("");
+
+  const g = tel.gpu || {};
+  const ram = (tel.host||{}).ram_gb || {};
+  const srv = tel.llama_server || {};
+  document.getElementById("gpu-grid").innerHTML = [
+    ["GPU", g.gpu_name || "CPU-only", `Driver ${g.driver_version||"—"} | ${g.temp_c||"—"}°C`],
+    ["VRAM Used / Total", `${fmt(g.vram_used_mib)} / ${fmt(g.vram_total_mib)} MiB`, `Free: ${fmt(g.vram_free_mib)} MiB`],
+    ["Host RAM", `${ram.used||"—"} / ${ram.total||"—"} GB`, `Free: ${ram.free||"—"} GB`],
+    ["Bonsai Server", srv.online ? "ONLINE" : "OFFLINE", srv.online ? `slots:${srv.slots_count} model:${srv.model||""}` : (srv.url||"no server attached")],
+  ].map(([h,m,s]) => `<div class="card"><h3>${h}</h3><div class="metric" style="font-size:18px">${m}</div><div class="sub">${s}</div></div>`).join("");
+
+  const tbody = document.querySelector("#repo-table tbody");
+  tbody.innerHTML = (ov.projects || []).map(p => {
+    const cc = p.claim_status_counts || {};
+    const conf = (cc.disputed||0) + (cc.superseded||0) + (cc.falsified||0);
+    return `<tr><td><b>${p.repo}</b></td><td><code>${(p.commit_sha||"").slice(0,10)}</code></td>
+      <td>${fmt(p.chunks_count)}</td><td>${fmt(p.unique_blobs_count)}</td>
+      <td>${fmt(p.unique_bonsai_tokens)}</td><td>${fmt(p.total_bonsai_tokens)}</td>
+      <td><span class="badge ok">${cc.active||0} active</span> ${conf ? `<span class="badge warn">${conf} conflict/sup</span>` : ""}</td></tr>`;
+  }).join("");
+}
+
+function renderContextBar(usedTok, budgetTok, pinnedTok, maxCtx=131072, reserveTok=16384) {
+  const pPct = Math.min(100, (pinnedTok / maxCtx) * 100);
+  const aPct = Math.min(100 - pPct, (Math.max(0, usedTok - pinnedTok) / maxCtx) * 100);
+  const rPct = Math.min(100 - pPct - aPct, (reserveTok / maxCtx) * 100);
+  document.getElementById("ctx-bar").innerHTML =
+    `<div class="bar-seg" style="width:${pPct.toFixed(1)}%;background:#4cc9f0;color:#08101a">Pinned ${fmt(pinnedTok)}</div>` +
+    `<div class="bar-seg" style="width:${aPct.toFixed(1)}%;background:#9b72ff;color:#fff">Added ${fmt(Math.max(0,usedTok-pinnedTok))}</div>` +
+    `<div class="bar-seg" style="width:${Math.max(0,100-pPct-aPct-rPct).toFixed(1)}%;background:#152033;color:var(--muted)">Headroom</div>` +
+    `<div class="bar-seg" style="width:${rPct.toFixed(1)}%;background:#f4a261;color:#111">Out Reserve ${fmt(reserveTok)}</div>`;
+}
+
+async function runSearch() {
+  const q = document.getElementById("q-input").value.trim();
+  if (!q) return;
+  const mode = document.getElementById("q-mode").value;
+  const budget = document.getElementById("q-budget").value;
+  const data = await api(`/api/search?q=${encodeURIComponent(q)}&mode=${mode}&budget=${budget}`);
+  renderContextBar(data.total_evidence_tokens||0, Number(budget), 0);
+  document.getElementById("ctx-summary").textContent =
+    `Mode=${data.mode} | Returned ${data.evidence_count} chunks (${fmt(data.total_evidence_tokens)} Bonsai tokens, truncated=${data.truncated})`;
+  document.getElementById("expand-decisions").innerHTML = "";
+  document.getElementById("search-results").innerHTML = (data.evidence||[]).map(c => {
+    const flags = (c.injection_flags||[]).length ? `<span class="badge bad">INJECTION: ${c.injection_flags.join(",")}</span>` : `<span class="badge ok">clean</span>`;
+    const sup = c.is_superseded ? `<span class="badge warn">SUPERSEDED</span>` : "";
+    return `<div class="chunk-box">
+      <div><b>${c.repo}</b> / <code>${c.source}</code> [${c.section}] &nbsp;
+        <span class="badge info">${c.artifact_type}</span> ${flags} ${sup}
+        <span class="sub">score=${c.retrieval_score} (${c.retrieval_source}) | rev=${c.revision} | ${c.bonsai_tokens} toks</span></div>
+      <div class="sub">chunk_id: <code>${c.id}</code></div>
+      <div class="chunk-text">${c.text.replace(/</g,"&lt;")}</div>
+    </div>`;
+  }).join("");
+}
+
+async function runExpand() {
+  const q = document.getElementById("q-input").value.trim();
+  if (!q) return;
+  const mode = document.getElementById("q-mode").value;
+  const maxB = Number(document.getElementById("q-budget").value);
+  const data = await api("/api/expand", {
+    method: "POST", headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({query: q, mode, initial_budget_tokens: 8192, max_budget_tokens: Math.max(8192, maxB)})
+  });
+  const decs = data.decisions || [];
+  const last = decs[decs.length-1] || {};
+  renderContextBar(data.full_prefix_tokens||0, data.final_budget_tokens||8192, last.prefix_preserved_tokens||0);
+  document.getElementById("ctx-summary").textContent =
+    `Adaptive Router=${data.router} | Final budget=${fmt(data.final_budget_tokens)} | Expansions=${data.expansions} | Full prefix=${fmt(data.full_prefix_tokens)} toks`;
+  document.getElementById("expand-decisions").innerHTML = `<h3>Context Expansion Decisions</h3><table><thead><tr>
+    <th>Step</th><th>Budget</th><th>Trigger</th><th>Selected</th><th>Pinned</th><th>Packet Toks</th>
+    <th>Prefix Survival</th><th>Unresolved Deps</th><th>Conflicts</th><th>Latency (ms)</th></tr></thead><tbody>` +
+    decs.map(d => `<tr><td>${d.step}</td><td>${fmt(d.budget_tokens)}</td><td><code>${d.next_trigger||d.reason}</code></td>
+      <td>${d.selected_count}</td><td>${d.pinned_count}</td><td>${fmt(d.packet_tokens)}</td>
+      <td>${((d.prefix_survival_ratio||0)*100).toFixed(1)}%</td><td>${d.unresolved_dependencies}</td>
+      <td>${d.unrepresented_contradictions}</td><td>${d.latency_ms}</td></tr>`).join("") + `</tbody></table>`;
+}
+
+async function verifyCite() {
+  const cid = document.getElementById("cit-id").value.trim();
+  const span = document.getElementById("cit-span").value.trim();
+  const res = await api("/api/verify", {
+    method: "POST", headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({chunk_id: cid, quoted_span: span || null})
+  });
+  document.getElementById("cit-out").textContent = JSON.stringify(res, null, 2);
+}
+
+async function loadGraph() {
+  const nid = document.getElementById("g-node").value.trim();
+  const hops = document.getElementById("g-hops").value;
+  const data = await api(`/api/graph?node_id=${encodeURIComponent(nid)}&hops=${hops}`);
+  const edges = (data.edges || []).slice(0, 45);
+  const nodesMap = new Map();
+  edges.forEach(e => { nodesMap.set(e.src_id, {id:e.src_id}); nodesMap.set(e.dst_id, {id:e.dst_id}); });
+  const nodes = Array.from(nodesMap.values()).slice(0, 32);
+  const idxMap = new Map(nodes.map((n,i) => [n.id, i]));
+  const cx = 550, cy = 210, R = 165;
+  nodes.forEach((n, i) => {
+    const a = (2 * Math.PI * i) / Math.max(1, nodes.length);
+    n.x = cx + R * 2.1 * Math.cos(a);
+    n.y = cy + R * Math.sin(a);
+  });
+  const colors = {contradicts:"#f25f5c", falsifies:"#f25f5c", supersedes:"#f4a261",
+                  proves:"#38d39f", supports:"#38d39f", depends_on:"#4cc9f0", implements:"#9b72ff",
+                  benchmarks:"#4cc9f0", reproduces:"#38d39f"};
+  let svg = "";
+  edges.forEach(e => {
+    const a = nodes[idxMap.get(e.src_id)], b = nodes[idxMap.get(e.dst_id)];
+    if (!a || !b) return;
+    const col = colors[e.edge_type] || "#6c7a96";
+    svg += `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${col}" stroke-opacity="0.7" stroke-width="1.6" />`;
+  });
+  nodes.forEach(n => {
+    svg += `<circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="7" fill="#182234" stroke="#4cc9f0" stroke-width="1.5" />` +
+           `<text x="${(n.x+10).toFixed(1)}" y="${(n.y+4).toFixed(1)}" fill="#c7d5e8" font-size="10">${n.id.slice(0,14)}</text>`;
+  });
+  document.getElementById("graph-svg").innerHTML = svg;
+  document.getElementById("graph-edges").innerHTML = `<table><thead><tr><th>Type</th><th>Repo</th><th>Source</th><th>Target</th></tr></thead><tbody>` +
+    edges.map(e => `<tr><td><span class="badge info">${e.edge_type}</span></td><td>${e.repo}</td><td><code>${e.src_id.slice(0,22)}</code></td><td><code>${e.dst_id.slice(0,22)}</code></td></tr>`).join("") + `</tbody></table>`;
+}
+
+async function loadConflicts() {
+  const data = await api("/api/conflicts");
+  document.querySelector("#conflict-table tbody").innerHTML = (data.claims||[]).map(c =>
+    `<tr><td><span class="badge ${c.status==='falsified'?'bad':'warn'}">${c.status}</span></td>
+     <td>${c.claim_type}</td><td>${c.repo}</td><td><code>${c.revision}</code></td>
+     <td>${c.statement.replace(/</g,"&lt;")}</td><td><code>${c.primary_evidence_id.slice(0,16)}…</code></td></tr>`
+  ).join("");
+}
+
+async function loadSessions() {
+  const data = await api("/api/sessions");
+  document.querySelector("#sessions-table tbody").innerHTML = (data.sessions||[]).map(s =>
+    `<tr><td><code>${s.session_id}</code></td><td><code>${s.snapshot.slice(0,12)}</code></td>
+     <td>${fmt(s.context_budget)}</td><td>${s.pinned_count}</td><td>${s.turns_count}</td><td>${s.updated_at}</td></tr>`
+  ).join("");
+  document.querySelector("#receipts-table tbody").innerHTML = (data.receipts||[]).map(r =>
+    `<tr><td><code>${r.receipt_id}</code></td><td><code>${r.session_id}</code></td><td>${r.turn_idx}</td>
+     <td>${r.created_at}</td><td><code>${JSON.stringify(r.receipt).slice(0,140)}</code></td></tr>`
+  ).join("");
+}
+
+async function loadBenchmarks() {
+  const data = await api("/api/benchmarks");
+  const pa = (data.phase_a || {}).context_ladder || [];
+  document.querySelector("#bench-a tbody").innerHTML = pa.map(r => `<tr>
+    <td><b>${r.rung}</b></td><td>${r.kv_precision||"—"}</td><td>${fmt(r.actual_rendered_prompt_tokens)}</td>
+    <td>${r.cold_prefill_tok_s||"—"}</td><td>${r.warm_cache_hit_ratio!==undefined ? (r.warm_cache_hit_ratio*100).toFixed(1)+"%" : "—"}</td>
+    <td>${r.cold_ttft_ms||"—"} / ${r.warm_ttft_ms||"—"}</td><td>${r.cold_decode_tok_s||"—"}</td>
+    <td>${fmt((r.gpu_peak_after_cold||{}).vram_used_mib)}</td>
+    <td>${r.needle_cold ? `${(r.needle_cold.answer_accuracy*100).toFixed(0)}% / ${(r.needle_cold.citation_fidelity*100).toFixed(0)}%` : r.status}</td>
+  </tr>`).join("");
+
+  const pf = (data.phase_f || {}).strategies || {};
+  document.querySelector("#bench-f tbody").innerHTML = Object.entries(pf).map(([k,v]) => {
+    const s = v.summary || {};
+    return `<tr><td><b>${k}</b></td><td>${fmt(v.budget_tokens)}</td><td>${fmt(s.n)}</td>
+      <td>${((s.exact_evidence_recall||0)*100).toFixed(1)}%</td><td>${((s.citation_correctness||0)*100).toFixed(1)}%</td>
+      <td>${((s.verified_answer_support||0)*100).toFixed(1)}%</td><td>${((s.unsupported_claim_rate||0)*100).toFixed(1)}%</td>
+      <td>${fmt(s.mean_prompt_tokens)}</td><td>${s.mean_latency_ms||"—"}</td></tr>`;
+  }).join("");
+}
+
+loadOverview();
+</script>
+</body>
+</html>
+"""
+
+
+def _query_llama_server(llama_url: str | None) -> dict[str, Any]:
+    if not llama_url:
+        return {"online": False, "url": None}
+    root = llama_url.rstrip("/")
+    try:
+        with urllib.request.urlopen(f"{root}/slots", timeout=2) as r:
+            slots = json.loads(r.read().decode("utf-8"))
+        with urllib.request.urlopen(f"{root}/v1/models", timeout=2) as r:
+            models = json.loads(r.read().decode("utf-8"))
+        mid = (models.get("data") or [{}])[0].get("id", "unknown")
+        return {"online": True, "url": root, "model": mid, "slots_count": len(slots), "slots": slots[:4]}
+    except Exception as exc:
+        return {"online": False, "url": root, "error": str(exc)}
+
+
+def create_dashboard_server(
+    service: PocketTl0nService,
+    *,
+    host: str = "127.0.0.1",
+    port: int = 18765,
+    results_dir: Path | None = None,
+    llama_url: str | None = None,
+) -> http.server.ThreadingHTTPServer:
+    """Create a localhost-bound PocketTl0n dashboard server."""
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def log_message(self, fmt, *args):
+            pass
+
+        def _send_json(self, code: int, obj: Any):
+            raw = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def _send_html(self, html: str):
+            raw = html.encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def do_GET(self):
+            parsed = urllib.parse.urlparse(self.path)
+            qs = urllib.parse.parse_qs(parsed.query)
+            if parsed.path in ("/", "/index.html"):
+                return self._send_html(DASHBOARD_HTML)
+            if parsed.path == "/api/overview":
+                st = service.call_tool("corpus_status", {})
+                ps = service.call_tool("get_project_state", {"snapshot": service.index.snapshot})
+                return self._send_json(200, {"status": st, "projects": ps["projects"]})
+            if parsed.path == "/api/telemetry":
+                vramorama = ""
+                if DEFAULT_VRAMORAMA.is_file():
+                    try:
+                        r = subprocess.run([str(DEFAULT_VRAMORAMA), "leases"], capture_output=True, text=True, timeout=3)
+                        vramorama = r.stdout.strip()
+                    except Exception:
+                        pass
+                return self._send_json(200, {
+                    "gpu": query_nvidia_smi(),
+                    "host": query_host_resources(),
+                    "vramorama_leases": vramorama,
+                    "llama_server": _query_llama_server(llama_url),
+                })
+            if parsed.path == "/api/search":
+                q = (qs.get("q") or [""])[0]
+                mode = (qs.get("mode") or ["hybrid" if service.dense else "lexical"])[0]
+                budget = int((qs.get("budget") or ["8192"])[0])
+                try:
+                    res = service.call_tool("search_evidence", {
+                        "snapshot": service.index.snapshot, "query": q, "mode": mode,
+                        "budget_tokens": budget, "limit": 24,
+                    })
+                    return self._send_json(200, res)
+                except Exception as exc:
+                    return self._send_json(400, {"error": str(exc)})
+            if parsed.path == "/api/graph":
+                nid = (qs.get("node_id") or [""])[0]
+                hops = int((qs.get("hops") or ["2"])[0])
+                if nid:
+                    res = service.call_tool("get_dependencies", {
+                        "snapshot": service.index.snapshot, "node_id": nid, "max_hops": hops, "limit": 48,
+                    })
+                    return self._send_json(200, res)
+                rows = service.index.db.execute(
+                    "SELECT * FROM edges ORDER BY weight DESC, edge_id ASC LIMIT 64"
+                ).fetchall()
+                return self._send_json(200, {"snapshot": service.index.snapshot, "edges": [dict(r) for r in rows]})
+            if parsed.path == "/api/conflicts":
+                rows = service.index.db.execute(
+                    "SELECT * FROM claims WHERE status IN ('disputed','falsified','superseded') "
+                    "ORDER BY status, repo, claim_id LIMIT 100"
+                ).fetchall()
+                return self._send_json(200, {"snapshot": service.index.snapshot, "claims": [dict(r) for r in rows]})
+            if parsed.path == "/api/sessions":
+                if service.sessions is None:
+                    return self._send_json(200, {"sessions": [], "receipts": []})
+                return self._send_json(200, {
+                    "sessions": service.sessions.list_sessions(50),
+                    "receipts": service.sessions.list_receipts(limit=50),
+                })
+            if parsed.path == "/api/benchmarks":
+                out: dict[str, Any] = {"phase_a": None, "phase_f": None}
+                if results_dir and results_dir.is_dir():
+                    for key, fname in (("phase_a", "phase_a_qualification.json"), ("phase_f", "gym_results.json")):
+                        fp = results_dir / fname
+                        if fp.is_file():
+                            out[key] = json.loads(fp.read_text(encoding="utf-8"))
+                return self._send_json(200, out)
+            return self._send_json(404, {"error": "not found"})
+
+        def do_POST(self):
+            ln = int(self.headers.get("Content-Length", "0"))
+            body = json.loads(self.rfile.read(ln).decode("utf-8")) if ln else {}
+            if self.path == "/api/expand":
+                body["snapshot"] = service.index.snapshot
+                try:
+                    return self._send_json(200, service.call_tool("expand_context", body))
+                except Exception as exc:
+                    return self._send_json(400, {"error": str(exc)})
+            if self.path == "/api/verify":
+                body["snapshot"] = service.index.snapshot
+                try:
+                    return self._send_json(200, service.call_tool("verify_citation", body))
+                except Exception as exc:
+                    return self._send_json(400, {"error": str(exc)})
+            return self._send_json(404, {"error": "not found"})
+
+    return http.server.ThreadingHTTPServer((host, port), Handler)
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description="PocketTl0n localhost research dashboard")
+    p.add_argument("db", help="Immutable PocketTl0n SQLite corpus DB")
+    p.add_argument("--dense-dir", help="Optional dense sidecar directory")
+    p.add_argument("--session-db", help="Optional session SQLite DB")
+    p.add_argument("--results-dir", type=Path, help="Optional directory containing phase_a / gym JSON receipts")
+    p.add_argument("--llama-url", help="Optional local llama-server URL")
+    p.add_argument("--host", default="127.0.0.1", help="Bind host (default 127.0.0.1)")
+    p.add_argument("--port", type=int, default=18765)
+    args = p.parse_args(argv)
+
+    idx = ResearchIndex(args.db)
+    dense = DenseIndex(args.dense_dir) if args.dense_dir else None
+    sessions = SessionStore(args.session_db) if args.session_db else None
+    tok = load_bonsai_tokenizer(allow_fallback=True)
+    svc = PocketTl0nService(idx, dense=dense, sessions=sessions, counter=tok)
+    srv = create_dashboard_server(svc, host=args.host, port=args.port, results_dir=args.results_dir, llama_url=args.llama_url)
+    print(f"PocketTl0n dashboard serving on http://{args.host}:{args.port}/ (snapshot={idx.snapshot[:12]})", flush=True)
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        srv.server_close()
+        idx.close()
+        if sessions:
+            sessions.close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

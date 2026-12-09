@@ -1,37 +1,80 @@
-# PocketTl0n / PTL-01
+# PocketTl0n — PTL-01 / PTL-02 / PTL-03
 
-PocketGoblin sequel: a local, research-program-scale read-only MCP memory. The intended solver is Bonsai 2.5 27B PTQ1_0 on a 16 GB RTX 5080, served through PrismML's llama.cpp fork. Keep corpus storage and retrieval on CPU/SSD.
+PocketGoblin's research-program-scale successor: an immutable, revision-bound external research memory engine, hybrid CPU/SSD retrieval + typed research graph, adaptive prefix-preserving context controller, localhost observability dashboard, post-training controller gym, and Rust Goose GDK app (`pockettl0n-gdk`) qualified end-to-end against **Ternary Bonsai 2.5 27B (`PTQ1_0`)** on a 16 GB RTX 5080 Laptop GPU.
 
-## Reproduce
+Full measured results, tables, receipts, and limitations are recorded in [PTL02_03_REPORT.md](PTL02_03_REPORT.md).
 
-From this directory with Python 3.10+ and SQLite FTS5:
+## Architecture
 
-    python -m unittest -v
-    python pockettl0n.py gym /tmp/ptl-100m.db --chunks 400000 --words 250
-    python pockettl0n.py serve /tmp/ptl-100m.db
+| Component | Path | Role |
+|---|---|---|
+| PTL-01 baseline | `MCP/PocketTl0n/pockettl0n.py` | Preserved immutable SQLite FTS5 3-tool pilot (9/9 original tests intact) |
+| Exact Bonsai tokenizer | `MCP/PocketTl0n/tokenizer.py` | Reconstructs exact 248,320-token BPE directly from GGUF (4/4 ID parity with `llama-server /tokenize`) + `/apply-template` + `/tokenize` preflight |
+| Immutable store & sessions | `MCP/PocketTl0n/store.py` | Content-addressed deduplicated `blobs`, provenance-bound `chunks`, FTS5, 6-type `claims`, 9-type `edges`, injection flagging, separate writable `SessionStore` |
+| Opt-in corpus builder | `MCP/PocketTl0n/corpus.py` | Multi-repo Git provenance, secret/credential/PII exclusion filter, prior-revision history, structure-aware chunking, claim & graph extraction |
+| Hybrid retrieval & graph | `MCP/PocketTl0n/retrieval.py` | CPU/SSD `BAAI/bge-small-en-v1.5` float16 memmap sidecar (0 MiB GPU VRAM), FTS5/BM25, Reciprocal Rank Fusion (RRF), multi-hop typed graph traversal |
+| Adaptive context controller | `MCP/PocketTl0n/controller.py` | Deterministic 8K–100K ladder with append-only prefix-cache preservation, interchangeable `ResearchRouter` ABC, `PocketGoblinPolicyAdapter` (MCP-02/03 compatible) |
+| 10-tool MCP 2025-06-18 server | `MCP/PocketTl0n/server.py` | `corpus_status`, `search_evidence`, `read_evidence`, `search_claims`, `get_dependencies`, `get_counterevidence`, `get_project_state`, `expand_context`, `compare_revisions`, `verify_citation` |
+| Rust Goose GDK app | `MCP/goose_gdk_app/src/bin/pockettl0n_gdk.rs` | `ResearchContextOperation`, exact `/apply-template` + `/tokenize` preflight, output/reasoning reserves, persistent sessions, citation verification, incremental expansion |
+| GPU qualification harness | `MCP/PocketTl0n/qualify_bonsai.py` | Qualified `Ternary-Bonsai-2.5-27B-PTQ1_0.gguf` across 8K–131K stretch context ladder under `vramorama` |
+| Research memory gym | `MCP/PocketTl0n/gym.py` | 160 independently sourced tasks grouped by research root across 9 task families, frozen splits, live Bonsai + 100K baseline |
+| Localhost dashboard | `MCP/PocketTl0n/dashboard.py` | Lightweight stdlib HTTP server bound to `127.0.0.1:18765` covering corpus, GPU telemetry, context bar, graph SVG, conflicts, sessions & benchmarks |
+| Post-training gym | `MCP/PocketTl0n/posttrain.py` | Verified-utility trajectory exporter, 4 hard-negative classes, CPU GRU recurrent controller smoke, DataGoblin (`DataCorpusHandoff v1`) & BPD manifests |
 
-The gym writes a new database; choose a fresh path. For real data, explicitly curate UTF-8 JSONL with source, revision, ordinal, text, one pre-chunked record per line:
+## Quick Reproduce (CPU-Only, No GPU Required)
 
-    python pockettl0n.py build /path/to/new.db /path/to/approved.jsonl
+```bash
+# 1. All PTL-01 (9/9) and PTL-02/03 (5/5) Python unit & integration tests
+python -m unittest discover -s MCP/PocketTl0n -p "test_*.py" -v
 
-No private corpus is included. Avoid secrets, credentials, private messages, raw logs with personal data, or material without ingestion permission. Place each access domain in its own index; do not share the stdio process across domains. Keep the indexed file immutable while serving. The caller supplies revision labels; the pilot does not prove they correspond to a Git commit or publication. Chunk IDs bind the supplied metadata and text; the snapshot binds the ordered chunk IDs.
+# 2. Rust Goose GDK build, unit tests (15/15), and end-to-end scripted smoke tests
+cd MCP/goose_gdk_app
+cargo build --release --locked
+cargo test --release --locked
+cd ../..
+python MCP/goose_gdk_app/pockettl0n_smoke.py MCP/goose_gdk_app/target/release/pockettl0n-gdk
+```
 
-## Implemented
+## Full Local Research Program Workflow (RTX 5080 + Bonsai 2.5 27B)
 
-- Immutable SQLite snapshot, external-content FTS5, lexical BM25 ranking.
-- Three MCP 2025-06-18 stdio tools: corpus_status, search_evidence, read_evidence.
-- SHA-256 evidence IDs, revision-bound reads, byte-bounded search packets and explicit truncation.
-- 9 local tests passed, including subprocess stdio smoke.
-- Scale receipt: 400,000 chunks, 100,000,000 synthetic whitespace words, 1,803,329,536 bytes on disk, 21.517 seconds build, 128/128 exact unique marker queries, p95 lookup 0.195 ms. These are local measurements, not GPU results.
+```bash
+# Phase A: Qualify Bonsai 2.5 27B ternary across 8K–131K context ladder
+python -m MCP.PocketTl0n.qualify_bonsai \
+  --out MCP/PocketTl0n/results/phase_a_qualification.json --port 18847
 
-## Limits
+# Phase C: Build progressive exact-Bonsai corpora outside Git (1M / 10M / 100M+ tokens)
+python -m MCP.PocketTl0n.corpus /path/outside/git/ptl_10m.db \
+  --target-tokens 14000000 --max-tier 2 \
+  --manifest-out MCP/PocketTl0n/results/corpus_manifest_10m.json
 
-The scale corpus is repetitive and queries use unique markers. This tests storage and easy exact lookup, not semantic or multi-hop recall. The word count is not a model tokenizer count. Search bounds the UTF-8 bytes of structuredContent only; the MCP envelope and duplicate text fallback add transport bytes. A direct read is limited by the ingest chunk cap. No exact prompt-token budget, graph traversal, ANN, incremental refresh, native GDK operation, live Bonsai or prompt-injection defense is qualified. Treat all evidence as untrusted data and never execute embedded instructions.
+# Phase B: Serve 10-tool MCP server or run Rust pockettl0n-gdk against local Bonsai
+python -m MCP.PocketTl0n.server /path/outside/git/ptl_10m.db \
+  --dense-dir /path/outside/git/dense_10m --session-db /path/outside/git/sessions.db
 
-## PTL-02: GDK and 5080 qualification
+./target/release/pockettl0n-gdk \
+  --db /path/outside/git/ptl_10m.db --dense-dir /path/outside/git/dense_10m \
+  --session-db /path/outside/git/sessions.db --session-id sess_01 \
+  --task "What was the registered verdict of BPD NC09 Fixed12 after FC05 calibration?" \
+  --base-url http://127.0.0.1:18848/v1/ --model bonsai-2.5-27b --mode graph
 
-Reuse the pinned PocketGoblin goose-agent/goose-providers GDK state machine and stdio client. Add a research-context operation that calls corpus_status then search_evidence, pins the snapshot and records selected chunk IDs. Implement a renderer-aware count using the local model endpoint; count the whole rendered prompt including tool definitions, chat template, history and evidence. Reserve output and reasoning tokens, reject oversized prompts, and log actual provider usage. Initial proposed max context: 131072 tokens; max rendered input 100000; reserve at least 16384 output tokens, remaining room for safety. Verify these settings on the actual runtime, GPU and KV cache configuration. Start one server slot; measure cold/warm prefill, decode, VRAM and output quality across 8K/16K/32K/64K/100K input.
+# Phase F: Run 160-task frozen Research Memory Gym
+python -m MCP.PocketTl0n.gym /path/outside/git/ptl_10m.db \
+  --dense-dir /path/outside/git/dense_10m --out-dir /path/outside/git/gym_run --min-tasks 160
 
-PTL-03: build opt-in, revision-pinned research corpus manifest; tokenize with Bonsai tokenizer and report actual token count. Add sparse+dense retrieval and typed graph edges (claim, contradicts, reproduces, supersedes, proof, experiment, receipt). Use grouped held-out research roots and exact citations; test conflicting revisions, no-answer, dependency chains, negative results and injection distractors. Compare flat lexical, dense, hybrid, graph expansion and PocketGoblin learned router at matched actual input-token budgets. Add incremental snapshots and safe access policy before wider deployment.
+# Phase G: Launch localhost browser dashboard (127.0.0.1:18765)
+python -m MCP.PocketTl0n.dashboard /path/outside/git/ptl_10m.db \
+  --dense-dir /path/outside/git/dense_10m --session-db /path/outside/git/sessions.db \
+  --results-dir MCP/PocketTl0n/results --port 18765
 
-PTL-04: adaptive retrieval controller. Start with compact evidence; expand only when support is missing, preserve cited leaves and measure quality, latency and input cost. Train on independent roots using exact evidence recall and verified answer outcomes, with a deterministic controller as the baseline.
+# Phase H: Export post-training trajectories, hard negatives & DataGoblin/BPD manifests
+python -m MCP.PocketTl0n.posttrain /path/outside/git/ptl_10m.db \
+  --gym-tasks /path/outside/git/gym_run/gym_tasks_frozen.json \
+  --trajectories /path/outside/git/gym_run/trajectories_v2.jsonl \
+  --out-dir /path/outside/git/posttrain
+```
+
+## Security & Corpus Hygiene
+
+- Keep model weights, private corpus contents, credentials, and generated SQLite/dense databases strictly outside Git.
+- All retrieved evidence is enclosed in `<untrusted_research_evidence ...>` envelopes with active prompt-injection flagging and explicit instruction-data separation.
+- Secret/credential scanners exclude private paths (`denied_path`) and inline secrets (`bip32_xprv`, API keys, tokens, private keys) prior to indexing.
