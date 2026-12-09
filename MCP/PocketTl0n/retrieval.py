@@ -22,7 +22,10 @@ import time
 from pathlib import Path
 from typing import Any
 
-import numpy as np
+try:
+    import numpy as np
+except ImportError:  # pragma: no cover - stdlib-only CI fallback
+    np = None  # type: ignore[assignment]
 
 from .store import EDGE_TYPES, ResearchIndex, wire
 
@@ -48,7 +51,25 @@ class HashEmbedder(BaseEmbedder):
         self.dim = dim
         self.model_id = f"hash-{dim}"
 
-    def encode_docs(self, texts: list[str], batch_size: int = 64) -> np.ndarray:
+    def encode_docs(self, texts: list[str], batch_size: int = 64) -> Any:
+        if np is None:
+            rows: list[list[float]] = []
+            for text in texts:
+                vec = [0.0] * self.dim
+                toks = _TOKEN_RE.findall(text.lower())
+                for tok in toks[:512]:
+                    h = int(hashlib.blake2b(tok.encode("utf-8"), digest_size=8).hexdigest(), 16)
+                    vec[h % self.dim] += 1.0 if ((h >> 16) & 1) else -1.0
+                    if len(tok) >= 5:
+                        for k in range(0, min(len(tok) - 2, 12), 2):
+                            tri = tok[k : k + 3]
+                            th = int(hashlib.blake2b(tri.encode("utf-8"), digest_size=4).hexdigest(), 16)
+                            vec[th % self.dim] += 0.35 * (1.0 if ((th >> 8) & 1) else -1.0)
+                norm = math.sqrt(sum(v * v for v in vec))
+                if norm > 0:
+                    vec = [v / norm for v in vec]
+                rows.append(vec)
+            return rows
         out = np.zeros((len(texts), self.dim), dtype=np.float32)
         for i, text in enumerate(texts):
             toks = _TOKEN_RE.findall(text.lower())
@@ -135,17 +156,21 @@ class DenseIndex:
         self.dir = Path(sidecar_dir).resolve()
         self.meta_path = self.dir / "dense_meta.json"
         self.vec_path = self.dir / "blobs.f16.npy"
+        self.json_vec_path = self.dir / "blobs.f32.json"
         self.sha_path = self.dir / "blob_shas.json"
         self.meta = json.loads(self.meta_path.read_text(encoding="utf-8"))
         self.blob_shas: list[str] = json.loads(self.sha_path.read_text(encoding="utf-8"))
-        self.vectors: np.ndarray = np.load(self.vec_path, mmap_mode="r")
+        if np is not None and self.vec_path.is_file():
+            self.vectors: Any = np.load(self.vec_path, mmap_mode="r")
+        else:
+            self.vectors = json.loads(self.json_vec_path.read_text(encoding="utf-8"))
         self._embedder = embedder
 
     def close(self) -> None:
         mm = getattr(self.vectors, "_mmap", None)
         if mm is not None:
             mm.close()
-        self.vectors = np.zeros((0, 0), dtype=np.float16)
+        self.vectors = np.zeros((0, 0), dtype=np.float16) if np is not None else []
 
     @property
     def model_id(self) -> str:
@@ -185,16 +210,27 @@ class DenseIndex:
         n = len(shas)
         dim = emb.dim
 
-        vecs = np.zeros((n, dim), dtype=np.float16)
-        for start in range(0, n, batch_size):
-            batch_texts = [rows[j]["text"] for j in range(start, min(n, start + batch_size))]
-            enc = emb.encode_docs(batch_texts, batch_size=batch_size)
-            vecs[start : start + len(batch_texts)] = enc.astype(np.float16)
-
         vec_path = out_dir / "blobs.f16.npy"
+        json_vec_path = out_dir / "blobs.f32.json"
         sha_path = out_dir / "blob_shas.json"
         meta_path = out_dir / "dense_meta.json"
-        np.save(vec_path, vecs)
+        if np is not None:
+            vecs = np.zeros((n, dim), dtype=np.float16)
+            for start in range(0, n, batch_size):
+                batch_texts = [rows[j]["text"] for j in range(start, min(n, start + batch_size))]
+                enc = emb.encode_docs(batch_texts, batch_size=batch_size)
+                vecs[start : start + len(batch_texts)] = np.asarray(enc, dtype=np.float16)
+            np.save(vec_path, vecs)
+            vec_bytes = vec_path.stat().st_size
+            dtype_name = "float16"
+        else:
+            all_vecs: list[list[float]] = []
+            for start in range(0, n, batch_size):
+                batch_texts = [rows[j]["text"] for j in range(start, min(n, start + batch_size))]
+                all_vecs.extend(emb.encode_docs(batch_texts, batch_size=batch_size))
+            json_vec_path.write_text(wire(all_vecs), encoding="utf-8")
+            vec_bytes = json_vec_path.stat().st_size
+            dtype_name = "json_f32"
         sha_path.write_text(wire(shas), encoding="utf-8")
         elapsed = time.perf_counter() - t0
         meta = {
@@ -202,9 +238,9 @@ class DenseIndex:
             "model_id": emb.model_id,
             "dim": dim,
             "blobs_indexed": n,
-            "dtype": "float16",
+            "dtype": dtype_name,
             "build_seconds": round(elapsed, 3),
-            "vec_bytes": vec_path.stat().st_size,
+            "vec_bytes": vec_bytes,
         }
         meta_path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
         return meta
@@ -212,6 +248,14 @@ class DenseIndex:
     def search_blobs(self, query: str, top_k: int = 64) -> list[tuple[float, str]]:
         if len(self.blob_shas) == 0:
             return []
+        if np is None or isinstance(self.vectors, list):
+            qvec = self._get_embedder().encode_query(query)
+            scored = [
+                (float(sum(a * b for a, b in zip(row, qvec))), sha)
+                for row, sha in zip(self.vectors, self.blob_shas)
+            ]
+            scored.sort(key=lambda x: (-x[0], x[1]))
+            return scored[:top_k]
         qvec = self._get_embedder().encode_query(query).astype(np.float32)
         # Stream in 4K-row blocks (~6 MiB peak) so RAM stays tiny even alongside 100K LLM servers
         n = len(self.blob_shas)

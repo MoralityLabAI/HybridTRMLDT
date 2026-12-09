@@ -5,7 +5,10 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from pockettl0n import Index, build, rpc, size, wire
+try:
+    from pockettl0n import Index, build, rpc, size, wire
+except ImportError:
+    from MCP.PocketTl0n.pockettl0n import Index, build, rpc, size, wire
 
 
 class Pilot(unittest.TestCase):
