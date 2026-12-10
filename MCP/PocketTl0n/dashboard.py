@@ -98,6 +98,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
   <button class="tab" onclick="showTab('conflicts', this)">Contradictions &amp; Claims</button>
   <button class="tab" onclick="showTab('sessions', this)">Sessions &amp; Receipts</button>
   <button class="tab" onclick="showTab('benchmarks', this)">Benchmarks</button>
+  <button class="tab" onclick="showTab('ptl04b', this)">PTL-04B Recurrent &amp; MechInterp</button>
 </div>
 <main>
   <!-- 1. Corpus Coverage + Active Model & GPU Telemetry -->
@@ -196,6 +197,59 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       <th>Verified Support</th><th>Unsupported Rate</th><th>Mean Prompt Toks</th><th>Latency (ms)</th>
     </tr></thead><tbody></tbody></table>
   </section>
+
+  <!-- 7. PTL-04B Recurrent Selector, Compression Scaling & BPD MechInterp -->
+  <section id="sec-ptl04b" class="section">
+    <div class="grid" id="ptl04b-kpi"></div>
+
+    <div class="card" style="margin-bottom:14px">
+      <h3>Recurrent Evidence-Selection Trajectory vs Deterministic Baseline</h3>
+      <div class="grid" id="ptl04b-traj-compare" style="margin-top:8px"></div>
+      <table id="ptl04b-traj-table"><thead><tr>
+        <th>Loop</th><th>Action</th><th>Stop Confidence</th><th>Working-Set Coverage</th>
+        <th>Added Chunks</th><th>Evicted Chunks</th><th>Slot Norms (mem/req/conf/bud)</th>
+      </tr></thead><tbody></tbody></table>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <h3>Context Compression vs Evidence Coverage (512–16K Fresh Confirmation)</h3>
+      <svg id="ptl04b-comp-svg" viewBox="0 0 960 260" style="width:100%;height:260px;background:#0c121e;border:1px solid var(--border);border-radius:6px"></svg>
+      <div class="sub" id="ptl04b-comp-legend" style="margin-top:6px"></div>
+      <h3 style="margin-top:14px">Recurrence Depth vs Context Budget (K = 1, 2, 4, 8, 16)</h3>
+      <table id="ptl04b-rec-table"><thead><tr>
+        <th>Budget</th><th>Fixed Replacement</th><th>Feedforward (PM)</th><th>Feedforward (CM)</th>
+        <th>GRU (K=4)</th><th>Recurrent K=1</th><th>K=2</th><th>K=4</th><th>K=8</th><th>K=16</th>
+        <th>CC-Oracle</th><th>UR-Oracle</th>
+      </tr></thead><tbody></tbody></table>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <h3>Corpus-Scale Retrieval Performance (1M – 100M Genuine Bonsai Tokens)</h3>
+      <table id="ptl04b-scale-table"><thead><tr>
+        <th>Scale</th><th>Unique Bonsai Tokens</th><th>Chunks</th><th>Uncached Search Mean / p95 (ms)</th>
+        <th>4K Fixed Repl.</th><th>4K Rec K=1</th><th>4K Rec K=4</th><th>4K Rec K=16</th><th>4K CC-Oracle</th>
+      </tr></thead><tbody></tbody></table>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <h3>BPD Mechanistic Interpretation &amp; Dose-Matched Causal Interventions</h3>
+      <div id="ptl04b-mech-summary" class="sub" style="margin-bottom:8px"></div>
+      <table id="ptl04b-mech-table"><thead><tr>
+        <th>Concept</th><th>Target Slot</th><th>Heldout Probe AUROC</th>
+        <th>Patch vs Shuffled (Δ Act Rec)</th><th>Rank-1 vs Sham (Δ Act Rec)</th>
+        <th>Ablation vs Sham (Δ TV)</th><th>State Swap (TV)</th><th>Causal Verified</th>
+      </tr></thead><tbody></tbody></table>
+      <div id="ptl04b-jac-summary" class="sub" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+      <h3>Persistent-State Multi-Turn Memory (6 Transitions + Reset Correctness)</h3>
+      <table id="ptl04b-persist-table"><thead><tr>
+        <th>Mode</th><th>Mean Turn Recall</th><th>Return/Followup Retention</th>
+        <th>Stale Contamination</th><th>Reset Correctness</th><th>Cumulative Tokens</th>
+      </tr></thead><tbody></tbody></table>
+    </div>
+  </section>
 </main>
 <script>
 const fmt = n => (n === null || n === undefined) ? "—" : Number(n).toLocaleString();
@@ -208,7 +262,11 @@ function showTab(name, btn) {
   if (name === "conflicts") loadConflicts();
   if (name === "sessions") loadSessions();
   if (name === "benchmarks") loadBenchmarks();
+  if (name === "ptl04b") loadPtl04b();
 }
+
+const esc = s => String(s === null || s === undefined ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const pct = v => (v === null || v === undefined) ? "—" : (Number(v)*100).toFixed(1) + "%";
 
 async function api(url, opts) {
   const r = await fetch(url, opts);
@@ -391,6 +449,134 @@ async function loadBenchmarks() {
   }).join("");
 }
 
+async function loadPtl04b() {
+  const [ov, traj, sc, mech] = await Promise.all([
+    api("/api/ptl04b/overview"),
+    api("/api/ptl04b/trajectory"),
+    api("/api/ptl04b/scaling"),
+    api("/api/ptl04b/mechinterp"),
+  ]);
+  const sum = ov.summary || {};
+  const verd = sum.verdict || {};
+  const gpu = sum.gpu_qualification_decision || {};
+  document.getElementById("ptl04b-kpi").innerHTML = [
+    ["PTL-04B Verdict", esc(verd.verdict || "PENDING"), `Default policy: ${esc(verd.recommended_default_policy || "fixed_budget_replacement")}`],
+    ["Fresh Confirmation", `${(sum.fresh_confirmation_roots||[]).length} roots`, `Commit hash: ${esc((sum.gym_commitment_hash||"").slice(0,12))}`],
+    ["GPU Gate", gpu.cpu_confirmation_gate_passed ? "CPU PASS" : "CPU BLOCKED", esc(gpu.reason || "No GPU run launched")],
+    ["CPU Runtime", `${sum.elapsed_seconds || "—"} s`, `Models trained: ${(sum.models_trained||[]).length}`],
+  ].map(([h,m,s]) => `<div class="card"><h3>${h}</h3><div class="metric" style="font-size:18px">${m}</div><div class="sub">${s}</div></div>`).join("");
+
+  // 1. Recurrent trajectory inspector + side-by-side comparison vs deterministic baseline
+  const t = traj.trajectory || {};
+  const rs = t.recurrent_summary || {};
+  const ds = t.deterministic_baseline_summary || {};
+  document.getElementById("ptl04b-traj-compare").innerHTML = [
+    ["Task & Root", `${esc(t.family||"—")} (${esc(t.research_root||"—")})`, `Budget: ${fmt(t.budget_tokens)} | Loops: ${t.n_loops||"—"}`],
+    ["Recurrent Selector", `Support ${pct(rs.claim_support)}`, `Recall ${pct(rs.gold_recall)} | ${fmt(rs.rendered_tokens)} tok | act=${esc(rs.predicted_action)} (p_stop=${rs.stop_prob ?? "—"})`],
+    ["Deterministic Baseline", `Support ${pct(ds.claim_support)}`, `Recall ${pct(ds.gold_recall)} | ${fmt(ds.rendered_tokens)} tok | repl=${ds.replacements ?? "—"}`],
+  ].map(([h,m,s]) => `<div class="card"><h3>${h}</h3><div class="metric" style="font-size:17px">${m}</div><div class="sub">${s}</div></div>`).join("");
+
+  document.querySelector("#ptl04b-traj-table tbody").innerHTML = (t.loop_steps || []).map(st => `<tr>
+    <td><b>Loop ${st.loop}</b></td>
+    <td><span class="badge info">${esc(st.action)}</span></td>
+    <td>${pct(st.stop_prob)}</td>
+    <td>${pct(st.gold_covered_in_top8)}</td>
+    <td><code>${esc((st.added_ids||[]).join(", ") || "—")}</code></td>
+    <td><code>${esc((st.evicted_ids||[]).join(", ") || "—")}</code></td>
+    <td><code>${st.h_mem_norm} / ${st.h_req_norm} / ${st.h_conf_norm} / ${st.h_budget_norm}</code></td>
+  </tr>`).join("");
+
+  // 2. Compression vs coverage SVG chart & recurrence table
+  const scaling = sc.scaling || {};
+  const bl = scaling.budget_ladder_fresh_confirmation || {};
+  const orac = scaling.oracle_gap_by_budget || {};
+  const budgets = [512, 1024, 2048, 4096, 8192, 16384].filter(b => bl[String(b)]);
+  const series = [
+    {label:"Unrestricted Oracle", color:"#38d39f", get:b => (orac[b]?.unrestricted_oracle?.gold_recall)},
+    {label:"Cand-Constrained Oracle", color:"#f4a261", get:b => (orac[b]?.candidate_constrained_oracle?.gold_recall)},
+    {label:"Fixed Replacement", color:"#4cc9f0", get:b => (bl[b]?.fixed_budget_replacement?.root_grouped?.claim_level_evidence_support)},
+    {label:"Recurrent TRM K=4", color:"#9b72ff", get:b => (bl[b]?.recurrent_trm_k4?.root_grouped?.claim_level_evidence_support)},
+    {label:"Feedforward PM", color:"#f25f5c", get:b => (bl[b]?.feedforward_param_matched?.root_grouped?.claim_level_evidence_support)},
+  ];
+  let svg = "";
+  for (let g = 0; g <= 4; g++) {
+    const y = 220 - g * 48;
+    svg += `<line x1="60" y1="${y}" x2="920" y2="${y}" stroke="#25334d" stroke-dasharray="3,3"/>` +
+           `<text x="14" y="${y+4}" fill="#8fa3bf" font-size="11">${g*25}%</text>`;
+  }
+  budgets.forEach((b, i) => {
+    const x = 90 + (i * 800) / Math.max(1, budgets.length - 1);
+    svg += `<text x="${x-14}" y="246" fill="#8fa3bf" font-size="11">${b}</text>`;
+  });
+  series.forEach(s => {
+    const pts = [];
+    budgets.forEach((b, i) => {
+      const v = s.get(String(b));
+      if (v === null || v === undefined) return;
+      const x = 90 + (i * 800) / Math.max(1, budgets.length - 1);
+      const y = 220 - Number(v) * 192;
+      pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+      svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${s.color}"/>`;
+    });
+    if (pts.length >= 2) svg += `<polyline fill="none" stroke="${s.color}" stroke-width="2.2" points="${pts.join(" ")}"/>`;
+  });
+  document.getElementById("ptl04b-comp-svg").innerHTML = svg;
+  document.getElementById("ptl04b-comp-legend").innerHTML = series.map(s =>
+    `<span style="display:inline-block;margin-right:14px"><span style="color:${s.color}">●</span> ${esc(s.label)}</span>`
+  ).join("");
+
+  document.querySelector("#ptl04b-rec-table tbody").innerHTML = budgets.map(b => {
+    const row = bl[String(b)] || {};
+    const g = k => pct(row[k]?.root_grouped?.claim_level_evidence_support);
+    const o = orac[String(b)] || {};
+    return `<tr><td><b>${fmt(b)}</b></td><td>${g("fixed_budget_replacement")}</td><td>${g("feedforward_param_matched")}</td>
+      <td>${g("feedforward_compute_matched")}</td><td>${g("gru_k4")}</td><td>${g("recurrent_trm_k1")}</td>
+      <td>${g("recurrent_trm_k2")}</td><td>${g("recurrent_trm_k4")}</td><td>${g("recurrent_trm_k8")}</td><td>${g("recurrent_trm_k16")}</td>
+      <td>${pct(o.candidate_constrained_oracle?.gold_recall)}</td><td>${pct(o.unrestricted_oracle?.gold_recall)}</td></tr>`;
+  }).join("");
+
+  // 3. Corpus-scale retrieval performance
+  const csf = scaling.corpus_scale_factorial || {};
+  document.querySelector("#ptl04b-scale-table tbody").innerHTML = ["1M","10M","30M","100M"].filter(k => csf[k]).map(k => {
+    const s = csf[k];
+    const b4 = (s.by_budget || {})["4096"] || {};
+    return `<tr><td><b>${esc(k)}</b></td><td>${fmt(s.unique_bonsai_tokens)}</td><td>${fmt(s.chunks)}</td>
+      <td>${s.mean_uncached_search_latency_ms} / ${s.p95_uncached_search_latency_ms}</td>
+      <td>${pct(b4.fixed_budget_replacement)}</td><td>${pct(b4.recurrent_k1)}</td><td>${pct(b4.recurrent_k4)}</td>
+      <td>${pct(b4.recurrent_k16)}</td><td>${pct(b4.oracle?.candidate_constrained_oracle?.gold_recall)}</td></tr>`;
+  }).join("");
+
+  // 4. BPD Mechanistic Interventions
+  const m = mech.mechinterp || {};
+  const corr = m.probe_to_causal_correspondence || {};
+  document.getElementById("ptl04b-mech-summary").textContent =
+    `Probe-to-Causal Pearson r = ${corr.pearson_r_auroc_vs_net_patch_recovery ?? "—"} | Verified Causal Control: ${corr.concepts_with_verified_causal_control ?? "—"} / ${corr.total_concepts ?? 6} | Probes trained strictly on dev, evaluated on fresh_confirmation.`;
+  const byC = (m.native_model_causal_interventions || {}).by_concept || {};
+  const ptsMap = Object.fromEntries((corr.points || []).map(p => [p.concept, p]));
+  document.querySelector("#ptl04b-mech-table tbody").innerHTML = Object.entries(byC).map(([c, v]) => {
+    const p = ptsMap[c] || {};
+    const bci = v.paired_root_bootstrap_vs_sham || {};
+    const pat = bci.activation_patching_minus_shuffled_action_recovery || {};
+    const rk1 = bci.rank_one_probe_minus_random_sham_action_recovery || {};
+    const abl = bci.subspace_ablation_probe_minus_random_sham_action_tv || {};
+    const swp = (v.interventions || {}).recurrent_state_swap || {};
+    return `<tr><td><b>${esc(c)}</b></td><td><code>${esc(v.target_slot)}</code></td><td>${p.heldout_probe_auroc ?? "—"}</td>
+      <td>${pat.point_delta ?? "—"} [${pat.ci95_low ?? "—"}, ${pat.ci95_high ?? "—"}]</td>
+      <td>${rk1.point_delta ?? "—"}</td><td>${abl.point_delta ?? "—"}</td><td>${swp.mean_action_tv_shift ?? "—"}</td>
+      <td><span class="badge ${p.causal_verified ? "ok" : "warn"}">${p.causal_verified ? "VERIFIED" : "WEAK/NULL"}</span></td></tr>`;
+  }).join("");
+  const jacs = (m.spectral_and_jacobian_witnesses || {}).effective_recurrent_jacobians || {};
+  document.getElementById("ptl04b-jac-summary").textContent = "Effective Recurrent Jacobian Spectral Radius by Loop: " +
+    Object.entries(jacs).map(([k, v]) => `${k}: ρ=${v.mean_spectral_radius} (σ_max=${v.mean_top_singular_value})`).join(" | ");
+
+  // 5. Persistent-state evaluation
+  const per = (ov.persistent_state || {}).aggregate_by_mode || {};
+  document.querySelector("#ptl04b-persist-table tbody").innerHTML = Object.entries(per).map(([mode, v]) => `<tr>
+    <td><b>${esc(mode)}</b></td><td>${pct(v.mean_turn_recall)}</td><td>${pct(v.memory_retention_recall)}</td>
+    <td>${pct(v.stale_state_contamination)}</td><td>${pct(v.reset_correctness)}</td><td>${fmt(v.cumulative_tokens)}</td>
+  </tr>`).join("");
+}
+
 loadOverview();
 </script>
 </body>
@@ -511,6 +697,25 @@ def create_dashboard_server(
                         if fp.is_file():
                             out[key] = json.loads(fp.read_text(encoding="utf-8"))
                 return self._send_json(200, out)
+            if parsed.path.startswith("/api/ptl04b/"):
+                base_dir = results_dir if (results_dir and results_dir.is_dir()) else (Path(__file__).resolve().parent / "results")
+                p4_dir = (base_dir / "ptl04b") if (base_dir / "ptl04b").is_dir() else base_dir
+                def _load_opt(fname: str) -> Any:
+                    fp = p4_dir / fname
+                    return json.loads(fp.read_text(encoding="utf-8")) if fp.is_file() else None
+                if parsed.path == "/api/ptl04b/overview":
+                    return self._send_json(200, {
+                        "summary": _load_opt("ptl04b_summary.json"),
+                        "identifier_retrieval": _load_opt("identifier_retrieval_eval.json"),
+                        "persistent_state": _load_opt("persistent_state_eval.json"),
+                    })
+                if parsed.path == "/api/ptl04b/trajectory":
+                    return self._send_json(200, {"trajectory": _load_opt("dashboard_trajectory_sample.json")})
+                if parsed.path == "/api/ptl04b/scaling":
+                    return self._send_json(200, {"scaling": _load_opt("compression_scaling_results.json")})
+                if parsed.path == "/api/ptl04b/mechinterp":
+                    return self._send_json(200, {"mechinterp": _load_opt("bpd_mechinterp_receipt.json")})
+                return self._send_json(404, {"error": "unknown ptl04b endpoint"})
             return self._send_json(404, {"error": "not found"})
 
         def do_POST(self):

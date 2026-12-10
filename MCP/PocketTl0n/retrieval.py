@@ -120,20 +120,24 @@ class LocalSentenceEmbedder(BaseEmbedder):
         return np.asarray(vecs, dtype=np.float32)
 
     def encode_query(self, query: str) -> np.ndarray:
+        return self.encode_queries([query], batch_size=1)[0]
+
+    def encode_queries(self, queries: list[str], batch_size: int = 64) -> np.ndarray:
         # Standard BGE query instruction prefix for retrieval
         prefix = (
             "Represent this sentence for searching relevant passages: "
             if "bge-" in self.model_id.lower()
             else ""
         )
+        prefixed = [prefix + q[: self.max_chars] for q in queries]
         vecs = self._model.encode(
-            [prefix + query[: self.max_chars]],
-            batch_size=1,
+            prefixed,
+            batch_size=batch_size,
             normalize_embeddings=True,
             show_progress_bar=False,
             convert_to_numpy=True,
         )
-        return np.asarray(vecs[0], dtype=np.float32)
+        return np.asarray(vecs, dtype=np.float32)
 
 
 def make_embedder(model_name: str = DEFAULT_DENSE_MODEL) -> BaseEmbedder:
@@ -167,6 +171,23 @@ class DenseIndex:
         self._embedder = embedder
         self._cache_queries = bool(cache_queries)
         self._query_cache: dict[tuple[str, int], list[tuple[float, str]]] = {}
+        self._qvec_cache: dict[str, Any] = {}
+
+    def precompute_query_vectors(self, queries: list[str], batch_size: int = 64) -> int:
+        """Batch-encode unique queries into ``_qvec_cache`` to avoid redundant CPU forward passes."""
+        unique = [q for q in dict.fromkeys(queries) if q not in self._qvec_cache]
+        if not unique:
+            return 0
+        emb = self._get_embedder()
+        if hasattr(emb, "encode_queries") and np is not None:
+            mat = emb.encode_queries(unique, batch_size=batch_size)
+            for q, v in zip(unique, mat):
+                self._qvec_cache[q] = np.asarray(v, dtype=np.float32)
+        else:
+            for q in unique:
+                v = emb.encode_query(q)
+                self._qvec_cache[q] = np.asarray(v, dtype=np.float32) if np is not None else v
+        return len(unique)
 
     def close(self) -> None:
         mm = getattr(self.vectors, "_mmap", None)
@@ -254,7 +275,11 @@ class DenseIndex:
         if self._cache_queries and cache_key in self._query_cache:
             return list(self._query_cache[cache_key])
         if np is None or isinstance(self.vectors, list):
-            qvec = self._get_embedder().encode_query(query)
+            qvec = self._qvec_cache.get(query)
+            if qvec is None:
+                qvec = self._get_embedder().encode_query(query)
+                if self._cache_queries:
+                    self._qvec_cache[query] = qvec
             scored = [
                 (float(sum(a * b for a, b in zip(row, qvec))), sha)
                 for row, sha in zip(self.vectors, self.blob_shas)
@@ -264,7 +289,11 @@ class DenseIndex:
             if self._cache_queries:
                 self._query_cache[cache_key] = list(res_list)
             return res_list
-        qvec = self._get_embedder().encode_query(query).astype(np.float32)
+        qvec = self._qvec_cache.get(query)
+        if qvec is None:
+            qvec = self._get_embedder().encode_query(query).astype(np.float32)
+            if self._cache_queries:
+                self._qvec_cache[query] = qvec
         # Stream in 4K-row blocks (~6 MiB peak) so RAM stays tiny even alongside 100K LLM servers
         n = len(self.blob_shas)
         k = min(top_k, n)

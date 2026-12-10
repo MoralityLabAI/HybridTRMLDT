@@ -1,0 +1,383 @@
+{
+  "schema": "pockettl0n.ptl04b_summary.v1",
+  "metric_scope_warning": "CPU evidence-support & retrieval proxy ONLY \u2014 NOT generated-answer accuracy.",
+  "baseline_commit": "8faba29d6321878734ecd92b6149f57abc4d3ec5",
+  "corpus_10m_snapshot": "2c55013fa751bf04ada1f8dd5eeb9c5e3005d52ef58ceaf56545af49bfdb4610",
+  "gym_commitment_hash": "e0099927c14e865047640a5b75262c36e887871a7cea583ed9933b8d9a37255a",
+  "fresh_confirmation_roots": [
+    "BitVMArena",
+    "BlightedGalaxy",
+    "ComplicencyBench",
+    "DexyNPURunners",
+    "GarbledSnarkVerifier+ZkRustoNoBitcoino",
+    "MandrelOSS"
+  ],
+  "regression_roots": [
+    "Compactification",
+    "ConstitutionalAlignment",
+    "ControlHarness",
+    "PercolationInterp",
+    "RSITopology",
+    "SelfModels"
+  ],
+  "models_trained": [
+    {
+      "arch_name": "recurrent_trm_selector",
+      "filename": "recurrent_trm_selector.pt",
+      "param_count": 247688,
+      "bytes": 1010501,
+      "sha256": "8f5a3b5592d71b06725e4ad6bd2a904c77a3d1f63729f600f2f86f321a6e720b",
+      "best_val_loss": 3.24605,
+      "train_seconds": 26.91,
+      "flops_at_k4_m32": 10703872
+    },
+    {
+      "arch_name": "feedforward_param_matched",
+      "filename": "feedforward_param_matched.pt",
+      "param_count": 240248,
+      "bytes": 974379,
+      "sha256": "d13ded5dfc28f0f395d0fd768a211bacc30680e3992ebdd15aa6b65d1e275993",
+      "best_val_loss": 3.40809,
+      "train_seconds": 13.26,
+      "flops_at_k4_m32": 6410240
+    },
+    {
+      "arch_name": "feedforward_compute_matched",
+      "filename": "feedforward_compute_matched.pt",
+      "param_count": 564107,
+      "bytes": 2307059,
+      "sha256": "b4c2e1ac19610762224876f150b93db6e8986d72a92a94d3da19d83f9e37f6b8",
+      "best_val_loss": 3.18831,
+      "train_seconds": 39.37,
+      "flops_at_k4_m32": 10703872
+    },
+    {
+      "arch_name": "gru_param_matched",
+      "filename": "gru_param_matched.pt",
+      "param_count": 244096,
+      "bytes": 985813,
+      "sha256": "d9ff1fa3d10acb53b765657adc751800ba977c8166cbc450a6c363a68a81d80f",
+      "best_val_loss": 3.34468,
+      "train_seconds": 47.79,
+      "flops_at_k4_m32": 9457024
+    }
+  ],
+  "recurrent_seed_receipts": [
+    {
+      "arch_name": "recurrent_trm_selector",
+      "param_count": 247688,
+      "train_examples": 595,
+      "val_examples": 114,
+      "epochs": 35,
+      "train_loops": 4,
+      "seed": 20261210,
+      "best_val_loss": 3.24605,
+      "train_seconds": 26.91,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 3.25663,
+          "val_loss": 3.24605
+        },
+        {
+          "epoch": 18,
+          "train_loss": 2.70075,
+          "val_loss": 4.03236
+        },
+        {
+          "epoch": 35,
+          "train_loss": 2.62375,
+          "val_loss": 4.30139
+        }
+      ]
+    },
+    {
+      "arch_name": "recurrent_trm_selector",
+      "param_count": 247688,
+      "train_examples": 595,
+      "val_examples": 114,
+      "epochs": 35,
+      "train_loops": 4,
+      "seed": 20261211,
+      "best_val_loss": 3.37043,
+      "train_seconds": 29.11,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 3.25575,
+          "val_loss": 3.37043
+        },
+        {
+          "epoch": 18,
+          "train_loss": 2.71009,
+          "val_loss": 4.22929
+        },
+        {
+          "epoch": 35,
+          "train_loss": 2.62643,
+          "val_loss": 4.36489
+        }
+      ]
+    },
+    {
+      "arch_name": "recurrent_trm_selector",
+      "param_count": 247688,
+      "train_examples": 595,
+      "val_examples": 114,
+      "epochs": 35,
+      "train_loops": 4,
+      "seed": 20261212,
+      "best_val_loss": 3.31859,
+      "train_seconds": 30.19,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 3.20067,
+          "val_loss": 3.31859
+        },
+        {
+          "epoch": 18,
+          "train_loss": 2.67897,
+          "val_loss": 4.10704
+        },
+        {
+          "epoch": 35,
+          "train_loss": 2.62596,
+          "val_loss": 4.26876
+        }
+      ]
+    }
+  ],
+  "primary_2k_comparison": {
+    "fixed_budget_replacement": {
+      "n_roots": 6,
+      "roots": [
+        "BitVMArena",
+        "BlightedGalaxy",
+        "ComplicencyBench",
+        "DexyNPURunners",
+        "GarbledSnarkVerifier+ZkRustoNoBitcoino",
+        "MandrelOSS"
+      ],
+      "gold_evidence_recall": 0.529,
+      "discovery_gold_recall": 0.8815,
+      "claim_level_evidence_support": 0.5549,
+      "complete_evidence_set_recovery": 0.4909,
+      "irrelevant_evidence_density": 0.362,
+      "current_revision_recovery": 0.6516,
+      "counterevidence_coverage": 0.8133,
+      "false_abstention_rate_on_answerable": 0.0,
+      "abstention_accuracy": 0.9629,
+      "mean_chunks_searched": 58.2618,
+      "mean_retrieval_latency_ms": 70.3659,
+      "mean_rendered_prompt_tokens": 1950.0507,
+      "mean_context_replacement_count": 0.286,
+      "mean_exact_rendered_prefix_survival": 0.947,
+      "mean_cpu_utility": 0.5479
+    },
+    "pocketgoblin_mcp03": {
+      "n_roots": 6,
+      "roots": [
+        "BitVMArena",
+        "BlightedGalaxy",
+        "ComplicencyBench",
+        "DexyNPURunners",
+        "GarbledSnarkVerifier+ZkRustoNoBitcoino",
+        "MandrelOSS"
+      ],
+      "gold_evidence_recall": 0.3145,
+      "discovery_gold_recall": 0.7582,
+      "claim_level_evidence_support": 0.3264,
+      "complete_evidence_set_recovery": 0.3017,
+      "irrelevant_evidence_density": 0.5734,
+      "current_revision_recovery": 0.4155,
+      "counterevidence_coverage": 0.5933,
+      "false_abstention_rate_on_answerable": 0.0,
+      "abstention_accuracy": 0.9073,
+      "mean_chunks_searched": 48.0,
+      "mean_retrieval_latency_ms": 13.1133,
+      "mean_rendered_prompt_tokens": 1932.8026,
+      "mean_context_replacement_count": 0.0,
+      "mean_exact_rendered_prefix_survival": 1.0,
+      "mean_cpu_utility": 0.2939
+    },
+    "feedforward_param_matched": {
+      "n_roots": 6,
+      "roots": [
+        "BitVMArena",
+        "BlightedGalaxy",
+        "ComplicencyBench",
+        "DexyNPURunners",
+        "GarbledSnarkVerifier+ZkRustoNoBitcoino",
+        "MandrelOSS"
+      ],
+      "gold_evidence_recall": 0.5808,
+      "discovery_gold_recall": 0.7582,
+      "claim_level_evidence_support": 0.6093,
+      "complete_evidence_set_recovery": 0.4932,
+      "irrelevant_evidence_density": 0.2928,
+      "current_revision_recovery": 0.7685,
+      "counterevidence_coverage": 0.8,
+      "false_abstention_rate_on_answerable": 0.0,
+      "abstention_accuracy": 0.9716,
+      "mean_chunks_searched": 48.0,
+      "mean_retrieval_latency_ms": 14.5454,
+      "mean_rendered_prompt_tokens": 1970.926,
+      "mean_context_replacement_count": 0.0,
+      "mean_exact_rendered_prefix_survival": 1.0,
+      "mean_cpu_utility": 0.6028
+    },
+    "feedforward_compute_matched": {
+      "n_roots": 6,
+      "roots": [
+        "BitVMArena",
+        "BlightedGalaxy",
+        "ComplicencyBench",
+        "DexyNPURunners",
+        "GarbledSnarkVerifier+ZkRustoNoBitcoino",
+        "MandrelOSS"
+      ],
+      "gold_evidence_recall": 0.595,
+      "discovery_gold_recall": 0.7582,
+      "claim_level_evidence_support": 0.6249,
+      "complete_evidence_set_recovery": 0.5117,
+      "irrelevant_evidence_density": 0.2869,
+      "current_revision_recovery": 0.7766,
+      "counterevidence_coverage": 0.84,
+      "false_abstention_rate_on_answerable": 0.0,
+      "abstention_accuracy": 0.9716,
+      "mean_chunks_searched": 48.0,
+      "mean_retrieval_latency_ms": 17.2757,
+      "mean_rendered_prompt_tokens": 1968.114,
+      "mean_context_replacement_count": 0.0,
+      "mean_exact_rendered_prefix_survival": 1.0,
+      "mean_cpu_utility": 0.617
+    },
+    "gru_k4": {
+      "n_roots": 6,
+      "roots": [
+        "BitVMArena",
+        "BlightedGalaxy",
+        "ComplicencyBench",
+        "DexyNPURunners",
+        "GarbledSnarkVerifier+ZkRustoNoBitcoino",
+        "MandrelOSS"
+      ],
+      "gold_evidence_recall": 0.5672,
+      "discovery_gold_recall": 0.7582,
+      "claim_level_evidence_support": 0.5967,
+      "complete_evidence_set_recovery": 0.4851,
+      "irrelevant_evidence_density": 0.2899,
+      "current_revision_recovery": 0.7604,
+      "counterevidence_coverage": 0.84,
+      "false_abstention_rate_on_answerable": 0.0,
+      "abstention_accuracy": 0.9629,
+      "mean_chunks_searched": 48.0,
+      "mean_retrieval_latency_ms": 8.2837,
+      "mean_rendered_prompt_tokens": 1968.3916,
+      "mean_context_replacement_count": 0.0,
+      "mean_exact_rendered_prefix_survival": 1.0,
+      "mean_cpu_utility": 0.5828
+    },
+    "recurrent_trm_k4": {
+      "n_roots": 6,
+      "roots": [
+        "BitVMArena",
+        "BlightedGalaxy",
+        "ComplicencyBench",
+        "DexyNPURunners",
+        "GarbledSnarkVerifier+ZkRustoNoBitcoino",
+        "MandrelOSS"
+      ],
+      "gold_evidence_recall": 0.56,
+      "discovery_gold_recall": 0.7582,
+      "claim_level_evidence_support": 0.5891,
+      "complete_evidence_set_recovery": 0.4735,
+      "irrelevant_evidence_density": 0.2973,
+      "current_revision_recovery": 0.7489,
+      "counterevidence_coverage": 0.8,
+      "false_abstention_rate_on_answerable": 0.0,
+      "abstention_accuracy": 0.9629,
+      "mean_chunks_searched": 48.0,
+      "mean_retrieval_latency_ms": 13.9688,
+      "mean_rendered_prompt_tokens": 1968.0273,
+      "mean_context_replacement_count": 0.0,
+      "mean_exact_rendered_prefix_survival": 1.0,
+      "mean_cpu_utility": 0.5749
+    },
+    "recurrent_trm_k16": {
+      "n_roots": 6,
+      "roots": [
+        "BitVMArena",
+        "BlightedGalaxy",
+        "ComplicencyBench",
+        "DexyNPURunners",
+        "GarbledSnarkVerifier+ZkRustoNoBitcoino",
+        "MandrelOSS"
+      ],
+      "gold_evidence_recall": 0.5447,
+      "discovery_gold_recall": 0.7582,
+      "claim_level_evidence_support": 0.5673,
+      "complete_evidence_set_recovery": 0.4723,
+      "irrelevant_evidence_density": 0.3276,
+      "current_revision_recovery": 0.706,
+      "counterevidence_coverage": 0.8,
+      "false_abstention_rate_on_answerable": 0.0,
+      "abstention_accuracy": 0.9629,
+      "mean_chunks_searched": 48.0,
+      "mean_retrieval_latency_ms": 42.24,
+      "mean_rendered_prompt_tokens": 1963.9384,
+      "mean_context_replacement_count": 0.0,
+      "mean_exact_rendered_prefix_survival": 1.0,
+      "mean_cpu_utility": 0.5581
+    },
+    "oracles_2k": {
+      "n_answerable": 89,
+      "candidate_constrained_oracle": {
+        "gold_recall": 0.8055,
+        "complete_recovery": 0.7191,
+        "discovery_ceiling": 0.8473,
+        "mean_rendered_tokens": 1102.8
+      },
+      "unrestricted_oracle": {
+        "gold_recall": 0.8564,
+        "complete_recovery": 0.7528,
+        "mean_rendered_tokens": 1176.1,
+        "granularity_blocked_rate": 0.2472
+      },
+      "discovery_gap_recall": 0.0509
+    }
+  },
+  "verdict": {
+    "verdict": "DETERMINISTIC_SELECTOR_WINS",
+    "adopt_learned_as_default": false,
+    "recommended_default_policy": "fixed_budget_replacement",
+    "cpu_confirmation_gate_passed_for_gpu": false,
+    "fresh_confirmation_n_roots": 6,
+    "discovery_gap": 0.0509,
+    "reasons": [
+      "Deterministic fixed_budget_replacement matched or beat learned selectors on frozen fresh confirmation (recurrent minus deterministic = +0.0342, 95% CI [-0.0952, +0.1667]; feedforward minus deterministic = +0.0545; discovery_gap = 0.0509). Preserve fixed_budget_replacement as PocketTl0n default."
+    ]
+  },
+  "gpu_qualification_decision": {
+    "cpu_confirmation_gate_passed": false,
+    "gpu_lease_uncontended_at_check": false,
+    "gpu_telemetry_observed": {
+      "gpu_name": "NVIDIA GeForce RTX 5080 Laptop GPU",
+      "driver_version": "577.05",
+      "vram_used_mib": 9569,
+      "vram_total_mib": 16303,
+      "vram_free_mib": 6347,
+      "temp_c": 72.0
+    },
+    "gpu_lease_violations": [
+      "external_vram_mib=9569 > max_external=1536",
+      "external_compute_processes=1 > 0"
+    ],
+    "launched_bonsai_gpu_experiment": false,
+    "reason": "Blocked by BOTH CPU confirmation gate (DETERMINISTIC_SELECTOR_WINS) and active external GPU contention; fail-closed lease enforced."
+  },
+  "datagoblin_handoff_sha256": "18b97ac01739c8325ac83334c828649b0a26db6100259565704ab298dc1b359f",
+  "elapsed_seconds": 1329.0,
+  "hf_checkpoints_uri": "https://huggingface.co/AlephFunk/pockettl0n-ptl04b-selectors/tree/fe4989fb609a644f1460477395157e83370bdd49"
+}
