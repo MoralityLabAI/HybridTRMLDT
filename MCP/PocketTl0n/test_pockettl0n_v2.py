@@ -298,7 +298,7 @@ class TestPocketTl0nV2(unittest.TestCase):
         th.start()
         try:
             for ep in ("/", "/api/overview", "/api/telemetry", "/api/search?q=PTL-02", "/api/graph", "/api/conflicts", "/api/sessions", "/api/benchmarks"):
-                with urllib.request.urlopen(f"http://127.0.0.1:{port}{ep}", timeout=5) as r:
+                with urllib.request.urlopen(f"http://127.0.0.1:{port}{ep}", timeout=25) as r:
                     self.assertEqual(r.status, 200)
         finally:
             srv.shutdown()

@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "handoff_id": "ptl04a_compact_memory_2c55013fa751",
+  "policy_version": "ptl-04a-v1",
+  "policy_hash": "390a9849f17e21b434fc08d540a19c4811903ddd3cb029fb09965c757750e112",
+  "source_dataset_manifest_sha256": "d4b027acf30fcaa1b5ca2063c7226ca44871d0c16a2441686fe390d13d537402",
+  "sorter_evaluation_hash": "9db9ab13de1db0eee8ea2e0f0d59ea33a40226296d43cbbc2eef355645b6e6f9",
+  "sorter_output_is_authority": false,
+  "released_lanes": {
+    "oracle_guided_compact_memory": {
+      "verdict": "GRANULARITY_WINS_AT_TIGHT_BUDGETS_ONLY",
+      "default_policy_preserved": "fixed_budget_replacement",
+      "unit_granularities": [
+        "chunk",
+        "paragraph_section",
+        "verified_claim",
+        "lean_theorem",
+        "receipt_field",
+        "code_symbol"
+      ],
+      "multi_step_actions": [
+        "select_unit",
+        "evict_redundant",
+        "issue_search",
+        "stop"
+      ],
+      "dev_roots": [
+        "BPD+HybridTRMLDT+LoopedTransformers",
+        "EvalMath+SpiralCollabProving",
+        "FurlingExperiments",
+        "JurassicBitcoin",
+        "ParamDecomp",
+        "SatsHedgeZero",
+        "TradeLayer-Rust"
+      ],
+      "fresh_confirmation_roots_held_out": [
+        "BitVMArena",
+        "BlightedGalaxy",
+        "ComplicencyBench",
+        "DexyNPURunners",
+        "GarbledSnarkVerifier+ZkRustoNoBitcoino",
+        "MandrelOSS"
+      ],
+      "dev_trajectory_count": 357
+    }
+  },
+  "evaluation_item_count": 94,
+  "evaluation_commitment_hash": "e0099927c14e865047640a5b75262c36e887871a7cea583ed9933b8d9a37255a",
+  "evaluation_items_exported_to_training": false,
+  "raw_content_in_manifest": false,
+  "dedup_audit": "exact_content_sha256_blob_dedup_and_4way_root_custody",
+  "deletion_audit": "content_policy_secret_and_pii_exclusion_applied",
+  "larger_model_training_permitted": false,
+  "next_gate": "cpu_discovery_and_granularity_iteration",
+  "checkpoints_external_registry": {
+    "weights_committed_to_git": false,
+    "hf_repo_uri": "https://huggingface.co/AlephFunk/pockettl0n-ptl04b-selectors/tree/a6568ace6cc129018c283a2b461517c17cd7fc8e/ptl04a",
+    "hf_commit_sha": "a6568ace6cc129018c283a2b461517c17cd7fc8e",
+    "checkpoints": [
+      {
+        "filename": "mlp_unit_selector.pt",
+        "bytes": 259699,
+        "sha256": "1a1c0a0dcaa22bd216a6f2ec389fbb38614c48be769ce207032b3bfc40138748",
+        "raw_uri": "https://huggingface.co/AlephFunk/pockettl0n-ptl04b-selectors/resolve/a6568ace6cc129018c283a2b461517c17cd7fc8e/ptl04a/mlp_unit_selector.pt"
+      },
+      {
+        "filename": "gru_unit_selector.pt",
+        "bytes": 601003,
+        "sha256": "60e1c1f794020f5599be15290f868469ec4e4e92a31674766b4fcfbd152cd07b",
+        "raw_uri": "https://huggingface.co/AlephFunk/pockettl0n-ptl04b-selectors/resolve/a6568ace6cc129018c283a2b461517c17cd7fc8e/ptl04a/gru_unit_selector.pt"
+      }
+    ]
+  },
+  "trajectories_file": "datagoblin_ptl04a_dev_trajectories.jsonl",
+  "trajectories_sha256": "d4b027acf30fcaa1b5ca2063c7226ca44871d0c16a2441686fe390d13d537402"
+}

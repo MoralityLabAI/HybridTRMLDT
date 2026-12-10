@@ -1,0 +1,89 @@
+{
+  "schema": "pockettl0n.ptl04a_reproduction_bundle.v1",
+  "campaign": "PTL-04A",
+  "repository": "MoralityLabAI/HybridTRMLDT",
+  "branch": "research/pockettl0n-02-neon",
+  "pinned_ptl03r_baseline": "8faba29d6321878734ecd92b6149f57abc4d3ec5",
+  "parent_branch_commit": "963816b83f343c6469adc1cfe0d6bd64184a0e25",
+  "seed": 20261210,
+  "epochs": 30,
+  "bootstrap_draws": 2000,
+  "corpus_10m_snapshot": "2c55013fa751bf04ada1f8dd5eeb9c5e3005d52ef58ceaf56545af49bfdb4610",
+  "indexed_scale_100m_unique_bonsai_tokens": 101002123,
+  "max_local_indexed_unique_bonsai_tokens": 182068384,
+  "gym_commitment_hash": "e0099927c14e865047640a5b75262c36e887871a7cea583ed9933b8d9a37255a",
+  "verdict": {
+    "verdict": "GRANULARITY_WINS_AT_TIGHT_BUDGETS_ONLY",
+    "recommended_default_policy": "fixed_budget_replacement",
+    "cpu_confirmation_gate_passed_for_gpu": false,
+    "primary_question_2k_recovers_4k_fixed": false,
+    "best_2k_learned_selector": "gru_unit_selector",
+    "fresh_confirmation_n_roots": 6,
+    "fresh_confirmation_n_tasks": 94,
+    "reasons": [
+      "Fine-grained unit compression beat 1K fixed_budget_replacement (+0.0876 [+0.0190, +0.1508]) but did not recover 4K fixed support at 2K (+0.0072)."
+    ]
+  },
+  "hf_checkpoints": {
+    "weights_committed_to_git": false,
+    "hf_repo_uri": "https://huggingface.co/AlephFunk/pockettl0n-ptl04b-selectors/tree/a6568ace6cc129018c283a2b461517c17cd7fc8e/ptl04a",
+    "hf_commit_sha": "a6568ace6cc129018c283a2b461517c17cd7fc8e",
+    "checkpoints": [
+      {
+        "filename": "mlp_unit_selector.pt",
+        "bytes": 259699,
+        "sha256": "1a1c0a0dcaa22bd216a6f2ec389fbb38614c48be769ce207032b3bfc40138748",
+        "raw_uri": "https://huggingface.co/AlephFunk/pockettl0n-ptl04b-selectors/resolve/a6568ace6cc129018c283a2b461517c17cd7fc8e/ptl04a/mlp_unit_selector.pt"
+      },
+      {
+        "filename": "gru_unit_selector.pt",
+        "bytes": 601003,
+        "sha256": "60e1c1f794020f5599be15290f868469ec4e4e92a31674766b4fcfbd152cd07b",
+        "raw_uri": "https://huggingface.co/AlephFunk/pockettl0n-ptl04b-selectors/resolve/a6568ace6cc129018c283a2b461517c17cd7fc8e/ptl04a/gru_unit_selector.pt"
+      }
+    ]
+  },
+  "reproduction_command": "python -u -m MCP.PocketTl0n.run_ptl04a_campaign --db-10m <cache>/ptl_04b_10m.db --dense-10m <cache>/dense_04b_10m --cache-dir <cache> --frozen-gym <cache>/ptl04b_private/ptl04b_synthesis_gym_frozen.json --ptl03r-dev-trajectories MCP/PocketTl0n/results/ptl03r/counterfactual_dev_trajectories.jsonl --ptl04b-results-dir MCP/PocketTl0n/results/ptl04b --out-dir MCP/PocketTl0n/results/ptl04a --private-out-dir <cache>/ptl04a_private --tokenizer-cache <cache>/bonsai25_tokenizer.json --seed 20261210 --epochs 30 --n-boot 2000",
+  "files": {
+    "MCP/PocketTl0n/evidence_units.py": {
+      "bytes": 22649,
+      "sha256": "6b0c594a25b348eaf6569365fe70a2af5066726f4a277f0f6e796d717b1f5a99"
+    },
+    "MCP/PocketTl0n/ptl04a_compression.py": {
+      "bytes": 52502,
+      "sha256": "cfee33bf6fd2c5bbb836636cb028c97da05120b05d523335183be6db7ea34cd4"
+    },
+    "MCP/PocketTl0n/run_ptl04a_campaign.py": {
+      "bytes": 35129,
+      "sha256": "80aca070a5d2024e1791a4f31fe3db1375b1a1ea3fef241444a4f23f13b376d8"
+    },
+    "MCP/PocketTl0n/test_ptl04a.py": {
+      "bytes": 15503,
+      "sha256": "1103f2359131c1b1117ddc4833ad82c27e47c1891b39cf53dd12b982ad9aa573"
+    },
+    "MCP/PocketTl0n/PTL04A_REPORT.md": {
+      "bytes": 16571,
+      "sha256": "ef671c770c0d9e8d90d00d64b0c6325bcc08aa14d1396b9e92998bcf3091955c"
+    },
+    "MCP/PocketTl0n/results/ptl04a/oracle_gap_decomposition.json": {
+      "bytes": 5781,
+      "sha256": "e474a32c322a078d6da39fbefb786a3df3271920affd742a7e96f55a800ac043"
+    },
+    "MCP/PocketTl0n/results/ptl04a/granularity_comparison.json": {
+      "bytes": 15940,
+      "sha256": "64b7fc32878522586e3ed45d5b95b6e39680b0e5d81926c16af1e6958f5e2d4e"
+    },
+    "MCP/PocketTl0n/results/ptl04a/ptl04a_summary.json": {
+      "bytes": 89076,
+      "sha256": "34662a5d5f102647a924615b9ff23b5541fdcb668d68b768eb0b35df0a0630fa"
+    },
+    "MCP/PocketTl0n/results/ptl04a/datagoblin_ptl04a_handoff_v1.json": {
+      "bytes": 3047,
+      "sha256": "deeb093fee2597dae05997e6d9af5a3e8f6fdf508f464eebef065855b5b22676"
+    },
+    "MCP/PocketTl0n/results/ptl04a/datagoblin_ptl04a_dev_trajectories.jsonl": {
+      "bytes": 180734,
+      "sha256": "d4b027acf30fcaa1b5ca2063c7226ca44871d0c16a2441686fe390d13d537402"
+    }
+  }
+}
