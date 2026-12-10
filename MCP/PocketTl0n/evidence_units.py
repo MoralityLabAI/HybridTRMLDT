@@ -233,6 +233,10 @@ def extract_evidence_units_from_chunk(
     return units
 
 
+_UNIT_EXTRACT_CACHE: dict[tuple[Any, ...], list[dict[str, Any]]] = {}
+_BLOCK_TOKEN_CACHE: dict[tuple[str, int], int] = {}
+
+
 def expand_candidates_to_units(
     candidates: Sequence[Mapping[str, Any]],
     index: ResearchIndex,
@@ -258,13 +262,27 @@ def expand_candidates_to_units(
 
     all_units: list[dict[str, Any]] = []
     seen_uids: set[str] = set()
+    ctr_id = id(counter)
     for ch in candidates:
         cid = str(ch["id"])
-        for u in extract_evidence_units_from_chunk(
-            ch, counter, mode=mode, linked_claims=claims_by_cid.get(cid, ()), max_units_per_chunk=max_units_per_chunk
-        ):
-            if u["unit_id"] not in seen_uids:
-                seen_uids.add(u["unit_id"])
+        lclaims = claims_by_cid.get(cid, ())
+        ckey = (cid, str(ch.get("content_sha256") or ""), mode, max_units_per_chunk, len(lclaims), ctr_id)
+        cached_u = _UNIT_EXTRACT_CACHE.get(ckey)
+        if cached_u is None:
+            cached_u = extract_evidence_units_from_chunk(
+                ch, counter, mode=mode, linked_claims=lclaims, max_units_per_chunk=max_units_per_chunk
+            )
+            if len(_UNIT_EXTRACT_CACHE) < 24000:
+                _UNIT_EXTRACT_CACHE[ckey] = cached_u
+        r_score = float(ch.get("retrieval_score") or 0.0)
+        r_src = str(ch.get("retrieval_source") or "")
+        for base_u in cached_u:
+            if base_u["unit_id"] not in seen_uids:
+                seen_uids.add(base_u["unit_id"])
+                u = dict(base_u)
+                u["retrieval_score"] = r_score
+                if r_src:
+                    u["retrieval_source"] = r_src
                 all_units.append(u)
     return all_units
 
@@ -321,8 +339,13 @@ def pack_evidence_units(
             skipped_overlapping.append(str(u["unit_id"]))
             continue
 
-        block = _render_unit_block(u)
-        btoks = counter.count(block) + 2
+        bkey = (str(u["unit_id"]), id(counter))
+        btoks = _BLOCK_TOKEN_CACHE.get(bkey)
+        if btoks is None:
+            block = _render_unit_block(u)
+            btoks = counter.count(block) + 2
+            if len(_BLOCK_TOKEN_CACHE) < 64000:
+                _BLOCK_TOKEN_CACHE[bkey] = btoks
         if used_tokens + btoks > budget_tokens:
             skipped_oversized.append(str(u["unit_id"]))
             continue

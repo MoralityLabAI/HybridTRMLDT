@@ -259,6 +259,25 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       </tr></thead><tbody></tbody></table>
       <div id="ptl05-jac" class="sub" style="margin-top:8px"></div>
     </div>
+
+    <div class="card" style="margin-top:14px">
+      <h3>PTL-05 Dual-Loop Research Workspace (Default Policy Preserved: <code>fixed_budget_replacement</code>)</h3>
+      <div id="dl-verdict" class="sub" style="margin-bottom:8px"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <input id="dl-q" type="text" placeholder="Query research corpus with outer discovery + inner unit selection..." style="flex:1;min-width:260px" />
+        <select id="dl-mode">
+          <option value="compact">Compact (2K)</option>
+          <option value="standard" selected>Standard (8K / Default)</option>
+          <option value="deep_research">Deep Research (32K, 8 rounds)</option>
+        </select>
+        <button onclick="runDualLoopQuery()">Run Dual-Loop</button>
+      </div>
+      <div id="dl-live" class="sub" style="white-space:pre-wrap;font-family:monospace;font-size:12px"></div>
+      <table id="dl-factorial-table" style="margin-top:10px"><thead><tr>
+        <th>Factorial Config (16 Fresh Roots, 2K)</th><th>Disc. Recall</th><th>Claim Support</th>
+        <th>Complete Set</th><th>Irrel. Density</th><th>Tokens</th><th>Search Calls</th><th>FLOPs</th>
+      </tr></thead><tbody></tbody></table>
+    </div>
   </section>
 </main>
 <script>
@@ -605,6 +624,39 @@ async function loadPtl04b() {
   const p5j = p5.dynamic_closed_loop_jacobians || {};
   document.getElementById("ptl05-jac").textContent = "PTL-05 Dynamic Closed-Loop Jacobians: " +
     Object.entries(p5j).map(([k, v]) => `${k}: ρ=${v.mean_spectral_radius} (||Δs||=${v.mean_activation_displacement})`).join(" | ");
+
+  // 7. PTL-05 Dual-Loop Research Workspace summary & 16-root factorial
+  const dl = await api("/api/ptl05/dual_loop");
+  const dls = dl.summary || {};
+  const dlv = dls.verdicts || {};
+  document.getElementById("dl-verdict").textContent =
+    `Discovery: ${dlv.discovery_verdict || "—"} | Selection: ${dlv.selection_verdict || "—"} | Synergy: ${dlv.dual_loop_synergy_flag || "none"} | Fresh Roots: ${dls.n_fresh_roots || "—"} | Corpus: ${fmt(dls.exact_dedup_authorized_unique_bonsai_tokens)} unique Bonsai tok | Default: ${dl.default_policy || "fixed_budget_replacement"}`;
+  const fac2k = ((dl.factorial || {}).factorial_by_budget || {})["2048"] || {};
+  document.querySelector("#dl-factorial-table tbody").innerHTML = Object.entries(fac2k).map(([name, d]) => {
+    const rg = d.root_grouped || {};
+    return `<tr><td><b>${esc(name)}</b></td><td>${pct(rg.discovery_gold_recall)}</td><td>${pct(rg.claim_level_evidence_support)}</td>
+      <td>${pct(rg.complete_evidence_set_recovery)}</td><td>${pct(rg.irrelevant_evidence_density)}</td>
+      <td>${fmt(rg.rendered_prompt_tokens)}</td><td>${rg.search_calls ?? "—"}</td><td>${fmt(rg.controller_flops)}</td></tr>`;
+  }).join("");
+}
+
+async function runDualLoopQuery() {
+  const q = document.getElementById("dl-q").value.trim();
+  const rm = document.getElementById("dl-mode").value;
+  if (!q) return;
+  const out = document.getElementById("dl-live");
+  out.textContent = "Running dual-loop outer discovery + inner unit selection...";
+  const r = await api("/api/dual_loop/query", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({query: q, research_mode: rm, dual_loop: true}),
+  });
+  out.textContent = JSON.stringify({
+    research_mode: r.research_mode, policy: r.policy, rendered_total_tokens: r.rendered_total_tokens,
+    search_calls: r.search_calls, controller_flops: r.controller_flops, latency_ms: r.latency_ms,
+    evidence_requirements: r.evidence_requirements, outer_trace: r.outer_trace,
+    selected_spans: Object.keys(r.visible_spans || {}).slice(0, 6),
+  }, null, 2);
 }
 
 loadOverview();
@@ -749,13 +801,25 @@ def create_dashboard_server(
             if parsed.path.startswith("/api/ptl05/"):
                 base_dir = results_dir if (results_dir and results_dir.is_dir()) else (Path(__file__).resolve().parent / "results")
                 p5_dir = (base_dir / "ptl05") if (base_dir / "ptl05").is_dir() else base_dir
-                def _load_p5(fname: str) -> Any:
-                    fp = p5_dir / fname
+                dl_dir = (base_dir / "ptl05_dual_loop") if (base_dir / "ptl05_dual_loop").is_dir() else base_dir
+                def _load_p5(d: Path, fname: str) -> Any:
+                    fp = d / fname
                     return json.loads(fp.read_text(encoding="utf-8")) if fp.is_file() else None
                 if parsed.path == "/api/ptl05/summary":
-                    return self._send_json(200, {"summary": _load_p5("ptl05_summary.json")})
+                    return self._send_json(200, {"summary": _load_p5(p5_dir, "ptl05_summary.json")})
                 if parsed.path == "/api/ptl05/trajectory":
-                    return self._send_json(200, {"trajectory": _load_p5("ptl05_closed_loop_trajectory.json")})
+                    return self._send_json(200, {"trajectory": _load_p5(p5_dir, "ptl05_closed_loop_trajectory.json")})
+                if parsed.path == "/api/ptl05/dual_loop":
+                    return self._send_json(200, {
+                        "default_policy": "fixed_budget_replacement",
+                        "available_research_modes": ["compact", "standard", "deep_research"],
+                        "summary": _load_p5(dl_dir, "ptl05_dual_loop_summary.json"),
+                        "factorial": _load_p5(dl_dir, "factorial_comparison_fresh16.json"),
+                        "reconciliation": _load_p5(dl_dir, "ptl04_reconciliation.json"),
+                        "corpus_audit": _load_p5(dl_dir, "corpus_and_exact_id_audit.json"),
+                        "mechinterp": _load_p5(dl_dir, "bpd_dual_loop_mechinterp.json"),
+                        "persistent_sessions": _load_p5(dl_dir, "persistent_sessions_eval.json"),
+                    })
                 return self._send_json(404, {"error": "unknown ptl05 endpoint"})
             return self._send_json(404, {"error": "not found"})
 
@@ -764,6 +828,14 @@ def create_dashboard_server(
             body = json.loads(self.rfile.read(ln).decode("utf-8")) if ln else {}
             if self.path == "/api/expand":
                 body["snapshot"] = service.index.snapshot
+                try:
+                    return self._send_json(200, service.call_tool("expand_context", body))
+                except Exception as exc:
+                    return self._send_json(400, {"error": str(exc)})
+            if self.path == "/api/dual_loop/query":
+                body["snapshot"] = service.index.snapshot
+                body.setdefault("dual_loop", True)
+                body.setdefault("research_mode", "standard")
                 try:
                     return self._send_json(200, service.call_tool("expand_context", body))
                 except Exception as exc:

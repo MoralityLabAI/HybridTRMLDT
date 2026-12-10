@@ -365,10 +365,19 @@ const DEFAULT_POLICY: &str = "fixed_budget_replacement";
 
 const USAGE: &str = "usage: pockettl0n-gdk --db CORPUS.db (--task TEXT | --task-file PATH) \
 [--session-db SESSIONS.db] [--session-id ID] [--dense-dir DIR] [--base-url URL] [--model ID] \
-[--mode lexical|dense|hybrid|graph] [--policy NAME] [--pin-id CHUNK_ID]... \
+[--mode lexical|dense|hybrid|graph] [--policy NAME] [--research-mode compact|standard|deep_research] [--dual-loop] [--pin-id CHUNK_ID]... \
 [--initial-budget N] [--max-budget N] [--max-context N] \
 [--output-reserve N] [--reasoning-reserve N] [--safety-margin N] [--max-expansions N] \
 [--repo FILTER] [--python PY] [--cwd DIR] [--no-context] [--skip-preflight] [--timeout-secs N]";
+
+fn research_mode_default_budget(research_mode: &str) -> Result<u64> {
+    match research_mode {
+        "compact" => Ok(2048),
+        "standard" => Ok(8192),
+        "deep_research" => Ok(32768),
+        other => bail!("unsupported --research-mode {other} (expected compact|standard|deep_research)"),
+    }
+}
 
 struct Args {
     db: String,
@@ -380,6 +389,8 @@ struct Args {
     model: String,
     mode: String,
     policy: String,
+    research_mode: String,
+    dual_loop: bool,
     mandatory_ids: Vec<String>,
     initial_budget: u64,
     max_budget: u64,
@@ -408,6 +419,8 @@ impl Default for Args {
             model: "bonsai-2.5-27b".into(),
             mode: "graph".into(),
             policy: DEFAULT_POLICY.into(),
+            research_mode: "standard".into(),
+            dual_loop: false,
             mandatory_ids: Vec::new(),
             initial_budget: 8192,
             max_budget: 100000,
@@ -428,6 +441,7 @@ impl Default for Args {
 
 fn parse_args(argv: impl IntoIterator<Item = String>) -> Result<Args> {
     let mut args = Args::default();
+    let mut explicit_initial_budget = false;
     let mut it = argv.into_iter();
     while let Some(flag) = it.next() {
         let mut value = || it.next().ok_or_else(|| anyhow!("{flag} needs a value"));
@@ -442,8 +456,17 @@ fn parse_args(argv: impl IntoIterator<Item = String>) -> Result<Args> {
             "--model" => args.model = value()?,
             "--mode" => args.mode = value()?,
             "--policy" => args.policy = value()?,
+            "--research-mode" => {
+                let rm = value()?;
+                let _ = research_mode_default_budget(&rm)?;
+                args.research_mode = rm;
+            }
+            "--dual-loop" => args.dual_loop = true,
             "--pin-id" => args.mandatory_ids.push(value()?),
-            "--initial-budget" => args.initial_budget = value()?.parse()?,
+            "--initial-budget" => {
+                args.initial_budget = value()?.parse()?;
+                explicit_initial_budget = true;
+            }
             "--max-budget" => args.max_budget = value()?.parse()?,
             "--max-context" => args.max_context = value()?.parse()?,
             "--output-reserve" => args.output_reserve = value()?.parse()?,
@@ -459,6 +482,9 @@ fn parse_args(argv: impl IntoIterator<Item = String>) -> Result<Args> {
             "--help" | "-h" => bail!("{USAGE}"),
             other => bail!("unknown flag {other}\n{USAGE}"),
         }
+    }
+    if !explicit_initial_budget {
+        args.initial_budget = research_mode_default_budget(&args.research_mode)?;
     }
     if args.task.is_empty() || (!args.no_context && args.db.is_empty()) {
         bail!("{USAGE}");
@@ -613,6 +639,8 @@ async fn main() -> Result<()> {
             "max_budget_tokens": cur_budget,
             "mode": args.mode,
             "policy": args.policy,
+            "research_mode": args.research_mode,
+            "dual_loop": args.dual_loop,
             "use_cache": true,
             "max_expansions": 0
         });
@@ -786,6 +814,8 @@ async fn main() -> Result<()> {
         "model": args.model,
         "mode": args.mode,
         "policy": args.policy,
+        "research_mode": args.research_mode,
+        "dual_loop": args.dual_loop,
         "used_context": true,
         "max_context": args.max_context,
         "output_reserve": args.output_reserve,
@@ -871,5 +901,29 @@ mod tests {
         assert_eq!(next_ladder_budget(8192, 100000), Some(16384));
         assert_eq!(next_ladder_budget(65536, 100000), Some(100000));
         assert_eq!(next_ladder_budget(100000, 100000), None);
+    }
+
+    #[test]
+    fn parses_research_mode_and_dual_loop_defaults() {
+        let compact = parse_args(
+            ["--db", "corpus.db", "--task", "Find Lean theorem", "--research-mode", "compact", "--dual-loop"]
+                .iter()
+                .map(|s| s.to_string()),
+        )
+        .unwrap();
+        assert_eq!(compact.research_mode, "compact");
+        assert!(compact.dual_loop);
+        assert_eq!(compact.initial_budget, 2048);
+        assert_eq!(compact.policy, "fixed_budget_replacement");
+
+        let deep = parse_args(
+            ["--db", "corpus.db", "--task", "Synthesize 32 artifacts", "--research-mode", "deep_research"]
+                .iter()
+                .map(|s| s.to_string()),
+        )
+        .unwrap();
+        assert_eq!(deep.research_mode, "deep_research");
+        assert!(!deep.dual_loop);
+        assert_eq!(deep.initial_budget, 32768);
     }
 }

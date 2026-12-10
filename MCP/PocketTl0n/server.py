@@ -171,6 +171,8 @@ TOOLS: list[dict[str, Any]] = [
             "max_budget_tokens": {"type": "integer", "minimum": 1024, "maximum": 100000},
             "mode": {"type": "string", "enum": ["lexical", "dense", "hybrid", "graph"]},
             "policy": {"type": "string", "enum": list(PUBLIC_POLICIES)},
+            "research_mode": {"type": "string", "enum": ["compact", "standard", "deep_research"]},
+            "dual_loop": {"type": "boolean"},
             "repo": {"type": "string"},
             "use_cache": {"type": "boolean"},
             "max_expansions": {"type": "integer", "minimum": 0, "maximum": 5},
@@ -402,6 +404,10 @@ class PocketTl0nService:
             policy = str(args.get("policy") or DEFAULT_POLICY)
             if policy not in PUBLIC_POLICIES:
                 raise ValueError(f"unsupported policy {policy!r}; expected one of {PUBLIC_POLICIES}")
+            research_mode = str(args.get("research_mode") or "standard")
+            if research_mode not in ("compact", "standard", "deep_research"):
+                raise ValueError(f"unsupported research_mode {research_mode!r}")
+            use_dual_loop = bool(args.get("dual_loop", False))
             repo = args.get("repo")
             use_cache = bool(args.get("use_cache", True))
             max_exp = int(args.get("max_expansions", 3))
@@ -426,7 +432,77 @@ class PocketTl0nService:
                     cached["cache_hit"] = True
                     return cached
 
-            if policy == "adaptive_v1":
+            if use_dual_loop:
+                from .dual_loop import run_dual_loop
+                from .exact_id_index import DualLoopRetriever
+
+                mode_budget = {"compact": 2048, "standard": 8192, "deep_research": 32768}[research_mode]
+                eff_budget = int(args.get("initial_budget_tokens", mode_budget))
+                eff_rounds = 8 if research_mode == "deep_research" else 4
+                dl_ret = DualLoopRetriever(self.retriever, exact_index=None)
+                dl_res = run_dual_loop(
+                    query, dl_ret, self.counter,
+                    discovery_mode="multi_pass_deterministic",
+                    selection_mode="fixed_replacement" if policy == "fixed_budget_replacement" and research_mode == "standard" else "deterministic_units",
+                    budget_tokens=eff_budget,
+                    max_rounds=eff_rounds,
+                )
+                pkt = dl_res["packet"]
+                sel_ids = (
+                    list(pkt.get("selected_ids") or [])
+                    if dl_res.get("is_chunk_packet")
+                    else [str(u["parent_chunk_id"]) for u in (pkt.get("selected_units") or [])]
+                )
+                vspans = (
+                    dict(pkt.get("visible_spans") or {})
+                    if dl_res.get("is_chunk_packet")
+                    else {
+                        str(u["unit_id"]): {
+                            "parent_chunk_id": str(u["parent_chunk_id"]),
+                            "unit_type": str(u["unit_type"]),
+                            "visible_char_start": int(u["visible_char_start"]),
+                            "visible_char_end": int(u["visible_char_end"]),
+                            "revision": str(u["revision"]),
+                        }
+                        for u in (pkt.get("selected_units") or [])
+                    }
+                )
+                result = {
+                    "snapshot": snap,
+                    "session_id": session_id,
+                    "cache_hit": False,
+                    "policy": policy,
+                    "research_mode": research_mode,
+                    "dual_loop": True,
+                    "router": f"ptl05:dual_loop:{research_mode}",
+                    "final_budget_tokens": eff_budget,
+                    "expansions": max(0, int(dl_res["outer_rounds_executed"]) - 1),
+                    "decisions": dl_res["outer_trace"],
+                    "outer_trace": dl_res["outer_trace"],
+                    "evidence_requirements": dl_res.get("final_evidence_request") or {},
+                    "search_calls": int(dl_res["search_calls"]),
+                    "controller_flops": int(dl_res["total_flops"]),
+                    "latency_ms": float(dl_res["latency_ms"]),
+                    "preamble": UNTRUSTED_EVIDENCE_PREAMBLE,
+                    "packet_text": pkt.get("packet_text") or "",
+                    "packet_tokens": int(pkt.get("packet_tokens") or dl_res["rendered_total_tokens"]),
+                    "full_prefix_tokens": int(dl_res["rendered_total_tokens"]),
+                    "rendered_total_tokens": int(dl_res["rendered_total_tokens"]),
+                    "selected_ids": sel_ids,
+                    "preserved_prefix_ids": [],
+                    "added_ids": sel_ids,
+                    "pinned_ids": mandatory_ids,
+                    "mandatory_ids": mandatory_ids,
+                    "protected_ids": sel_ids[:4],
+                    "replaceable_ids": sel_ids[4:],
+                    "visible_spans": vspans,
+                    "clipped_ids": [],
+                    "replacement_count": 0,
+                    "provisional_abstain": False,
+                    "injection_flagged_ids": pkt.get("injection_flagged_ids") or [],
+                    "truncated": bool(pkt.get("truncated", False)),
+                }
+            elif policy == "adaptive_v1":
                 alloc = self.controller.allocate(
                     query,
                     initial_budget=init_b,
