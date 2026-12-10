@@ -32,6 +32,7 @@ from .controller import (
     longest_common_prefix_tokens,
     pack_context_packet,
 )
+from .policies import ControllerConfig, POLICY_NAMES, run_policy
 from .retrieval import DenseIndex, HybridRetriever
 from .store import (
     ARTIFACT_TYPES,
@@ -46,7 +47,11 @@ from .store import (
 from .tokenizer import TokenCounter, load_bonsai_tokenizer
 
 PROTOCOL_VERSION = "2025-06-18"
-SERVER_VERSION = "0.2.0-ptl02"
+SERVER_VERSION = "0.3.0-ptl03r"
+# Adopted from PTL-03R confirmation verdict (FIXED_BUDGET_BASELINE_WINS):
+# fixed-budget search-before-pack + 3-tier replacement beats legacy baselines & adaptive_v1.
+DEFAULT_POLICY = "fixed_budget_replacement"
+PUBLIC_POLICIES: tuple[str, ...] = tuple(p for p in POLICY_NAMES if p != "offline_oracle")
 
 
 def _tool_def(name: str, description: str, properties: dict[str, Any], required: list[str]) -> dict[str, Any]:
@@ -153,16 +158,19 @@ TOOLS: list[dict[str, Any]] = [
     ),
     _tool_def(
         "expand_context",
-        "Incrementally expand working context across 8K/16K/32K/64K/100K token tiers while "
-        "preserving pinned evidence as an append-only prefix for KV prefix cache reuse.",
+        "Assemble or expand working context using 3-tier retention (mandatory/protected/replaceable) "
+        "and exact rendered token budgeting. Defaults to PTL-03R fixed_budget_replacement.",
         {
             "snapshot": {"type": "string"},
             "query": {"type": "string", "maxLength": 4096},
             "session_id": {"type": "string"},
             "pinned_ids": {"type": "array", "items": {"type": "string"}, "maxItems": 256},
+            "mandatory_ids": {"type": "array", "items": {"type": "string"}, "maxItems": 256},
+            "protected_ids": {"type": "array", "items": {"type": "string"}, "maxItems": 256},
             "initial_budget_tokens": {"type": "integer", "minimum": 1024, "maximum": 100000},
             "max_budget_tokens": {"type": "integer", "minimum": 1024, "maximum": 100000},
             "mode": {"type": "string", "enum": ["lexical", "dense", "hybrid", "graph"]},
+            "policy": {"type": "string", "enum": list(PUBLIC_POLICIES)},
             "repo": {"type": "string"},
             "use_cache": {"type": "boolean"},
             "max_expansions": {"type": "integer", "minimum": 0, "maximum": 5},
@@ -185,12 +193,19 @@ TOOLS: list[dict[str, Any]] = [
     ),
     _tool_def(
         "verify_citation",
-        "Verify a candidate citation (chunk_id, optional quoted_span, expected_revision, "
-        "expected_repo) against immutable primary evidence and flag stale or fabricated citations.",
+        "Verify a candidate citation (chunk_id, optional quoted_span, visible_char_span, "
+        "expected_revision, expected_repo) against immutable primary evidence and flag stale, "
+        "clipped-out, or fabricated citations.",
         {
             "snapshot": {"type": "string"},
             "chunk_id": {"type": "string"},
             "quoted_span": {"type": "string", "maxLength": 4096},
+            "visible_char_span": {
+                "type": "array",
+                "items": {"type": "integer", "minimum": 0},
+                "minItems": 2,
+                "maxItems": 2,
+            },
             "expected_revision": {"type": "string"},
             "expected_repo": {"type": "string"},
         },
@@ -238,6 +253,8 @@ class PocketTl0nService:
             st["sessions_attached"] = self.sessions is not None
             st["runtime_tokenizer_id"] = self.counter.tokenizer_id
             st["context_ladder"] = list(CONTEXT_LADDER)
+            st["default_policy"] = DEFAULT_POLICY
+            st["available_policies"] = list(PUBLIC_POLICIES)
             return st
 
         if name == "search_evidence":
@@ -377,69 +394,129 @@ class PocketTl0nService:
             snap = self._require_snapshot(args)
             query = str(args["query"])
             session_id = args.get("session_id")
-            pinned_ids = list(args.get("pinned_ids") or [])
+            explicit_mandatory = list(dict.fromkeys(list(args.get("mandatory_ids") or []) + list(args.get("pinned_ids") or [])))
+            protected_ids = list(dict.fromkeys(args.get("protected_ids") or []))
             init_b = int(args.get("initial_budget_tokens", 8192))
             max_b = int(args.get("max_budget_tokens", 65536))
             mode = str(args.get("mode") or "graph")
+            policy = str(args.get("policy") or DEFAULT_POLICY)
+            if policy not in PUBLIC_POLICIES:
+                raise ValueError(f"unsupported policy {policy!r}; expected one of {PUBLIC_POLICIES}")
             repo = args.get("repo")
             use_cache = bool(args.get("use_cache", True))
             max_exp = int(args.get("max_expansions", 3))
 
+            mandatory_ids = list(explicit_mandatory)
             if session_id and self.sessions is not None:
                 sess = self.sessions.get_or_create_session(session_id, snap, context_budget=init_b)
-                # Merge session pinned prefix first (append-only for KV cache reuse)
+                # Merge explicit session mandatory pins only (never auto-pinning every retrieved chunk)
                 merged_pins = list(sess["pinned_ids"])
                 seen_p = set(merged_pins)
-                for pid in pinned_ids:
+                for pid in mandatory_ids:
                     if pid not in seen_p:
                         merged_pins.append(pid)
                         seen_p.add(pid)
-                pinned_ids = merged_pins
+                mandatory_ids = merged_pins
 
+            cache_key_query = f"{policy}:{mode}:{repo or ''}:{query}"
             if use_cache and self.sessions is not None:
-                cached = self.sessions.get_cached_packet(snap, query, max_b, pinned_ids)
+                cached = self.sessions.get_cached_packet(snap, cache_key_query, max_b, mandatory_ids)
                 if cached is not None:
                     cached = dict(cached)
                     cached["cache_hit"] = True
                     return cached
 
-            alloc = self.controller.allocate(
-                query,
-                initial_budget=init_b,
-                max_budget=max_b,
-                pinned_ids=pinned_ids,
-                repo=repo,
-                mode=mode,
-                max_expansions=max_exp,
-            )
-            pkt = alloc["packet"]
-            result = {
-                "snapshot": snap,
-                "session_id": session_id,
-                "cache_hit": False,
-                "router": alloc["router"],
-                "final_budget_tokens": alloc["final_budget_tokens"],
-                "expansions": alloc["expansions"],
-                "decisions": alloc["decisions"],
-                "preamble": UNTRUSTED_EVIDENCE_PREAMBLE,
-                "packet_text": pkt["packet_text"],
-                "packet_tokens": pkt["packet_tokens"],
-                "full_prefix_tokens": pkt["full_prefix_tokens"],
-                "selected_ids": pkt["selected_ids"],
-                "preserved_prefix_ids": pkt["preserved_prefix_ids"],
-                "added_ids": pkt["added_ids"],
-                "pinned_ids": alloc["pinned_ids"],
-                "injection_flagged_ids": pkt["injection_flagged_ids"],
-                "truncated": pkt["truncated"],
-            }
+            if policy == "adaptive_v1":
+                alloc = self.controller.allocate(
+                    query,
+                    initial_budget=init_b,
+                    max_budget=max_b,
+                    pinned_ids=mandatory_ids,
+                    repo=repo,
+                    mode=mode,
+                    max_expansions=max_exp,
+                )
+                pkt = alloc["packet"]
+                result = {
+                    "snapshot": snap,
+                    "session_id": session_id,
+                    "cache_hit": False,
+                    "policy": policy,
+                    "router": alloc["router"],
+                    "final_budget_tokens": alloc["final_budget_tokens"],
+                    "expansions": alloc["expansions"],
+                    "decisions": alloc["decisions"],
+                    "preamble": UNTRUSTED_EVIDENCE_PREAMBLE,
+                    "packet_text": pkt["packet_text"],
+                    "packet_tokens": pkt["packet_tokens"],
+                    "full_prefix_tokens": pkt["full_prefix_tokens"],
+                    "rendered_total_tokens": pkt["full_prefix_tokens"],
+                    "selected_ids": pkt["selected_ids"],
+                    "preserved_prefix_ids": pkt["preserved_prefix_ids"],
+                    "added_ids": pkt["added_ids"],
+                    "pinned_ids": mandatory_ids,
+                    "mandatory_ids": mandatory_ids,
+                    "protected_ids": [],
+                    "replaceable_ids": [cid for cid in pkt["selected_ids"] if cid not in set(mandatory_ids)],
+                    "visible_spans": {},
+                    "clipped_ids": [],
+                    "replacement_count": 0,
+                    "provisional_abstain": False,
+                    "injection_flagged_ids": pkt["injection_flagged_ids"],
+                    "truncated": pkt["truncated"],
+                }
+            else:
+                cfg = ControllerConfig(max_expansions=max_exp)
+                pol_res = run_policy(
+                    policy,
+                    self.retriever,
+                    self.counter,
+                    query,
+                    budget_tokens=init_b,
+                    max_budget_tokens=max(init_b, max_b),
+                    mandatory_ids=mandatory_ids,
+                    cfg=cfg,
+                )
+                pkt = pol_res["packet"]
+                # Preserve explicit user-supplied protected_ids in telemetry alongside packer's protected tier
+                merged_prot = list(dict.fromkeys(list(pkt.get("protected_ids") or []) + protected_ids))
+                result = {
+                    "snapshot": snap,
+                    "session_id": session_id,
+                    "cache_hit": False,
+                    "policy": policy,
+                    "router": f"ptl03r:{policy}",
+                    "final_budget_tokens": pol_res["final_budget_tokens"],
+                    "expansions": pol_res["expansions"],
+                    "decisions": pol_res.get("decisions") or [],
+                    "preamble": UNTRUSTED_EVIDENCE_PREAMBLE,
+                    "packet_text": pkt["packet_text"],
+                    "packet_tokens": pkt["packet_tokens"],
+                    "full_prefix_tokens": pkt["full_prefix_tokens"],
+                    "rendered_total_tokens": pkt["rendered_total_tokens"],
+                    "selected_ids": pkt["selected_ids"],
+                    "preserved_prefix_ids": pkt["preserved_prefix_ids"],
+                    "added_ids": pkt["added_ids"],
+                    "pinned_ids": mandatory_ids,
+                    "mandatory_ids": pkt.get("mandatory_ids") or mandatory_ids,
+                    "protected_ids": merged_prot,
+                    "replaceable_ids": pkt.get("replaceable_ids") or [],
+                    "visible_spans": pkt.get("visible_spans") or {},
+                    "clipped_ids": pkt.get("clipped_ids") or [],
+                    "replacement_count": int(pol_res["packing"]["replacement_count"]),
+                    "provisional_abstain": bool(pol_res.get("provisional_abstain")),
+                    "injection_flagged_ids": pkt["injection_flagged_ids"],
+                    "truncated": pkt["truncated"],
+                }
             if self.sessions is not None:
                 if use_cache:
-                    self.sessions.put_cached_packet(snap, query, max_b, pinned_ids, result)
+                    self.sessions.put_cached_packet(snap, cache_key_query, max_b, mandatory_ids, result)
                 if session_id:
+                    # Persist ONLY explicit mandatory pins (never blindly pinning all retrieved chunks)
                     self.sessions.update_session(
                         session_id,
-                        pinned_ids=alloc["pinned_ids"],
-                        context_budget=alloc["final_budget_tokens"],
+                        pinned_ids=mandatory_ids,
+                        context_budget=result["final_budget_tokens"],
                     )
             return result
 
@@ -455,11 +532,14 @@ class PocketTl0nService:
 
         if name == "verify_citation":
             self._require_snapshot(args)
+            vspan = args.get("visible_char_span")
+            span_tuple = (int(vspan[0]), int(vspan[1])) if isinstance(vspan, list) and len(vspan) == 2 else None
             return self.index.verify_citation(
                 str(args["chunk_id"]),
                 quoted_span=args.get("quoted_span"),
                 expected_revision=args.get("expected_revision"),
                 expected_repo=args.get("expected_repo"),
+                visible_char_span=span_tuple,
             )
 
         raise ValueError(f"unknown tool: {name}")

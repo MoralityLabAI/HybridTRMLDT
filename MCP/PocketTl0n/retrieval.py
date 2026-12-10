@@ -152,7 +152,7 @@ class DenseIndex:
     chunk occurrences in SQLite.
     """
 
-    def __init__(self, sidecar_dir: str | Path, embedder: BaseEmbedder | None = None):
+    def __init__(self, sidecar_dir: str | Path, embedder: BaseEmbedder | None = None, *, cache_queries: bool = False):
         self.dir = Path(sidecar_dir).resolve()
         self.meta_path = self.dir / "dense_meta.json"
         self.vec_path = self.dir / "blobs.f16.npy"
@@ -165,6 +165,8 @@ class DenseIndex:
         else:
             self.vectors = json.loads(self.json_vec_path.read_text(encoding="utf-8"))
         self._embedder = embedder
+        self._cache_queries = bool(cache_queries)
+        self._query_cache: dict[tuple[str, int], list[tuple[float, str]]] = {}
 
     def close(self) -> None:
         mm = getattr(self.vectors, "_mmap", None)
@@ -248,6 +250,9 @@ class DenseIndex:
     def search_blobs(self, query: str, top_k: int = 64) -> list[tuple[float, str]]:
         if len(self.blob_shas) == 0:
             return []
+        cache_key = (query, int(top_k))
+        if self._cache_queries and cache_key in self._query_cache:
+            return list(self._query_cache[cache_key])
         if np is None or isinstance(self.vectors, list):
             qvec = self._get_embedder().encode_query(query)
             scored = [
@@ -255,7 +260,10 @@ class DenseIndex:
                 for row, sha in zip(self.vectors, self.blob_shas)
             ]
             scored.sort(key=lambda x: (-x[0], x[1]))
-            return scored[:top_k]
+            res_list = scored[:top_k]
+            if self._cache_queries:
+                self._query_cache[cache_key] = list(res_list)
+            return res_list
         qvec = self._get_embedder().encode_query(query).astype(np.float32)
         # Stream in 4K-row blocks (~6 MiB peak) so RAM stays tiny even alongside 100K LLM servers
         n = len(self.blob_shas)
@@ -285,7 +293,10 @@ class DenseIndex:
                 best_idx = merged_i
 
         order = np.argsort(-best_scores)
-        return [(float(best_scores[j]), self.blob_shas[int(best_idx[j])]) for j in order]
+        res_list = [(float(best_scores[j]), self.blob_shas[int(best_idx[j])]) for j in order]
+        if self._cache_queries:
+            self._query_cache[cache_key] = list(res_list)
+        return res_list
 
 
 class HybridRetriever:
@@ -297,10 +308,14 @@ class HybridRetriever:
         dense: DenseIndex | None = None,
         *,
         rrf_k: int = 60,
+        cache_searches: bool = False,
     ):
         self.index = index
         self.dense = dense
         self.rrf_k = rrf_k
+        self._cache_searches = bool(cache_searches)
+        self._lex_cache: dict[tuple[Any, ...], list[dict[str, Any]]] = {}
+        self._den_cache: dict[tuple[Any, ...], list[dict[str, Any]]] = {}
         if dense is not None and dense.snapshot != index.snapshot:
             raise ValueError(
                 f"dense sidecar snapshot {dense.snapshot} != corpus snapshot {index.snapshot}"
@@ -353,6 +368,9 @@ class HybridRetriever:
         artifact_type: str | None = None,
         include_superseded: bool = True,
     ) -> list[dict[str, Any]]:
+        ckey = (query, int(limit), repo, artifact_type, bool(include_superseded))
+        if self._cache_searches and ckey in self._lex_cache:
+            return [dict(x) for x in self._lex_cache[ckey]]
         rows = self.index.lexical_search(
             query,
             limit=limit,
@@ -367,6 +385,8 @@ class HybridRetriever:
             item["retrieval_source"] = "lexical"
             item["rank"] = rank
             out.append(item)
+        if self._cache_searches:
+            self._lex_cache[ckey] = [dict(x) for x in out]
         return out
 
     def search_dense(
@@ -380,6 +400,9 @@ class HybridRetriever:
     ) -> list[dict[str, Any]]:
         if self.dense is None:
             raise RuntimeError("dense index is not attached to this retriever")
+        ckey = (query, int(limit), repo, artifact_type, bool(include_superseded))
+        if self._cache_searches and ckey in self._den_cache:
+            return [dict(x) for x in self._den_cache[ckey]]
         blob_hits = self.dense.search_blobs(query, top_k=max(limit * 2, 64))
         rows = self._chunks_for_shas(
             blob_hits,
@@ -395,6 +418,8 @@ class HybridRetriever:
             item["retrieval_source"] = "dense"
             item["rank"] = rank
             out.append(item)
+        if self._cache_searches:
+            self._den_cache[ckey] = [dict(x) for x in out]
         return out
 
     def search_hybrid(

@@ -9,11 +9,12 @@ as future TRM, HRM, looped-transformer, and DataGoblin recurrent controllers.
 from __future__ import annotations
 
 import abc
+import hashlib
 import math
 import re
 import time
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Mapping, Sequence
 
 from .retrieval import HybridRetriever
 from .store import EDGE_TYPES, ResearchIndex, wrap_untrusted_evidence
@@ -493,3 +494,580 @@ class AdaptiveContextController:
             "packet": last_packet,
             "pinned_ids": cur_pinned,
         }
+
+
+# ---------------------------------------------------------------------------
+# PTL-03R: 3-Tier Retention Context Packer, Visible-Span Provenance & Eviction
+# ---------------------------------------------------------------------------
+
+RETENTION_MANDATORY = "mandatory"
+RETENTION_PROTECTED = "protected"
+RETENTION_REPLACEABLE = "replaceable"
+
+RETENTION_PRIORITY: dict[str, int] = {
+    RETENTION_MANDATORY: 3,
+    RETENTION_PROTECTED: 2,
+    RETENTION_REPLACEABLE: 1,
+}
+
+# Exact Qwen3.5 / Bonsai 2.5 chat-template framing overhead verified in PTL-02 audit
+DEFAULT_TEMPLATE_OVERHEAD_TOKENS = 17
+
+
+def _sha256_str(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def compute_rendered_prompt_tokens(
+    *,
+    counter: TokenCounter,
+    preamble: str,
+    packet_text: str,
+    user_query: str = "",
+    conversation_text: str = "",
+    template_overhead_tokens: int = DEFAULT_TEMPLATE_OVERHEAD_TOKENS,
+) -> dict[str, Any]:
+    """Compute exact rendered prompt token breakdown including wrappers, instructions & conversation."""
+    system_text = (preamble + "\n\n" + packet_text) if packet_text else preamble
+    sys_tok = counter.count(system_text)
+    conv_tok = counter.count(conversation_text) if conversation_text else 0
+    usr_tok = counter.count(user_query) if user_query else 0
+    total_tok = sys_tok + conv_tok + usr_tok + int(template_overhead_tokens)
+    return {
+        "system_text": system_text,
+        "system_tokens": sys_tok,
+        "conversation_tokens": conv_tok,
+        "user_query_tokens": usr_tok,
+        "template_overhead_tokens": int(template_overhead_tokens),
+        "rendered_total_tokens": total_tok,
+    }
+
+
+def _clip_chunk_to_budget(
+    chunk: dict[str, Any],
+    max_block_tokens: int,
+    counter: TokenCounter,
+) -> tuple[dict[str, Any], str, int] | None:
+    """Clip a single chunk so its wrapped XML envelope fits strictly within ``max_block_tokens``."""
+    if max_block_tokens < 48:
+        return None
+    orig_text = str(chunk.get("text") or "")
+    full_chars = len(orig_text)
+    full_toks = counter.count(orig_text)
+
+    # Probe envelope overhead with empty body + worst-case clipped attributes
+    probe = dict(chunk)
+    probe["text"] = ""
+    probe["is_clipped"] = True
+    probe["visible_char_span"] = (0, full_chars)
+    probe["full_char_len"] = full_chars
+    wrapper_overhead = counter.count(wrap_untrusted_evidence(probe)) + 4
+    body_budget = max_block_tokens - wrapper_overhead
+    if body_budget < 16:
+        return None
+
+    clipped_text = counter.truncate_to_tokens(orig_text, body_budget)
+    # Tighten char length if BPE boundary interaction made wrapped block exceed max_block_tokens
+    while clipped_text:
+        cand = dict(chunk)
+        cand["text"] = clipped_text
+        cand["is_clipped"] = len(clipped_text) < full_chars
+        cand["visible_char_span"] = (0, len(clipped_text))
+        cand["full_char_len"] = full_chars
+        cand["visible_tokens"] = counter.count(clipped_text)
+        cand["full_tokens"] = full_toks
+        blk = wrap_untrusted_evidence(cand)
+        btok = counter.count(blk)
+        if btok <= max_block_tokens:
+            return cand, blk, btok
+        # Shrink by ~10% and retry deterministically
+        new_len = max(0, int(len(clipped_text) * 0.88) - 8)
+        if new_len >= len(clipped_text):
+            new_len = len(clipped_text) - 1
+        clipped_text = clipped_text[:new_len]
+    return None
+
+
+def _visible_span_record(
+    chunk: Mapping[str, Any],
+    *,
+    retention_class: str,
+    utility: float,
+    block_tokens: int,
+    counter: TokenCounter,
+) -> dict[str, Any]:
+    text = str(chunk.get("text") or "")
+    is_clipped = bool(chunk.get("is_clipped"))
+    span = chunk.get("visible_char_span")
+    if isinstance(span, (list, tuple)) and len(span) == 2:
+        v_s, v_e = int(span[0]), int(span[1])
+    else:
+        v_s, v_e = 0, len(text)
+    full_chars = int(chunk.get("full_char_len") or len(text))
+    vis_tok = int(chunk.get("visible_tokens") or counter.count(text))
+    full_tok = int(chunk.get("full_tokens") or chunk.get("bonsai_tokens") or vis_tok)
+    return {
+        "chunk_id": str(chunk["id"]),
+        "revision": str(chunk.get("revision") or ""),
+        "repo": str(chunk.get("repo") or ""),
+        "source": str(chunk.get("source") or ""),
+        "is_superseded": bool(chunk.get("is_superseded")),
+        "is_clipped": is_clipped,
+        "visible_char_start": v_s,
+        "visible_char_end": v_e,
+        "full_char_len": full_chars,
+        "visible_tokens": vis_tok,
+        "full_tokens": full_tok,
+        "block_tokens": int(block_tokens),
+        "visible_text_sha256": _sha256_str(text),
+        "retention_class": retention_class,
+        "utility": round(float(utility), 6),
+    }
+
+
+def pack_context_packet_v2(
+    candidates: Sequence[Mapping[str, Any]],
+    *,
+    budget_tokens: int,
+    counter: TokenCounter,
+    mandatory_ids: Sequence[str] = (),
+    protected_ids: Sequence[str] = (),
+    utilities: Mapping[str, float] | None = None,
+    preamble: str = UNTRUSTED_EVIDENCE_PREAMBLE,
+    user_query: str = "",
+    conversation_text: str = "",
+    template_overhead_tokens: int = DEFAULT_TEMPLATE_OVERHEAD_TOKENS,
+    safety_margin_tokens: int = 16,
+    skip_oversized: bool = True,
+    allow_clip_oversized: bool = True,
+    prefer_current_over_stale: bool = True,
+    allow_historical_pairs: bool = False,
+) -> dict[str, Any]:
+    """PTL-03R 3-tier context packer with exact rendered token budgeting & visible-span provenance.
+
+    Invariants guaranteed:
+    1. Retention ordering: ``mandatory`` first (preserving order), ``protected`` second
+       (preserving order), ``replaceable`` last (ordered by candidate rank/utility).
+    2. Strict ID deduplication keeping highest retention class (mandatory > protected > replaceable).
+    3. Budget-aware skipping: oversized candidates are skipped (``continue``, not ``break``)
+       so smaller high-utility candidates still fit; clipping occurs only when needed and
+       carries explicit ``visible_char_span`` + ``clipped="true"`` provenance.
+    4. Stale-revision guard: when ``prefer_current_over_stale=True`` and ``not allow_historical_pairs``,
+       replaceable superseded chunks whose superseding chunk is available are skipped so stale text
+       does not crowd out active revisions.
+    5. Exact rendered token guarantee: ``rendered_total_tokens <= budget_tokens``.
+    """
+    mandatory_list = list(dict.fromkeys(str(x) for x in mandatory_ids))
+    protected_list = [str(x) for x in dict.fromkeys(protected_ids) if str(x) not in set(mandatory_list)]
+    mandatory_set = set(mandatory_list)
+    protected_set = set(protected_list)
+    util_map = dict(utilities or {})
+
+    # Deduplicate candidates while recording highest retention class & utility
+    by_id: dict[str, dict[str, Any]] = {}
+    cand_order: list[str] = []
+    duplicate_ids_dropped: list[str] = []
+
+    for c in candidates:
+        cid = str(c["id"])
+        if cid in by_id:
+            duplicate_ids_dropped.append(cid)
+            # Keep higher utility score if present
+            if cid in util_map:
+                continue
+            prev_u = float(by_id[cid].get("utility", by_id[cid].get("retrieval_score", 0.0)))
+            cur_u = float(c.get("utility", c.get("retrieval_score", 0.0)))
+            if cur_u > prev_u:
+                by_id[cid] = dict(c)
+            continue
+        by_id[cid] = dict(c)
+        cand_order.append(cid)
+
+    # Determine retention class for each candidate
+    ret_class_of: dict[str, str] = {}
+    for cid in cand_order:
+        if cid in mandatory_set:
+            ret_class_of[cid] = RETENTION_MANDATORY
+        elif cid in protected_set:
+            ret_class_of[cid] = RETENTION_PROTECTED
+        else:
+            raw_cls = str(by_id[cid].get("retention_class") or RETENTION_REPLACEABLE)
+            if raw_cls not in RETENTION_PRIORITY:
+                raw_cls = RETENTION_REPLACEABLE
+            ret_class_of[cid] = raw_cls
+
+    # Build strict 3-tier ordering: mandatory -> protected -> replaceable
+    ordered_ids: list[str] = []
+    seen_ord: set[str] = set()
+    for cid in mandatory_list:
+        if cid in by_id and cid not in seen_ord:
+            ordered_ids.append(cid)
+            seen_ord.add(cid)
+    for cid in protected_list:
+        if cid in by_id and cid not in seen_ord:
+            ordered_ids.append(cid)
+            seen_ord.add(cid)
+    for cid in cand_order:
+        if cid not in seen_ord and ret_class_of[cid] == RETENTION_MANDATORY:
+            ordered_ids.append(cid)
+            seen_ord.add(cid)
+    for cid in cand_order:
+        if cid not in seen_ord and ret_class_of[cid] == RETENTION_PROTECTED:
+            ordered_ids.append(cid)
+            seen_ord.add(cid)
+    for cid in cand_order:
+        if cid not in seen_ord:
+            ordered_ids.append(cid)
+            seen_ord.add(cid)
+
+    # Exact fixed prompt overhead (preamble + conversation + query + template framing)
+    base_rend = compute_rendered_prompt_tokens(
+        counter=counter,
+        preamble=preamble,
+        packet_text="",
+        user_query=user_query,
+        conversation_text=conversation_text,
+        template_overhead_tokens=template_overhead_tokens,
+    )
+    fixed_overhead = base_rend["rendered_total_tokens"]
+    evidence_budget = max(0, int(budget_tokens) - fixed_overhead - int(safety_margin_tokens))
+
+    # Available candidate IDs for stale-revision supersession check
+    cand_id_set = set(ordered_ids)
+
+    selected: list[dict[str, Any]] = []
+    selected_blocks: list[str] = []
+    selected_block_toks: list[int] = []
+    selected_classes: list[str] = []
+    skipped_oversized_ids: list[str] = []
+    superseded_skipped_ids: list[str] = []
+    clipped_ids: list[str] = []
+    used_ev_tokens = 0
+    truncated = False
+
+    for cid in ordered_ids:
+        ch = dict(by_id[cid])
+        rcls = ret_class_of[cid]
+        # Stale-revision protection on replaceable chunks when current revision is present
+        if (
+            prefer_current_over_stale
+            and not allow_historical_pairs
+            and rcls == RETENTION_REPLACEABLE
+            and ch.get("is_superseded")
+            and ch.get("superseded_by")
+            and str(ch["superseded_by"]) in cand_id_set
+        ):
+            superseded_skipped_ids.append(cid)
+            continue
+
+        ch.pop("is_clipped", None)
+        ch.pop("visible_char_span", None)
+        ch.pop("full_char_len", None)
+        blk = wrap_untrusted_evidence(ch)
+        joiner_tok = 2 if selected_blocks else 0
+        btok = counter.count(blk) + joiner_tok
+
+        if used_ev_tokens + btok <= evidence_budget:
+            ch["retention_class"] = rcls
+            selected.append(ch)
+            selected_blocks.append(blk)
+            selected_block_toks.append(btok)
+            selected_classes.append(rcls)
+            used_ev_tokens += btok
+            continue
+
+        truncated = True
+        rem = evidence_budget - used_ev_tokens - joiner_tok
+        # Clip ONLY if mandatory chunk overflows OR no chunk has been selected yet and clipping allowed
+        should_clip = allow_clip_oversized and rem >= 64 and (rcls == RETENTION_MANDATORY or not selected)
+        if should_clip:
+            clipped_res = _clip_chunk_to_budget(ch, rem, counter)
+            if clipped_res is not None:
+                c_ch, c_blk, c_tok = clipped_res
+                c_ch["retention_class"] = rcls
+                selected.append(c_ch)
+                selected_blocks.append(c_blk)
+                selected_block_toks.append(c_tok + joiner_tok)
+                selected_classes.append(rcls)
+                clipped_ids.append(cid)
+                used_ev_tokens += c_tok + joiner_tok
+                continue
+
+        skipped_oversized_ids.append(cid)
+        if not skip_oversized:
+            break
+
+    # Final exact rendered verification pass: guarantee rendered_total_tokens <= budget_tokens!
+    evicted_for_exact_budget: list[str] = []
+    while True:
+        packet_text = "\n\n".join(selected_blocks)
+        rend = compute_rendered_prompt_tokens(
+            counter=counter,
+            preamble=preamble,
+            packet_text=packet_text,
+            user_query=user_query,
+            conversation_text=conversation_text,
+            template_overhead_tokens=template_overhead_tokens,
+        )
+        if rend["rendered_total_tokens"] <= int(budget_tokens) or not selected:
+            break
+        # Drop lowest-priority tail chunk (replaceable first, then protected, then mandatory clip)
+        drop_idx = None
+        for target_cls in (RETENTION_REPLACEABLE, RETENTION_PROTECTED):
+            for idx_i in range(len(selected) - 1, -1, -1):
+                if selected_classes[idx_i] == target_cls:
+                    drop_idx = idx_i
+                    break
+            if drop_idx is not None:
+                break
+        if drop_idx is not None:
+            evicted_for_exact_budget.append(selected[drop_idx]["id"])
+            selected.pop(drop_idx)
+            selected_blocks.pop(drop_idx)
+            selected_block_toks.pop(drop_idx)
+            selected_classes.pop(drop_idx)
+            truncated = True
+        else:
+            # Only mandatory chunks remain and still exceed budget: clip the last mandatory chunk tightly
+            last_ch = selected[-1]
+            over = rend["rendered_total_tokens"] - int(budget_tokens) + 8
+            cur_btok = selected_block_toks[-1]
+            new_max = max(0, cur_btok - over)
+            clipped_res = _clip_chunk_to_budget(last_ch, new_max, counter) if new_max >= 48 else None
+            if clipped_res is not None:
+                c_ch, c_blk, c_tok = clipped_res
+                c_ch["retention_class"] = selected_classes[-1]
+                selected[-1] = c_ch
+                selected_blocks[-1] = c_blk
+                selected_block_toks[-1] = c_tok
+                if c_ch["id"] not in clipped_ids:
+                    clipped_ids.append(c_ch["id"])
+                truncated = True
+            else:
+                evicted_for_exact_budget.append(selected[-1]["id"])
+                selected.pop()
+                selected_blocks.pop()
+                selected_block_toks.pop()
+                selected_classes.pop()
+                truncated = True
+
+    visible_spans: dict[str, dict[str, Any]] = {}
+    for ch, rcls, btok in zip(selected, selected_classes, selected_block_toks):
+        cid = ch["id"]
+        u = float(util_map.get(cid, ch.get("utility", ch.get("retrieval_score", 0.0))))
+        visible_spans[cid] = _visible_span_record(
+            ch, retention_class=rcls, utility=u, block_tokens=btok, counter=counter
+        )
+
+    sel_ids = [c["id"] for c in selected]
+    kept_mandatory = [cid for cid, rc in zip(sel_ids, selected_classes) if rc == RETENTION_MANDATORY]
+    kept_protected = [cid for cid, rc in zip(sel_ids, selected_classes) if rc == RETENTION_PROTECTED]
+    kept_replaceable = [cid for cid, rc in zip(sel_ids, selected_classes) if rc == RETENTION_REPLACEABLE]
+
+    packet_text = "\n\n".join(selected_blocks)
+    full_prefix_text = rend["system_text"]
+
+    return {
+        "schema": "pockettl0n.context_packet.v2",
+        "packet_text": packet_text,
+        "full_prefix_text": full_prefix_text,
+        "packet_tokens": counter.count(packet_text) if packet_text else 0,
+        "full_prefix_tokens": rend["system_tokens"],
+        "rendered_total_tokens": rend["rendered_total_tokens"],
+        "rendered_breakdown": {
+            "system_tokens": rend["system_tokens"],
+            "conversation_tokens": rend["conversation_tokens"],
+            "user_query_tokens": rend["user_query_tokens"],
+            "template_overhead_tokens": rend["template_overhead_tokens"],
+        },
+        "budget_tokens": int(budget_tokens),
+        "fits_budget": rend["rendered_total_tokens"] <= int(budget_tokens),
+        "selected_ids": sel_ids,
+        "selected_chunks": selected,
+        "mandatory_ids": kept_mandatory,
+        "protected_ids": kept_protected,
+        "replaceable_ids": kept_replaceable,
+        "preserved_prefix_ids": kept_mandatory + kept_protected,
+        "added_ids": kept_replaceable,
+        "visible_spans": visible_spans,
+        "clipped_ids": clipped_ids,
+        "skipped_oversized_ids": skipped_oversized_ids,
+        "superseded_skipped_ids": superseded_skipped_ids,
+        "duplicate_ids_dropped": duplicate_ids_dropped,
+        "evicted_for_exact_budget": evicted_for_exact_budget,
+        "truncated": truncated,
+        "injection_flagged_ids": [c["id"] for c in selected if c.get("injection_flags")],
+    }
+
+
+def replace_low_value_evidence(
+    current_packet: Mapping[str, Any],
+    incoming_candidates: Sequence[Mapping[str, Any]],
+    *,
+    utilities: Mapping[str, float],
+    budget_tokens: int,
+    counter: TokenCounter,
+    preamble: str = UNTRUSTED_EVIDENCE_PREAMBLE,
+    user_query: str = "",
+    conversation_text: str = "",
+    template_overhead_tokens: int = DEFAULT_TEMPLATE_OVERHEAD_TOKENS,
+    safety_margin_tokens: int = 16,
+    min_gain_margin: float = 0.02,
+    allow_evict_protected: bool = False,
+    allow_historical_pairs: bool = False,
+) -> dict[str, Any]:
+    """Deterministically insert or evict-and-replace low-value ``replaceable`` chunks within a fixed budget.
+
+    Never evicts ``mandatory`` chunks; never evicts ``protected`` chunks unless
+    ``allow_evict_protected=True``. Every replacement requires a strict positive net
+    utility gain (> ``min_gain_margin``) and exact budget compliance.
+    """
+    prev_prefix_toks = counter.encode(str(current_packet.get("full_prefix_text") or ""))
+    mandatory_ids = list(current_packet.get("mandatory_ids") or [])
+    protected_ids = list(current_packet.get("protected_ids") or [])
+    mandatory_set = set(mandatory_ids)
+    protected_set = set(protected_ids)
+
+    pool: dict[str, dict[str, Any]] = {}
+    active_ids: list[str] = []
+    for ch in current_packet.get("selected_chunks") or []:
+        cid = str(ch["id"])
+        pool[cid] = dict(ch)
+        active_ids.append(cid)
+
+    active_set = set(active_ids)
+    util_map = {str(k): float(v) for k, v in utilities.items()}
+    for cid, sp in (current_packet.get("visible_spans") or {}).items():
+        util_map.setdefault(cid, float(sp.get("utility", 0.0)))
+
+    # Order incoming candidates deterministically by descending (utility_per_token, utility, id)
+    scored_incoming: list[tuple[float, float, str, dict[str, Any]]] = []
+    for inc in incoming_candidates:
+        cid = str(inc["id"])
+        if cid in active_set:
+            continue
+        u = float(util_map.get(cid, inc.get("utility", inc.get("retrieval_score", 0.0))))
+        toks = max(32, int(inc.get("bonsai_tokens") or counter.count(str(inc.get("text") or ""))))
+        scored_incoming.append((u / (toks / 256.0), u, cid, dict(inc)))
+    scored_incoming.sort(key=lambda x: (-x[0], -x[1], x[2]))
+
+    cur_pkt: dict[str, Any] = dict(current_packet)
+    replacements: list[dict[str, Any]] = []
+    evicted_all: list[str] = []
+    inserted_all: list[str] = []
+
+    for _, inc_u, inc_id, inc_ch in scored_incoming:
+        if inc_id in active_set:
+            continue
+        inc_blk_toks = counter.count(wrap_untrusted_evidence(inc_ch)) + 2
+        cur_used = int(cur_pkt["rendered_total_tokens"])
+        free_room = int(budget_tokens) - int(safety_margin_tokens) - cur_used
+
+        # Case 1: Fits directly without eviction!
+        if inc_blk_toks <= free_room:
+            pool[inc_id] = inc_ch
+            active_ids.append(inc_id)
+            active_set.add(inc_id)
+            trial = pack_context_packet_v2(
+                [pool[c] for c in active_ids],
+                budget_tokens=budget_tokens,
+                counter=counter,
+                mandatory_ids=mandatory_ids,
+                protected_ids=protected_ids,
+                utilities=util_map,
+                preamble=preamble,
+                user_query=user_query,
+                conversation_text=conversation_text,
+                template_overhead_tokens=template_overhead_tokens,
+                safety_margin_tokens=safety_margin_tokens,
+                allow_historical_pairs=allow_historical_pairs,
+            )
+            if inc_id in set(trial["selected_ids"]) and trial["fits_budget"]:
+                cur_pkt = trial
+                active_ids = list(trial["selected_ids"])
+                active_set = set(active_ids)
+                inserted_all.append(inc_id)
+                continue
+            else:
+                active_ids = [c for c in active_ids if c != inc_id]
+                active_set.discard(inc_id)
+
+        # Case 2: Try evicting lowest-value replaceable (never mandatory!) chunks
+        evictable: list[tuple[int, float, float, str, int]] = []
+        vspans = cur_pkt.get("visible_spans") or {}
+        for cid in active_ids:
+            if cid in mandatory_set:
+                continue
+            if cid in protected_set and not allow_evict_protected:
+                continue
+            rprio = 1 if cid in protected_set else 0
+            cu = float(util_map.get(cid, vspans.get(cid, {}).get("utility", 0.0)))
+            ctok = int(vspans.get(cid, {}).get("block_tokens") or max(32, pool[cid].get("bonsai_tokens", 128)))
+            evictable.append((rprio, cu / max(0.25, ctok / 256.0), cu, cid, ctok))
+
+        # Lowest priority, lowest utility-per-token, lowest utility, deterministic ID order
+        evictable.sort(key=lambda x: (x[0], x[1], x[2], x[3]))
+
+        to_evict: list[str] = []
+        freed = max(0, free_room)
+        lost_u = 0.0
+        for _, _, cu, cid, ctok in evictable:
+            to_evict.append(cid)
+            freed += ctok
+            lost_u += cu
+            if freed >= inc_blk_toks:
+                break
+
+        if freed < inc_blk_toks or not to_evict:
+            continue
+        if inc_u <= lost_u + min_gain_margin:
+            continue
+
+        evict_set = set(to_evict)
+        trial_ids = [c for c in active_ids if c not in evict_set] + [inc_id]
+        pool[inc_id] = inc_ch
+        trial_protected = [c for c in protected_ids if c not in evict_set]
+        trial = pack_context_packet_v2(
+            [pool[c] for c in trial_ids],
+            budget_tokens=budget_tokens,
+            counter=counter,
+            mandatory_ids=mandatory_ids,
+            protected_ids=trial_protected,
+            utilities=util_map,
+            preamble=preamble,
+            user_query=user_query,
+            conversation_text=conversation_text,
+            template_overhead_tokens=template_overhead_tokens,
+            safety_margin_tokens=safety_margin_tokens,
+            allow_historical_pairs=allow_historical_pairs,
+        )
+        if inc_id in set(trial["selected_ids"]) and trial["fits_budget"]:
+            cur_pkt = trial
+            active_ids = list(trial["selected_ids"])
+            active_set = set(active_ids)
+            protected_ids = trial_protected
+            protected_set = set(protected_ids)
+            evicted_all.extend(to_evict)
+            inserted_all.append(inc_id)
+            replacements.append(
+                {
+                    "inserted_id": inc_id,
+                    "evicted_ids": to_evict,
+                    "inserted_utility": round(inc_u, 6),
+                    "evicted_utility_sum": round(lost_u, 6),
+                    "utility_delta": round(inc_u - lost_u, 6),
+                    "freed_tokens_est": freed,
+                }
+            )
+
+    new_prefix_toks = counter.encode(str(cur_pkt.get("full_prefix_text") or ""))
+    lcp_toks, lcp_ratio = longest_common_prefix_tokens(prev_prefix_toks, new_prefix_toks)
+    return {
+        "packet": cur_pkt,
+        "replacements": replacements,
+        "replacement_count": len(replacements),
+        "evicted_ids": evicted_all,
+        "inserted_ids": inserted_all,
+        "prefix_preserved_tokens": lcp_toks,
+        "prefix_survival_ratio": lcp_ratio,
+    }

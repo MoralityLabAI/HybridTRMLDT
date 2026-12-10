@@ -612,7 +612,12 @@ def build_research_corpus(
 
     chunk_records: list[dict[str, Any]] = []
     projects: list[dict[str, Any]] = []
-    exclusions = {"denied_path": 0, "oversized_file": 0, "secret_content": 0, "decode_error": 0, "secret_types": {}}
+    exclusions: dict[str, int] = {
+        "denied_path": 0,
+        "oversized_file": 0,
+        "content_policy_excluded": 0,
+        "decode_error": 0,
+    }
     per_repo_manifest: list[dict[str, Any]] = []
 
     running_unique_tokens = 0
@@ -686,10 +691,8 @@ def build_research_corpus(
                 exclusions["decode_error"] += 1
                 continue
 
-            sec_hit = has_secret_or_private_content(raw_text)
-            if sec_hit is not None:
-                exclusions["secret_content"] += 1
-                exclusions["secret_types"][sec_hit] = exclusions["secret_types"].get(sec_hit, 0) + 1
+            if has_secret_or_private_content(raw_text) is not None:
+                exclusions["content_policy_excluded"] += 1
                 continue
 
             clean_text = redact_personal_emails(raw_text)
@@ -828,15 +831,33 @@ def build_research_corpus(
     stats["build_seconds"] = elapsed
     stats["db_bytes"] = Path(db_path).stat().st_size
     stats["manifest_sha256"] = manifest_sha
-    stats["exclusions"] = exclusions
+    stats["excluded_files_total"] = sum(exclusions.values())
     manifest["build_receipt"] = stats
 
     if manifest_out:
         out_p = Path(manifest_out)
         out_p.parent.mkdir(parents=True, exist_ok=True)
-        out_p.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+        out_p.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
 
     return manifest
+
+
+def _public_cli_receipt(receipt: dict[str, Any]) -> dict[str, Any]:
+    """Select only aggregate numeric/hash build stats safe for clear-text CLI output."""
+    safe_keys = (
+        "snapshot",
+        "chunks",
+        "unique_blobs",
+        "total_bonsai_tokens",
+        "unique_bonsai_tokens",
+        "claims",
+        "edges",
+        "build_seconds",
+        "db_bytes",
+        "manifest_sha256",
+        "excluded_files_total",
+    )
+    return {k: receipt[k] for k in safe_keys if k in receipt}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -863,7 +884,7 @@ def main(argv: list[str] | None = None) -> int:
         counter=tok,
         extract_graph=not args.no_graph,
     )
-    print(json.dumps(res["build_receipt"], indent=2))
+    print(json.dumps(_public_cli_receipt(res["build_receipt"]), indent=2))
     return 0
 
 

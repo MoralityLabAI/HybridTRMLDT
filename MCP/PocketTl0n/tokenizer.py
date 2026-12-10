@@ -204,13 +204,27 @@ class TokenCounter:
     exact_bonsai: bool
     vocab_size: int
     _hf_tok: Any = None
+    _count_cache: dict[str, int] | None = None
 
     def count(self, text: str) -> int:
         if not text:
             return 0
+        cache = self._count_cache
+        if cache is None:
+            cache = {}
+            self._count_cache = cache
+        key = text if len(text) <= 4096 else hashlib.sha256(text.encode("utf-8")).hexdigest()
+        hit = cache.get(key)
+        if hit is not None:
+            return hit
         if self._hf_tok is not None:
-            return len(self._hf_tok.encode(text, add_special_tokens=False).ids)
-        return len(_APPROX_TOK_RE.findall(text))
+            val = len(self._hf_tok.encode(text, add_special_tokens=False).ids)
+        else:
+            val = len(_APPROX_TOK_RE.findall(text))
+        if len(cache) >= 16384:
+            cache.clear()
+        cache[key] = val
+        return val
 
     def encode(self, text: str) -> list[int]:
         if not text:

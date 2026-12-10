@@ -337,11 +337,36 @@ fn next_ladder_budget(current: u64, cap: u64) -> Option<u64> {
     CONTEXT_LADDER.iter().copied().find(|&b| b > current && b <= cap)
 }
 
+/// PTL-03R 3-tier retention helper: promote ONLY verified, non-superseded cited chunks
+/// supporting a material claim into `protected_ids` (never auto-pinning every selected chunk).
+fn select_protected_citations(verifications: &[Value], max_protected: usize) -> Vec<String> {
+    let mut out = Vec::new();
+    for vr in verifications {
+        let verified = vr["verified"].as_bool().unwrap_or(false);
+        let superseded = vr["is_superseded"].as_bool().unwrap_or(false);
+        if verified && !superseded {
+            if let Some(cid) = vr["chunk_id"].as_str() {
+                let s = cid.to_string();
+                if !out.contains(&s) {
+                    out.push(s);
+                    if out.len() >= max_protected {
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
 // ---- CLI args ----
+
+const DEFAULT_POLICY: &str = "fixed_budget_replacement";
 
 const USAGE: &str = "usage: pockettl0n-gdk --db CORPUS.db (--task TEXT | --task-file PATH) \
 [--session-db SESSIONS.db] [--session-id ID] [--dense-dir DIR] [--base-url URL] [--model ID] \
-[--mode lexical|dense|hybrid|graph] [--initial-budget N] [--max-budget N] [--max-context N] \
+[--mode lexical|dense|hybrid|graph] [--policy NAME] [--pin-id CHUNK_ID]... \
+[--initial-budget N] [--max-budget N] [--max-context N] \
 [--output-reserve N] [--reasoning-reserve N] [--safety-margin N] [--max-expansions N] \
 [--repo FILTER] [--python PY] [--cwd DIR] [--no-context] [--skip-preflight] [--timeout-secs N]";
 
@@ -354,6 +379,8 @@ struct Args {
     base_url: String,
     model: String,
     mode: String,
+    policy: String,
+    mandatory_ids: Vec<String>,
     initial_budget: u64,
     max_budget: u64,
     max_context: u64,
@@ -380,13 +407,15 @@ impl Default for Args {
             base_url: "http://127.0.0.1:18845/v1/".into(),
             model: "bonsai-2.5-27b".into(),
             mode: "graph".into(),
+            policy: DEFAULT_POLICY.into(),
+            mandatory_ids: Vec::new(),
             initial_budget: 8192,
             max_budget: 100000,
             max_context: 131072,
             output_reserve: 12288,
             reasoning_reserve: 4096,
             safety_margin: 1024,
-            max_expansions: 2,
+            max_expansions: 0,
             repo: None,
             python: "python".into(),
             cwd: ".".into(),
@@ -412,6 +441,8 @@ fn parse_args(argv: impl IntoIterator<Item = String>) -> Result<Args> {
             "--base-url" => args.base_url = value()?,
             "--model" => args.model = value()?,
             "--mode" => args.mode = value()?,
+            "--policy" => args.policy = value()?,
+            "--pin-id" => args.mandatory_ids.push(value()?),
             "--initial-budget" => args.initial_budget = value()?.parse()?,
             "--max-budget" => args.max_budget = value()?.parse()?,
             "--max-context" => args.max_context = value()?.parse()?,
@@ -558,7 +589,10 @@ async fn main() -> Result<()> {
         .to_string();
 
     let mut cur_budget = args.initial_budget;
-    let mut pinned_ids: Vec<String> = Vec::new();
+    // PTL-03R 3-tier retention: explicit user-mandatory pins stay fixed; only verified
+    // non-superseded citations are promoted to `protected_ids` (never auto-pinning all selected chunks).
+    let mandatory_ids: Vec<String> = args.mandatory_ids.clone();
+    let mut protected_ids: Vec<String> = Vec::new();
     let mut expansion_log: Vec<Value> = Vec::new();
     let mut final_answer = String::new();
     let mut total_in_tokens: i64 = 0;
@@ -573,10 +607,12 @@ async fn main() -> Result<()> {
             "snapshot": snapshot,
             "query": args.task,
             "session_id": args.session_id,
-            "pinned_ids": pinned_ids,
+            "mandatory_ids": mandatory_ids,
+            "protected_ids": protected_ids,
             "initial_budget_tokens": cur_budget,
             "max_budget_tokens": cur_budget,
             "mode": args.mode,
+            "policy": args.policy,
             "use_cache": true,
             "max_expansions": 0
         });
@@ -595,6 +631,7 @@ async fn main() -> Result<()> {
             .as_array()
             .map(|a| a.iter().filter_map(Value::as_str).map(str::to_string).collect())
             .unwrap_or_default();
+        let visible_spans = expanded["visible_spans"].clone();
         let cache_hit = expanded["cache_hit"].as_bool().unwrap_or(false);
 
         // Step 2: Exact rendered-prompt token preflight BEFORE sending to GPU
@@ -638,15 +675,24 @@ async fn main() -> Result<()> {
         total_in_tokens += call_in;
         total_out_tokens += call_out;
 
-        // Step 4: Verify cited chunk IDs through PocketTl0n MCP `verify_citation`
+        // Step 4: Verify cited chunk IDs through PocketTl0n MCP `verify_citation` (visible-span aware)
         let cited_ids = extract_cited_chunk_ids(&answer);
         let mut verifications: Vec<Value> = Vec::new();
         let mut unverified_count = 0usize;
         let mut has_superseded = false;
         for cid in &cited_ids {
-            let vr = mcp
-                .call_tool("verify_citation", json!({"snapshot": snapshot, "chunk_id": cid}))
-                .await?;
+            let mut v_args = json!({"snapshot": snapshot, "chunk_id": cid});
+            if let Some(span_obj) = visible_spans.get(cid) {
+                if span_obj["is_clipped"].as_bool().unwrap_or(false) {
+                    if let (Some(s), Some(e)) = (
+                        span_obj["visible_char_start"].as_u64(),
+                        span_obj["visible_char_end"].as_u64(),
+                    ) {
+                        v_args["visible_char_span"] = json!([s, e]);
+                    }
+                }
+            }
+            let vr = mcp.call_tool("verify_citation", v_args).await?;
             if !vr["verified"].as_bool().unwrap_or(false) {
                 unverified_count += 1;
             }
@@ -663,11 +709,14 @@ async fn main() -> Result<()> {
 
         expansion_log.push(json!({
             "attempt": attempt,
+            "policy": args.policy,
             "budget_tokens": cur_budget,
             "cache_hit": cache_hit,
             "selected_chunks": selected_ids.len(),
             "preserved_prefix_chunks": preserved_ids.len(),
             "packet_tokens": expanded["packet_tokens"],
+            "rendered_total_tokens": expanded["rendered_total_tokens"],
+            "replacement_count": expanded["replacement_count"],
             "preflight_rendered_tokens": preflight.as_ref().map(|p| p.rendered_prompt_tokens),
             "preflight_method": preflight.as_ref().map(|p| p.method.clone()),
             "provider_input_tokens": call_in,
@@ -680,20 +729,27 @@ async fn main() -> Result<()> {
             "inference_seconds": inf_secs,
         }));
 
-        // Preserve selected chunk IDs as append-only pinned prefix for next turn/expansion
-        for sid in selected_ids {
-            if !pinned_ids.contains(&sid) {
-                pinned_ids.push(sid);
+        // Promote ONLY verified, non-superseded cited chunks to protected tier (no permanent pin-all!)
+        for pid in select_protected_citations(&verifications, 6) {
+            if !mandatory_ids.contains(&pid) && !protected_ids.contains(&pid) {
+                protected_ids.push(pid);
             }
         }
 
         final_answer = answer;
         final_citations = verifications;
         final_packet_meta = json!({
+            "policy": expanded["policy"],
             "selected_ids": expanded["selected_ids"],
             "preserved_prefix_ids": expanded["preserved_prefix_ids"],
             "added_ids": expanded["added_ids"],
+            "mandatory_ids": expanded["mandatory_ids"],
+            "protected_ids": expanded["protected_ids"],
+            "replaceable_ids": expanded["replaceable_ids"],
+            "visible_spans": visible_spans,
+            "clipped_ids": expanded["clipped_ids"],
             "packet_tokens": expanded["packet_tokens"],
+            "rendered_total_tokens": expanded["rendered_total_tokens"],
             "injection_flagged_ids": expanded["injection_flagged_ids"],
             "cache_hit": cache_hit,
         });
@@ -716,6 +772,7 @@ async fn main() -> Result<()> {
         "corpus_status": status,
         "model": args.model,
         "mode": args.mode,
+        "policy": args.policy,
         "used_context": true,
         "max_context": args.max_context,
         "output_reserve": args.output_reserve,
@@ -726,7 +783,8 @@ async fn main() -> Result<()> {
         "preflight_max_input_allowed": final_preflight.as_ref().map(|p| p.max_input_allowed),
         "provider_input_tokens": total_in_tokens,
         "provider_output_tokens": total_out_tokens,
-        "pinned_ids_count": pinned_ids.len(),
+        "mandatory_ids_count": mandatory_ids.len(),
+        "protected_ids_count": protected_ids.len(),
         "packet_meta": final_packet_meta,
         "expansions": expansion_log,
         "citation_verifications": final_citations,
@@ -754,6 +812,38 @@ mod tests {
         assert_eq!(a.reasoning_reserve, 4096);
         assert_eq!(a.initial_budget, 8192);
         assert_eq!(a.max_budget, 100000);
+        assert_eq!(a.policy, "fixed_budget_replacement");
+        assert_eq!(a.max_expansions, 0);
+        assert!(a.mandatory_ids.is_empty());
+    }
+
+    #[test]
+    fn parses_explicit_policy_and_mandatory_pins() {
+        let cid = "b".repeat(64);
+        let a = parse_args(
+            [
+                "--db", "corpus.db", "--task", "Compare revisions",
+                "--policy", "search_before_expand", "--max-expansions", "2",
+                "--pin-id", &cid,
+            ]
+            .iter()
+            .map(|s| s.to_string()),
+        )
+        .unwrap();
+        assert_eq!(a.policy, "search_before_expand");
+        assert_eq!(a.max_expansions, 2);
+        assert_eq!(a.mandatory_ids, vec![cid]);
+    }
+
+    #[test]
+    fn protects_only_verified_non_superseded_citations() {
+        let vers = vec![
+            json!({"chunk_id": "1".repeat(64), "verified": true, "is_superseded": false}),
+            json!({"chunk_id": "2".repeat(64), "verified": true, "is_superseded": true}),
+            json!({"chunk_id": "3".repeat(64), "verified": false, "is_superseded": false}),
+            json!({"chunk_id": "1".repeat(64), "verified": true, "is_superseded": false}),
+        ];
+        assert_eq!(select_protected_citations(&vers, 6), vec!["1".repeat(64)]);
     }
 
     #[test]

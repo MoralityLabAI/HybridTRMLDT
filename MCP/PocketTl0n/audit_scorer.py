@@ -1148,6 +1148,7 @@ def score_answer_row(
     saved_was_truncated: bool = False,
     reconstructed_selected_ids: Sequence[str] | None = None,
     reconstruction_verified: bool = False,
+    visible_spans: Mapping[str, Mapping[str, Any]] | None = None,
     snapshot: str = "",
     strategy: str = "",
     prompt_tokens: int | None = None,
@@ -1158,7 +1159,27 @@ def score_answer_row(
 ) -> dict[str, Any]:
     """Score one generated answer row with separated provenance, claim support,
     prompt membership, revision accuracy, and abstention metrics.
+
+    When ``visible_spans`` is supplied for clipped prompt chunks, claim verification
+    evaluates ONLY the visible character slice actually presented to the model.
     """
+    if visible_spans:
+        sliced_chunks: dict[str, Mapping[str, Any]] = {}
+        for cid_k, ch_v in chunks_by_id.items():
+            sp = visible_spans.get(cid_k) or visible_spans.get(cid_k.lower())
+            if sp and sp.get("is_clipped"):
+                v_s = max(0, int(sp.get("visible_char_start", 0)))
+                full_t = str(ch_v.get("text") or "")
+                v_e = min(len(full_t), max(v_s, int(sp.get("visible_char_end", len(full_t)))))
+                ch_copy = dict(ch_v)
+                ch_copy["text"] = full_t[v_s:v_e]
+                ch_copy["is_clipped"] = True
+                ch_copy["visible_char_span"] = (v_s, v_e)
+                sliced_chunks[cid_k] = ch_copy
+            else:
+                sliced_chunks[cid_k] = ch_v
+        chunks_by_id = sliced_chunks
+
     cited_ids = list(dict.fromkeys(m.lower() for m in _FULL_CID_RE.findall(answer or "")))
     truncated_cite_fragment = bool(_TRUNC_CID_RE.search((answer or "").rstrip()))
     hit_completion_cap = (

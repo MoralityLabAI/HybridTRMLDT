@@ -90,9 +90,23 @@ def detect_injection_flags(text: str) -> list[str]:
 
 
 def wrap_untrusted_evidence(chunk: dict[str, Any]) -> str:
-    """Wrap a chunk in an explicit non-executable data boundary for LLM prompts."""
+    """Wrap a chunk in an explicit non-executable data boundary for LLM prompts.
+
+    When ``chunk.get('is_clipped')`` is true, emits explicit visible-span provenance
+    attributes (``clipped="true" visible_span="start:end" full_chars="..."``) so
+    downstream citation verifiers evaluate only the text actually shown to the model.
+    """
     flags = chunk.get("injection_flags") or []
     flag_attr = ",".join(flags) if flags else "none"
+    extra_attrs = ""
+    if chunk.get("is_clipped"):
+        span = chunk.get("visible_char_span")
+        if isinstance(span, (list, tuple)) and len(span) == 2:
+            span_str = f"{int(span[0])}:{int(span[1])}"
+        else:
+            span_str = f"0:{len(chunk.get('text') or '')}"
+        full_chars = int(chunk.get("full_char_len") or len(chunk.get("text") or ""))
+        extra_attrs = f' clipped="true" visible_span="{span_str}" full_chars="{full_chars}"'
     header = (
         f'<untrusted_research_evidence chunk_id="{chunk["id"]}" '
         f'repo="{chunk.get("repo", "")}" '
@@ -100,7 +114,7 @@ def wrap_untrusted_evidence(chunk: dict[str, Any]) -> str:
         f'revision="{chunk.get("revision", "")}" '
         f'section="{chunk.get("section", "")}" '
         f'artifact_type="{chunk.get("artifact_type", "other")}" '
-        f'injection_flags="{flag_attr}">'
+        f'injection_flags="{flag_attr}"{extra_attrs}>'
     )
     # Neutralize embedded closing tags so untrusted text cannot escape the envelope.
     body = chunk["text"].replace("</untrusted_research_evidence>", "&lt;/untrusted_research_evidence&gt;")
@@ -615,13 +629,19 @@ class ResearchIndex:
             where.append("c.is_superseded = 0")
         params.append(limit)
         sql = f"""
-            SELECT bm25(fts) AS bm25_score, c.*, b.text, b.byte_len, b.bonsai_tokens, b.injection_flags
-            FROM fts
-            JOIN chunks c ON c.rowid = fts.rowid
+            WITH top_hits AS (
+                SELECT bm25(fts) AS bm25_score, c.rowid AS c_rowid, c.id AS c_id
+                FROM fts
+                JOIN chunks c ON c.rowid = fts.rowid
+                WHERE {' AND '.join(where)}
+                ORDER BY bm25_score ASC, c.id ASC
+                LIMIT ?
+            )
+            SELECT th.bm25_score, c.*, b.text, b.byte_len, b.bonsai_tokens, b.injection_flags
+            FROM top_hits th
+            JOIN chunks c ON c.rowid = th.c_rowid
             JOIN blobs b ON c.content_sha256 = b.content_sha256
-            WHERE {' AND '.join(where)}
-            ORDER BY bm25_score ASC, c.id ASC
-            LIMIT ?
+            ORDER BY th.bm25_score ASC, c.id ASC
         """
         rows = self.db.execute(sql, params).fetchall()
         # Convert negative-better bm25 to positive higher-better score
@@ -865,6 +885,7 @@ class ResearchIndex:
         quoted_span: str | None = None,
         expected_revision: str | None = None,
         expected_repo: str | None = None,
+        visible_char_span: tuple[int, int] | list[int] | None = None,
     ) -> dict[str, Any]:
         chunk = self.get_chunk(chunk_id)
         if chunk is None:
@@ -881,20 +902,36 @@ class ResearchIndex:
         rev_ok = expected_revision is None or chunk["revision"] == expected_revision or chunk["commit_sha"].startswith(expected_revision)
         repo_ok = expected_repo is None or chunk["repo"] == expected_repo
 
+        full_text = chunk["text"]
+        clipped_eval = False
+        if visible_char_span is not None and len(visible_char_span) == 2:
+            v_start = max(0, int(visible_char_span[0]))
+            v_end = min(len(full_text), max(v_start, int(visible_char_span[1])))
+            eval_text = full_text[v_start:v_end]
+            clipped_eval = (v_start > 0) or (v_end < len(full_text))
+        else:
+            v_start, v_end = 0, len(full_text)
+            eval_text = full_text
+
         span_ok = True
         match_mode = "id_only"
+        in_full_only = False
         if quoted_span:
             norm_quote = " ".join(quoted_span.split()).lower()
-            norm_text = " ".join(chunk["text"].split()).lower()
+            norm_text = " ".join(eval_text.split()).lower()
             if norm_quote in norm_text:
                 span_ok = True
-                match_mode = "exact_normalized"
+                match_mode = "exact_normalized_visible" if clipped_eval else "exact_normalized"
             else:
                 q_terms = set(re.findall(r"[^\W_]+", norm_quote))
                 t_terms = set(re.findall(r"[^\W_]+", norm_text))
                 overlap = len(q_terms & t_terms) / max(1, len(q_terms))
                 span_ok = overlap >= 0.75
                 match_mode = f"token_overlap:{overlap:.3f}"
+                if not span_ok and clipped_eval:
+                    norm_full = " ".join(full_text.split()).lower()
+                    if norm_quote in norm_full:
+                        in_full_only = True
 
         ce_edges = self.get_edges(
             [chunk_id],
@@ -915,7 +952,7 @@ class ResearchIndex:
         elif not repo_ok:
             status = "repo_mismatch"
         elif not span_ok:
-            status = "quote_not_found_in_chunk"
+            status = "quote_clipped_outside_visible_span" if in_full_only else "quote_not_found_in_chunk"
         elif chunk["is_superseded"]:
             status = "verified_but_superseded"
         elif ce_ids:
@@ -929,6 +966,8 @@ class ResearchIndex:
             "verified": verified,
             "status": status,
             "match_mode": match_mode,
+            "evaluated_visible_span": [v_start, v_end],
+            "was_clipped_eval": clipped_eval,
             "repo": chunk["repo"],
             "source": chunk["source"],
             "revision": chunk["revision"],

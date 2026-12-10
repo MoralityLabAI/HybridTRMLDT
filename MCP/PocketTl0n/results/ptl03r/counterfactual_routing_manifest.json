@@ -1,0 +1,74 @@
+{
+  "schema": "pockettl0n.counterfactual_routing_manifest.v1",
+  "snapshot": "fc8594b8b14525b0408da97675e5e4f2d960f540d158d97cfbff05291a87eeac",
+  "split_exported": "dev_only",
+  "val_or_test_exported": false,
+  "raw_corpus_text_included": false,
+  "raw_queries_included": false,
+  "training_executed": false,
+  "base_budget_tokens": 8192,
+  "trajectory_count": 95,
+  "dev_roots": [
+    "BPD+HybridTRMLDT+LoopedTransformers",
+    "EvalMath",
+    "FurlingExperiments",
+    "JurassicBitcoin",
+    "ParamDecomp",
+    "SatsHedgeZero",
+    "TradeLayer-Rust"
+  ],
+  "action_space": [
+    "stop",
+    "search_again",
+    "reformulate_query",
+    "traverse_relevant_dependency",
+    "retrieve_current_revision",
+    "retrieve_counterevidence",
+    "evict_and_replace",
+    "expand_working_context",
+    "provisionally_abstain"
+  ],
+  "best_action_counts": {
+    "evict_and_replace": 58,
+    "expand_working_context": 10,
+    "provisionally_abstain": 10,
+    "stop": 17
+  },
+  "mean_regret_by_action": {
+    "stop": 0.148922,
+    "search_again": 0.154225,
+    "reformulate_query": 0.153932,
+    "traverse_relevant_dependency": 0.153883,
+    "retrieve_current_revision": 0.153922,
+    "retrieve_counterevidence": 0.149299,
+    "evict_and_replace": 0.150919,
+    "expand_working_context": 0.16151,
+    "provisionally_abstain": 0.704185
+  },
+  "trajectories_file": "counterfactual_dev_trajectories.jsonl",
+  "trajectories_sha256": "b58617f1e4616fd8b72ed7dd4cbb2988915849caaeb72f29c72f33fa097c75b3",
+  "compatible_consumers": [
+    {
+      "target": "DataGoblin",
+      "contract": "DataCorpusHandoff.v1",
+      "schema_version": "1.0",
+      "evaluation_items_exported_to_training": false
+    },
+    {
+      "target": "BPD",
+      "contract": "bpd.context_controller.v1",
+      "feature_count": 19,
+      "action_count": 9
+    },
+    {
+      "target": "TRM",
+      "contract": "trm.routing_regret_ranking.v1",
+      "loss": "listwise_regret_weighted"
+    },
+    {
+      "target": "PocketGoblin",
+      "contract": "mcp02.action_ranking.v1",
+      "compatible_with": "PocketGoblinPolicyAdapter"
+    }
+  ]
+}
