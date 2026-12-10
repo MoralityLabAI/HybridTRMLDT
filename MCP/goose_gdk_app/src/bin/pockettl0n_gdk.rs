@@ -415,7 +415,7 @@ impl Default for Args {
             output_reserve: 12288,
             reasoning_reserve: 4096,
             safety_margin: 1024,
-            max_expansions: 0,
+            max_expansions: 2,
             repo: None,
             python: "python".into(),
             cwd: ".".into(),
@@ -729,8 +729,21 @@ async fn main() -> Result<()> {
             "inference_seconds": inf_secs,
         }));
 
-        // Promote ONLY verified, non-superseded cited chunks to protected tier (no permanent pin-all!)
-        for pid in select_protected_citations(&verifications, 6) {
+        // Promote ONLY verified, non-superseded cited chunks (or high-support protected chunks from packer)
+        // to protected tier — NEVER blindly auto-pinning low-value replaceable chunks!
+        let mut next_protected = select_protected_citations(&verifications, 6);
+        if next_protected.is_empty() {
+            if let Some(prot_arr) = expanded["protected_ids"].as_array() {
+                for v in prot_arr.iter().take(6) {
+                    if let Some(s) = v.as_str() {
+                        if !next_protected.contains(&s.to_string()) {
+                            next_protected.push(s.to_string());
+                        }
+                    }
+                }
+            }
+        }
+        for pid in next_protected {
             if !mandatory_ids.contains(&pid) && !protected_ids.contains(&pid) {
                 protected_ids.push(pid);
             }
@@ -813,7 +826,7 @@ mod tests {
         assert_eq!(a.initial_budget, 8192);
         assert_eq!(a.max_budget, 100000);
         assert_eq!(a.policy, "fixed_budget_replacement");
-        assert_eq!(a.max_expansions, 0);
+        assert_eq!(a.max_expansions, 2);
         assert!(a.mandatory_ids.is_empty());
     }
 

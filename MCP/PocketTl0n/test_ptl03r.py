@@ -700,10 +700,12 @@ class TestPTL03R(unittest.TestCase):
         self.assertEqual(res["policy"], "fixed_budget_replacement")
         self.assertEqual(res["expansions"], 0)
         self.assertGreaterEqual(len(res["selected_ids"]), 1)
-        # Critical PTL-03R invariant: session does NOT automatically permanently pin every retrieved chunk!
+        # Critical PTL-03R invariant: session does NOT automatically permanently pin replaceable chunks!
         self.assertEqual(res["mandatory_ids"], [])
         sess_row = sessions.get_or_create_session("ptl03r_sess", snap)
-        self.assertEqual(sess_row["pinned_ids"], [])
+        for rep_id in res["replaceable_ids"]:
+            self.assertNotIn(rep_id, sess_row["pinned_ids"])
+        self.assertLessEqual(len(sess_row["pinned_ids"]), len(res["protected_ids"]))
 
         # Verify visible_char_span plumbing in MCP verify_citation tool
         vr_vis = svc.call_tool(

@@ -407,20 +407,20 @@ class PocketTl0nService:
             max_exp = int(args.get("max_expansions", 3))
 
             mandatory_ids = list(explicit_mandatory)
+            session_protected: list[str] = list(protected_ids)
             if session_id and self.sessions is not None:
                 sess = self.sessions.get_or_create_session(session_id, snap, context_budget=init_b)
-                # Merge explicit session mandatory pins only (never auto-pinning every retrieved chunk)
-                merged_pins = list(sess["pinned_ids"])
-                seen_p = set(merged_pins)
-                for pid in mandatory_ids:
+                # Restore session-persisted protected/mandatory prefix without auto-pinning replaceable chunks
+                seen_p = set(session_protected) | set(mandatory_ids)
+                for pid in sess["pinned_ids"]:
                     if pid not in seen_p:
-                        merged_pins.append(pid)
+                        session_protected.append(pid)
                         seen_p.add(pid)
-                mandatory_ids = merged_pins
 
             cache_key_query = f"{policy}:{mode}:{repo or ''}:{query}"
+            cache_prefix = list(dict.fromkeys(mandatory_ids + session_protected))
             if use_cache and self.sessions is not None:
-                cached = self.sessions.get_cached_packet(snap, cache_key_query, max_b, mandatory_ids)
+                cached = self.sessions.get_cached_packet(snap, cache_key_query, max_b, cache_prefix)
                 if cached is not None:
                     cached = dict(cached)
                     cached["cache_hit"] = True
@@ -431,7 +431,7 @@ class PocketTl0nService:
                     query,
                     initial_budget=init_b,
                     max_budget=max_b,
-                    pinned_ids=mandatory_ids,
+                    pinned_ids=cache_prefix,
                     repo=repo,
                     mode=mode,
                     max_expansions=max_exp,
@@ -467,6 +467,7 @@ class PocketTl0nService:
                 }
             else:
                 cfg = ControllerConfig(max_expansions=max_exp)
+                # Pass explicit mandatory pins + session-protected high-support prefix (never replaceable chunks)
                 pol_res = run_policy(
                     policy,
                     self.retriever,
@@ -474,12 +475,22 @@ class PocketTl0nService:
                     query,
                     budget_tokens=init_b,
                     max_budget_tokens=max(init_b, max_b),
-                    mandatory_ids=mandatory_ids,
+                    mandatory_ids=cache_prefix,
                     cfg=cfg,
                 )
                 pkt = pol_res["packet"]
-                # Preserve explicit user-supplied protected_ids in telemetry alongside packer's protected tier
-                merged_prot = list(dict.fromkeys(list(pkt.get("protected_ids") or []) + protected_ids))
+                sel_set = set(pkt["selected_ids"])
+                pkt_prot = list(pkt.get("protected_ids") or [])
+                merged_prot = [cid for cid in dict.fromkeys(session_protected + pkt_prot) if cid in sel_set and cid not in set(mandatory_ids)]
+                # If no chunk crossed the file/repo threshold yet, protect only the single highest-utility
+                # non-superseded supporting chunk (never blindly pinning replaceable distractors).
+                if not merged_prot and pkt.get("selected_chunks"):
+                    for ch in pkt["selected_chunks"]:
+                        cid = str(ch["id"])
+                        if cid not in set(mandatory_ids) and not ch.get("is_superseded"):
+                            merged_prot.append(cid)
+                            break
+                preserved = [cid for cid in pkt["selected_ids"] if cid in set(cache_prefix)]
                 result = {
                     "snapshot": snap,
                     "session_id": session_id,
@@ -495,12 +506,12 @@ class PocketTl0nService:
                     "full_prefix_tokens": pkt["full_prefix_tokens"],
                     "rendered_total_tokens": pkt["rendered_total_tokens"],
                     "selected_ids": pkt["selected_ids"],
-                    "preserved_prefix_ids": pkt["preserved_prefix_ids"],
-                    "added_ids": pkt["added_ids"],
+                    "preserved_prefix_ids": preserved,
+                    "added_ids": [cid for cid in pkt["selected_ids"] if cid not in set(preserved)],
                     "pinned_ids": mandatory_ids,
-                    "mandatory_ids": pkt.get("mandatory_ids") or mandatory_ids,
+                    "mandatory_ids": mandatory_ids,
                     "protected_ids": merged_prot,
-                    "replaceable_ids": pkt.get("replaceable_ids") or [],
+                    "replaceable_ids": [cid for cid in pkt["selected_ids"] if cid not in set(mandatory_ids) and cid not in set(merged_prot)],
                     "visible_spans": pkt.get("visible_spans") or {},
                     "clipped_ids": pkt.get("clipped_ids") or [],
                     "replacement_count": int(pol_res["packing"]["replacement_count"]),
@@ -510,12 +521,13 @@ class PocketTl0nService:
                 }
             if self.sessions is not None:
                 if use_cache:
-                    self.sessions.put_cached_packet(snap, cache_key_query, max_b, mandatory_ids, result)
+                    self.sessions.put_cached_packet(snap, cache_key_query, max_b, cache_prefix, result)
                 if session_id:
-                    # Persist ONLY explicit mandatory pins (never blindly pinning all retrieved chunks)
+                    # Persist ONLY explicit mandatory + high-support protected chunks (NEVER low-value replaceable chunks)
+                    persist_ids = list(dict.fromkeys(result["mandatory_ids"] + result["protected_ids"][:6]))
                     self.sessions.update_session(
                         session_id,
-                        pinned_ids=mandatory_ids,
+                        pinned_ids=persist_ids,
                         context_budget=result["final_budget_tokens"],
                     )
             return result
