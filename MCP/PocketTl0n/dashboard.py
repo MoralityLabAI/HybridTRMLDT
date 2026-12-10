@@ -249,6 +249,16 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
         <th>Stale Contamination</th><th>Reset Correctness</th><th>Cumulative Tokens</th>
       </tr></thead><tbody></tbody></table>
     </div>
+
+    <div class="card" style="margin-top:14px">
+      <h3>PTL-05 — Closed-Loop Iterative Discovery vs Deterministic &amp; Matched Feedforward</h3>
+      <div id="ptl05-summary" class="sub" style="margin-bottom:8px"></div>
+      <table id="ptl05-table"><thead><tr>
+        <th>Budget</th><th>v1 Baseline</th><th>v2 Gated Det.</th><th>FF Iterative (Matched)</th>
+        <th>Recurrent Closed-Loop R4</th><th>Static → Iter Disc. Ceiling</th>
+      </tr></thead><tbody></tbody></table>
+      <div id="ptl05-jac" class="sub" style="margin-top:8px"></div>
+    </div>
   </section>
 </main>
 <script>
@@ -575,6 +585,26 @@ async function loadPtl04b() {
     <td><b>${esc(mode)}</b></td><td>${pct(v.mean_turn_recall)}</td><td>${pct(v.memory_retention_recall)}</td>
     <td>${pct(v.stale_state_contamination)}</td><td>${pct(v.reset_correctness)}</td><td>${fmt(v.cumulative_tokens)}</td>
   </tr>`).join("");
+
+  // 6. PTL-05 Closed-Loop Iterative Discovery summary
+  const p5 = (await api("/api/ptl05/summary")).summary || {};
+  const pv = p5.primary_verdict || {};
+  const pgpu = p5.gpu_qualification_decision || {};
+  document.getElementById("ptl05-summary").textContent =
+    `Verdict: ${pv.verdict || "—"} | Recommended Default: ${pv.recommended_default_policy || "—"} | CPU Gate: ${pgpu.cpu_confirmation_gate_passed ? "PASSED" : "BLOCKED"} | GPU Lease: ${pgpu.gpu_lease_uncontended_at_check ? "UNCONTENDED" : "CONTENDED"}`;
+  const p5bl = p5.budget_ladder_fresh_confirmation || {};
+  const p5or = p5.oracle_discovery_comparison || {};
+  document.querySelector("#ptl05-table tbody").innerHTML = [512,1024,2048,4096,8192,16384].filter(b => p5bl[String(b)]).map(b => {
+    const r = p5bl[String(b)];
+    const o = p5or[String(b)] || {};
+    const g = k => pct(r[k]?.root_grouped?.claim_level_evidence_support);
+    return `<tr><td><b>${fmt(b)}</b></td><td>${g("fixed_budget_replacement_v1")}</td><td>${g("fixed_budget_replacement_v2_gated")}</td>
+      <td>${g("feedforward_iterative_matched_R4")}</td><td>${g("iterative_recurrent_R4")}</td>
+      <td>${pct(o.static_pool_oracle?.discovery_ceiling)} → ${pct(o.iterative_recurrent_R4_pool_oracle?.discovery_ceiling)}</td></tr>`;
+  }).join("");
+  const p5j = p5.dynamic_closed_loop_jacobians || {};
+  document.getElementById("ptl05-jac").textContent = "PTL-05 Dynamic Closed-Loop Jacobians: " +
+    Object.entries(p5j).map(([k, v]) => `${k}: ρ=${v.mean_spectral_radius} (||Δs||=${v.mean_activation_displacement})`).join(" | ");
 }
 
 loadOverview();
@@ -716,6 +746,17 @@ def create_dashboard_server(
                 if parsed.path == "/api/ptl04b/mechinterp":
                     return self._send_json(200, {"mechinterp": _load_opt("bpd_mechinterp_receipt.json")})
                 return self._send_json(404, {"error": "unknown ptl04b endpoint"})
+            if parsed.path.startswith("/api/ptl05/"):
+                base_dir = results_dir if (results_dir and results_dir.is_dir()) else (Path(__file__).resolve().parent / "results")
+                p5_dir = (base_dir / "ptl05") if (base_dir / "ptl05").is_dir() else base_dir
+                def _load_p5(fname: str) -> Any:
+                    fp = p5_dir / fname
+                    return json.loads(fp.read_text(encoding="utf-8")) if fp.is_file() else None
+                if parsed.path == "/api/ptl05/summary":
+                    return self._send_json(200, {"summary": _load_p5("ptl05_summary.json")})
+                if parsed.path == "/api/ptl05/trajectory":
+                    return self._send_json(200, {"trajectory": _load_p5("ptl05_closed_loop_trajectory.json")})
+                return self._send_json(404, {"error": "unknown ptl05 endpoint"})
             return self._send_json(404, {"error": "not found"})
 
         def do_POST(self):
