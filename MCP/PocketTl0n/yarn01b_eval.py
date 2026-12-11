@@ -31,23 +31,45 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-from .policies import run_policy
-from .retrieval import HybridRetriever
-from .store import ResearchIndex
-from .tokenizer import TokenCounter, load_bonsai_tokenizer
-from .yarn01b_longitudinal_gym import SYNTHETIC_CONVERSATIONS
-from .yarn_bridge import (
-    Bridge,
-    HindsightRecall,
-    HonchoRecall,
-    StdioPeer,
-    _normalize_yarn_search_entries,
-    account_combined_prompt_tokens,
-    extract_primary_evidence_hints,
-    fuse_memory_entries_rrf,
-    link_memory_citations,
-    pack_memory_entries_to_token_budget,
-)
+try:
+    from .policies import run_policy
+    from .retrieval import HybridRetriever
+    from .store import ResearchIndex
+    from .tokenizer import TokenCounter, load_bonsai_tokenizer
+    from .yarn01b_longitudinal_gym import SYNTHETIC_CONVERSATIONS
+    from .yarn_bridge import (
+        Bridge,
+        HindsightRecall,
+        HonchoRecall,
+        StdioPeer,
+        _normalize_yarn_search_entries,
+        account_combined_prompt_tokens,
+        extract_primary_evidence_hints,
+        fuse_memory_entries_rrf,
+        link_memory_citations,
+        pack_memory_entries_to_token_budget,
+    )
+except ImportError:  # pragma: no cover - top-level script/discovery fallback
+    _repo_root = str(Path(__file__).resolve().parents[2])
+    if _repo_root not in sys.path:
+        sys.path.insert(0, _repo_root)
+    from MCP.PocketTl0n.policies import run_policy  # type: ignore[no-redef]
+    from MCP.PocketTl0n.retrieval import HybridRetriever  # type: ignore[no-redef]
+    from MCP.PocketTl0n.store import ResearchIndex  # type: ignore[no-redef]
+    from MCP.PocketTl0n.tokenizer import TokenCounter, load_bonsai_tokenizer  # type: ignore[no-redef]
+    from MCP.PocketTl0n.yarn01b_longitudinal_gym import SYNTHETIC_CONVERSATIONS  # type: ignore[no-redef]
+    from MCP.PocketTl0n.yarn_bridge import (  # type: ignore[no-redef]
+        Bridge,
+        HindsightRecall,
+        HonchoRecall,
+        StdioPeer,
+        _normalize_yarn_search_entries,
+        account_combined_prompt_tokens,
+        extract_primary_evidence_hints,
+        fuse_memory_entries_rrf,
+        link_memory_citations,
+        pack_memory_entries_to_token_budget,
+    )
 
 _WORD_RE = re.compile(r"[A-Za-z0-9_.:/-]{3,}")
 _STOPWORDS = {

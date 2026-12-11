@@ -25,8 +25,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-from .store import ResearchIndex, build_research_db, digest, wire
-from .tokenizer import TokenCounter
+try:
+    from .store import ResearchIndex, build_research_db, digest, wire
+    from .tokenizer import TokenCounter
+except ImportError:  # pragma: no cover - top-level unittest discovery fallback
+    from store import ResearchIndex, build_research_db, digest, wire  # type: ignore[no-redef]
+    from tokenizer import TokenCounter  # type: ignore[no-redef]
 
 GYM_SCHEMA = "pockettl0n.yarn01b_longitudinal_gym.v1"
 
