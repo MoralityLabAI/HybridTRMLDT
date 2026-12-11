@@ -1,0 +1,36 @@
+name: JINN-VILLAGE-BPD-01 reusable village and LDT integration
+
+on:
+  pull_request:
+    paths:
+      - "research_gym/village_bpd/**"
+      - "tests/test_village_bpd.py"
+      - ".github/workflows/jinn_village_bpd01.yml"
+  push:
+    branches:
+      - "research/jinn-village-bpd-01"
+    paths:
+      - "research_gym/village_bpd/**"
+      - "tests/test_village_bpd.py"
+      - ".github/workflows/jinn_village_bpd01.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  village-bpd-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install CPU Torch and pytest
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy pytest
+      - name: Run village_bpd, dual_ldt, and dual_ldt_06 unit tests
+        run: python -m pytest tests/test_village_bpd.py tests/test_dual_ldt.py tests/test_dual_ldt_06.py -v
