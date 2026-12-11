@@ -1,0 +1,144 @@
+[2026-12-11 20:06:13] Starting TRM-FOUNDRY-01 (phase=0, smoke=False, budget=6.0h, reserve=30.0m)
+[2026-12-11 20:06:14] === Phase 0: Hardware Calibration, Parameter Audit, 5M-20M Scaling, Dataset Leakage Audit ===
+[2026-12-11 20:07:31] Phase 0 complete. Selected threads=6. 5M step=1434.94ms, 7M step=1818.29ms.
+[2026-12-11 20:08:20] Starting TRM-FOUNDRY-01 (phase=0, smoke=False, budget=6.0h, reserve=30.0m)
+[2026-12-11 20:08:21] === Phase 0: Hardware Calibration, Parameter Audit, 5M-20M Scaling, Dataset Leakage Audit ===
+[2026-12-11 20:08:59] Phase 0 complete. Selected threads=6. 5M step=529.75ms, 7M step=686.75ms.
+[2026-12-11 20:09:15] Starting TRM-FOUNDRY-01 (phase=1, smoke=False, budget=6.0h, reserve=30.0m)
+[2026-12-11 20:09:17] Phase 0 already complete; loading cached receipt.
+[2026-12-11 20:09:17] === Phase 1: Section 4 Training Recipe Tournament (Engineering Model) ===
+[2026-12-11 20:10:09]   Recipe R00_baseline_trm1step: status=ok exact=0.0000 cell=0.2674 ex/s=101.4 rss=192.9MB
+[2026-12-11 20:11:01]   Recipe R01_lr_low_5e4: status=ok exact=0.0000 cell=0.2674 ex/s=99.7 rss=195.1MB
+[2026-12-11 20:11:52]   Recipe R02_lr_high_3e3: status=ok exact=0.0000 cell=0.2463 ex/s=99.2 rss=196.2MB
+[2026-12-11 20:12:38]   Recipe R03_warmup_0: status=ok exact=0.0000 cell=0.2674 ex/s=112.3 rss=201.0MB
+[2026-12-11 20:13:37]   Recipe R04_microbatch16_accum2: status=ok exact=0.0000 cell=0.2674 ex/s=86.2 rss=132.1MB
+[2026-12-11 20:22:57] Starting TRM-FOUNDRY-01 (phase=1, smoke=False, budget=6.0h, reserve=30.0m)
+[2026-12-11 20:23:00] === Phase 0: Hardware Calibration, Parameter Audit, 5M-20M Scaling, Dataset Leakage Audit ===
+[2026-12-11 20:25:02] Starting TRM-FOUNDRY-01 (phase=1, smoke=False, budget=6.0h, reserve=30.0m)
+[2026-12-11 20:25:06] === Phase 0: Hardware Calibration, Parameter Audit, 5M-20M Scaling, Dataset Leakage Audit ===
+[2026-12-11 20:26:34] Starting TRM-FOUNDRY-01 (phase=1, smoke=False, budget=6.0h, reserve=30.0m)
+[2026-12-11 20:26:37] === Phase 0: Hardware Calibration, Parameter Audit, 5M-20M Scaling, Dataset Leakage Audit ===
+[2026-12-11 20:27:21] Phase 0 complete. Selected threads=4. 5M step=594.8ms, 7M step=816.33ms.
+[2026-12-11 20:27:21] === Phase 1: Section 4 Training Recipe Tournament (Engineering Model) ===
+[2026-12-11 20:28:11]   Recipe R00_baseline_tc1_trunc: status=ok exact=0.2969 cell=0.8789 ex/s=126.9 rss=131.8MB
+[2026-12-11 20:29:01]   Recipe R01_lr_low_5e4: status=ok exact=0.0156 cell=0.7256 ex/s=127.2 rss=135.5MB
+[2026-12-11 20:29:52]   Recipe R02_lr_high_4e3: status=ok exact=0.0469 cell=0.7588 ex/s=127.0 rss=138.6MB
+[2026-12-11 20:30:43]   Recipe R03_warmup_0: status=ok exact=0.4844 cell=0.9297 ex/s=126.1 rss=144.2MB
+[2026-12-11 20:31:44]   Recipe R04_microbatch16_accum2: status=ok exact=0.2969 cell=0.8789 ex/s=104.0 rss=64.0MB
+[2026-12-11 20:33:18]   Recipe R05_microbatch64_accum1: status=ok exact=0.6094 cell=0.9424 ex/s=135.6 rss=271.7MB
+[2026-12-11 20:35:44]   Recipe R06_bf16_autocast: status=ok exact=0.2500 cell=0.8721 ex/s=43.9 rss=138.5MB
+[2026-12-11 20:37:39]   Recipe R07_grad_clip_05: status=ok exact=0.3906 cell=0.9072 ex/s=56.0 rss=138.1MB
+[2026-12-11 20:38:35]   Recipe R08_grad_clip_none: status=ok exact=0.0312 cell=0.7725 ex/s=114.4 rss=149.4MB
+[2026-12-11 20:39:10]   Recipe R09_inner_n1: status=ok exact=0.4688 cell=0.9160 ex/s=179.6 rss=106.6MB
+[2026-12-11 20:40:33]   Recipe R10_inner_n4: status=ok exact=0.2188 cell=0.8662 ex/s=77.5 rss=247.4MB
+[2026-12-11 20:40:58]   Recipe R11_sup_steps_2: status=ok exact=1.1250 cell=1.8769 ex/s=251.3 rss=35.0MB
+[2026-12-11 20:42:13]   Recipe R12_sup_steps_6: status=ok exact=0.1094 cell=0.8203 ex/s=85.2 rss=175.8MB
+[2026-12-11 20:43:16]   Recipe R13_trm_nograd_burnin_tc2: status=ok exact=0.0312 cell=0.7148 ex/s=103.0 rss=106.7MB
+[2026-12-11 20:44:06]   Recipe R14_full_bptt: status=ok exact=0.6875 cell=0.9512 ex/s=128.1 rss=103.5MB
+[2026-12-11 20:44:57]   Recipe R15_ema_098: status=ok exact=0.1875 cell=0.8213 ex/s=124.0 rss=111.5MB
+[2026-12-11 20:45:48]   Recipe R16_fixed_halting: status=ok exact=0.2656 cell=0.8906 ex/s=127.2 rss=104.1MB
+[2026-12-11 20:46:43]   Recipe R17_rlt_feedback: status=ok exact=0.0312 cell=0.7207 ex/s=115.8 rss=109.5MB
+[2026-12-11 20:50:30] Phase 1 complete. Frozen recipe: R11_sup_steps_2
+[2026-12-11 20:53:10] Starting TRM-FOUNDRY-01 (phase=2, smoke=False, budget=6.0h, reserve=30.0m)
+[2026-12-11 20:53:15] Phase 0 already complete; loading cached receipt.
+[2026-12-11 20:53:15] Phase 1 already complete; loading cached recipe tournament.
+[2026-12-11 20:53:15] === Phase 2: Data Curation Tournament (C0..C9 + Controls) & Architecture Comparison ===
+[2026-12-11 20:55:02]   [sudoku_4x4] C0_uniform s42: exact=0.6875 cell=0.9512 passes=76800
+[2026-12-11 20:55:56]   [sudoku_4x4] C1_curriculum_easy_to_hard s42: exact=0.5312 cell=0.9297 passes=76800
+[2026-12-11 20:56:47]   [sudoku_4x4] C1_ctrl_shuffled s42: exact=0.6875 cell=0.9531 passes=76800
+[2026-12-11 20:57:38]   [sudoku_4x4] C2_hard_first s42: exact=0.1406 cell=0.8320 passes=76800
+[2026-12-11 20:58:29]   [sudoku_4x4] C3_balanced_skills s42: exact=0.7031 cell=0.9522 passes=76800
+[2026-12-11 20:59:22]   [sudoku_4x4] C4_error_repair s42: exact=0.2031 cell=0.8076 passes=76800
+[2026-12-11 21:00:15]   [sudoku_4x4] C6_intermediate_exact s42: exact=0.2500 cell=0.8643 passes=76800
+[2026-12-11 21:01:07]   [sudoku_4x4] C6_ctrl_repeated_final s42: exact=0.6875 cell=0.9512 passes=76800
+[2026-12-11 21:02:05]   [sudoku_4x4] C6_ctrl_shuffled_intermediate s42: exact=0.0000 cell=0.6719 passes=76800
+[2026-12-11 21:02:57]   [sudoku_4x4] C8_novelty_diversity s42: exact=0.6250 cell=0.9326 passes=76800
+[2026-12-11 21:03:50]   [sudoku_4x4] C9_adaptive_student s42: exact=0.6562 cell=0.9404 passes=76800
+[2026-12-11 21:04:44]   [sudoku_4x4] C0_uniform s137: exact=0.5938 cell=0.9316 passes=76800
+[2026-12-11 21:05:36]   [sudoku_4x4] C1_curriculum_easy_to_hard s137: exact=0.4844 cell=0.9209 passes=76800
+[2026-12-11 21:06:42]   [sudoku_4x4] C1_ctrl_shuffled s137: exact=0.5625 cell=0.9277 passes=76800
+[2026-12-11 21:08:29]   [sudoku_4x4] C2_hard_first s137: exact=0.0938 cell=0.8525 passes=76800
+[2026-12-11 21:09:26]   [sudoku_4x4] C3_balanced_skills s137: exact=0.6094 cell=0.9434 passes=76800
+[2026-12-11 21:10:22]   [sudoku_4x4] C4_error_repair s137: exact=0.2188 cell=0.8613 passes=76800
+[2026-12-11 21:11:15]   [sudoku_4x4] C6_intermediate_exact s137: exact=0.2969 cell=0.8770 passes=76800
+[2026-12-11 21:12:07]   [sudoku_4x4] C6_ctrl_repeated_final s137: exact=0.5938 cell=0.9316 passes=76800
+[2026-12-11 21:13:01]   [sudoku_4x4] C6_ctrl_shuffled_intermediate s137: exact=0.0000 cell=0.6641 passes=76800
+[2026-12-11 21:13:52]   [sudoku_4x4] C8_novelty_diversity s137: exact=0.6406 cell=0.9336 passes=76800
+[2026-12-11 21:14:42]   [sudoku_4x4] C9_adaptive_student s137: exact=0.5156 cell=0.9190 passes=76800
+[2026-12-11 21:16:30]   [pointer_chasing] C0_uniform s42: exact=0.1875 cell=0.1875 passes=115200
+[2026-12-11 21:18:05]   [pointer_chasing] C1_curriculum_easy_to_hard s42: exact=0.1250 cell=0.1250 passes=115200
+[2026-12-11 21:19:43]   [pointer_chasing] C1_ctrl_shuffled s42: exact=0.1875 cell=0.1875 passes=115200
+[2026-12-11 21:21:30]   [pointer_chasing] C4_error_repair s42: exact=0.1719 cell=0.1719 passes=115200
+[2026-12-11 21:23:07]   [pointer_chasing] C5_counterfactual_pairs s42: exact=0.1250 cell=0.1250 passes=115200
+[2026-12-11 21:25:03]   [pointer_chasing] C6_intermediate_exact s42: exact=0.1250 cell=0.1250 passes=115200
+[2026-12-11 21:26:47]   [pointer_chasing] C6_ctrl_repeated_final s42: exact=0.1875 cell=0.1875 passes=115200
+[2026-12-11 21:28:36]   [pointer_chasing] C6_ctrl_shuffled_intermediate s42: exact=0.1250 cell=0.1250 passes=115200
+[2026-12-11 21:30:24]   [pointer_chasing] C0_uniform s137: exact=0.0938 cell=0.0938 passes=115200
+[2026-12-11 21:32:27]   [pointer_chasing] C1_curriculum_easy_to_hard s137: exact=0.1250 cell=0.1250 passes=115200
+[2026-12-11 21:34:49]   [pointer_chasing] C1_ctrl_shuffled s137: exact=0.1250 cell=0.1250 passes=115200
+[2026-12-11 21:36:44]   [pointer_chasing] C4_error_repair s137: exact=0.1719 cell=0.1719 passes=115200
+[2026-12-11 21:38:33]   [pointer_chasing] C5_counterfactual_pairs s137: exact=0.1875 cell=0.1875 passes=115200
+[2026-12-11 21:40:31]   [pointer_chasing] C6_intermediate_exact s137: exact=0.1562 cell=0.1562 passes=115200
+[2026-12-11 21:42:23]   [pointer_chasing] C6_ctrl_repeated_final s137: exact=0.0938 cell=0.0938 passes=115200
+[2026-12-11 21:44:17]   [pointer_chasing] C6_ctrl_shuffled_intermediate s137: exact=0.0938 cell=0.0938 passes=115200
+[2026-12-11 21:45:38]   [arch] eng_small (faithful_trm, 436481 params): exact=0.8281 cell=0.9805
+[2026-12-11 21:46:58]   [arch] eng_small_ldt (ldt_hybrid, 444673 params): exact=0.4844 cell=0.9277
+[2026-12-11 21:48:13]   [arch] eng_small_tied (tied_transformer, 436353 params): exact=0.1562 cell=0.8428
+[2026-12-11 21:49:20]   [arch] eng_small_gru (gru_recurrent, 444929 params): exact=0.0156 cell=0.7148
+[2026-12-11 21:49:20] Phase 2 complete.
+[2026-12-11 21:54:11] Starting TRM-FOUNDRY-01 (phase=3, smoke=False, budget=6.0h, reserve=30.0m)
+[2026-12-11 21:54:14] Phase 0 already complete; loading cached receipt.
+[2026-12-11 21:54:14] Phase 1 already complete; loading cached recipe tournament.
+[2026-12-11 21:54:14] Phase 2 already complete; loading cached receipt.
+[2026-12-11 21:54:14] === Phase 3: Foundry-5M & Foundry-7M Longitudinal Checkpoint Atlas & 2D Trace Collection ===
+[2026-12-11 21:54:14]   Training Foundry-5M (foundry_5m) with C3_balanced_skills for 350 steps...
+[2026-12-11 22:07:13]   Foundry-5M (C3_balanced_skills) done: status=ok steps=350 exact=0.9219 cell=0.9834 wall=776.4s
+[2026-12-11 22:07:13]   Training matched Foundry-5M C0_uniform for 350 steps from identical init...
+[2026-12-11 22:20:01]   Foundry-5M (C0_uniform) done: exact=0.9375 cell=0.9844 wall=767.4s
+[2026-12-11 22:20:01]   Training Foundry-5M on Pointer Chasing (C4_error_repair) for 250 steps...
+[2026-12-11 22:31:49]   Foundry-5M (Pointer Chasing) done: exact=0.1719 wall=708.1s
+[2026-12-11 22:31:49]   Training Foundry-7M (foundry_7m) with C3_balanced_skills for 250 steps...
+[2026-12-11 22:43:28]   Foundry-7M (C3_balanced_skills) done: exact=0.9062 cell=0.9775 wall=698.4s
+[2026-12-11 22:43:28]   Training Foundry-12M (foundry_12m) scaling pilot for 120 steps...
+[2026-12-11 22:52:57]   Foundry-12M (C3_balanced_skills) done: exact=0.8750 cell=0.9727 wall=569.4s
+[2026-12-11 22:54:24]   [arch-C3] eng_small_ldt (C3_balanced_skills): exact=0.5469 cell=0.9414
+[2026-12-11 22:54:24] Phase 3 complete.
+[2026-12-11 22:54:52] Starting TRM-FOUNDRY-01 (phase=all, smoke=False, budget=6.0h, reserve=30.0m)
+[2026-12-11 22:54:55] Phase 0 already complete; loading cached receipt.
+[2026-12-11 22:54:55] Phase 1 already complete; loading cached recipe tournament.
+[2026-12-11 22:54:55] Phase 2 already complete; loading cached receipt.
+[2026-12-11 22:54:55] Phase 3 already complete; loading cached receipt.
+[2026-12-11 22:54:55] === Phase 4: Longitudinal BPD Causal Analysis & Step-Level Influence Replay ===
+[2026-12-11 22:55:22]   [BPD] step=0: clean_exact=0.0000 y_shift=0.0147 z_shift=0.0069 yz_shift=0.0167 sham=0.0013
+[2026-12-11 22:55:43]   [BPD] step=10: clean_exact=0.0000 y_shift=0.3035 z_shift=0.1856 yz_shift=0.3292 sham=0.0214
+[2026-12-11 22:56:04]   [BPD] step=25: clean_exact=0.0000 y_shift=0.6872 z_shift=0.5042 yz_shift=0.7307 sham=0.1116
+[2026-12-11 22:56:28]   [BPD] step=50: clean_exact=0.0000 y_shift=0.8648 z_shift=0.6840 yz_shift=0.9060 sham=0.3109
+[2026-12-11 22:57:01]   [BPD] step=100: clean_exact=0.7500 y_shift=0.9572 z_shift=0.8508 yz_shift=0.9720 sham=0.3896
+[2026-12-11 22:57:27]   [BPD] step=175: clean_exact=0.9844 y_shift=0.9830 z_shift=0.9175 yz_shift=0.9888 sham=0.3816
+[2026-12-11 22:57:51]   [BPD] step=250: clean_exact=0.8750 y_shift=0.9862 z_shift=0.9371 yz_shift=0.9902 sham=0.3622
+[2026-12-11 22:58:21]   [BPD] step=350: clean_exact=0.9219 y_shift=0.9937 z_shift=0.9655 yz_shift=0.9958 sham=0.3772
+[2026-12-11 22:58:40]   [Influence] step=10: actual_dloss=-0.13112 rand_dloss=-0.00001 tinylora_r4_dloss=-0.11862
+[2026-12-11 22:58:56]   [Influence] step=50: actual_dloss=-0.01714 rand_dloss=-0.00006 tinylora_r4_dloss=-0.01590
+[2026-12-11 22:59:12]   [Influence] step=150: actual_dloss=-0.02354 rand_dloss=0.00014 tinylora_r4_dloss=-0.02051
+[2026-12-11 22:59:28]   [Influence] step=250: actual_dloss=0.00004 rand_dloss=0.00000 tinylora_r4_dloss=0.00006
+[2026-12-11 22:59:28] Phase 4 complete.
+[2026-12-11 22:59:28] === Phase 5: Strict EvalMath Preflight, Visualizations, and DataGoblin Export ===
+[2026-12-11 22:59:28]   [EvalMath] bpd_yz_causal_margin: exit=2 verdict=TARGET_BELOW_EFFECT_FLOOR gate=BLOCKED mean=0.995832203125 floor=0.790918
+[2026-12-11 22:59:29]   [EvalMath] bpd_y_only_causal_margin: exit=2 verdict=TARGET_BELOW_EFFECT_FLOOR gate=BLOCKED mean=0.993646484375 floor=0.591038
+[2026-12-11 22:59:29]   [EvalMath] bpd_z_only_causal_margin: exit=0 verdict=READY_FOR_CONFIRMATION gate=READY_FOR_REVIEW mean=0.965486359375 floor=0.107099
+[2026-12-11 22:59:29]   [EvalMath] curation_5m_vs_c0: exit=2 verdict=NO_POSITIVE_PILOT_SIGNAL gate=BLOCKED mean=-0.015625 floor=1.0
+[2026-12-11 22:59:34] Phase 5 complete.
+[2026-12-11 22:59:34] TRM-FOUNDRY-01 all requested phases finished in 281.9s.
+[2026-12-11 23:01:12] Starting TRM-FOUNDRY-01 (phase=5, smoke=False, budget=6.0h, reserve=30.0m)
+[2026-12-11 23:01:15] Phase 0 already complete; loading cached receipt.
+[2026-12-11 23:01:15] Phase 1 already complete; loading cached recipe tournament.
+[2026-12-11 23:01:15] Phase 2 already complete; loading cached receipt.
+[2026-12-11 23:01:15] Phase 3 already complete; loading cached receipt.
+[2026-12-11 23:01:15] Phase 4 already complete; loading cached receipt.
+[2026-12-11 23:01:15] === Phase 5: Strict EvalMath Preflight, Visualizations, and DataGoblin Export ===
+[2026-12-11 23:01:16]   [EvalMath] bpd_yz_causal_margin: exit=2 verdict=TARGET_BELOW_EFFECT_FLOOR gate=BLOCKED mean=0.995832203125 floor=0.790918
+[2026-12-11 23:01:16]   [EvalMath] bpd_y_only_causal_margin: exit=2 verdict=TARGET_BELOW_EFFECT_FLOOR gate=BLOCKED mean=0.993646484375 floor=0.591038
+[2026-12-11 23:01:16]   [EvalMath] bpd_z_only_causal_margin: exit=0 verdict=READY_FOR_CONFIRMATION gate=READY_FOR_REVIEW mean=0.965486359375 floor=0.107099
+[2026-12-11 23:01:16]   [EvalMath] curation_5m_vs_c0: exit=2 verdict=NO_POSITIVE_PILOT_SIGNAL gate=BLOCKED mean=-0.015625 floor=1.0
+[2026-12-11 23:01:20] Phase 5 complete.
+[2026-12-11 23:01:20] TRM-FOUNDRY-01 all requested phases finished in 7.3s.
