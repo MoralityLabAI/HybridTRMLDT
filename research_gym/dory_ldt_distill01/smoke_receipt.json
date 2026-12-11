@@ -1,0 +1,55 @@
+{
+  "scope": "offline_engineering_only",
+  "scientific_units": 0,
+  "teacher": "deterministic fixture",
+  "torch": "2.10.0+cpu",
+  "numpy": "2.3.5",
+  "commands": [
+    "python -m unittest -v test_gym",
+    "python -m py_compile gym.py student.py test_gym.py",
+    "python gym.py make --out roster.json --train 4 --dev 3 --queries 2",
+    "python gym.py harvest --roster roster.json --out harvest.jsonl --fixture",
+    "python student.py --roster roster.json --harvest harvest.jsonl --out smoke --width 32 --updates 2 --batch 2 --seconds 120"
+  ],
+  "unit_tests": 5,
+  "initial_failed_test": "fixture repair expectation 3, observed 5; corrected test expectation and replayed",
+  "train_worlds": 8,
+  "train_queries": 16,
+  "dev_worlds": 6,
+  "dev_queries": 12,
+  "admitted": 13,
+  "repaired": 5,
+  "rejected": 3,
+  "completed_arms": 8,
+  "params": 9558,
+  "updates_per_arm": 2,
+  "analytic_full_raw_exact": 4,
+  "other_arms_raw_exact": 3,
+  "certified_per_arm": 0,
+  "identical_weight_hash_pairs": [
+    [
+      "teacher_answer",
+      "analytic_matched"
+    ],
+    [
+      "teacher_trace",
+      "analytic_trace"
+    ],
+    [
+      "teacher_repaired_trace",
+      "analytic_repair_matched"
+    ]
+  ],
+  "peak_rss": 331984896,
+  "wall_s": 0.2856964969996625,
+  "source_sha256": {
+    "gym.py": "1ed0595088e80f3c4d6d700002505b3183d959cdd9e8107f1569dff638bceb7c",
+    "student.py": "36db1844731d599f295e4e6f2feff33c265a29792bc4304ecbcf33a983958df7",
+    "test_gym.py": "4c2ce7416f81a07d928515fc6887ee1ea1a0ddc432592a53e8ae7f5ea62a4951"
+  },
+  "live_dory": "not_run",
+  "cuda": "not_run",
+  "hosted_ci": "not_run",
+  "full_checkout": "not_run",
+  "confirmation_authorized": false
+}
