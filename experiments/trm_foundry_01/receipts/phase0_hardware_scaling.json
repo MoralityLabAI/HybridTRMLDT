@@ -1,0 +1,490 @@
+{
+  "cuda_available": false,
+  "dataset_leakage_audits": {
+    "boolean_world_repair": {
+      "canonical_hash_overlaps": {},
+      "passed": true,
+      "root_overlaps": {},
+      "splits_audited": {
+        "dev_eval": {
+          "count": 16,
+          "unique_roots": 16
+        },
+        "heldout_sealed": {
+          "count": 16,
+          "unique_roots": 16
+        },
+        "train": {
+          "count": 32,
+          "unique_roots": 32
+        }
+      },
+      "unverified_examples": 0
+    },
+    "formal_deduction": {
+      "canonical_hash_overlaps": {},
+      "passed": true,
+      "root_overlaps": {},
+      "splits_audited": {
+        "dev_eval": {
+          "count": 16,
+          "unique_roots": 16
+        },
+        "heldout_sealed": {
+          "count": 16,
+          "unique_roots": 16
+        },
+        "train": {
+          "count": 32,
+          "unique_roots": 32
+        }
+      },
+      "unverified_examples": 0
+    },
+    "maze_solving": {
+      "canonical_hash_overlaps": {},
+      "passed": true,
+      "root_overlaps": {},
+      "splits_audited": {
+        "dev_eval": {
+          "count": 16,
+          "unique_roots": 16
+        },
+        "heldout_sealed": {
+          "count": 16,
+          "unique_roots": 16
+        },
+        "train": {
+          "count": 32,
+          "unique_roots": 32
+        }
+      },
+      "unverified_examples": 0
+    },
+    "modular_arithmetic": {
+      "canonical_hash_overlaps": {},
+      "passed": true,
+      "root_overlaps": {},
+      "splits_audited": {
+        "dev_eval": {
+          "count": 16,
+          "unique_roots": 16
+        },
+        "heldout_sealed": {
+          "count": 16,
+          "unique_roots": 16
+        },
+        "train": {
+          "count": 32,
+          "unique_roots": 32
+        }
+      },
+      "unverified_examples": 0
+    },
+    "pointer_chasing": {
+      "canonical_hash_overlaps": {},
+      "passed": true,
+      "root_overlaps": {},
+      "splits_audited": {
+        "acquisition_pool": {
+          "count": 256,
+          "unique_roots": 256
+        },
+        "dev_diagnostic": {
+          "count": 24,
+          "unique_roots": 24
+        },
+        "dev_eval": {
+          "count": 64,
+          "unique_roots": 64
+        },
+        "heldout_sealed": {
+          "count": 64,
+          "unique_roots": 64
+        },
+        "train": {
+          "count": 1024,
+          "unique_roots": 1024
+        }
+      },
+      "unverified_examples": 0
+    },
+    "storyworld_transitions": {
+      "canonical_hash_overlaps": {},
+      "passed": true,
+      "root_overlaps": {},
+      "splits_audited": {
+        "dev_eval": {
+          "count": 16,
+          "unique_roots": 16
+        },
+        "heldout_sealed": {
+          "count": 16,
+          "unique_roots": 16
+        },
+        "train": {
+          "count": 32,
+          "unique_roots": 32
+        }
+      },
+      "unverified_examples": 0
+    },
+    "sudoku_4x4": {
+      "canonical_hash_overlaps": {},
+      "passed": true,
+      "root_overlaps": {},
+      "splits_audited": {
+        "acquisition_pool": {
+          "count": 256,
+          "unique_roots": 24
+        },
+        "dev_diagnostic": {
+          "count": 24,
+          "unique_roots": 24
+        },
+        "dev_eval": {
+          "count": 64,
+          "unique_roots": 64
+        },
+        "heldout_sealed": {
+          "count": 64,
+          "unique_roots": 64
+        },
+        "train": {
+          "count": 1024,
+          "unique_roots": 112
+        }
+      },
+      "unverified_examples": 0
+    },
+    "sudoku_9x9": {
+      "canonical_hash_overlaps": {},
+      "passed": true,
+      "root_overlaps": {},
+      "splits_audited": {
+        "dev_eval": {
+          "count": 4,
+          "unique_roots": 4
+        },
+        "heldout_sealed": {
+          "count": 4,
+          "unique_roots": 4
+        },
+        "train": {
+          "count": 8,
+          "unique_roots": 8
+        }
+      },
+      "unverified_examples": 0
+    }
+  },
+  "parameter_audit": [
+    {
+      "actual_total_params": 124033,
+      "actual_trainable_params": 124033,
+      "arch_family": "faithful_trm",
+      "budget_delta_pct": 3.36,
+      "d_model": 64,
+      "ffn_dim": 192,
+      "n_heads": 4,
+      "n_layers": 2,
+      "name": "eng_micro",
+      "target_param_budget": 120000
+    },
+    {
+      "actual_total_params": 436481,
+      "actual_trainable_params": 436481,
+      "arch_family": "faithful_trm",
+      "budget_delta_pct": 1.51,
+      "d_model": 128,
+      "ffn_dim": 352,
+      "n_heads": 4,
+      "n_layers": 2,
+      "name": "eng_small",
+      "target_param_budget": 430000
+    },
+    {
+      "actual_total_params": 444673,
+      "actual_trainable_params": 444673,
+      "arch_family": "ldt_hybrid",
+      "budget_delta_pct": 3.41,
+      "d_model": 128,
+      "ffn_dim": 352,
+      "n_heads": 4,
+      "n_layers": 2,
+      "name": "eng_small_ldt",
+      "target_param_budget": 430000
+    },
+    {
+      "actual_total_params": 436353,
+      "actual_trainable_params": 436353,
+      "arch_family": "tied_transformer",
+      "budget_delta_pct": 1.48,
+      "d_model": 128,
+      "ffn_dim": 352,
+      "n_heads": 4,
+      "n_layers": 2,
+      "name": "eng_small_tied",
+      "target_param_budget": 430000
+    },
+    {
+      "actual_total_params": 444929,
+      "actual_trainable_params": 444929,
+      "arch_family": "gru_recurrent",
+      "budget_delta_pct": 3.47,
+      "d_model": 128,
+      "ffn_dim": 640,
+      "n_heads": 4,
+      "n_layers": 2,
+      "name": "eng_small_gru",
+      "target_param_budget": 430000
+    },
+    {
+      "actual_total_params": 5061505,
+      "actual_trainable_params": 5061505,
+      "arch_family": "faithful_trm",
+      "budget_delta_pct": 1.23,
+      "d_model": 448,
+      "ffn_dim": 1240,
+      "n_heads": 8,
+      "n_layers": 2,
+      "name": "foundry_5m",
+      "target_param_budget": 5000000
+    },
+    {
+      "actual_total_params": 5090177,
+      "actual_trainable_params": 5090177,
+      "arch_family": "ldt_hybrid",
+      "budget_delta_pct": 1.8,
+      "d_model": 448,
+      "ffn_dim": 1240,
+      "n_heads": 8,
+      "n_layers": 2,
+      "name": "foundry_5m_ldt",
+      "target_param_budget": 5000000
+    },
+    {
+      "actual_total_params": 5061057,
+      "actual_trainable_params": 5061057,
+      "arch_family": "tied_transformer",
+      "budget_delta_pct": 1.22,
+      "d_model": 448,
+      "ffn_dim": 1240,
+      "n_heads": 8,
+      "n_layers": 2,
+      "name": "foundry_5m_tied",
+      "target_param_budget": 5000000
+    },
+    {
+      "actual_total_params": 5055233,
+      "actual_trainable_params": 5055233,
+      "arch_family": "gru_recurrent",
+      "budget_delta_pct": 1.1,
+      "d_model": 448,
+      "ffn_dim": 2176,
+      "n_heads": 8,
+      "n_layers": 2,
+      "name": "foundry_5m_gru",
+      "target_param_budget": 5000000
+    },
+    {
+      "actual_total_params": 7060033,
+      "actual_trainable_params": 7060033,
+      "arch_family": "faithful_trm",
+      "budget_delta_pct": 0.86,
+      "d_model": 544,
+      "ffn_dim": 1392,
+      "n_heads": 8,
+      "n_layers": 2,
+      "name": "foundry_7m",
+      "target_param_budget": 7000000
+    },
+    {
+      "actual_total_params": 12098945,
+      "actual_trainable_params": 12098945,
+      "arch_family": "faithful_trm",
+      "budget_delta_pct": 0.82,
+      "d_model": 704,
+      "ffn_dim": 1880,
+      "n_heads": 8,
+      "n_layers": 2,
+      "name": "foundry_12m",
+      "target_param_budget": 12000000
+    },
+    {
+      "actual_total_params": 20043521,
+      "actual_trainable_params": 20043521,
+      "arch_family": "faithful_trm",
+      "budget_delta_pct": 0.22,
+      "d_model": 896,
+      "ffn_dim": 2488,
+      "n_heads": 14,
+      "n_layers": 2,
+      "name": "foundry_20m",
+      "target_param_budget": 20000000
+    }
+  ],
+  "scaling_benchmark_L16": [
+    {
+      "actual_trainable_params": 436481,
+      "arch_family": "faithful_trm",
+      "batch_size": 16,
+      "cpu_seconds_per_step": 0.37,
+      "examples_per_sec": 168.065,
+      "host_available_gib": 10.218,
+      "ms_per_step": 95.2,
+      "name": "eng_small",
+      "peak_incremental_rss_mb": 0.02,
+      "seq_len": 16,
+      "target_param_budget": 430000
+    },
+    {
+      "actual_trainable_params": 5061505,
+      "arch_family": "faithful_trm",
+      "batch_size": 16,
+      "cpu_seconds_per_step": 2.344,
+      "examples_per_sec": 26.9,
+      "host_available_gib": 10.152,
+      "ms_per_step": 594.8,
+      "name": "foundry_5m",
+      "peak_incremental_rss_mb": 52.12,
+      "seq_len": 16,
+      "target_param_budget": 5000000
+    },
+    {
+      "actual_trainable_params": 7060033,
+      "arch_family": "faithful_trm",
+      "batch_size": 16,
+      "cpu_seconds_per_step": 3.245,
+      "examples_per_sec": 19.6,
+      "host_available_gib": 10.106,
+      "ms_per_step": 816.33,
+      "name": "foundry_7m",
+      "peak_incremental_rss_mb": 97.81,
+      "seq_len": 16,
+      "target_param_budget": 7000000
+    },
+    {
+      "actual_trainable_params": 12098945,
+      "arch_family": "faithful_trm",
+      "batch_size": 16,
+      "cpu_seconds_per_step": 5.385,
+      "examples_per_sec": 11.736,
+      "host_available_gib": 10.535,
+      "ms_per_step": 1363.35,
+      "name": "foundry_12m",
+      "peak_incremental_rss_mb": 192.47,
+      "seq_len": 16,
+      "target_param_budget": 12000000
+    },
+    {
+      "actual_trainable_params": 20043521,
+      "arch_family": "faithful_trm",
+      "batch_size": 16,
+      "cpu_seconds_per_step": 8.63,
+      "examples_per_sec": 7.38,
+      "host_available_gib": 10.412,
+      "ms_per_step": 2168.02,
+      "name": "foundry_20m",
+      "peak_incremental_rss_mb": 421.83,
+      "seq_len": 16,
+      "target_param_budget": 20000000
+    }
+  ],
+  "scaling_benchmark_sudoku9x9_L81": [
+    {
+      "batch_size": 4,
+      "examples_per_sec": 26.031,
+      "ms_per_step": 153.66,
+      "name": "eng_small",
+      "seq_len": 81
+    },
+    {
+      "batch_size": 4,
+      "examples_per_sec": 5.66,
+      "ms_per_step": 706.75,
+      "name": "foundry_5m",
+      "seq_len": 81
+    }
+  ],
+  "schema": "trm_foundry.phase0_hardware_scaling.v1",
+  "sealed_heldout_accessed": false,
+  "sealed_heldout_roster_sha256": {
+    "boolean_world_repair": "30516320120233688f43f668ac393564b8fd845e2491865b673ab096d7c636d1",
+    "formal_deduction": "7b5c291653a883d98e0b957b73338c43e658a891cbb04c7f83dabf61d79a5237",
+    "maze_solving": "7e2046799c35d2b78ab4e5ea057f7f2567c089030ed826db2a42f7da40c46047",
+    "modular_arithmetic": "e697cbcfe8e42553fef1a2ace61f27d31abc4dd500ba8289142effeb0b34dc5d",
+    "pointer_chasing": "8349893236c4b8007068f06f2daffb608208c5d383dd5b49e3f83eeb034eafbf",
+    "storyworld_transitions": "243efd1bd0c42c8e38f28bc23ae0ef2da35b5647f52ec6d5b7b07b28d908a936",
+    "sudoku_4x4": "d366036e1be0be85c12cc2a27a9482660f2ce6db297afee3763d7535ec7594a8",
+    "sudoku_9x9": "f8dc49ae44fbda631fd154f2ff159d9febff820d7624869e163b686b4a465433"
+  },
+  "thread_benchmark": {
+    "benchmarks": [
+      {
+        "contended": false,
+        "cpu_efficiency": 0.999,
+        "host_available_gib": 10.221,
+        "host_cpu_pct": 45.8,
+        "mean_loss": 1.20027,
+        "ms_per_step": 768.71,
+        "sibling_research_count": 4,
+        "sibling_research_rss_mb": 1531.48,
+        "steps_per_sec": 1.3009,
+        "threads": 2
+      },
+      {
+        "contended": false,
+        "cpu_efficiency": 0.982,
+        "host_available_gib": 10.091,
+        "host_cpu_pct": 67.1,
+        "mean_loss": 0.96994,
+        "ms_per_step": 590.48,
+        "sibling_research_count": 4,
+        "sibling_research_rss_mb": 1531.59,
+        "steps_per_sec": 1.6935,
+        "threads": 4
+      },
+      {
+        "contended": true,
+        "cpu_efficiency": 0.975,
+        "host_available_gib": 10.073,
+        "host_cpu_pct": 84.2,
+        "mean_loss": 0.63414,
+        "ms_per_step": 532.73,
+        "sibling_research_count": 4,
+        "sibling_research_rss_mb": 1531.86,
+        "steps_per_sec": 1.8771,
+        "threads": 6
+      }
+    ],
+    "initial_siblings": [
+      {
+        "cmdline_head": "C:\\Python312\\python.exe -m research.bpd_foundations.theta03_circuit_local.run_theta03_pipeline --out-dir C:\\Users\\patri\\.gemini\\antigravity\\scratch\\BPD-theta03\\research\\bpd_foundat",
+        "pid": 3284,
+        "rss_mb": 936.5
+      },
+      {
+        "cmdline_head": "C:\\Users\\patri\\Documents\\Codex\\2026-12-08\\dory-rlt-gpu-01-goal-train\\work\\cuda-env\\Scripts\\python.exe -m research.bpd_foundations.theta03_circuit_local.run_theta03_pipeline --out-d",
+        "pid": 6772,
+        "rss_mb": 4.19
+      },
+      {
+        "cmdline_head": "C:\\Python312\\python.exe -m research.bpd_foundations.theta03_circuit_local.cpu_producer --job-json C:\\Users\\patri\\.gemini\\antigravity\\scratch\\theta03-runs\\staging\\dev_stage\\BPD-THET",
+        "pid": 11436,
+        "rss_mb": 632.2
+      },
+      {
+        "cmdline_head": "C:\\Users\\patri\\Documents\\Codex\\2026-12-08\\dory-rlt-gpu-01-goal-train\\work\\cuda-env\\Scripts\\python.exe -m research.bpd_foundations.theta03_circuit_local.cpu_producer --job-json C:\\U",
+        "pid": 11448,
+        "rss_mb": 4.17
+      }
+    ],
+    "logical_cpus": 12,
+    "physical_cpus": 6,
+    "selected_threads": 4,
+    "selection_rationale": "Selected 4 threads (1.6935 steps/s, host CPU 67.1%) vs 2-thread baseline (1.3009 steps/s) under contention cap 82.0%."
+  },
+  "timestamp": "2026-12-11T12:27:21Z",
+  "torch_version": "2.15.0+cpu"
+}

@@ -1,0 +1,28 @@
+{
+  "frozen_at": "2026-12-11T12:52:42Z",
+  "recipe": {
+    "deep_supervision_mode": "uniform",
+    "dtype": "fp32",
+    "effective_batch_size": 32,
+    "ema_decay": 0.0,
+    "feedback_mode": "direct",
+    "grad_accum_steps": 1,
+    "grad_clip": 1.0,
+    "grad_cycles": 1,
+    "grad_schedule": "full_bptt",
+    "halting_loss_weight": 0.2,
+    "lr": 0.002,
+    "microbatch_size": 32,
+    "min_lr_ratio": 0.1,
+    "n_inner": 2,
+    "name": "R14_full_bptt",
+    "supervision_steps": 4,
+    "t_cycles": 1,
+    "use_halting_loss": true,
+    "warmup_fraction": 0.1,
+    "weight_decay": 0.01
+  },
+  "schema": "trm_foundry.frozen_recipe.v1",
+  "selected_from_sudoku4_dev": "R14_full_bptt",
+  "selection_rationale": "Selected R14_full_bptt with dev exact=0.6875, cell=0.9512, throughput=128.1 ex/s. Frozen prior to curation tournament."
+}
