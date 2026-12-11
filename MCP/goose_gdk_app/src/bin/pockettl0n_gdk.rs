@@ -365,7 +365,8 @@ const DEFAULT_POLICY: &str = "fixed_budget_replacement";
 
 const USAGE: &str = "usage: pockettl0n-gdk --db CORPUS.db (--task TEXT | --task-file PATH) \
 [--session-db SESSIONS.db] [--session-id ID] [--dense-dir DIR] [--base-url URL] [--model ID] \
-[--mode lexical|dense|hybrid|graph] [--policy NAME] [--research-mode compact|standard|deep_research] [--dual-loop] [--pin-id CHUNK_ID]... \
+[--mode lexical|dense|hybrid|graph] [--policy NAME] [--research-mode compact|standard|deep_research|full_synthesis] [--dual-loop] [--pin-id CHUNK_ID]... \
+[--export-brief PATH] [--question-id ID] [--allow-remote-endpoint] \
 [--initial-budget N] [--max-budget N] [--max-context N] \
 [--output-reserve N] [--reasoning-reserve N] [--safety-margin N] [--max-expansions N] \
 [--repo FILTER] [--python PY] [--cwd DIR] [--no-context] [--skip-preflight] [--timeout-secs N]";
@@ -375,8 +376,24 @@ fn research_mode_default_budget(research_mode: &str) -> Result<u64> {
         "compact" => Ok(2048),
         "standard" => Ok(8192),
         "deep_research" => Ok(32768),
-        other => bail!("unsupported --research-mode {other} (expected compact|standard|deep_research)"),
+        "full_synthesis" => Ok(100000),
+        other => bail!("unsupported --research-mode {other} (expected compact|standard|deep_research|full_synthesis)"),
     }
+}
+
+fn is_loopback_endpoint(url: &str) -> bool {
+    let lower = url.trim().to_ascii_lowercase();
+    let rest = lower
+        .strip_prefix("http://")
+        .or_else(|| lower.strip_prefix("https://"))
+        .unwrap_or(&lower);
+    let host_port = rest.split('/').next().unwrap_or("");
+    let host = if let Some(h) = host_port.strip_prefix('[') {
+        h.split(']').next().unwrap_or("")
+    } else {
+        host_port.split(':').next().unwrap_or("")
+    };
+    matches!(host, "127.0.0.1" | "localhost" | "::1")
 }
 
 struct Args {
@@ -391,6 +408,9 @@ struct Args {
     policy: String,
     research_mode: String,
     dual_loop: bool,
+    export_brief: Option<String>,
+    question_id: Option<String>,
+    allow_remote_endpoint: bool,
     mandatory_ids: Vec<String>,
     initial_budget: u64,
     max_budget: u64,
@@ -421,6 +441,9 @@ impl Default for Args {
             policy: DEFAULT_POLICY.into(),
             research_mode: "standard".into(),
             dual_loop: false,
+            export_brief: None,
+            question_id: None,
+            allow_remote_endpoint: false,
             mandatory_ids: Vec::new(),
             initial_budget: 8192,
             max_budget: 100000,
@@ -462,6 +485,9 @@ fn parse_args(argv: impl IntoIterator<Item = String>) -> Result<Args> {
                 args.research_mode = rm;
             }
             "--dual-loop" => args.dual_loop = true,
+            "--export-brief" => args.export_brief = Some(value()?),
+            "--question-id" => args.question_id = Some(value()?),
+            "--allow-remote-endpoint" => args.allow_remote_endpoint = true,
             "--pin-id" => args.mandatory_ids.push(value()?),
             "--initial-budget" => {
                 args.initial_budget = value()?.parse()?;
@@ -485,6 +511,12 @@ fn parse_args(argv: impl IntoIterator<Item = String>) -> Result<Args> {
     }
     if !explicit_initial_budget {
         args.initial_budget = research_mode_default_budget(&args.research_mode)?;
+    }
+    if !args.allow_remote_endpoint && !is_loopback_endpoint(&args.base_url) {
+        bail!(
+            "local-first privacy guard blocked external --base-url {}; pass --allow-remote-endpoint only with explicit authorization",
+            args.base_url
+        );
     }
     if args.task.is_empty() || (!args.no_context && args.db.is_empty()) {
         bail!("{USAGE}");
@@ -805,10 +837,35 @@ async fn main() -> Result<()> {
         cur_budget = next_b;
     }
 
+    if let Some(ref brief_path) = args.export_brief {
+        let mut md = format!(
+            "# PocketTl0n Cited Research Brief\n\n- **Session:** `{}`\n- **Question ID:** `{}`\n- **Snapshot:** `{}`\n- **Mode / Policy:** `{}` / `{}`\n- **Model:** `{}`\n\n## Task\n\n{}\n\n## Answer\n\n{}\n\n## Verified Citations\n\n",
+            args.session_id,
+            args.question_id.as_deref().unwrap_or("ad_hoc"),
+            snapshot,
+            args.research_mode,
+            args.policy,
+            args.model,
+            args.task,
+            final_answer,
+        );
+        for vr in &final_citations {
+            md.push_str(&format!(
+                "- `{}` verified=`{}` superseded=`{}`\n",
+                vr["chunk_id"].as_str().unwrap_or(""),
+                vr["verified"].as_bool().unwrap_or(false),
+                vr["is_superseded"].as_bool().unwrap_or(false),
+            ));
+        }
+        std::fs::write(brief_path, md)?;
+    }
+
     let receipt = json!({
         "app": "pockettl0n-gdk",
         "gdk": "goose-agent 0.1.0-alpha.14",
         "session_id": args.session_id,
+        "question_id": args.question_id,
+        "export_brief": args.export_brief,
         "snapshot": snapshot,
         "corpus_status": status,
         "model": args.model,
@@ -925,5 +982,31 @@ mod tests {
         assert_eq!(deep.research_mode, "deep_research");
         assert!(!deep.dual_loop);
         assert_eq!(deep.initial_budget, 32768);
+
+        let full = parse_args(
+            [
+                "--db", "corpus.db", "--task", "Manuscript synthesis", "--research-mode", "full_synthesis",
+                "--export-brief", "brief.md", "--question-id", "rq_1234",
+            ]
+            .iter()
+            .map(|s| s.to_string()),
+        )
+        .unwrap();
+        assert_eq!(full.research_mode, "full_synthesis");
+        assert_eq!(full.initial_budget, 100000);
+        assert_eq!(full.export_brief.as_deref(), Some("brief.md"));
+        assert_eq!(full.question_id.as_deref(), Some("rq_1234"));
+
+        // Local-first privacy guard blocks external endpoints unless explicitly allowed
+        assert!(parse_args(
+            ["--db", "corpus.db", "--task", "Secret query", "--base-url", "https://api.example.com/v1"]
+                .iter()
+                .map(|s| s.to_string()),
+        ).is_err());
+        assert!(parse_args(
+            ["--db", "corpus.db", "--task", "Auth query", "--base-url", "https://api.example.com/v1", "--allow-remote-endpoint"]
+                .iter()
+                .map(|s| s.to_string()),
+        ).is_ok());
     }
 }

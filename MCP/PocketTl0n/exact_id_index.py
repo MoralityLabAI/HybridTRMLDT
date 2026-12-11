@@ -362,6 +362,33 @@ class DualLoopRetriever:
         ]
         self._unified_cache: dict[tuple[Any, ...], dict[str, Any]] = {}
         self._exact_cache: dict[tuple[Any, ...], list[dict[str, Any]]] = {}
+        self._dl_telemetry: dict[str, int] = {
+            "backend_exact_id_searches": 0,
+            "dl_graph_traversals": 0,
+            "dl_cache_hits": 0,
+            "dl_candidate_exposures": 0,
+        }
+
+    def reset_telemetry(self) -> None:
+        self.base.reset_telemetry()
+        for k in self._dl_telemetry:
+            self._dl_telemetry[k] = 0
+
+    def telemetry_snapshot(self) -> dict[str, int]:
+        bt = self.base.telemetry_snapshot()
+        return {
+            "backend_lexical_searches": bt["backend_lexical_searches"],
+            "backend_dense_searches": bt["backend_dense_searches"],
+            "backend_exact_id_searches": self._dl_telemetry["backend_exact_id_searches"],
+            "backend_searches": (
+                bt["backend_lexical_searches"]
+                + bt["backend_dense_searches"]
+                + self._dl_telemetry["backend_exact_id_searches"]
+            ),
+            "graph_traversals": bt["graph_traversals"] + self._dl_telemetry["dl_graph_traversals"],
+            "cache_hits": bt["cache_hits"] + self._dl_telemetry["dl_cache_hits"],
+            "candidate_exposures": max(bt["candidate_exposures"], self._dl_telemetry["dl_candidate_exposures"]),
+        }
 
     def search_exact_ids(
         self, query: str, *, limit: int = 16, repo: str | None = None, include_superseded: bool = True
@@ -371,8 +398,13 @@ class DualLoopRetriever:
         use_cache = bool(getattr(self.base, "cache_searches", False))
         ck = (query, limit, repo, include_superseded)
         if use_cache and ck in self._exact_cache:
-            return [dict(h) for h in self._exact_cache[ck]]
+            self._dl_telemetry["dl_cache_hits"] += 1
+            cached = [dict(h) for h in self._exact_cache[ck]]
+            self._dl_telemetry["dl_candidate_exposures"] += len(cached)
+            return cached
+        self._dl_telemetry["backend_exact_id_searches"] += 1
         res = self.exact_index.lookup(query, self.index, limit=limit, repo=repo, include_superseded=include_superseded)
+        self._dl_telemetry["dl_candidate_exposures"] += len(res)
         if use_cache:
             self._exact_cache[ck] = [dict(h) for h in res]
         return res
@@ -390,7 +422,9 @@ class DualLoopRetriever:
         use_cache = bool(getattr(self.base, "cache_searches", False))
         ck = (query, limit, repo, include_superseded, use_exact_id)
         if use_cache and ck in self._unified_cache:
+            self._dl_telemetry["dl_cache_hits"] += 1
             cached = self._unified_cache[ck]
+            self._dl_telemetry["dl_candidate_exposures"] += len(cached["results"])
             return {**cached, "results": [dict(h) for h in cached["results"]]}
         t0 = time.perf_counter()
         exact_hits = (
@@ -443,6 +477,7 @@ class DualLoopRetriever:
         self, seed_chunk_ids: Sequence[str], *, limit: int = 16
     ) -> list[dict[str, Any]]:
         """Expand typed edges (depends_on, supports, contradicts, supersedes, implements, proves, reproduces) & adjacent spans."""
+        self._dl_telemetry["dl_graph_traversals"] += 1
         seen = set(seed_chunk_ids)
         out: list[dict[str, Any]] = []
         frontier = list(seed_chunk_ids[:10])
@@ -493,6 +528,7 @@ class DualLoopRetriever:
         self, seed_chunk_ids: Sequence[str], query: str, *, limit: int = 12
     ) -> list[dict[str, Any]]:
         """Explicitly fetch superseding revisions and contradicting counterevidence chunks."""
+        self._dl_telemetry["dl_graph_traversals"] += 1
         seen = set(seed_chunk_ids)
         out: list[dict[str, Any]] = []
         for cid in seed_chunk_ids[:8]:

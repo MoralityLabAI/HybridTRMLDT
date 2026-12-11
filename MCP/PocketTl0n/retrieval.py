@@ -345,10 +345,28 @@ class HybridRetriever:
         self._cache_searches = bool(cache_searches)
         self._lex_cache: dict[tuple[Any, ...], list[dict[str, Any]]] = {}
         self._den_cache: dict[tuple[Any, ...], list[dict[str, Any]]] = {}
+        self._telemetry: dict[str, int] = {
+            "backend_lexical_searches": 0,
+            "backend_dense_searches": 0,
+            "graph_traversals": 0,
+            "cache_hits": 0,
+            "candidate_exposures": 0,
+        }
         if dense is not None and dense.snapshot != index.snapshot:
             raise ValueError(
                 f"dense sidecar snapshot {dense.snapshot} != corpus snapshot {index.snapshot}"
             )
+
+    @property
+    def cache_searches(self) -> bool:
+        return self._cache_searches
+
+    def reset_telemetry(self) -> None:
+        for k in self._telemetry:
+            self._telemetry[k] = 0
+
+    def telemetry_snapshot(self) -> dict[str, int]:
+        return dict(self._telemetry)
 
     def _chunks_for_shas(
         self,
@@ -399,7 +417,11 @@ class HybridRetriever:
     ) -> list[dict[str, Any]]:
         ckey = (query, int(limit), repo, artifact_type, bool(include_superseded))
         if self._cache_searches and ckey in self._lex_cache:
-            return [dict(x) for x in self._lex_cache[ckey]]
+            self._telemetry["cache_hits"] += 1
+            cached = [dict(x) for x in self._lex_cache[ckey]]
+            self._telemetry["candidate_exposures"] += len(cached)
+            return cached
+        self._telemetry["backend_lexical_searches"] += 1
         rows = self.index.lexical_search(
             query,
             limit=limit,
@@ -414,6 +436,7 @@ class HybridRetriever:
             item["retrieval_source"] = "lexical"
             item["rank"] = rank
             out.append(item)
+        self._telemetry["candidate_exposures"] += len(out)
         if self._cache_searches:
             self._lex_cache[ckey] = [dict(x) for x in out]
         return out
@@ -431,7 +454,11 @@ class HybridRetriever:
             raise RuntimeError("dense index is not attached to this retriever")
         ckey = (query, int(limit), repo, artifact_type, bool(include_superseded))
         if self._cache_searches and ckey in self._den_cache:
-            return [dict(x) for x in self._den_cache[ckey]]
+            self._telemetry["cache_hits"] += 1
+            cached = [dict(x) for x in self._den_cache[ckey]]
+            self._telemetry["candidate_exposures"] += len(cached)
+            return cached
+        self._telemetry["backend_dense_searches"] += 1
         blob_hits = self.dense.search_blobs(query, top_k=max(limit * 2, 64))
         rows = self._chunks_for_shas(
             blob_hits,
@@ -447,6 +474,7 @@ class HybridRetriever:
             item["retrieval_source"] = "dense"
             item["rank"] = rank
             out.append(item)
+        self._telemetry["candidate_exposures"] += len(out)
         if self._cache_searches:
             self._den_cache[ckey] = [dict(x) for x in out]
         return out
@@ -509,6 +537,7 @@ class HybridRetriever:
         max_nodes: int = 64,
     ) -> dict[str, Any]:
         """BFS over the typed research graph, resolving claim/chunk IDs to chunks."""
+        self._telemetry["graph_traversals"] += 1
         visited: set[str] = set(seed_ids)
         frontier: list[str] = list(seed_ids)
         collected_edges: list[dict[str, Any]] = []

@@ -33,6 +33,7 @@ from .retrieval import DenseIndex
 from .server import PocketTl0nService
 from .store import ResearchIndex, SessionStore
 from .tokenizer import load_bonsai_tokenizer
+from .workspace import CONTEXT_MODES, OpenAICompatibleLocalClient, ResearchWorkspaceEngine, ResearchWorkspaceStore
 
 DASHBOARD_HTML = r"""<!DOCTYPE html>
 <html lang="en">
@@ -99,6 +100,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
   <button class="tab" onclick="showTab('sessions', this)">Sessions &amp; Receipts</button>
   <button class="tab" onclick="showTab('benchmarks', this)">Benchmarks</button>
   <button class="tab" onclick="showTab('ptl04b', this)">PTL-04B Recurrent &amp; MechInterp</button>
+  <button class="tab" onclick="showTab('workspace', this)">Daily Workspace (PTL-06)</button>
 </div>
 <main>
   <!-- 1. Corpus Coverage + Active Model & GPU Telemetry -->
@@ -279,6 +281,70 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       </tr></thead><tbody></tbody></table>
     </div>
   </section>
+
+  <!-- 8. PTL-06 Daily Research Operating Environment Workspace -->
+  <section id="sec-workspace" class="section">
+    <div class="grid" id="ws-kpi"></div>
+    <div class="card" style="margin-bottom:14px">
+      <h3>Investigation &amp; Persistent Context Workspace (Default: <code>fixed_budget_replacement</code>)</h3>
+      <div class="row">
+        <input id="ws-inv-title" placeholder="New investigation title..." style="width:220px" />
+        <input id="ws-inv-repo" placeholder="Optional repo scope (blank = all 49 repos)" style="width:220px" />
+        <select id="ws-mode">
+          <option value="compact">Compact (1K–4K)</option>
+          <option value="standard" selected>Standard (8K–16K)</option>
+          <option value="deep_research">Deep Research (32K–64K)</option>
+          <option value="full_synthesis">Full Synthesis (up to 100K)</option>
+        </select>
+        <input id="ws-budget" type="number" value="8192" min="1024" max="100000" style="width:110px" />
+        <button onclick="wsCreateInvestigation()">Open / Create</button>
+        <select id="ws-inv-select" onchange="wsRefreshActive()" style="min-width:200px"></select>
+        <button onclick="wsExportBrief()">Export Cited Brief</button>
+      </div>
+      <div class="row">
+        <input id="ws-query" style="flex:1;min-width:280px" placeholder="Ask across authorized repositories, resume investigation, or verify claims..." />
+        <input id="ws-endpoint" style="width:260px" placeholder="Optional local endpoint (http://127.0.0.1:18848/v1)" />
+        <button onclick="wsAsk()">Run Grounded Query</button>
+      </div>
+      <div class="row">
+        <input id="ws-pin-id" style="width:300px" placeholder="Pin chunk_id / claim_id / experiment ID" />
+        <select id="ws-pin-type">
+          <option value="evidence_chunk">evidence_chunk</option>
+          <option value="paper">paper</option>
+          <option value="experiment">experiment</option>
+          <option value="claim">claim</option>
+        </select>
+        <button onclick="wsAddPin()">Pin Artifact</button>
+        <input id="ws-rq-text" style="flex:1;min-width:220px" placeholder="Add persistent unresolved research question..." />
+        <button onclick="wsAddQuestion()">Track Question</button>
+      </div>
+      <div id="ws-status" class="sub"></div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>First-Class Persistent Research Questions</h3>
+        <div id="ws-questions" class="sub">No active investigation selected.</div>
+      </div>
+      <div class="card">
+        <h3>Pinned Papers, Experiments &amp; Claims</h3>
+        <div id="ws-pins" class="sub">No pins yet.</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <h3>Exact Supplied Context Preview &amp; Cited Research Brief</h3>
+      <pre id="ws-context-preview" style="max-height:240px;overflow:auto;background:#0d1422;padding:10px;border-radius:6px;color:#c7d5e8"></pre>
+    </div>
+
+    <div class="card">
+      <h3>Authorized Research Program Project Browser</h3>
+      <div class="row"><input id="ws-repo-filter" placeholder="Filter repositories..." oninput="wsLoadBrowser()" style="width:260px" /></div>
+      <table id="ws-browser-table"><thead><tr>
+        <th>Repository</th><th>Commit</th><th>Unique Bonsai Tokens</th><th>Chunks</th><th>Conflicts / Superseded</th><th>Open Questions</th>
+      </tr></thead><tbody></tbody></table>
+    </div>
+  </section>
 </main>
 <script>
 const fmt = n => (n === null || n === undefined) ? "—" : Number(n).toLocaleString();
@@ -292,6 +358,7 @@ function showTab(name, btn) {
   if (name === "sessions") loadSessions();
   if (name === "benchmarks") loadBenchmarks();
   if (name === "ptl04b") loadPtl04b();
+  if (name === "workspace") loadWorkspace();
 }
 
 const esc = s => String(s === null || s === undefined ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
@@ -659,6 +726,82 @@ async function runDualLoopQuery() {
   }, null, 2);
 }
 
+async function loadWorkspace() {
+  await Promise.all([wsLoadBrowser(), wsLoadInvestigations()]);
+}
+async function wsLoadBrowser() {
+  const f = encodeURIComponent(document.getElementById("ws-repo-filter").value || "");
+  const d = await api(`/api/workspace/browser?search=${f}`);
+  document.getElementById("ws-kpi").innerHTML = [
+    ["Authorized Repos", fmt(d.total_repos), "Full program coverage"],
+    ["Unique Bonsai Tokens", fmt(d.unique_bonsai_tokens), `Total: ${fmt(d.total_bonsai_tokens)}`],
+    ["Default Controller", esc(d.default_policy), "Local-first loopback policy"],
+  ].map(([h,m,s]) => `<div class="card"><h3>${h}</h3><div class="metric">${m}</div><div class="sub">${s}</div></div>`).join("");
+  document.querySelector("#ws-browser-table tbody").innerHTML = (d.projects||[]).map(p =>
+    `<tr><td><b>${esc(p.repo)}</b></td><td><code>${esc((p.commit_sha||"").slice(0,12))}</code></td><td>${fmt(p.unique_bonsai_tokens)}</td><td>${fmt(p.chunks_count)}</td><td>${fmt(p.conflict_or_superseded_claims)}</td><td>${fmt(p.open_research_questions)}</td></tr>`
+  ).join("");
+}
+async function wsLoadInvestigations() {
+  const d = await api("/api/workspace/investigations");
+  const sel = document.getElementById("ws-inv-select");
+  sel.innerHTML = (d.investigations||[]).map(i => `<option value="${esc(i.investigation_id)}">${esc(i.title)} (${esc(i.context_mode)})</option>`).join("");
+  if (sel.value) await wsRefreshActive();
+}
+async function wsCreateInvestigation() {
+  const r = await api("/api/workspace/investigations", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({
+    title: document.getElementById("ws-inv-title").value || "Research Investigation",
+    repo_scope: document.getElementById("ws-inv-repo").value || "",
+    context_mode: document.getElementById("ws-mode").value,
+    budget_tokens: Number(document.getElementById("ws-budget").value || 8192),
+  })});
+  document.getElementById("ws-status").textContent = `Opened ${r.investigation_id} (${r.context_mode}, ${r.budget_tokens} tok)`;
+  await wsLoadInvestigations();
+}
+async function wsRefreshActive() {
+  const iid = document.getElementById("ws-inv-select").value;
+  if (!iid) return;
+  const inv = await api(`/api/workspace/investigations?id=${encodeURIComponent(iid)}`);
+  document.getElementById("ws-questions").innerHTML = (inv.questions||[]).map(q => `<div><span class="badge info">${esc(q.status)}</span> <code>${esc(q.question_id)}</code> ${esc(q.question_text)}</div>`).join("") || "No tracked questions.";
+  document.getElementById("ws-pins").innerHTML = (inv.pins||[]).map(p => `<div><span class="badge ok">${esc(p.pin_type)}</span> <code>${esc(p.target_id.slice(0,16))}</code> ${esc(p.label)}</div>`).join("") || "No pins.";
+}
+async function wsAddPin() {
+  const iid = document.getElementById("ws-inv-select").value;
+  if (!iid) return;
+  await api("/api/workspace/pins", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({
+    investigation_id: iid, pin_type: document.getElementById("ws-pin-type").value, target_id: document.getElementById("ws-pin-id").value,
+  })});
+  await wsRefreshActive();
+}
+async function wsAddQuestion() {
+  const iid = document.getElementById("ws-inv-select").value;
+  if (!iid) return;
+  await api("/api/workspace/questions", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({
+    investigation_id: iid, question_text: document.getElementById("ws-rq-text").value,
+  })});
+  await wsRefreshActive();
+}
+async function wsAsk() {
+  const iid = document.getElementById("ws-inv-select").value;
+  if (!iid) { await wsCreateInvestigation(); }
+  const activeId = document.getElementById("ws-inv-select").value;
+  const r = await api("/api/workspace/ask", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({
+    investigation_id: activeId,
+    query: document.getElementById("ws-query").value,
+    context_mode: document.getElementById("ws-mode").value,
+    budget_tokens: Number(document.getElementById("ws-budget").value || 8192),
+    endpoint_url: document.getElementById("ws-endpoint").value || "",
+  })});
+  document.getElementById("ws-status").textContent = r.error ? `Error: ${r.error}` : `Rendered ${r.rendered_total_tokens}/${r.budget_tokens} tok | citations=${(r.citations||[]).length} | policy=${r.policy_used}`;
+  document.getElementById("ws-context-preview").textContent = (r.answer_text ? ("=== MODEL ANSWER ===\n" + r.answer_text + "\n\n") : "") + "=== SUPPLIED CONTEXT PREVIEW ===\n" + (r.supplied_context_preview || "");
+  await wsRefreshActive();
+}
+async function wsExportBrief() {
+  const iid = document.getElementById("ws-inv-select").value;
+  if (!iid) return;
+  const r = await api("/api/workspace/export_brief", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({investigation_id: iid})});
+  document.getElementById("ws-context-preview").textContent = r.markdown || JSON.stringify(r, null, 2);
+}
+
 loadOverview();
 </script>
 </body>
@@ -688,8 +831,13 @@ def create_dashboard_server(
     port: int = 18765,
     results_dir: Path | None = None,
     llama_url: str | None = None,
+    workspace_db: Path | None = None,
 ) -> http.server.ThreadingHTTPServer:
     """Create a localhost-bound PocketTl0n dashboard server."""
+    import tempfile as _tempfile
+    ws_path = workspace_db or (Path(_tempfile.gettempdir()) / f"pockettl0n_ws_{service.index.snapshot[:12]}.db")
+    ws_store = ResearchWorkspaceStore(ws_path)
+    ws_engine = ResearchWorkspaceEngine(service.index, service.retriever, service.counter, ws_store)
 
     class Handler(http.server.BaseHTTPRequestHandler):
         def log_message(self, fmt, *args):
@@ -812,7 +960,7 @@ def create_dashboard_server(
                 if parsed.path == "/api/ptl05/dual_loop":
                     return self._send_json(200, {
                         "default_policy": "fixed_budget_replacement",
-                        "available_research_modes": ["compact", "standard", "deep_research"],
+                        "available_research_modes": ["compact", "standard", "deep_research", "full_synthesis"],
                         "summary": _load_p5(dl_dir, "ptl05_dual_loop_summary.json"),
                         "factorial": _load_p5(dl_dir, "factorial_comparison_fresh16.json"),
                         "reconciliation": _load_p5(dl_dir, "ptl04_reconciliation.json"),
@@ -821,6 +969,22 @@ def create_dashboard_server(
                         "persistent_sessions": _load_p5(dl_dir, "persistent_sessions_eval.json"),
                     })
                 return self._send_json(404, {"error": "unknown ptl05 endpoint"})
+            if parsed.path == "/api/workspace/browser":
+                search_q = (qs.get("search") or [""])[0]
+                return self._send_json(200, ws_engine.project_browser(search=search_q))
+            if parsed.path == "/api/workspace/investigations":
+                iid = (qs.get("id") or [""])[0]
+                if iid:
+                    try:
+                        return self._send_json(200, ws_store.get_investigation(iid))
+                    except KeyError as exc:
+                        return self._send_json(404, {"error": str(exc)})
+                return self._send_json(200, {"investigations": ws_store.list_investigations(), "context_modes": CONTEXT_MODES})
+            if parsed.path == "/api/ptl06/summary":
+                base_dir = results_dir if (results_dir and results_dir.is_dir()) else (Path(__file__).resolve().parent / "results")
+                p6_dir = (base_dir / "ptl06") if (base_dir / "ptl06").is_dir() else base_dir
+                fp6 = p6_dir / "ptl06_summary.json"
+                return self._send_json(200, {"summary": json.loads(fp6.read_text(encoding="utf-8")) if fp6.is_file() else None})
             return self._send_json(404, {"error": "not found"})
 
         def do_POST(self):
@@ -846,9 +1010,75 @@ def create_dashboard_server(
                     return self._send_json(200, service.call_tool("verify_citation", body))
                 except Exception as exc:
                     return self._send_json(400, {"error": str(exc)})
+            if self.path == "/api/workspace/investigations":
+                try:
+                    inv = ws_store.create_or_open_investigation(
+                        str(body.get("title") or "Research Investigation"),
+                        investigation_id=body.get("investigation_id"),
+                        repo_scope=str(body.get("repo_scope") or ""),
+                        context_mode=str(body.get("context_mode") or "standard"),
+                        budget_tokens=body.get("budget_tokens"),
+                        corpus_snapshot=service.index.snapshot,
+                    )
+                    return self._send_json(200, inv)
+                except Exception as exc:
+                    return self._send_json(400, {"error": str(exc)})
+            if self.path == "/api/workspace/pins":
+                try:
+                    pin = ws_store.add_pin(
+                        str(body["investigation_id"]),
+                        str(body.get("pin_type") or "evidence_chunk"),
+                        str(body["target_id"]),
+                        label=str(body.get("label") or ""),
+                        repo=str(body.get("repo") or ""),
+                        revision=str(body.get("revision") or ""),
+                    )
+                    return self._send_json(200, pin)
+                except Exception as exc:
+                    return self._send_json(400, {"error": str(exc)})
+            if self.path == "/api/workspace/questions":
+                try:
+                    rq = ws_store.add_question(
+                        str(body["investigation_id"]),
+                        str(body["question_text"]),
+                        repo=str(body.get("repo") or ""),
+                    )
+                    return self._send_json(200, rq)
+                except Exception as exc:
+                    return self._send_json(400, {"error": str(exc)})
+            if self.path == "/api/workspace/ask":
+                try:
+                    ep_url = str(body.get("endpoint_url") or "").strip()
+                    client = (
+                        OpenAICompatibleLocalClient(
+                            endpoint_url=ep_url,
+                            model=str(body.get("model") or "bonsai-2.5-27b"),
+                            allow_remote=bool(body.get("allow_remote", False)),
+                        )
+                        if ep_url
+                        else None
+                    )
+                    ans = ws_engine.ask_workspace(
+                        str(body["investigation_id"]),
+                        str(body["query"]),
+                        context_mode=body.get("context_mode"),
+                        budget_tokens=body.get("budget_tokens"),
+                        question_id=str(body.get("question_id") or ""),
+                        client=client,
+                    )
+                    return self._send_json(200, ans)
+                except Exception as exc:
+                    return self._send_json(400, {"error": str(exc)})
+            if self.path == "/api/workspace/export_brief":
+                try:
+                    return self._send_json(200, ws_engine.export_cited_research_brief(str(body["investigation_id"])))
+                except Exception as exc:
+                    return self._send_json(400, {"error": str(exc)})
             return self._send_json(404, {"error": "not found"})
 
-    return http.server.ThreadingHTTPServer((host, port), Handler)
+    srv = http.server.ThreadingHTTPServer((host, port), Handler)
+    srv._ws_store = ws_store  # type: ignore[attr-defined]
+    return srv
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -856,6 +1086,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("db", help="Immutable PocketTl0n SQLite corpus DB")
     p.add_argument("--dense-dir", help="Optional dense sidecar directory")
     p.add_argument("--session-db", help="Optional session SQLite DB")
+    p.add_argument("--workspace-db", type=Path, help="Optional persistent workspace SQLite DB")
     p.add_argument("--results-dir", type=Path, help="Optional directory containing phase_a / gym JSON receipts")
     p.add_argument("--llama-url", help="Optional local llama-server URL")
     p.add_argument("--host", default="127.0.0.1", help="Bind host (default 127.0.0.1)")
@@ -867,7 +1098,10 @@ def main(argv: list[str] | None = None) -> int:
     sessions = SessionStore(args.session_db) if args.session_db else None
     tok = load_bonsai_tokenizer(allow_fallback=True)
     svc = PocketTl0nService(idx, dense=dense, sessions=sessions, counter=tok)
-    srv = create_dashboard_server(svc, host=args.host, port=args.port, results_dir=args.results_dir, llama_url=args.llama_url)
+    srv = create_dashboard_server(
+        svc, host=args.host, port=args.port, results_dir=args.results_dir,
+        llama_url=args.llama_url, workspace_db=args.workspace_db,
+    )
     print(f"PocketTl0n dashboard serving on http://{args.host}:{args.port}/ (snapshot={idx.snapshot[:12]})", flush=True)
     try:
         srv.serve_forever()

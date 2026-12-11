@@ -171,7 +171,7 @@ TOOLS: list[dict[str, Any]] = [
             "max_budget_tokens": {"type": "integer", "minimum": 1024, "maximum": 100000},
             "mode": {"type": "string", "enum": ["lexical", "dense", "hybrid", "graph"]},
             "policy": {"type": "string", "enum": list(PUBLIC_POLICIES)},
-            "research_mode": {"type": "string", "enum": ["compact", "standard", "deep_research"]},
+            "research_mode": {"type": "string", "enum": ["compact", "standard", "deep_research", "full_synthesis"]},
             "dual_loop": {"type": "boolean"},
             "repo": {"type": "string"},
             "use_cache": {"type": "boolean"},
@@ -436,9 +436,9 @@ class PocketTl0nService:
                 from .dual_loop import run_dual_loop
                 from .exact_id_index import DualLoopRetriever
 
-                mode_budget = {"compact": 2048, "standard": 8192, "deep_research": 32768}[research_mode]
+                mode_budget = {"compact": 2048, "standard": 8192, "deep_research": 32768, "full_synthesis": 100000}[research_mode]
                 eff_budget = int(args.get("initial_budget_tokens", mode_budget))
-                eff_rounds = 8 if research_mode == "deep_research" else 4
+                eff_rounds = 8 if research_mode in ("deep_research", "full_synthesis") else 4
                 dl_ret = DualLoopRetriever(self.retriever, exact_index=None)
                 dl_res = run_dual_loop(
                     query, dl_ret, self.counter,

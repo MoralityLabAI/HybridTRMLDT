@@ -711,10 +711,27 @@ def run_dual_loop(
     """Execute one complete Dual-Loop Research Memory query under any of the 9 factorial pairs."""
     t0 = time.perf_counter()
     known_repos = retriever.known_repos
+    tel_before = retriever.telemetry_snapshot() if hasattr(retriever, "telemetry_snapshot") else {}
     search_calls = 0
     outer_flops = 0
     inner_flops = 0
     outer_trace: list[dict[str, Any]] = []
+
+    def _tel_delta(internal_rounds: int, unique_pool_size: int) -> dict[str, int]:
+        tel_after = retriever.telemetry_snapshot() if hasattr(retriever, "telemetry_snapshot") else {}
+        def _d(k: str) -> int:
+            return max(0, int(tel_after.get(k, 0)) - int(tel_before.get(k, 0)))
+        return {
+            "backend_searches": _d("backend_searches"),
+            "backend_lexical_searches": _d("backend_lexical_searches"),
+            "backend_dense_searches": _d("backend_dense_searches"),
+            "backend_exact_id_searches": _d("backend_exact_id_searches"),
+            "internal_retrieval_rounds": int(internal_rounds),
+            "graph_traversals": _d("graph_traversals"),
+            "candidate_exposures": max(_d("candidate_exposures"), int(unique_pool_size)),
+            "unique_candidates_exposed": int(unique_pool_size),
+            "cache_hits": _d("cache_hits"),
+        }
 
     # Fast-path for pure chunk-level fixed_budget_replacement baseline when discovery is single_pass or multi_pass_deterministic
     if selection_mode == "fixed_replacement":
@@ -722,13 +739,17 @@ def run_dual_loop(
         pol = "fixed_hybrid" if discovery_mode == "single_pass" else "fixed_budget_replacement"
         res_f = run_policy(pol, retriever.base, counter, query, budget_tokens=budget_tokens, max_budget_tokens=budget_tokens, cfg=cfg)
         pkt = res_f["packet"]
+        disc_meta = res_f.get("discovery") or {}
         disc_ids = list(
-            (res_f.get("discovery") or {}).get("discovered_ids")
+            disc_meta.get("discovered_ids")
             or res_f.get("discovered_ids")
             or pkt.get("selected_ids")
             or [c["id"] for c in pkt.get("selected", [])]
         )
-        # Normalize into dual-loop return envelope
+        true_search_ops = int(disc_meta.get("search_ops") or res_f.get("search_ops") or 1)
+        internal_rounds = len(res_f.get("decisions") or []) or 1
+        tel = _tel_delta(internal_rounds=internal_rounds, unique_pool_size=len(disc_ids))
+        # Normalize into dual-loop return envelope with true separated instrumentation
         return {
             "discovery_mode": discovery_mode,
             "selection_mode": selection_mode,
@@ -738,9 +759,10 @@ def run_dual_loop(
             "packet": pkt,
             "discovered_parent_ids": disc_ids,
             "rendered_total_tokens": int(pkt.get("rendered_total_tokens") or 0),
-            "search_calls": int(res_f.get("search_ops") or 1),
-            "outer_rounds_executed": int(res_f.get("search_ops") or 1),
-            "outer_trace": [{"round": 1, "action": pol, "pool_size": len(res_f.get("discovered_ids") or [])}],
+            "search_calls": true_search_ops,
+            "outer_rounds_executed": internal_rounds,
+            "telemetry": tel,
+            "outer_trace": list(disc_meta.get("action_trace") or [{"round": 1, "action": pol, "pool_size": len(disc_ids)}]),
             "outer_flops": 0,
             "inner_flops": 0,
             "total_flops": 0,
@@ -906,6 +928,7 @@ def run_dual_loop(
         pkt = pack_evidence_units(units, budget_tokens=budget_tokens, counter=counter, user_query=query)
 
     final_req = analyze_observable_requirements(query, pkt.get("selected_units") or [], known_repos=known_repos)
+    tel = _tel_delta(internal_rounds=len(outer_trace), unique_pool_size=len(pool))
     return {
         "discovery_mode": discovery_mode,
         "selection_mode": selection_mode,
@@ -917,6 +940,7 @@ def run_dual_loop(
         "rendered_total_tokens": int(pkt.get("rendered_total_tokens") or 0),
         "search_calls": search_calls,
         "outer_rounds_executed": len(outer_trace),
+        "telemetry": tel,
         "outer_trace": outer_trace,
         "final_evidence_request": final_req.to_dict(),
         "outer_flops": outer_flops,
