@@ -1,0 +1,737 @@
+{
+  "roster": {
+    "dev_queries": 64,
+    "dev_worlds": 16,
+    "sha256": "c6df883227f148cb59cdbaefe1c0dfada2f8d2c7ef2952c0b626498f5cf01431",
+    "train_queries": 96,
+    "train_worlds": 24
+  },
+  "schema": "dory_ldt_distill01.phase_c_live_harvest.v1",
+  "schema_prompted_depth_sweep": {
+    "L1": {
+      "cache": "per_loop",
+      "ctx_size": 1024,
+      "end_health": {
+        "model_info": {
+          "batch_limit": 1024,
+          "context_limit": 1024,
+          "gpu_layers": 73,
+          "loops": 1,
+          "reasoning": "off",
+          "runtime_revision": "98a74c97ea09ac72f6ceda1559808fc0a2f447ce",
+          "startup_telemetry": {
+            "gpu_free_mib": 1404.0,
+            "gpu_total_mib": 4096.0,
+            "gpu_used_mib": 2559.0,
+            "gpu_util_pct": 37.0,
+            "power_w": 24.67,
+            "temp_c": 87.0
+          },
+          "system_prompt": "For a table indexed from 0, each step updates the integer state s = table[s]. For an affine rule, each step updates s = (a*s + b) mod 11. Return ONLY compact JSON {states: [s1, ...], answer: s_final} where states is a flat list of integers of exact length equal to the number of steps. No markdown fences or extra text.",
+          "system_prompt_sha256": "958e43955c7dfd3399b4cd2df83e0ff47b82cc2e83d00330f6dc9dda69c4a74d",
+          "template_matches_pinned": true,
+          "template_sha256": "82753bef5cedc4932c1ed509b5c9a12be680fd86d1adb65bc3f7398d11c8eebc"
+        },
+        "stats": {
+          "completion_tokens": 3789,
+          "peak_gpu_used_mib": 2571.0,
+          "peak_temp_c": 89.0,
+          "prompt_tokens": 31561,
+          "requests": 188,
+          "thermal_pause_s": 0.0,
+          "thermal_pauses": 0,
+          "total_inference_s": 511.9520000000557
+        },
+        "status": "ok"
+      },
+      "loops": 1,
+      "max_tokens": 96,
+      "metrics": {
+        "accepted": 5,
+        "accepted_families": [
+          "affine",
+          "pointer"
+        ],
+        "accepted_traces_per_minute": 0.552,
+        "accepted_worlds": 4,
+        "answer_accuracy_final": 0.0938,
+        "answer_correct_final": 9,
+        "attempt0_accepted": 4,
+        "attempt0_accuracy": 0.0417,
+        "by_depth": {
+          "1": {
+            "accepted": 4,
+            "answer_ok": 4,
+            "total": 23
+          },
+          "2": {
+            "accepted": 1,
+            "answer_ok": 1,
+            "total": 12
+          },
+          "3": {
+            "accepted": 0,
+            "answer_ok": 0,
+            "total": 20
+          },
+          "4": {
+            "accepted": 0,
+            "answer_ok": 0,
+            "total": 13
+          },
+          "5": {
+            "accepted": 0,
+            "answer_ok": 1,
+            "total": 14
+          },
+          "6": {
+            "accepted": 0,
+            "answer_ok": 3,
+            "total": 14
+          }
+        },
+        "by_family": {
+          "affine": {
+            "accepted": 4,
+            "answer_ok": 4,
+            "attempt0_ok": 3,
+            "repaired": 1,
+            "total": 48
+          },
+          "pointer": {
+            "accepted": 1,
+            "answer_ok": 5,
+            "attempt0_ok": 1,
+            "repaired": 0,
+            "total": 48
+          }
+        },
+        "effective_tok_per_s": 6.967,
+        "exact_certificate_accuracy": 0.0521,
+        "generated_tokens": 3789,
+        "mean_generated_tokens_per_request": 20.15,
+        "mean_reported_tok_per_s": 7.513,
+        "peak_gpu_used_mib": 2571.0,
+        "peak_temp_c": 89.0,
+        "prompt_tokens": 31561,
+        "rejection_reasons_final": {
+          "states_shape": 12,
+          "transition": 79
+        },
+        "repair_attempted": 92,
+        "repair_succeeded": 1,
+        "repair_success_rate": 0.0109,
+        "total_request_wall_s": 543.812,
+        "total_requests": 188,
+        "train_queries_attempted": 96,
+        "train_queries_total": 96
+      },
+      "mode": "canonical",
+      "reasoning": "off",
+      "startup": {
+        "host": "127.0.0.1",
+        "load_seconds": 3.766,
+        "model_info": {
+          "batch_limit": 1024,
+          "context_limit": 1024,
+          "gpu_layers": 73,
+          "loops": 1,
+          "reasoning": "off",
+          "runtime_revision": "98a74c97ea09ac72f6ceda1559808fc0a2f447ce",
+          "startup_telemetry": {
+            "gpu_free_mib": 1404.0,
+            "gpu_total_mib": 4096.0,
+            "gpu_used_mib": 2559.0,
+            "gpu_util_pct": 37.0,
+            "power_w": 24.67,
+            "temp_c": 87.0
+          },
+          "system_prompt": "For a table indexed from 0, each step updates the integer state s = table[s]. For an affine rule, each step updates s = (a*s + b) mod 11. Return ONLY compact JSON {states: [s1, ...], answer: s_final} where states is a flat list of integers of exact length equal to the number of steps. No markdown fences or extra text.",
+          "system_prompt_sha256": "958e43955c7dfd3399b4cd2df83e0ff47b82cc2e83d00330f6dc9dda69c4a74d",
+          "template_matches_pinned": true,
+          "template_sha256": "82753bef5cedc4932c1ed509b5c9a12be680fd86d1adb65bc3f7398d11c8eebc"
+        },
+        "parsed_startup_log": {
+          "cpu_mapped_mib": 180.0,
+          "cuda_compute_mib": 278.55,
+          "cuda_kv_buffers_mib": [
+            19.12,
+            57.38
+          ],
+          "cuda_kv_mib": 76.5,
+          "cuda_model_mib": 2131.48,
+          "flash_attn": "enabled",
+          "loops_override": 1,
+          "n_ctx": 1024,
+          "offloaded_layers": 73,
+          "recurrent_kv_cache_mode": "per_loop",
+          "total_layers": 73
+        },
+        "port": 8080,
+        "post_load_telemetry": {
+          "gpu_free_mib": 1404.0,
+          "gpu_total_mib": 4096.0,
+          "gpu_used_mib": 2559.0,
+          "gpu_util_pct": 37.0,
+          "power_w": 24.67,
+          "temp_c": 87.0
+        },
+        "pre_telemetry": {
+          "gpu_free_mib": 3962.0,
+          "gpu_total_mib": 4096.0,
+          "gpu_used_mib": 0.0,
+          "gpu_util_pct": 0.0,
+          "power_w": 23.18,
+          "temp_c": 85.0
+        }
+      },
+      "startup_health": {
+        "model_info": {
+          "batch_limit": 1024,
+          "context_limit": 1024,
+          "gpu_layers": 73,
+          "loops": 1,
+          "reasoning": "off",
+          "runtime_revision": "98a74c97ea09ac72f6ceda1559808fc0a2f447ce",
+          "startup_telemetry": {
+            "gpu_free_mib": 1404.0,
+            "gpu_total_mib": 4096.0,
+            "gpu_used_mib": 2559.0,
+            "gpu_util_pct": 37.0,
+            "power_w": 24.67,
+            "temp_c": 87.0
+          },
+          "system_prompt": "For a table indexed from 0, each step updates the integer state s = table[s]. For an affine rule, each step updates s = (a*s + b) mod 11. Return ONLY compact JSON {states: [s1, ...], answer: s_final} where states is a flat list of integers of exact length equal to the number of steps. No markdown fences or extra text.",
+          "system_prompt_sha256": "958e43955c7dfd3399b4cd2df83e0ff47b82cc2e83d00330f6dc9dda69c4a74d",
+          "template_matches_pinned": true,
+          "template_sha256": "82753bef5cedc4932c1ed509b5c9a12be680fd86d1adb65bc3f7398d11c8eebc"
+        },
+        "stats": {
+          "completion_tokens": 0,
+          "peak_gpu_used_mib": 2559.0,
+          "peak_temp_c": 87.0,
+          "prompt_tokens": 0,
+          "requests": 0,
+          "thermal_pause_s": 0.0,
+          "thermal_pauses": 0,
+          "total_inference_s": 0.0
+        },
+        "status": "ok"
+      },
+      "total_wall_s": 558.047
+    },
+    "L2": {
+      "cache": "per_loop",
+      "ctx_size": 1024,
+      "end_health": {
+        "model_info": {
+          "batch_limit": 1024,
+          "context_limit": 1024,
+          "gpu_layers": 113,
+          "loops": 2,
+          "reasoning": "off",
+          "runtime_revision": "98a74c97ea09ac72f6ceda1559808fc0a2f447ce",
+          "startup_telemetry": {
+            "gpu_free_mib": 1362.0,
+            "gpu_total_mib": 4096.0,
+            "gpu_used_mib": 2601.0,
+            "gpu_util_pct": 58.0,
+            "power_w": 21.27,
+            "temp_c": 87.0
+          },
+          "system_prompt": "For a table indexed from 0, each step updates the integer state s = table[s]. For an affine rule, each step updates s = (a*s + b) mod 11. Return ONLY compact JSON {states: [s1, ...], answer: s_final} where states is a flat list of integers of exact length equal to the number of steps. No markdown fences or extra text.",
+          "system_prompt_sha256": "958e43955c7dfd3399b4cd2df83e0ff47b82cc2e83d00330f6dc9dda69c4a74d",
+          "template_matches_pinned": true,
+          "template_sha256": "82753bef5cedc4932c1ed509b5c9a12be680fd86d1adb65bc3f7398d11c8eebc"
+        },
+        "stats": {
+          "completion_tokens": 3735,
+          "peak_gpu_used_mib": 2613.0,
+          "peak_temp_c": 89.0,
+          "prompt_tokens": 31584,
+          "requests": 188,
+          "thermal_pause_s": 0.0,
+          "thermal_pauses": 0,
+          "total_inference_s": 801.3820000000123
+        },
+        "status": "ok"
+      },
+      "loops": 2,
+      "max_tokens": 96,
+      "metrics": {
+        "accepted": 7,
+        "accepted_families": [
+          "affine",
+          "pointer"
+        ],
+        "accepted_traces_per_minute": 0.504,
+        "accepted_worlds": 6,
+        "answer_accuracy_final": 0.1875,
+        "answer_correct_final": 18,
+        "attempt0_accepted": 4,
+        "attempt0_accuracy": 0.0417,
+        "by_depth": {
+          "1": {
+            "accepted": 6,
+            "answer_ok": 6,
+            "total": 23
+          },
+          "2": {
+            "accepted": 1,
+            "answer_ok": 3,
+            "total": 12
+          },
+          "3": {
+            "accepted": 0,
+            "answer_ok": 3,
+            "total": 20
+          },
+          "4": {
+            "accepted": 0,
+            "answer_ok": 3,
+            "total": 13
+          },
+          "5": {
+            "accepted": 0,
+            "answer_ok": 1,
+            "total": 14
+          },
+          "6": {
+            "accepted": 0,
+            "answer_ok": 2,
+            "total": 14
+          }
+        },
+        "by_family": {
+          "affine": {
+            "accepted": 4,
+            "answer_ok": 8,
+            "attempt0_ok": 4,
+            "repaired": 0,
+            "total": 48
+          },
+          "pointer": {
+            "accepted": 3,
+            "answer_ok": 10,
+            "attempt0_ok": 0,
+            "repaired": 3,
+            "total": 48
+          }
+        },
+        "effective_tok_per_s": 4.479,
+        "exact_certificate_accuracy": 0.0729,
+        "generated_tokens": 3735,
+        "mean_generated_tokens_per_request": 19.87,
+        "mean_reported_tok_per_s": 4.741,
+        "peak_gpu_used_mib": 2613.0,
+        "peak_temp_c": 89.0,
+        "prompt_tokens": 31584,
+        "rejection_reasons_final": {
+          "states_shape": 5,
+          "transition": 84
+        },
+        "repair_attempted": 92,
+        "repair_succeeded": 3,
+        "repair_success_rate": 0.0326,
+        "total_request_wall_s": 833.891,
+        "total_requests": 188,
+        "train_queries_attempted": 96,
+        "train_queries_total": 96
+      },
+      "mode": "canonical",
+      "reasoning": "off",
+      "startup": {
+        "host": "127.0.0.1",
+        "load_seconds": 2.141,
+        "model_info": {
+          "batch_limit": 1024,
+          "context_limit": 1024,
+          "gpu_layers": 113,
+          "loops": 2,
+          "reasoning": "off",
+          "runtime_revision": "98a74c97ea09ac72f6ceda1559808fc0a2f447ce",
+          "startup_telemetry": {
+            "gpu_free_mib": 1362.0,
+            "gpu_total_mib": 4096.0,
+            "gpu_used_mib": 2601.0,
+            "gpu_util_pct": 58.0,
+            "power_w": 21.27,
+            "temp_c": 87.0
+          },
+          "system_prompt": "For a table indexed from 0, each step updates the integer state s = table[s]. For an affine rule, each step updates s = (a*s + b) mod 11. Return ONLY compact JSON {states: [s1, ...], answer: s_final} where states is a flat list of integers of exact length equal to the number of steps. No markdown fences or extra text.",
+          "system_prompt_sha256": "958e43955c7dfd3399b4cd2df83e0ff47b82cc2e83d00330f6dc9dda69c4a74d",
+          "template_matches_pinned": true,
+          "template_sha256": "82753bef5cedc4932c1ed509b5c9a12be680fd86d1adb65bc3f7398d11c8eebc"
+        },
+        "parsed_startup_log": {
+          "cpu_mapped_mib": 180.0,
+          "cuda_compute_mib": 278.55,
+          "cuda_kv_buffers_mib": [
+            29.75,
+            89.25
+          ],
+          "cuda_kv_mib": 119.0,
+          "cuda_model_mib": 2131.48,
+          "flash_attn": "enabled",
+          "loops_override": 2,
+          "n_ctx": 1024,
+          "offloaded_layers": 113,
+          "recurrent_kv_cache_mode": "per_loop",
+          "total_layers": 113
+        },
+        "port": 8080,
+        "post_load_telemetry": {
+          "gpu_free_mib": 1362.0,
+          "gpu_total_mib": 4096.0,
+          "gpu_used_mib": 2601.0,
+          "gpu_util_pct": 58.0,
+          "power_w": 21.27,
+          "temp_c": 87.0
+        },
+        "pre_telemetry": {
+          "gpu_free_mib": 3962.0,
+          "gpu_total_mib": 4096.0,
+          "gpu_used_mib": 0.0,
+          "gpu_util_pct": 0.0,
+          "power_w": 22.1,
+          "temp_c": 87.0
+        }
+      },
+      "startup_health": {
+        "model_info": {
+          "batch_limit": 1024,
+          "context_limit": 1024,
+          "gpu_layers": 113,
+          "loops": 2,
+          "reasoning": "off",
+          "runtime_revision": "98a74c97ea09ac72f6ceda1559808fc0a2f447ce",
+          "startup_telemetry": {
+            "gpu_free_mib": 1362.0,
+            "gpu_total_mib": 4096.0,
+            "gpu_used_mib": 2601.0,
+            "gpu_util_pct": 58.0,
+            "power_w": 21.27,
+            "temp_c": 87.0
+          },
+          "system_prompt": "For a table indexed from 0, each step updates the integer state s = table[s]. For an affine rule, each step updates s = (a*s + b) mod 11. Return ONLY compact JSON {states: [s1, ...], answer: s_final} where states is a flat list of integers of exact length equal to the number of steps. No markdown fences or extra text.",
+          "system_prompt_sha256": "958e43955c7dfd3399b4cd2df83e0ff47b82cc2e83d00330f6dc9dda69c4a74d",
+          "template_matches_pinned": true,
+          "template_sha256": "82753bef5cedc4932c1ed509b5c9a12be680fd86d1adb65bc3f7398d11c8eebc"
+        },
+        "stats": {
+          "completion_tokens": 0,
+          "peak_gpu_used_mib": 2601.0,
+          "peak_temp_c": 87.0,
+          "prompt_tokens": 0,
+          "requests": 0,
+          "thermal_pause_s": 0.0,
+          "thermal_pauses": 0,
+          "total_inference_s": 0.0
+        },
+        "status": "ok"
+      },
+      "total_wall_s": 843.094
+    },
+    "L4": {
+      "cache": "per_loop",
+      "ctx_size": 1024,
+      "end_health": {
+        "model_info": {
+          "batch_limit": 1024,
+          "context_limit": 1024,
+          "gpu_layers": 193,
+          "loops": 4,
+          "reasoning": "off",
+          "runtime_revision": "98a74c97ea09ac72f6ceda1559808fc0a2f447ce",
+          "startup_telemetry": {
+            "gpu_free_mib": 1276.0,
+            "gpu_total_mib": 4096.0,
+            "gpu_used_mib": 2687.0,
+            "gpu_util_pct": 53.0,
+            "power_w": 21.41,
+            "temp_c": 87.0
+          },
+          "system_prompt": "For a table indexed from 0, each step updates the integer state s = table[s]. For an affine rule, each step updates s = (a*s + b) mod 11. Return ONLY compact JSON {states: [s1, ...], answer: s_final} where states is a flat list of integers of exact length equal to the number of steps. No markdown fences or extra text.",
+          "system_prompt_sha256": "958e43955c7dfd3399b4cd2df83e0ff47b82cc2e83d00330f6dc9dda69c4a74d",
+          "template_matches_pinned": true,
+          "template_sha256": "82753bef5cedc4932c1ed509b5c9a12be680fd86d1adb65bc3f7398d11c8eebc"
+        },
+        "stats": {
+          "completion_tokens": 3667,
+          "peak_gpu_used_mib": 2699.0,
+          "peak_temp_c": 89.0,
+          "prompt_tokens": 31210,
+          "requests": 186,
+          "thermal_pause_s": 0.0,
+          "thermal_pauses": 0,
+          "total_inference_s": 1253.0960000000414
+        },
+        "status": "ok"
+      },
+      "loops": 4,
+      "max_tokens": 96,
+      "metrics": {
+        "accepted": 7,
+        "accepted_families": [
+          "affine",
+          "pointer"
+        ],
+        "accepted_traces_per_minute": 0.328,
+        "accepted_worlds": 6,
+        "answer_accuracy_final": 0.1667,
+        "answer_correct_final": 16,
+        "attempt0_accepted": 6,
+        "attempt0_accuracy": 0.0625,
+        "by_depth": {
+          "1": {
+            "accepted": 6,
+            "answer_ok": 6,
+            "total": 23
+          },
+          "2": {
+            "accepted": 1,
+            "answer_ok": 1,
+            "total": 12
+          },
+          "3": {
+            "accepted": 0,
+            "answer_ok": 3,
+            "total": 20
+          },
+          "4": {
+            "accepted": 0,
+            "answer_ok": 2,
+            "total": 13
+          },
+          "5": {
+            "accepted": 0,
+            "answer_ok": 2,
+            "total": 14
+          },
+          "6": {
+            "accepted": 0,
+            "answer_ok": 2,
+            "total": 14
+          }
+        },
+        "by_family": {
+          "affine": {
+            "accepted": 4,
+            "answer_ok": 5,
+            "attempt0_ok": 4,
+            "repaired": 0,
+            "total": 48
+          },
+          "pointer": {
+            "accepted": 3,
+            "answer_ok": 11,
+            "attempt0_ok": 2,
+            "repaired": 1,
+            "total": 48
+          }
+        },
+        "effective_tok_per_s": 2.862,
+        "exact_certificate_accuracy": 0.0729,
+        "generated_tokens": 3667,
+        "mean_generated_tokens_per_request": 19.72,
+        "mean_reported_tok_per_s": 2.914,
+        "peak_gpu_used_mib": 2699.0,
+        "peak_temp_c": 89.0,
+        "prompt_tokens": 31210,
+        "rejection_reasons_final": {
+          "states_shape": 5,
+          "transition": 84
+        },
+        "repair_attempted": 90,
+        "repair_succeeded": 1,
+        "repair_success_rate": 0.0111,
+        "total_request_wall_s": 1281.204,
+        "total_requests": 186,
+        "train_queries_attempted": 96,
+        "train_queries_total": 96
+      },
+      "mode": "canonical",
+      "reasoning": "off",
+      "startup": {
+        "host": "127.0.0.1",
+        "load_seconds": 2.141,
+        "model_info": {
+          "batch_limit": 1024,
+          "context_limit": 1024,
+          "gpu_layers": 193,
+          "loops": 4,
+          "reasoning": "off",
+          "runtime_revision": "98a74c97ea09ac72f6ceda1559808fc0a2f447ce",
+          "startup_telemetry": {
+            "gpu_free_mib": 1276.0,
+            "gpu_total_mib": 4096.0,
+            "gpu_used_mib": 2687.0,
+            "gpu_util_pct": 53.0,
+            "power_w": 21.41,
+            "temp_c": 87.0
+          },
+          "system_prompt": "For a table indexed from 0, each step updates the integer state s = table[s]. For an affine rule, each step updates s = (a*s + b) mod 11. Return ONLY compact JSON {states: [s1, ...], answer: s_final} where states is a flat list of integers of exact length equal to the number of steps. No markdown fences or extra text.",
+          "system_prompt_sha256": "958e43955c7dfd3399b4cd2df83e0ff47b82cc2e83d00330f6dc9dda69c4a74d",
+          "template_matches_pinned": true,
+          "template_sha256": "82753bef5cedc4932c1ed509b5c9a12be680fd86d1adb65bc3f7398d11c8eebc"
+        },
+        "parsed_startup_log": {
+          "cpu_mapped_mib": 180.0,
+          "cuda_compute_mib": 278.55,
+          "cuda_kv_buffers_mib": [
+            51.0,
+            153.0
+          ],
+          "cuda_kv_mib": 204.0,
+          "cuda_model_mib": 2131.48,
+          "flash_attn": "enabled",
+          "loops_override": 4,
+          "n_ctx": 1024,
+          "offloaded_layers": 193,
+          "recurrent_kv_cache_mode": "per_loop",
+          "total_layers": 193
+        },
+        "port": 8080,
+        "post_load_telemetry": {
+          "gpu_free_mib": 1276.0,
+          "gpu_total_mib": 4096.0,
+          "gpu_used_mib": 2687.0,
+          "gpu_util_pct": 53.0,
+          "power_w": 21.41,
+          "temp_c": 87.0
+        },
+        "pre_telemetry": {
+          "gpu_free_mib": 3962.0,
+          "gpu_total_mib": 4096.0,
+          "gpu_used_mib": 0.0,
+          "gpu_util_pct": 0.0,
+          "power_w": 21.23,
+          "temp_c": 87.0
+        }
+      },
+      "startup_health": {
+        "model_info": {
+          "batch_limit": 1024,
+          "context_limit": 1024,
+          "gpu_layers": 193,
+          "loops": 4,
+          "reasoning": "off",
+          "runtime_revision": "98a74c97ea09ac72f6ceda1559808fc0a2f447ce",
+          "startup_telemetry": {
+            "gpu_free_mib": 1276.0,
+            "gpu_total_mib": 4096.0,
+            "gpu_used_mib": 2687.0,
+            "gpu_util_pct": 53.0,
+            "power_w": 21.41,
+            "temp_c": 87.0
+          },
+          "system_prompt": "For a table indexed from 0, each step updates the integer state s = table[s]. For an affine rule, each step updates s = (a*s + b) mod 11. Return ONLY compact JSON {states: [s1, ...], answer: s_final} where states is a flat list of integers of exact length equal to the number of steps. No markdown fences or extra text.",
+          "system_prompt_sha256": "958e43955c7dfd3399b4cd2df83e0ff47b82cc2e83d00330f6dc9dda69c4a74d",
+          "template_matches_pinned": true,
+          "template_sha256": "82753bef5cedc4932c1ed509b5c9a12be680fd86d1adb65bc3f7398d11c8eebc"
+        },
+        "stats": {
+          "completion_tokens": 0,
+          "peak_gpu_used_mib": 2687.0,
+          "peak_temp_c": 87.0,
+          "prompt_tokens": 0,
+          "requests": 0,
+          "thermal_pause_s": 0.0,
+          "thermal_pauses": 0,
+          "total_inference_s": 0.0
+        },
+        "status": "ok"
+      },
+      "total_wall_s": 1288.469
+    }
+  },
+  "unprompted_l1_negative_baseline": {
+    "cache": "per_loop",
+    "ctx_size": 1024,
+    "loops": 1,
+    "max_tokens": 256,
+    "metrics": {
+      "accepted": 1,
+      "accepted_families": [
+        "affine"
+      ],
+      "accepted_traces_per_minute": 0.035,
+      "accepted_worlds": 1,
+      "answer_accuracy_final": 0.1905,
+      "answer_correct_final": 12,
+      "attempt0_accepted": 1,
+      "attempt0_accuracy": 0.0159,
+      "by_depth": {
+        "1": {
+          "accepted": 1,
+          "answer_ok": 5,
+          "total": 10
+        },
+        "2": {
+          "accepted": 0,
+          "answer_ok": 1,
+          "total": 11
+        },
+        "3": {
+          "accepted": 0,
+          "answer_ok": 3,
+          "total": 14
+        },
+        "4": {
+          "accepted": 0,
+          "answer_ok": 1,
+          "total": 8
+        },
+        "5": {
+          "accepted": 0,
+          "answer_ok": 0,
+          "total": 9
+        },
+        "6": {
+          "accepted": 0,
+          "answer_ok": 2,
+          "total": 11
+        }
+      },
+      "by_family": {
+        "affine": {
+          "accepted": 1,
+          "answer_ok": 1,
+          "attempt0_ok": 1,
+          "repaired": 0,
+          "total": 15
+        },
+        "pointer": {
+          "accepted": 0,
+          "answer_ok": 11,
+          "attempt0_ok": 0,
+          "repaired": 0,
+          "total": 48
+        }
+      },
+      "effective_tok_per_s": 8.304,
+      "exact_certificate_accuracy": 0.0159,
+      "generated_tokens": 14061,
+      "mean_generated_tokens_per_request": 112.49,
+      "mean_reported_tok_per_s": 13.819,
+      "peak_gpu_used_mib": 2571.0,
+      "peak_temp_c": 90.0,
+      "prompt_tokens": 11425,
+      "rejection_reasons_final": {
+        "states_shape": 49,
+        "transition": 12,
+        "truncated": 1
+      },
+      "repair_attempted": 62,
+      "repair_succeeded": 0,
+      "repair_success_rate": 0.0,
+      "total_request_wall_s": 1693.266,
+      "total_requests": 125,
+      "train_queries_attempted": 63,
+      "train_queries_total": 96
+    },
+    "mode": "canonical",
+    "note": "Ended at 1786.5s due to non-atomic heartbeat monitor read before fix; 125 live requests (63/96 queries) preserved.",
+    "reasoning": "off"
+  }
+}
