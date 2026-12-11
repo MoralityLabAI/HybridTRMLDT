@@ -1,0 +1,90 @@
+{
+  "schema": "pockettl0n.yarn01b_hindsight_qualification.v1",
+  "package": "hindsight-api-slim[embedded-db,local-onnx]==1.3.2",
+  "license": "MIT",
+  "extra_packages": {
+    "pg0-embedded": "0.18.1",
+    "onnxruntime": "1.32.0",
+    "flashrank": "0.2.10",
+    "hindsight-client": "1.3.2"
+  },
+  "gpu_vram_mib": 0,
+  "local_llm_backend": {
+    "runtime": "FastFlowLM (AMD Ryzen AI XDNA2 NPU, aie2p)",
+    "model": "qwen2.5-it:3b (Qwen2.5-3B-Instruct-NPU2)",
+    "context_length": 8192,
+    "kv_prefix_cache_mib": 4096,
+    "measured_prefill_tok_s": 65.47,
+    "measured_decode_tok_s": 17.71,
+    "gpu_vram_mib": 0
+  },
+  "local_embeddings": {
+    "provider": "onnx",
+    "device": "cpu",
+    "model": "intfloat/multilingual-e5-small",
+    "dimensions": 384
+  },
+  "local_reranker": {
+    "provider": "flashrank",
+    "device": "cpu",
+    "model": "ms-marco-MiniLM-L-12-v2"
+  },
+  "storage": {
+    "engine": "pg0-embedded PostgreSQL 18.7 + pgvector",
+    "bind": "127.0.0.1:5433"
+  },
+  "offline_flags": {
+    "HF_HUB_OFFLINE": "1",
+    "TRANSFORMERS_OFFLINE": "1",
+    "HINDSIGHT_API_OTEL_TRACES_ENABLED": "false",
+    "HINDSIGHT_API_ENABLE_AUTO_CONSOLIDATION": "false",
+    "HINDSIGHT_API_ENABLE_OBSERVATIONS": "false",
+    "HINDSIGHT_API_WORKER_ENABLED": "false",
+    "HINDSIGHT_API_RETAIN_EXTRACTION_MODE": "verbatim",
+    "HINDSIGHT_API_LLM_OPENAI_COMPATIBLE_JSON_MODE": "true"
+  },
+  "engineering_findings": [
+    "Default background consolidation worker retries malformed JSON from a 3B model on a single NPU slot and increased retain wall-time from 26.6s to 184.8s; disabling auto-consolidation during bulk retain eliminated contention.",
+    "Concise extraction with HINDSIGHT_API_LLM_STRUCTURED_OUTPUT_IN_PROMPT=true caused qwen2.5-it:3b to echo JSON schema '$defs' and fail parsing (181.2s retry loop on doc 3); switching to official extraction_mode='verbatim' + json_object mode achieved 24/24 verified retains (0 failures, median 16.07s/doc) while preserving exact entity/temporal extraction and verbatim IDs."
+  ],
+  "ingest_receipt": {
+    "bank": "yarn01b_synth_v1",
+    "docs_total_expected": 24,
+    "docs_retained_verified": 24,
+    "docs_already_present_before_resume": 7,
+    "docs_failed": [],
+    "extraction_mode": "verbatim",
+    "json_mode": "openai_compatible_json_object",
+    "llm_model": "qwen2.5-it:3b (FastFlowLM XDNA2 NPU, 0 MiB GPU)",
+    "embeddings_provider": "onnx (intfloat/multilingual-e5-small, CPU)",
+    "reranker_provider": "flashrank (ms-marco-MiniLM-L-12-v2, CPU)",
+    "resume_wall_seconds": 655.35,
+    "resume_mean_seconds_per_doc": 38.55,
+    "resume_median_seconds_per_doc": 16.07,
+    "resume_llm_input_tokens": 50776,
+    "resume_llm_output_tokens": 2358
+  },
+  "egress_isolation_audit": {
+    "enforcement": "Python socket.connect / connect_ex / getaddrinfo + asyncio.BaseEventLoop.create_connection fail-closed loopback guard under uvicorn --loop asyncio",
+    "total_connection_events": 76,
+    "blocked_external_events": 0,
+    "observed_destinations": {
+      "172.18.0.1:18891 (local FLM XDNA2 NPU proxy)": 66,
+      "127.0.0.1:5433 (local embedded pg0)": 10
+    },
+    "zero_external_egress_verified": true
+  },
+  "deletion_verification": {
+    "scratch_bank": "yarn01b_del_verify_final",
+    "retain_success": true,
+    "hits_before_delete": 1,
+    "delete_response": {
+      "success": true,
+      "message": "Bank 'yarn01b_del_verify_final' and all associated data deleted successfully",
+      "deleted_count": 4
+    },
+    "post_delete_recall_http_status": 404,
+    "synchronous_deletion_verified": true
+  },
+  "verdict": "HINDSIGHT_QUALIFIED_LOCAL_ISOLATED"
+}
