@@ -1,0 +1,182 @@
+{
+  "benchmarks": [
+    {
+      "ctx_size": 1024,
+      "cuda_compute_mib": 278.55,
+      "cuda_kv_buffers_mib": [
+        19.12,
+        57.38
+      ],
+      "cuda_kv_mib": 76.5,
+      "cuda_model_mib": 2131.48,
+      "file": "bench_l1_eff.json",
+      "finish_reason": "length",
+      "flash_attn": "enabled",
+      "gpu_layers": 73,
+      "load_seconds": 87.453,
+      "loops": 1,
+      "peak_gpu_used_mib": 2569.0,
+      "peak_temp_c": 88.0,
+      "post_gen_gpu_used_mib": 2569.0,
+      "post_load_gpu_used_mib": 2559.0,
+      "pre_gpu_used_mib": 0.0,
+      "predicted_per_second": 15.457,
+      "predicted_tokens": 128,
+      "reasoning": "efficient",
+      "recurrent_kv_cache_mode": "per_loop"
+    },
+    {
+      "ctx_size": 1024,
+      "cuda_compute_mib": 278.55,
+      "cuda_kv_buffers_mib": [
+        19.12,
+        57.38
+      ],
+      "cuda_kv_mib": 76.5,
+      "cuda_model_mib": 2131.48,
+      "file": "bench_l1_off.json",
+      "finish_reason": "stop",
+      "flash_attn": "enabled",
+      "gpu_layers": 73,
+      "load_seconds": 72.25,
+      "loops": 1,
+      "peak_gpu_used_mib": 2708.0,
+      "peak_temp_c": 86.0,
+      "post_gen_gpu_used_mib": 2569.0,
+      "post_load_gpu_used_mib": 2708.0,
+      "pre_gpu_used_mib": 149.0,
+      "predicted_per_second": 12.158,
+      "predicted_tokens": 87,
+      "reasoning": "off",
+      "recurrent_kv_cache_mode": "per_loop"
+    },
+    {
+      "ctx_size": 1024,
+      "cuda_compute_mib": 278.55,
+      "cuda_kv_buffers_mib": [
+        29.75,
+        89.25
+      ],
+      "cuda_kv_mib": 119.0,
+      "cuda_model_mib": 2131.48,
+      "file": "bench_l2_eff.json",
+      "finish_reason": "length",
+      "flash_attn": "enabled",
+      "gpu_layers": 113,
+      "load_seconds": 3.11,
+      "loops": 2,
+      "peak_gpu_used_mib": 2611.0,
+      "peak_temp_c": 89.0,
+      "post_gen_gpu_used_mib": 2611.0,
+      "post_load_gpu_used_mib": 2601.0,
+      "pre_gpu_used_mib": 0.0,
+      "predicted_per_second": 16.095,
+      "predicted_tokens": 128,
+      "reasoning": "efficient",
+      "recurrent_kv_cache_mode": "per_loop"
+    },
+    {
+      "ctx_size": 1024,
+      "cuda_compute_mib": 278.55,
+      "cuda_kv_buffers_mib": [
+        29.75,
+        89.25
+      ],
+      "cuda_kv_mib": 119.0,
+      "cuda_model_mib": 2131.48,
+      "file": "bench_l2_off.json",
+      "finish_reason": "stop",
+      "flash_attn": "enabled",
+      "gpu_layers": 113,
+      "load_seconds": 2.625,
+      "loops": 2,
+      "peak_gpu_used_mib": 2611.0,
+      "peak_temp_c": 87.0,
+      "post_gen_gpu_used_mib": 2611.0,
+      "post_load_gpu_used_mib": 2601.0,
+      "pre_gpu_used_mib": 0.0,
+      "predicted_per_second": 13.538,
+      "predicted_tokens": 22,
+      "reasoning": "off",
+      "recurrent_kv_cache_mode": "per_loop"
+    },
+    {
+      "ctx_size": 1024,
+      "cuda_compute_mib": 278.55,
+      "cuda_kv_buffers_mib": [
+        51.0,
+        153.0
+      ],
+      "cuda_kv_mib": 204.0,
+      "cuda_model_mib": 2131.48,
+      "file": "bench_l4_eff.json",
+      "finish_reason": "length",
+      "flash_attn": "enabled",
+      "gpu_layers": 193,
+      "load_seconds": 3.188,
+      "loops": 4,
+      "peak_gpu_used_mib": 2697.0,
+      "peak_temp_c": 89.0,
+      "post_gen_gpu_used_mib": 2697.0,
+      "post_load_gpu_used_mib": 2687.0,
+      "pre_gpu_used_mib": 0.0,
+      "predicted_per_second": 9.707,
+      "predicted_tokens": 128,
+      "reasoning": "efficient",
+      "recurrent_kv_cache_mode": "per_loop"
+    },
+    {
+      "ctx_size": 1024,
+      "cuda_compute_mib": 278.55,
+      "cuda_kv_buffers_mib": [
+        51.0,
+        153.0
+      ],
+      "cuda_kv_mib": 204.0,
+      "cuda_model_mib": 2131.48,
+      "file": "bench_l4_off.json",
+      "finish_reason": "stop",
+      "flash_attn": "enabled",
+      "gpu_layers": 193,
+      "load_seconds": 2.5,
+      "loops": 4,
+      "peak_gpu_used_mib": 2697.0,
+      "peak_temp_c": 87.0,
+      "post_gen_gpu_used_mib": 2697.0,
+      "post_load_gpu_used_mib": 2687.0,
+      "pre_gpu_used_mib": 0.0,
+      "predicted_per_second": 7.238,
+      "predicted_tokens": 19,
+      "reasoning": "off",
+      "recurrent_kv_cache_mode": "per_loop"
+    }
+  ],
+  "coexistence_audit": {
+    "observation": "Dory L=1 CUDA burst raised shared laptop chassis temp from 80C to 87C while CPU TRM Foundry (4 threads) was active, cleanly triggering THETA-03's 84.5C hard thermal stop with checkpoint preservation. Alternating GPU leases via VRAMorama is required whenever CPU Foundry is active.",
+    "shared_heatpipe_idle_temp_c_with_cpu_foundry": "80-84",
+    "thermal_coexistence_pass": false,
+    "theta03_hard_thermal_cap_c": 84.5,
+    "vram_coexistence_pass": true,
+    "vram_free_with_theta03_mib": 1245.0,
+    "vram_peak_with_theta03_mib": 2718.0
+  },
+  "host": "Neon (Windows 11, i5-11400H 6c/12t, 23.77 GiB RAM, RTX 3050 Laptop 4096 MiB)",
+  "model": {
+    "bytes": 2431669408,
+    "chat_template_sha256": "82753bef5cedc4932c1ed509b5c9a12be680fd86d1adb65bc3f7398d11c8eebc",
+    "name": "Dory-1.0-3.98B-Q4_K_M",
+    "sha256": "7c70b0d949722201a5af6bc42c1d2552a300901d93d194f13c3fe1fb1cea3cab",
+    "windows_and_wsl_hash_match": true
+  },
+  "runtime": {
+    "binary": "dory_q8_context",
+    "binary_sha256": "8ecc23f0141c7c290c9c2d329525d38906bf2cbb8f9745bbfdc2d99d0c6244b1",
+    "cuda_arch": "sm_86",
+    "kv_quant": "Q8_0",
+    "recurrent_kv_cache_mode": "per_loop",
+    "repo": "brianchmielNV/llama.cpp",
+    "revision": "98a74c97ea09ac72f6ceda1559808fc0a2f447ce",
+    "server_bridge": "dory_server.py (127.0.0.1 OpenAI /v1/chat/completions over native dory_q8_context)"
+  },
+  "schema": "dory_ldt_distill01.phase_a_runtime_audit.v1"
+}

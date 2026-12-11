@@ -28,3 +28,16 @@ Next, port the CAPSPIKE typed DSL or existing HybridTRMLDT deduction tasks with 
 ## Engineering receipt
 
 Local CPU, Torch 2.10.0+cpu, NumPy 2.3.5. Five unit tests and py_compile pass after correcting the expected fixture repair count from 3 to 5; all eight 9,558-parameter arms completed two optimizer updates. 8 train worlds/16 queries, 6 development worlds/12 queries; fixture admitted 13/16, repaired 5, rejected 3. Identical final weight hashes in teacher-answer/analytic-matched, teacher-trace/analytic-trace and repaired-trace/matched analytic arms. Raw dev accuracy 3/12 except analytic full 4/12; certified 0/12 in all arms. Zero scientific units. Sampled student peak RSS 331984896 bytes, internal wall time 0.2857 s. No live Dory, CUDA, 5–20M training, full-checkout tests or hosted CI run. No scientific EvalMath preflight possible on engineering fixtures. See smoke_receipt.json.
+
+## Live Neon Execution Extensions (Phases A–F)
+
+See [REPORT.md](REPORT.md) and compact receipts under [receipts/](receipts/) for complete live execution findings on Neon (`RTX 3050 4 GiB`, `Dory-1.0-3.98B-Q4_K_M`, `brianchmielNV/llama.cpp@98a74c97`).
+
+Added modules (keeping `gym.py`, `student.py`, and `test_gym.py` unmodified for exact Phase B parity):
+
+- `dory_server.py`: Audited localhost-only (`127.0.0.1`) OpenAI `/v1/chat/completions` bridge over native `dory_q8_context`, supporting `--loops 1|2|4`, `--reasoning off|on|efficient`, pinned ChatML template verification, verbatim startup log capture, and soft thermal pacing.
+- `harvest_harness.py`: End-to-end live harvest runner pairing `dory_server.py` with `gym.py` (`--mode canonical`) or `noncanonical_gym.py` (`--mode noncanonical`) under `vramorama` and `thermal_supervisor.py`.
+- `noncanonical_gym.py`: Multi-path host-verified `capspike_coda` (CAPSPIKE-03/04) and `typed_deduction` (HybridTRMLDT multi-path lattice) environments with canonical-collapse and macro-shortcut audits.
+- `noncanonical_student.py`: Matched-root, matched-budget slot-equivariant two-state recurrent student tournament (7 arms) measuring certificate validity, program length, `transfer_mod` generalization, and reusable recurrent `z`-operation clustering.
+- `foundry_integration.py`: Verifier-approved train-only Foundry/DataGoblin trace export (`export-traces`), CPU 5–20M width scaling (`bench-widths` for `1088, 1280, 1664, 2176`), and instrumented circuit studies (`study-circuits` with checkpoints, minibatches, `y`/`z` trajectories, gradients, FP64 spherical BPD + EvalMath v2 preflight, PCA, and TinyLoRA SVD).
+- `test_extensions.py`: Unit tests covering `dory_server`, noncanonical multi-path verification and tournament, FP64 BPD geometry certificates, 5–20M parameter counts, and EvalMath v2 preflight schema (`python -m unittest -v test_gym test_extensions`).
