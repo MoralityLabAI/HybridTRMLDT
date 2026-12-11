@@ -39,7 +39,7 @@ DEFAULT_BONSAI_GGUF = Path.home() / "models" / "ternary-bonsai-2.5-27b" / "Terna
 _HEX64_RE = re.compile(r"\b[0-9a-f]{64}\b")
 
 
-def check_live_rtx5080_lease() -> dict[str, Any]:
+def check_live_rtx5080_lease(*, allow_shared_vramorama_lease: bool = False) -> dict[str, Any]:
     """Read-only check of RTX 5080 memory & compute processes (NEVER interrupts running workloads)."""
     smi = query_nvidia_smi()
     used_mib = int(smi.get("vram_used_mib") or 0) if isinstance(smi, dict) else 0
@@ -66,21 +66,24 @@ def check_live_rtx5080_lease() -> dict[str, Any]:
         ext_procs = len(ext_pids)
     except Exception:
         ext_procs = -1
-    spec = GpuLeaseSpec(max_external_vram_mib=2048 if vramorama_lease else 1536)
+    shared_admitted = bool(allow_shared_vramorama_lease and vramorama_lease)
+    spec = GpuLeaseSpec(max_external_vram_mib=4096 if shared_admitted else (2048 if vramorama_lease else 1536))
     lease = verify_uncontended_gpu_lease(
         {
             "vram_used_mib": used_mib,
             "external_vram_mib": used_mib,
-            "external_compute_processes": 0 if (vramorama_lease and used_mib <= spec.max_external_vram_mib) else max(0, ext_procs),
+            "external_compute_processes": 0 if (shared_admitted or (vramorama_lease and used_mib <= spec.max_external_vram_mib)) else max(0, ext_procs),
         },
         spec,
     )
-    uncontended = bool(lease["uncontended"]) and (bool(vramorama_lease) or ext_procs == 0)
+    uncontended = bool(lease["uncontended"]) and (shared_admitted or bool(vramorama_lease) or ext_procs == 0)
     return {
         "vram_used_mib": used_mib,
         "vram_total_mib": total_mib,
         "external_compute_processes": ext_procs,
         "vramorama_lease": vramorama_lease or None,
+        "shared_vramorama_lease_mode": shared_admitted,
+        "shared_card_contended": bool(ext_procs > 0),
         "uncontended": uncontended,
         "violations": lease["violations"],
     }
@@ -198,6 +201,25 @@ def run_cpu_workspace_qualification(
         srv.server_close()
 
 
+def is_gpu_power_capped() -> bool:
+    """Return True if NVIDIA enforced power limit is <= 50% of default limit (laptop 15 W cap)."""
+    try:
+        r = subprocess.run(
+            ["nvidia-smi", "--query-gpu=enforced.power.limit,power.default_limit", "--format=csv,noheader,nounits"],
+            capture_output=True, text=True, timeout=8,
+        )
+        for ln in r.stdout.splitlines():
+            parts = [p.strip() for p in ln.split(",")]
+            if len(parts) >= 2:
+                enf = float(parts[0])
+                dfl = float(parts[1])
+                if dfl > 0 and enf <= 0.5 * dfl:
+                    return True
+    except Exception:
+        pass
+    return False
+
+
 def run_bounded_bonsai_application_qualification(
     index: ResearchIndex,
     retriever: HybridRetriever,
@@ -207,9 +229,12 @@ def run_bounded_bonsai_application_qualification(
     bonsai_gguf: Path = DEFAULT_BONSAI_GGUF,
     port: int = 18852,
     n_ctx: int = 106496,
+    allow_shared_vramorama_lease: bool = False,
+    checkpoint_path: Path | None = None,
 ) -> dict[str, Any]:
-    """Run bounded practical end-to-end Bonsai 2.5 27B qualification ONLY under uncontended RTX 5080 lease."""
-    lease = check_live_rtx5080_lease()
+    """Run bounded practical end-to-end Bonsai 2.5 27B qualification under VRAMorama lease
+    with per-scenario checkpoint/resume and clean power-cap pausing."""
+    lease = check_live_rtx5080_lease(allow_shared_vramorama_lease=allow_shared_vramorama_lease)
     if not lease["uncontended"]:
         return {
             "schema": "pockettl0n.ptl06_bonsai_app_qual.v1",
@@ -326,9 +351,39 @@ def run_bounded_bonsai_application_qualification(
         client = OpenAICompatibleLocalClient(endpoint_url=f"http://127.0.0.1:{port}/v1", model="bonsai-2.5-27b", timeout_seconds=480.0)
 
         scenario_results: list[dict[str, Any]] = []
+        done_by_id: dict[str, dict[str, Any]] = {}
         saved_contexts: dict[str, tuple[str, list[dict[str, Any]], int]] = {}
         peak_vram = vram_loaded
+        if checkpoint_path is not None and checkpoint_path.is_file():
+            try:
+                prev = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+                for prev_sc in prev.get("completed_scenarios") or []:
+                    if isinstance(prev_sc, dict) and prev_sc.get("scenario_id"):
+                        done_by_id[str(prev_sc["scenario_id"])] = prev_sc
+                peak_vram = max(peak_vram, int(prev.get("peak_vram_mib") or 0))
+                print(
+                    f"[PTL-06 Bonsai Qual] resumed checkpoint with {len(done_by_id)} completed scenarios: {sorted(done_by_id.keys())}",
+                    flush=True,
+                )
+            except Exception:
+                done_by_id = {}
 
+        # If scenario 4 (warm cache) is not yet done, ensure scenario 3 runs in the SAME server session right before it!
+        if "4_revision_followup_16k_warm_cache" not in done_by_id and "3_cross_repo_synthesis_16k_cold" in done_by_id:
+            done_by_id.pop("3_cross_repo_synthesis_16k_cold", None)
+
+        def _flush_checkpoint() -> None:
+            if checkpoint_path is None:
+                return
+            checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
+            ordered = [done_by_id[s["scenario_id"]] for s in sample_scenarios if s["scenario_id"] in done_by_id]
+            checkpoint_path.write_text(
+                json.dumps({"completed_scenarios": ordered, "peak_vram_mib": peak_vram}, indent=2) + "\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+
+        paused_for_power_cap = False
         with tempfile.TemporaryDirectory() as tmp_d:
             store = ResearchWorkspaceStore(Path(tmp_d) / "bonsai_qual_ws.db")
             engine = ResearchWorkspaceEngine(index, retriever, counter, store)
@@ -336,6 +391,15 @@ def run_bounded_bonsai_application_qualification(
                 inv = store.create_or_open_investigation("PTL-06 Bonsai 2.5 27B Qualification", context_mode="standard", budget_tokens=16384, corpus_snapshot=index.snapshot)
                 for sc in sample_scenarios:
                     sid = sc["scenario_id"]
+                    if sid in done_by_id:
+                        scenario_results.append(done_by_id[sid])
+                        continue
+                    if is_gpu_power_capped():
+                        print(f"[PTL-06 Bonsai Qual] power cap detected before {sid}; flushing checkpoint ({len(done_by_id)}/6) and pausing cleanly", flush=True)
+                        _flush_checkpoint()
+                        paused_for_power_cap = True
+                        break
+                    print(f"[PTL-06 Bonsai Qual] running {sid} (budget={sc['budget_tokens']})...", flush=True)
                     if sc.get("reuse_prefix_from") and sc["reuse_prefix_from"] in saved_contexts:
                         supplied_ctx, cites, rend_toks = saved_contexts[sc["reuse_prefix_from"]]
                         sys_p = (
@@ -444,8 +508,27 @@ def run_bounded_bonsai_application_qualification(
                         "audit_revision_status": audit_sc["revision"].get("status"),
                         "audit_row_verdict": audit_sc["row_verdict"],
                     })
+                    done_by_id[sid] = scenario_results[-1]
+                    _flush_checkpoint()
+                    print(
+                        f"[PTL-06 Bonsai Qual] completed {sid}: tok={scenario_results[-1]['llama_prompt_tokens_total']} "
+                        f"cache={scenario_results[-1]['cache_reused_tokens']} ttft={scenario_results[-1]['ttft_ms']}ms "
+                        f"pref={scenario_results[-1]['prefill_tok_per_s']} dec={scenario_results[-1]['decode_tok_per_s']} "
+                        f"citeP={scenario_results[-1]['citation_precision_in_prompt']:.2f} vram={vram_now}MiB",
+                        flush=True,
+                    )
             finally:
                 store.close()
+
+        if paused_for_power_cap:
+            return {
+                "schema": "pockettl0n.ptl06_bonsai_app_qual.v1",
+                "application_gpu_status": "PAUSED_FOR_POWER_CAP",
+                "completed_count": len(done_by_id),
+                "total_scenarios": len(sample_scenarios),
+                "peak_vram_mib": peak_vram,
+                "scenarios": scenario_results,
+            }
 
         mean_cite_prec = round(sum(r["citation_precision_in_prompt"] for r in scenario_results) / max(1, len(scenario_results)), 4)
         all_completed = all(r["answer_chars"] > 40 and r["decode_tokens"] > 10 for r in scenario_results)
@@ -459,6 +542,7 @@ def run_bounded_bonsai_application_qualification(
             "server_load_seconds": server_load_s,
             "vram_loaded_mib": vram_loaded,
             "peak_vram_mib": peak_vram,
+            "shared_card_contended": bool(lease.get("shared_card_contended")),
             "initial_gpu_lease": lease,
             "scenarios_count": len(scenario_results),
             "mean_in_prompt_citation_precision": mean_cite_prec,
@@ -483,13 +567,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--tokenizer-cache", type=Path, default=Path.home() / ".cache" / "pockettl0n" / "bonsai25_tokenizer.json")
     ap.add_argument("--results-dir", type=Path, default=None, help="Optional results/ptl06 directory to update phase_j & ptl06_summary JSONs")
     ap.add_argument("--private-out", type=Path, default=None, help="Optional private output JSON receipt path outside Git")
+    ap.add_argument("--checkpoint", type=Path, default=None, help="Optional per-scenario resume checkpoint path outside Git")
+    ap.add_argument("--pause-exit-code", type=int, default=42, help="Exit code returned when pausing cleanly on power cap (pair with vramorama --pause-exit)")
     ap.add_argument("--port", type=int, default=18852)
     ap.add_argument("--n-ctx", type=int, default=106496)
+    ap.add_argument("--allow-shared-vramorama-lease", action="store_true", help="Permit running under an admitted VRAMORAMA_LEASE alongside a small concurrent workload; labels receipt with shared_card_contended=true")
     args = ap.parse_args(argv)
 
     print(
         f"[PTL-06 Bonsai Qual] start pid={os.getpid()} vramorama_lease={os.environ.get('VRAMORAMA_LEASE')} "
-        f"owner={os.environ.get('VRAMORAMA_OWNER')} index={args.index}",
+        f"owner={os.environ.get('VRAMORAMA_OWNER')} shared_ok={args.allow_shared_vramorama_lease} index={args.index}",
         flush=True,
     )
     counter = load_bonsai_tokenizer(cache_json=args.tokenizer_cache, allow_fallback=True)
@@ -498,9 +585,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         bonsai_res = run_bounded_bonsai_application_qualification(
             idx, ret, counter, port=args.port, n_ctx=args.n_ctx,
+            allow_shared_vramorama_lease=args.allow_shared_vramorama_lease,
+            checkpoint_path=args.checkpoint,
         )
     finally:
         idx.close()
+
+    if bonsai_res.get("application_gpu_status") == "PAUSED_FOR_POWER_CAP":
+        print(
+            f"[PTL-06 Bonsai Qual] pausing cleanly with exit={args.pause_exit_code} "
+            f"({bonsai_res.get('completed_count')}/{bonsai_res.get('total_scenarios')} scenarios checkpointed)",
+            flush=True,
+        )
+        return int(args.pause_exit_code)
 
     print(f"[PTL-06 Bonsai Qual] status={bonsai_res['application_gpu_status']}", flush=True)
     for sc in bonsai_res.get("scenarios") or []:
