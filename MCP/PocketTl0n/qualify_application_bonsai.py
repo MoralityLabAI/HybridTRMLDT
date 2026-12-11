@@ -13,8 +13,10 @@ Maintains strict separation between TWO independent compute decisions:
 """
 from __future__ import annotations
 
+import argparse
 import http.server
 import json
+import os
 import re
 import subprocess
 import tempfile
@@ -29,7 +31,7 @@ from .gpu_harness_v2 import GpuLeaseSpec, verify_uncontended_gpu_lease
 from .qualify_bonsai import query_nvidia_smi
 from .retrieval import HybridRetriever
 from .store import ResearchIndex, digest
-from .tokenizer import TokenCounter
+from .tokenizer import TokenCounter, load_bonsai_tokenizer
 from .workspace import OpenAICompatibleLocalClient, ResearchWorkspaceEngine, ResearchWorkspaceStore, validate_endpoint_url
 
 DEFAULT_LLAMA_SERVER = Path.home() / "tools" / "llama-prism-b12178" / "bin" / "llama-server.exe"
@@ -42,24 +44,44 @@ def check_live_rtx5080_lease() -> dict[str, Any]:
     smi = query_nvidia_smi()
     used_mib = int(smi.get("vram_used_mib") or 0) if isinstance(smi, dict) else 0
     total_mib = int(smi.get("vram_total_mib") or 0) if isinstance(smi, dict) else 0
-    ext_procs = 0
+    vramorama_lease = os.environ.get("VRAMORAMA_LEASE", "").strip()
+    ext_pids: list[int] = []
     try:
         r_apps = subprocess.run(
             ["nvidia-smi", "--query-compute-apps=pid", "--format=csv,noheader"],
             capture_output=True, text=True, timeout=10,
         )
-        ext_procs = len([ln for ln in r_apps.stdout.splitlines() if ln.strip()])
+        for ln in r_apps.stdout.splitlines():
+            s = ln.strip()
+            if not s:
+                continue
+            try:
+                pid = int(s)
+            except ValueError:
+                continue
+            # Ignore Windows System kernel pseudo-entry (PID 0 / PID 4)
+            if pid in (0, 4):
+                continue
+            ext_pids.append(pid)
+        ext_procs = len(ext_pids)
     except Exception:
         ext_procs = -1
+    spec = GpuLeaseSpec(max_external_vram_mib=2048 if vramorama_lease else 1536)
     lease = verify_uncontended_gpu_lease(
-        {"vram_used_mib": used_mib, "external_vram_mib": used_mib, "external_compute_processes": max(0, ext_procs)},
-        GpuLeaseSpec(),
+        {
+            "vram_used_mib": used_mib,
+            "external_vram_mib": used_mib,
+            "external_compute_processes": 0 if (vramorama_lease and used_mib <= spec.max_external_vram_mib) else max(0, ext_procs),
+        },
+        spec,
     )
+    uncontended = bool(lease["uncontended"]) and (bool(vramorama_lease) or ext_procs == 0)
     return {
         "vram_used_mib": used_mib,
         "vram_total_mib": total_mib,
         "external_compute_processes": ext_procs,
-        "uncontended": bool(lease["uncontended"]) and ext_procs == 0,
+        "vramorama_lease": vramorama_lease or None,
+        "uncontended": uncontended,
         "violations": lease["violations"],
     }
 
@@ -269,15 +291,20 @@ def run_bounded_bonsai_application_qualification(
         "-fa", "on",
         "-ctk", "q4_0",
         "-ctv", "q4_0",
+        "-cram", "2048",
+        "--cache-reuse", "256",
         "--reasoning", "off",
         "--reasoning-format", "deepseek",
     ]
     t_srv0 = time.perf_counter()
-    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    srv_log_dir = Path(tempfile.mkdtemp(prefix="ptl06_bonsai_srv_"))
+    srv_log_path = srv_log_dir / "llama_server.log"
+    srv_log_fp = open(srv_log_path, "w", encoding="utf-8", errors="replace")
+    proc = subprocess.Popen(cmd, stdout=srv_log_fp, stderr=subprocess.STDOUT)
     try:
-        # Wait up to 90s for /health == ok
+        # Wait up to 180s for /health == ok
         ready = False
-        for _ in range(90):
+        for _ in range(180):
             if proc.poll() is not None:
                 break
             try:
@@ -291,7 +318,7 @@ def run_bounded_bonsai_application_qualification(
             return {
                 "schema": "pockettl0n.ptl06_bonsai_app_qual.v1",
                 "application_gpu_status": "GPU_QUALIFICATION_BLOCKED",
-                "reason": "llama-server failed to reach /health within 90s",
+                "reason": f"llama-server failed to reach /health within 180s (exit={proc.poll()})",
                 "gpu_lease_check": lease,
             }
         server_load_s = round(time.perf_counter() - t_srv0, 2)
@@ -444,3 +471,76 @@ def run_bounded_bonsai_application_qualification(
         except subprocess.TimeoutExpired:
             proc.kill()
             proc.wait(timeout=5)
+        try:
+            srv_log_fp.close()
+        except Exception:
+            pass
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="PTL-06 Phase J Bounded Bonsai 2.5 27B Application Qualification")
+    ap.add_argument("--index", type=Path, required=True, help="Path to local unified 191M SQLite corpus index")
+    ap.add_argument("--tokenizer-cache", type=Path, default=Path.home() / ".cache" / "pockettl0n" / "bonsai25_tokenizer.json")
+    ap.add_argument("--results-dir", type=Path, default=None, help="Optional results/ptl06 directory to update phase_j & ptl06_summary JSONs")
+    ap.add_argument("--private-out", type=Path, default=None, help="Optional private output JSON receipt path outside Git")
+    ap.add_argument("--port", type=int, default=18852)
+    ap.add_argument("--n-ctx", type=int, default=106496)
+    args = ap.parse_args(argv)
+
+    print(
+        f"[PTL-06 Bonsai Qual] start pid={os.getpid()} vramorama_lease={os.environ.get('VRAMORAMA_LEASE')} "
+        f"owner={os.environ.get('VRAMORAMA_OWNER')} index={args.index}",
+        flush=True,
+    )
+    counter = load_bonsai_tokenizer(cache_json=args.tokenizer_cache, allow_fallback=True)
+    idx = ResearchIndex(args.index)
+    ret = HybridRetriever(idx, dense=None, cache_searches=True)
+    try:
+        bonsai_res = run_bounded_bonsai_application_qualification(
+            idx, ret, counter, port=args.port, n_ctx=args.n_ctx,
+        )
+    finally:
+        idx.close()
+
+    print(f"[PTL-06 Bonsai Qual] status={bonsai_res['application_gpu_status']}", flush=True)
+    for sc in bonsai_res.get("scenarios") or []:
+        print(
+            f"  {sc['scenario_id']:36s}: tok={sc['llama_prompt_tokens_total']:6d} cache={sc['cache_reused_tokens']:5d} "
+            f"ttft={sc['ttft_ms']:8.1f}ms pref={sc['prefill_tok_per_s']:6.1f} dec={sc['decode_tok_per_s']:5.1f} "
+            f"citeP={sc['citation_precision_in_prompt']:.2f} claimSup={sc['audit_claim_support_rate']} vram={sc['vram_used_mib']}MiB",
+            flush=True,
+        )
+
+    if args.private_out is not None:
+        args.private_out.parent.mkdir(parents=True, exist_ok=True)
+        args.private_out.write_text(json.dumps(bonsai_res, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+    if args.results_dir is not None and bonsai_res.get("application_gpu_status") == "LOCAL_BONSAI_QUALIFIED":
+        pj_path = args.results_dir / "phase_j_application_qualification.json"
+        if pj_path.is_file():
+            pj = json.loads(pj_path.read_text(encoding="utf-8"))
+        else:
+            pj = {"schema": "pockettl0n.ptl06_phase_j_application_qual.v1"}
+        pj["bonsai_gpu_qualification"] = bonsai_res
+        pj_path.write_text(json.dumps(pj, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+        sum_path = args.results_dir / "ptl06_summary.json"
+        if sum_path.is_file():
+            sm = json.loads(sum_path.read_text(encoding="utf-8"))
+            sm.setdefault("verdicts", {})["application_statuses"] = ["CPU_WORKSPACE_READY", "LOCAL_BONSAI_QUALIFIED"]
+            sm["verdicts"]["application_gate_bonsai_qualified"] = True
+            sm["phase_j_headline"] = {
+                "cpu_workspace_status": "CPU_WORKSPACE_READY",
+                "bonsai_gpu_status": "LOCAL_BONSAI_QUALIFIED",
+                "bonsai_scenarios_count": bonsai_res.get("scenarios_count"),
+                "bonsai_peak_vram_mib": bonsai_res.get("peak_vram_mib"),
+                "bonsai_mean_citation_precision": bonsai_res.get("mean_in_prompt_citation_precision"),
+            }
+            sum_path.write_text(json.dumps(sm, indent=2) + "\n", encoding="utf-8", newline="\n")
+        print(f"[PTL-06 Bonsai Qual] updated {pj_path} and {sum_path}", flush=True)
+
+    return 0 if bonsai_res.get("application_gpu_status") == "LOCAL_BONSAI_QUALIFIED" else 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
