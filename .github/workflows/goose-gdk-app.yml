@@ -6,6 +6,7 @@ on:
       - 'MCP/goose_gdk_app/**'
       - 'MCP/mcp03/**'
       - 'MCP/receipt_goblin/**'
+      - 'MCP/PocketTl0n/**'
       - '.github/workflows/goose-gdk-app.yml'
   push:
     branches: [master]
@@ -13,6 +14,7 @@ on:
       - 'MCP/goose_gdk_app/**'
       - 'MCP/mcp03/**'
       - 'MCP/receipt_goblin/**'
+      - 'MCP/PocketTl0n/**'
       - '.github/workflows/goose-gdk-app.yml'
   workflow_dispatch:
 
@@ -44,3 +46,9 @@ jobs:
         run: python MCP/goose_gdk_app/ci_acp_smoke.py MCP/goose_gdk_app/target/release/goblin-gdk
       - name: Receipt Goblin MCP server and GDK app against a scripted OpenAI-compatible endpoint
         run: python MCP/goose_gdk_app/receipt_smoke.py MCP/goose_gdk_app/target/release/receipt-goblin
+      - name: PocketTl0n CPU-only unit tests (PTL-01 and PTL-02/03)
+        run: |
+          pip install --quiet numpy torch --index-url https://download.pytorch.org/whl/cpu
+          python -m unittest discover -s MCP/PocketTl0n -p "test_*.py" -v
+      - name: PocketTl0n 10-tool MCP server and GDK app against a scripted OpenAI-compatible endpoint
+        run: python MCP/goose_gdk_app/pockettl0n_smoke.py MCP/goose_gdk_app/target/release/pockettl0n-gdk

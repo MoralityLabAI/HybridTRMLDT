@@ -1,0 +1,86 @@
+{
+  "schema": "pockettl0n.ptl06_persistent_memory_64ep.v1",
+  "n_episodes": 64,
+  "n_distinct_repos": 15,
+  "budget_tokens": 2048,
+  "scenarios_covered": [
+    "repo_update_supersession",
+    "conflicting_finding",
+    "long_inactivity_gap",
+    "multi_repo_interruption"
+  ],
+  "first_class_workspace_questions_tested": true,
+  "strategies": {
+    "complete_reconstruction": {
+      "cumulative_prompt_tokens": 487012,
+      "token_savings_vs_reconstruction": 0.0,
+      "return_state_retention_rate": 1.0,
+      "stale_contamination_rate": 0.0,
+      "revision_invalidation_accuracy": 1.0,
+      "exact_reset_parity_rate": 1.0,
+      "tokens_by_scenario": {
+        "repo_update_supersession": 122414,
+        "conflicting_finding": 123430,
+        "long_inactivity_gap": 118175,
+        "multi_repo_interruption": 122993
+      }
+    },
+    "structured_persistent_state": {
+      "cumulative_prompt_tokens": 406351,
+      "token_savings_vs_reconstruction": 0.1656,
+      "return_state_retention_rate": 1.0,
+      "stale_contamination_rate": 0.0,
+      "revision_invalidation_accuracy": 1.0,
+      "exact_reset_parity_rate": 1.0,
+      "tokens_by_scenario": {
+        "repo_update_supersession": 102255,
+        "conflicting_finding": 102889,
+        "long_inactivity_gap": 98596,
+        "multi_repo_interruption": 102611
+      }
+    },
+    "cached_evidence_packets": {
+      "cumulative_prompt_tokens": 408930,
+      "token_savings_vs_reconstruction": 0.1603,
+      "return_state_retention_rate": 1.0,
+      "stale_contamination_rate": 0.0,
+      "revision_invalidation_accuracy": 1.0,
+      "exact_reset_parity_rate": 1.0,
+      "tokens_by_scenario": {
+        "repo_update_supersession": 106530,
+        "conflicting_finding": 107243,
+        "long_inactivity_gap": 95631,
+        "multi_repo_interruption": 99526
+      }
+    },
+    "learned_recurrent_state": {
+      "cumulative_prompt_tokens": 416128,
+      "token_savings_vs_reconstruction": 0.1455,
+      "return_state_retention_rate": 0.9375,
+      "stale_contamination_rate": 1.0,
+      "revision_invalidation_accuracy": 0.0,
+      "exact_reset_parity_rate": 1.0,
+      "tokens_by_scenario": {
+        "repo_update_supersession": 104697,
+        "conflicting_finding": 105379,
+        "long_inactivity_gap": 100969,
+        "multi_repo_interruption": 105083
+      }
+    },
+    "combined_structured_and_recurrent": {
+      "cumulative_prompt_tokens": 401472,
+      "token_savings_vs_reconstruction": 0.1756,
+      "return_state_retention_rate": 0.9375,
+      "stale_contamination_rate": 0.0,
+      "revision_invalidation_accuracy": 1.0,
+      "exact_reset_parity_rate": 1.0,
+      "tokens_by_scenario": {
+        "repo_update_supersession": 101034,
+        "conflicting_finding": 101647,
+        "long_inactivity_gap": 97411,
+        "multi_repo_interruption": 101380
+      }
+    }
+  },
+  "elapsed_seconds": 3.83
+}

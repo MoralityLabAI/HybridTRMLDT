@@ -1,0 +1,421 @@
+{
+  "schema": "pockettl0n.bpd_causal_action_control.v1",
+  "evidence_tier": "native_model_causal_intervention_and_frozen_readout_patching",
+  "mechanistic_verdict": "ACTION_READOUT_BOTTLENECK",
+  "eval_slice_diagnostics": {
+    "n_eval_tasks": 64,
+    "n_multi_artifact_tasks": 64,
+    "n_unsaturated_round0_tasks": 46,
+    "mean_gold_artifacts_per_task": 9.5,
+    "oracle_single_step_mean_discovery_recall": 0.5889,
+    "oracle_single_step_mean_claim_support": 0.2812,
+    "oracle_single_step_discovery_headroom": 0.0586,
+    "oracle_single_step_support_headroom": 0.0301
+  },
+  "readout_unlock_deltas": {
+    "best_readout_or_calibration_support_gain": 0.0105,
+    "best_readout_or_calibration_discovery_gain": 0.0493,
+    "best_readout_or_calibration_flip_rate": 1.0,
+    "baseline_support": 0.2512,
+    "baseline_discovery_recall": 0.5303
+  },
+  "boundary_and_head_geometry": {
+    "n_eval_tasks": 64,
+    "eval_roots": [
+      "Bisq-Agent-Network",
+      "CoupBench",
+      "CryptoSwarmArena",
+      "P2P-Settlement-Arena",
+      "adapter-bits",
+      "airsign",
+      "alpen-bridge-lab",
+      "arke",
+      "bitcoin-defi-bench",
+      "blossom-storage-bonds",
+      "btc-header-fold",
+      "cryptanalytic-discovery-lab",
+      "inner-war",
+      "loop-capacity",
+      "p2poolv2",
+      "pq-conditional-disclosure"
+    ],
+    "natural_dev_explore_minus_stop_dose_l2": 0.7186,
+    "top1_minus_top2_margin": {
+      "min": 0.52933,
+      "median": 0.89874,
+      "mean": 0.8874,
+      "p90": 1.13064
+    },
+    "min_boundary_distance_l2": {
+      "min": 2.15831,
+      "median": 2.79824,
+      "mean": 2.7927,
+      "p90": 3.26846
+    },
+    "dose_to_boundary_distance_ratio": 0.2573,
+    "mean_action_entropy": 0.417,
+    "baseline_class_frequencies": {
+      "exact_id_lookup": 0.0,
+      "reformulate_missing_symbol": 0.0,
+      "traverse_dependency": 0.0,
+      "retrieve_revision_or_counter": 0.0,
+      "broaden_gated_search": 0.0,
+      "stop": 1.0
+    },
+    "mean_action_head_jacobian_sensitivities_l2": {
+      "exact_id_lookup": 0.68877,
+      "reformulate_missing_symbol": 0.42756,
+      "traverse_dependency": 0.35508,
+      "retrieve_revision_or_counter": 0.78028,
+      "broaden_gated_search": 0.37964,
+      "stop": 0.50736
+    }
+  },
+  "baseline_original_head": {
+    "action_flip_rate": 0.0,
+    "distinct_actions": 1,
+    "action_entropy": -0.0,
+    "mean_new_artifacts_retrieved": 0.0,
+    "mean_discovery_recall": 0.5303,
+    "mean_final_claim_support": 0.2512,
+    "mean_support_regret": 0.0301,
+    "mean_discovery_regret": 0.0586,
+    "action_counts": {
+      "stop": 64
+    }
+  },
+  "factor_a_representation_interventions": {
+    "hidden_state_donor_swap": {
+      "action_flip_rate": 0.0,
+      "distinct_actions": 1,
+      "action_entropy": -0.0,
+      "mean_new_artifacts_retrieved": 0.0,
+      "mean_discovery_recall": 0.5303,
+      "mean_final_claim_support": 0.2512,
+      "mean_support_regret": 0.0301,
+      "mean_discovery_regret": 0.0586,
+      "action_counts": {
+        "stop": 64
+      }
+    },
+    "dose_response_curves": {
+      "0.25x": {
+        "dose_l2": 0.1797,
+        "steer_explore_subspace": {
+          "action_flip_rate": 0.0,
+          "distinct_actions": 1,
+          "action_entropy": -0.0,
+          "mean_new_artifacts_retrieved": 0.0,
+          "mean_discovery_recall": 0.5303,
+          "mean_final_claim_support": 0.2512,
+          "mean_support_regret": 0.0301,
+          "mean_discovery_regret": 0.0586,
+          "action_counts": {
+            "stop": 64
+          },
+          "mean_logit_l2_shift": 0.1119
+        },
+        "matched_orthogonal_sham": {
+          "action_flip_rate": 0.0,
+          "distinct_actions": 1,
+          "action_entropy": -0.0,
+          "mean_new_artifacts_retrieved": 0.0,
+          "mean_discovery_recall": 0.5303,
+          "mean_final_claim_support": 0.2512,
+          "mean_support_regret": 0.0301,
+          "mean_discovery_regret": 0.0586,
+          "action_counts": {
+            "stop": 64
+          },
+          "mean_logit_l2_shift": 0.0151
+        }
+      },
+      "0.5x": {
+        "dose_l2": 0.3593,
+        "steer_explore_subspace": {
+          "action_flip_rate": 0.0,
+          "distinct_actions": 1,
+          "action_entropy": -0.0,
+          "mean_new_artifacts_retrieved": 0.0,
+          "mean_discovery_recall": 0.5303,
+          "mean_final_claim_support": 0.2512,
+          "mean_support_regret": 0.0301,
+          "mean_discovery_regret": 0.0586,
+          "action_counts": {
+            "stop": 64
+          },
+          "mean_logit_l2_shift": 0.2223
+        },
+        "matched_orthogonal_sham": {
+          "action_flip_rate": 0.0,
+          "distinct_actions": 1,
+          "action_entropy": -0.0,
+          "mean_new_artifacts_retrieved": 0.0,
+          "mean_discovery_recall": 0.5303,
+          "mean_final_claim_support": 0.2512,
+          "mean_support_regret": 0.0301,
+          "mean_discovery_regret": 0.0586,
+          "action_counts": {
+            "stop": 64
+          },
+          "mean_logit_l2_shift": 0.0249
+        }
+      },
+      "1.0x": {
+        "dose_l2": 0.7186,
+        "steer_explore_subspace": {
+          "action_flip_rate": 0.0,
+          "distinct_actions": 1,
+          "action_entropy": -0.0,
+          "mean_new_artifacts_retrieved": 0.0,
+          "mean_discovery_recall": 0.5303,
+          "mean_final_claim_support": 0.2512,
+          "mean_support_regret": 0.0301,
+          "mean_discovery_regret": 0.0586,
+          "action_counts": {
+            "stop": 64
+          },
+          "mean_logit_l2_shift": 0.4384
+        },
+        "matched_orthogonal_sham": {
+          "action_flip_rate": 0.0,
+          "distinct_actions": 1,
+          "action_entropy": -0.0,
+          "mean_new_artifacts_retrieved": 0.0,
+          "mean_discovery_recall": 0.5303,
+          "mean_final_claim_support": 0.2512,
+          "mean_support_regret": 0.0301,
+          "mean_discovery_regret": 0.0586,
+          "action_counts": {
+            "stop": 64
+          },
+          "mean_logit_l2_shift": 0.0501
+        }
+      },
+      "2.0x": {
+        "dose_l2": 1.4372,
+        "steer_explore_subspace": {
+          "action_flip_rate": 0.0,
+          "distinct_actions": 1,
+          "action_entropy": -0.0,
+          "mean_new_artifacts_retrieved": 0.0,
+          "mean_discovery_recall": 0.5303,
+          "mean_final_claim_support": 0.2512,
+          "mean_support_regret": 0.0301,
+          "mean_discovery_regret": 0.0586,
+          "action_counts": {
+            "stop": 64
+          },
+          "mean_logit_l2_shift": 0.8518
+        },
+        "matched_orthogonal_sham": {
+          "action_flip_rate": 0.0,
+          "distinct_actions": 1,
+          "action_entropy": -0.0,
+          "mean_new_artifacts_retrieved": 0.0,
+          "mean_discovery_recall": 0.5303,
+          "mean_final_claim_support": 0.2512,
+          "mean_support_regret": 0.0301,
+          "mean_discovery_regret": 0.0586,
+          "action_counts": {
+            "stop": 64
+          },
+          "mean_logit_l2_shift": 0.1178
+        }
+      },
+      "4.0x": {
+        "dose_l2": 2.8744,
+        "steer_explore_subspace": {
+          "action_flip_rate": 0.0,
+          "distinct_actions": 1,
+          "action_entropy": -0.0,
+          "mean_new_artifacts_retrieved": 0.0,
+          "mean_discovery_recall": 0.5303,
+          "mean_final_claim_support": 0.2512,
+          "mean_support_regret": 0.0301,
+          "mean_discovery_regret": 0.0586,
+          "action_counts": {
+            "stop": 64
+          },
+          "mean_logit_l2_shift": 1.6141
+        },
+        "matched_orthogonal_sham": {
+          "action_flip_rate": 0.0,
+          "distinct_actions": 1,
+          "action_entropy": -0.0,
+          "mean_new_artifacts_retrieved": 0.0,
+          "mean_discovery_recall": 0.5303,
+          "mean_final_claim_support": 0.2512,
+          "mean_support_regret": 0.0301,
+          "mean_discovery_regret": 0.0586,
+          "action_counts": {
+            "stop": 64
+          },
+          "mean_logit_l2_shift": 0.2247
+        }
+      },
+      "8.0x": {
+        "dose_l2": 5.7489,
+        "steer_explore_subspace": {
+          "action_flip_rate": 0.3125,
+          "distinct_actions": 2,
+          "action_entropy": 0.3466,
+          "mean_new_artifacts_retrieved": 3.828,
+          "mean_discovery_recall": 0.5479,
+          "mean_final_claim_support": 0.2523,
+          "mean_support_regret": 0.0289,
+          "mean_discovery_regret": 0.041,
+          "action_counts": {
+            "reformulate_missing_symbol": 20,
+            "stop": 44
+          },
+          "mean_logit_l2_shift": 3.2171
+        },
+        "matched_orthogonal_sham": {
+          "action_flip_rate": 0.0,
+          "distinct_actions": 1,
+          "action_entropy": -0.0,
+          "mean_new_artifacts_retrieved": 0.0,
+          "mean_discovery_recall": 0.5303,
+          "mean_final_claim_support": 0.2512,
+          "mean_support_regret": 0.0301,
+          "mean_discovery_regret": 0.0586,
+          "action_counts": {
+            "stop": 64
+          },
+          "mean_logit_l2_shift": 0.4163
+        }
+      }
+    }
+  },
+  "factor_b_frozen_rep_alternative_heads": {
+    "frozen_rep_balanced_linear": {
+      "action_flip_rate": 0.9219,
+      "distinct_actions": 2,
+      "action_entropy": 0.153,
+      "mean_new_artifacts_retrieved": 12.359,
+      "mean_discovery_recall": 0.5776,
+      "mean_final_claim_support": 0.2617,
+      "mean_support_regret": 0.0195,
+      "mean_discovery_regret": 0.0112,
+      "action_counts": {
+        "reformulate_missing_symbol": 59,
+        "stop": 5
+      }
+    },
+    "frozen_rep_pairwise_utility_linear": {
+      "action_flip_rate": 0.0,
+      "distinct_actions": 1,
+      "action_entropy": -0.0,
+      "mean_new_artifacts_retrieved": 0.0,
+      "mean_discovery_recall": 0.5303,
+      "mean_final_claim_support": 0.2512,
+      "mean_support_regret": 0.0301,
+      "mean_discovery_regret": 0.0586,
+      "action_counts": {
+        "stop": 64
+      }
+    },
+    "frozen_rep_balanced_mlp": {
+      "action_flip_rate": 0.0,
+      "distinct_actions": 1,
+      "action_entropy": -0.0,
+      "mean_new_artifacts_retrieved": 0.0,
+      "mean_discovery_recall": 0.5303,
+      "mean_final_claim_support": 0.2512,
+      "mean_support_regret": 0.0301,
+      "mean_discovery_regret": 0.0586,
+      "action_counts": {
+        "stop": 64
+      }
+    }
+  },
+  "factor_c_decision_calibration_only": {
+    "logit_prior_debias_tau_0.5": {
+      "action_flip_rate": 1.0,
+      "distinct_actions": 1,
+      "action_entropy": -0.0,
+      "mean_new_artifacts_retrieved": 13.609,
+      "mean_discovery_recall": 0.5796,
+      "mean_final_claim_support": 0.2602,
+      "mean_support_regret": 0.0211,
+      "mean_discovery_regret": 0.0093,
+      "action_counts": {
+        "reformulate_missing_symbol": 64
+      }
+    },
+    "logit_prior_debias_tau_1.0": {
+      "action_flip_rate": 1.0,
+      "distinct_actions": 1,
+      "action_entropy": -0.0,
+      "mean_new_artifacts_retrieved": 13.609,
+      "mean_discovery_recall": 0.5796,
+      "mean_final_claim_support": 0.2602,
+      "mean_support_regret": 0.0211,
+      "mean_discovery_regret": 0.0093,
+      "action_counts": {
+        "reformulate_missing_symbol": 64
+      }
+    },
+    "logit_prior_debias_tau_1.5": {
+      "action_flip_rate": 1.0,
+      "distinct_actions": 1,
+      "action_entropy": -0.0,
+      "mean_new_artifacts_retrieved": 13.609,
+      "mean_discovery_recall": 0.5796,
+      "mean_final_claim_support": 0.2602,
+      "mean_support_regret": 0.0211,
+      "mean_discovery_regret": 0.0093,
+      "action_counts": {
+        "reformulate_missing_symbol": 64
+      }
+    }
+  },
+  "missing_evidence_subspace_with_repaired_readout": {
+    "paired_head": "frozen_rep_balanced_linear",
+    "alt_head_native": {
+      "action_flip_rate": 0.9219,
+      "distinct_actions": 2,
+      "action_entropy": 0.153,
+      "mean_new_artifacts_retrieved": 12.359,
+      "mean_discovery_recall": 0.5776,
+      "mean_final_claim_support": 0.2617,
+      "mean_support_regret": 0.0195,
+      "mean_discovery_regret": 0.0112,
+      "action_counts": {
+        "reformulate_missing_symbol": 59,
+        "stop": 5
+      }
+    },
+    "alt_head_plus_1x_subspace_steer": {
+      "action_flip_rate": 1.0,
+      "distinct_actions": 1,
+      "action_entropy": -0.0,
+      "mean_new_artifacts_retrieved": 13.609,
+      "mean_discovery_recall": 0.5796,
+      "mean_final_claim_support": 0.2602,
+      "mean_support_regret": 0.0211,
+      "mean_discovery_regret": 0.0093,
+      "action_counts": {
+        "reformulate_missing_symbol": 64
+      },
+      "flip_rate_vs_alt_native": 0.0781
+    },
+    "alt_head_plus_1x_matched_sham": {
+      "action_flip_rate": 0.8438,
+      "distinct_actions": 2,
+      "action_entropy": 0.2419,
+      "mean_new_artifacts_retrieved": 11.312,
+      "mean_discovery_recall": 0.5718,
+      "mean_final_claim_support": 0.2531,
+      "mean_support_regret": 0.0281,
+      "mean_discovery_regret": 0.0171,
+      "action_counts": {
+        "reformulate_missing_symbol": 54,
+        "stop": 10
+      },
+      "flip_rate_vs_alt_native": 0.0781
+    }
+  },
+  "elapsed_seconds": 73.28
+}

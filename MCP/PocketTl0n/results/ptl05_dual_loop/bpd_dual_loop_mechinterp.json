@@ -1,0 +1,96 @@
+{
+  "schema": "pockettl0n.bpd_dual_loop_mechinterp.v1",
+  "evidence_tier": "native_model_causal_intervention_and_exact_jacobian",
+  "n_dev_pairs_for_directions": 24,
+  "n_eval_pairs": 32,
+  "eval_roots": [
+    "Bisq-Agent-Network",
+    "CoupBench",
+    "CryptoSwarmArena",
+    "P2P-Settlement-Arena",
+    "adapter-bits",
+    "airsign",
+    "alpen-bridge-lab",
+    "arke",
+    "bitcoin-defi-bench",
+    "blossom-storage-bonds",
+    "btc-header-fold",
+    "cryptanalytic-discovery-lab",
+    "inner-war",
+    "loop-capacity",
+    "p2poolv2",
+    "pq-conditional-disclosure"
+  ],
+  "budget_tokens": 1024,
+  "physical_dose_matched_l2": {
+    "mean_disc_dose_l2": 0.2857,
+    "mean_sel_dose_l2": 0.7225
+  },
+  "causal_interventions": {
+    "baseline_complete_support": 0.8258,
+    "1_discovery_state_donor_swap": {
+      "next_action_flip_rate": 0.0,
+      "mean_logit_l2_shift": 0.1182
+    },
+    "2_selection_state_donor_swap": {
+      "mean_support_delta": 0.0,
+      "mean_topk_jaccard_shift": 0.0
+    },
+    "3_joint_state_swap": {
+      "next_action_flip_rate": 0.0,
+      "mean_support_delta": 0.0
+    },
+    "4_rank_one_activation_intervention": {
+      "disc_next_action_flip_rate": 0.0,
+      "disc_mean_logit_l2_shift": 0.1584,
+      "sel_mean_support_delta": 0.0,
+      "sel_mean_topk_jaccard_shift": 0.0
+    },
+    "5_cross_loop_state_patching": {
+      "next_action_flip_rate": 0.0,
+      "mean_logit_l2_shift": 0.092
+    },
+    "6_recurrent_state_reset": {
+      "mean_support_delta": 0.0,
+      "mean_topk_jaccard_shift": 0.0208
+    },
+    "7_sham_intervention_dose_matched": {
+      "disc_next_action_flip_rate": 0.0,
+      "disc_mean_logit_l2_shift": 0.026,
+      "sel_mean_support_delta": 0.0,
+      "sel_mean_topk_jaccard_shift": 0.0
+    },
+    "8_observation_order_control": {
+      "mean_support_delta": 0.0,
+      "mean_topk_jaccard_shift": 0.0
+    }
+  },
+  "finite_time_jacobians": {
+    "outer_discovery_gru": {
+      "mean_sigma_max": 1.0688,
+      "mean_sigma_min": 0.0205,
+      "mean_effective_rank": 153.4019,
+      "contractive_fraction": 0.0
+    },
+    "inner_selection_gru": {
+      "mean_sigma_max": 1.012,
+      "mean_sigma_min": 0.0015,
+      "mean_effective_rank": 70.1274,
+      "contractive_fraction": 0.0
+    },
+    "causal_contraction_scaling_test": {
+      "support_at_0.7x_damped_top_mode": 0.9458,
+      "support_at_1.0x_native": 0.9458,
+      "support_at_1.3x_amplified_top_mode": 0.9458
+    }
+  },
+  "probe_leakage_and_shortcut_audit": {
+    "hidden_state_probe_dev_acc": 1.0,
+    "hidden_state_probe_eval_acc": 0.9688,
+    "raw_input_shortcut_probe_eval_acc": 0.5469,
+    "permuted_label_null_probe_eval_acc": 0.5781,
+    "probe_direction_causal_action_flip_rate": 0.0,
+    "shortcut_warning": false,
+    "note": "Observational probes on h_disc are explicitly benchmarked against raw-input shortcut readouts (X -> y) and causal rank-1 flip rates; high linear probe accuracy when raw_input_shortcut_probe_eval_acc is also high reflects linear encoding of observable EvidenceRequest features rather than hidden-only magic."
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "schema_version": "1.0",
+  "handoff_id": "ptl04b_research_memory_2c55013fa751",
+  "policy_version": "ptl-04b-v1",
+  "policy_hash": "d9068cd746f9f030e2c4c68d7aef7921fd0ff4ef2de77b2fb7bc47addc133b7c",
+  "source_dataset_manifest_sha256": "edaf020b29f3ae85f5c2e0921c4dbf53863212f72f2be619ee375f59053fc826",
+  "sorter_evaluation_hash": "1f0d835e70ab015147369bd7bc6baca0d7ca3f0078880ec795e0c5e1c248f79d",
+  "sorter_output_is_authority": false,
+  "released_lanes": {
+    "research_memory_management": {
+      "status": "candidate_skill_evaluated",
+      "verdict": "DETERMINISTIC_SELECTOR_WINS",
+      "default_policy_preserved": "fixed_budget_replacement",
+      "dev_roots": [
+        "BPD+HybridTRMLDT+LoopedTransformers",
+        "EvalMath+SpiralCollabProving",
+        "FurlingExperiments",
+        "JurassicBitcoin",
+        "ParamDecomp",
+        "SatsHedgeZero",
+        "TradeLayer-Rust"
+      ],
+      "fresh_confirmation_roots_held_out": [
+        "BitVMArena",
+        "BlightedGalaxy",
+        "ComplicencyBench",
+        "DexyNPURunners",
+        "GarbledSnarkVerifier+ZkRustoNoBitcoino",
+        "MandrelOSS"
+      ],
+      "dev_trajectory_count": 595,
+      "cross_repo_transfer": {
+        "trained_on_dev_roots": [
+          "BPD+HybridTRMLDT+LoopedTransformers",
+          "EvalMath+SpiralCollabProving",
+          "FurlingExperiments",
+          "JurassicBitcoin",
+          "ParamDecomp",
+          "SatsHedgeZero",
+          "TradeLayer-Rust"
+        ],
+        "evaluated_on_fresh_confirmation_roots": [
+          "BitVMArena",
+          "BlightedGalaxy",
+          "ComplicencyBench",
+          "DexyNPURunners",
+          "GarbledSnarkVerifier+ZkRustoNoBitcoino",
+          "MandrelOSS"
+        ],
+        "fresh_confirmation_task_count": 94,
+        "at_2k_budget": {
+          "recurrent_trm_k4_claim_support": 0.5891,
+          "fixed_budget_replacement_claim_support": 0.5549,
+          "pocketgoblin_mcp03_claim_support": 0.3264,
+          "delta_recurrent_vs_deterministic": 0.0342,
+          "delta_recurrent_vs_deterministic_ci95": [
+            -0.0952,
+            0.1667
+          ]
+        },
+        "at_4k_budget": {
+          "recurrent_trm_k4_claim_support": 0.7332,
+          "fixed_budget_replacement_claim_support": 0.6324,
+          "delta_recurrent_vs_deterministic": 0.1008
+        }
+      }
+    }
+  },
+  "evaluation_item_count": 94,
+  "evaluation_commitment_hash": "e0099927c14e865047640a5b75262c36e887871a7cea583ed9933b8d9a37255a",
+  "evaluation_items_exported_to_training": false,
+  "raw_content_in_manifest": false,
+  "dedup_audit": "exact_content_sha256_blob_dedup_and_4way_root_union_find",
+  "deletion_audit": "content_policy_secret_and_pii_exclusion_applied",
+  "larger_model_training_permitted": false,
+  "next_gate": "cpu_discovery_or_granularity_redesign",
+  "checkpoints_external_registry": {
+    "weights_committed_to_git": false,
+    "hf_repo_uri": "https://huggingface.co/AlephFunk/pockettl0n-ptl04b-selectors/tree/fe4989fb609a644f1460477395157e83370bdd49",
+    "checkpoints": [
+      {
+        "arch_name": "recurrent_trm_selector",
+        "filename": "recurrent_trm_selector.pt",
+        "param_count": 247688,
+        "bytes": 1010501,
+        "sha256": "8f5a3b5592d71b06725e4ad6bd2a904c77a3d1f63729f600f2f86f321a6e720b",
+        "best_val_loss": 3.24605,
+        "train_seconds": 26.91,
+        "flops_at_k4_m32": 10703872
+      },
+      {
+        "arch_name": "feedforward_param_matched",
+        "filename": "feedforward_param_matched.pt",
+        "param_count": 240248,
+        "bytes": 974379,
+        "sha256": "d13ded5dfc28f0f395d0fd768a211bacc30680e3992ebdd15aa6b65d1e275993",
+        "best_val_loss": 3.40809,
+        "train_seconds": 13.26,
+        "flops_at_k4_m32": 6410240
+      },
+      {
+        "arch_name": "feedforward_compute_matched",
+        "filename": "feedforward_compute_matched.pt",
+        "param_count": 564107,
+        "bytes": 2307059,
+        "sha256": "b4c2e1ac19610762224876f150b93db6e8986d72a92a94d3da19d83f9e37f6b8",
+        "best_val_loss": 3.18831,
+        "train_seconds": 39.37,
+        "flops_at_k4_m32": 10703872
+      },
+      {
+        "arch_name": "gru_param_matched",
+        "filename": "gru_param_matched.pt",
+        "param_count": 244096,
+        "bytes": 985813,
+        "sha256": "d9ff1fa3d10acb53b765657adc751800ba977c8166cbc450a6c363a68a81d80f",
+        "best_val_loss": 3.34468,
+        "train_seconds": 47.79,
+        "flops_at_k4_m32": 9457024
+      }
+    ]
+  },
+  "contract_file": "datagoblin_skill_contract.json",
+  "contract_sha256": "7ce019cda153ec89020ac9e9045a629db5d4b6fbf1a110b79fce427514940769",
+  "trajectories_file": "datagoblin_dev_skill_trajectories.jsonl",
+  "trajectories_sha256": "edaf020b29f3ae85f5c2e0921c4dbf53863212f72f2be619ee375f59053fc826"
+}

@@ -31,7 +31,49 @@ ARMS = ("search", "layered", "hybrid", "layered_ldt")
 PREDICATES = ("test_path", "doc_path")
 MAX_READ_LINES = 80
 _IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
-_SPLIT = re.compile(r"[A-Z]?[a-z]+|[A-Z]+(?![a-z])|[0-9]+")
+
+
+def _split_camel_chunk(chunk: str) -> list[str]:
+    """Linear-time O(n) camelCase/ACRONYM/digit splitter matching
+    ``[A-Z]?[a-z]+|[A-Z]+(?![a-z])|[0-9]+`` without regex lookahead backtracking."""
+    parts: list[str] = []
+    n = len(chunk)
+    i = 0
+    while i < n:
+        ch = chunk[i]
+        if ch.isdigit():
+            j = i + 1
+            while j < n and chunk[j].isdigit():
+                j += 1
+            parts.append(chunk[i:j])
+            i = j
+        elif ch.islower():
+            j = i + 1
+            while j < n and chunk[j].islower():
+                j += 1
+            parts.append(chunk[i:j])
+            i = j
+        elif ch.isupper():
+            if i + 1 < n and chunk[i + 1].islower():
+                j = i + 2
+                while j < n and chunk[j].islower():
+                    j += 1
+                parts.append(chunk[i:j])
+                i = j
+            else:
+                j = i + 1
+                while j < n and chunk[j].isupper():
+                    j += 1
+                if j < n and chunk[j].islower() and j - i > 1:
+                    # Leave last uppercase char for the following Capitalized word (e.g. HTTPServer -> HTTP, Server)
+                    parts.append(chunk[i : j - 1])
+                    i = j - 1
+                else:
+                    parts.append(chunk[i:j])
+                    i = j
+        else:
+            i += 1
+    return parts
 
 
 def code_tokens(text: str) -> list[str]:
@@ -40,7 +82,7 @@ def code_tokens(text: str) -> list[str]:
     for ident in _IDENT.findall(text):
         low = ident.lower()
         out.append(low)
-        parts = [p.lower() for chunk in ident.split("_") for p in _SPLIT.findall(chunk)]
+        parts = [p.lower() for chunk in ident.split("_") for p in _split_camel_chunk(chunk)]
         if len(parts) > 1:
             out.extend(parts)
     return out

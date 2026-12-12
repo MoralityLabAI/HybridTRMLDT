@@ -1,0 +1,247 @@
+{
+  "schema": "pockettl0n.ptl04b_identifier_retrieval_receipt.v1",
+  "gate_dev_training": {
+    "trained_examples": 115,
+    "final_loss": 1.32906,
+    "gate_params": {
+      "channels": [
+        "bm25",
+        "char_ngram",
+        "dense",
+        "graph"
+      ],
+      "weights": [
+        [
+          0.00479,
+          0.005813,
+          -0.055375,
+          0.018432,
+          0.015711,
+          -0.085566,
+          0.027586,
+          -0.012181,
+          0.098371,
+          -0.057282,
+          0.003543,
+          -0.03414
+        ],
+        [
+          -0.018626,
+          -0.12924,
+          0.071906,
+          -0.02086,
+          -0.051339,
+          0.102001,
+          -0.08095,
+          -0.015414,
+          -0.026753,
+          0.15581,
+          0.019094,
+          0.116788
+        ],
+        [
+          0.034015,
+          0.040226,
+          0.057623,
+          -0.111542,
+          -0.033007,
+          0.037867,
+          0.068332,
+          0.032709,
+          -0.191074,
+          0.008119,
+          -0.046934,
+          0.014027
+        ],
+        [
+          -0.020179,
+          0.083201,
+          -0.074153,
+          0.11397,
+          0.068635,
+          -0.054301,
+          -0.014968,
+          -0.005114,
+          0.119455,
+          -0.106647,
+          0.024297,
+          -0.096675
+        ]
+      ],
+      "bias": [
+        0.323723,
+        0.277149,
+        -0.351821,
+        0.150949
+      ]
+    }
+  },
+  "fresh_confirmation_eval": {
+    "schema": "pockettl0n.identifier_retrieval_eval.v1",
+    "top_k": 12,
+    "n_answerable_tasks": 89,
+    "overall_recall_at_k": {
+      "bm25": 0.6805,
+      "char_ngram": 0.7795,
+      "dense": 0.329,
+      "graph": 0.5407,
+      "conditional_deterministic": 0.7546,
+      "conditional_learned": 0.7616
+    },
+    "mean_latency_ms": {
+      "bm25": 51.9,
+      "char_ngram": 177.44,
+      "dense": 27.3,
+      "graph": 99.58,
+      "conditional_deterministic": 192.18,
+      "conditional_learned": 139.49
+    },
+    "by_query_class": {
+      "commit_hash": {
+        "n": 5,
+        "recall_at_k": {
+          "bm25": 0.8,
+          "char_ngram": 0.8,
+          "dense": 0.6,
+          "graph": 0.6,
+          "conditional_deterministic": 0.8,
+          "conditional_learned": 0.8
+        }
+      },
+      "exact_identifier": {
+        "n": 84,
+        "recall_at_k": {
+          "bm25": 0.6734,
+          "char_ngram": 0.7783,
+          "dense": 0.3129,
+          "graph": 0.5372,
+          "conditional_deterministic": 0.7519,
+          "conditional_learned": 0.7593
+        }
+      }
+    }
+  },
+  "regression_eval": {
+    "schema": "pockettl0n.identifier_retrieval_eval.v1",
+    "top_k": 12,
+    "n_answerable_tasks": 101,
+    "overall_recall_at_k": {
+      "bm25": 0.7011,
+      "char_ngram": 0.7803,
+      "dense": 0.2788,
+      "graph": 0.63,
+      "conditional_deterministic": 0.7454,
+      "conditional_learned": 0.7457
+    },
+    "mean_latency_ms": {
+      "bm25": 33.48,
+      "char_ngram": 118.27,
+      "dense": 17.89,
+      "graph": 65.53,
+      "conditional_deterministic": 127.45,
+      "conditional_learned": 91.73
+    },
+    "by_query_class": {
+      "commit_hash": {
+        "n": 10,
+        "recall_at_k": {
+          "bm25": 0.6,
+          "char_ngram": 0.7,
+          "dense": 0.1,
+          "graph": 0.7,
+          "conditional_deterministic": 0.7,
+          "conditional_learned": 0.6
+        }
+      },
+      "exact_identifier": {
+        "n": 91,
+        "recall_at_k": {
+          "bm25": 0.7122,
+          "char_ngram": 0.7891,
+          "dense": 0.2984,
+          "graph": 0.6223,
+          "conditional_deterministic": 0.7503,
+          "conditional_learned": 0.7617
+        }
+      }
+    }
+  },
+  "hard_negative_stress_benchmark": {
+    "schema": "pockettl0n.identifier_hard_negative_stress.v1",
+    "n_cases": 6,
+    "hit_at_1": {
+      "bm25_tok": 0.8333,
+      "char_ngram": 0.8333,
+      "dense": 0.6667,
+      "conditional_fusion": 0.8333
+    },
+    "mrr": {
+      "bm25_tok": 0.9167,
+      "char_ngram": 0.9167,
+      "dense": 0.8056,
+      "conditional_fusion": 0.9167
+    },
+    "cases": [
+      {
+        "case_id": "hn_lean_01",
+        "query_class": "exact_identifier",
+        "ranks": {
+          "bm25_tok": 1,
+          "char_ngram": 1,
+          "dense": 1,
+          "conditional_fusion": 1
+        }
+      },
+      {
+        "case_id": "hn_expid_02",
+        "query_class": "exact_identifier",
+        "ranks": {
+          "bm25_tok": 1,
+          "char_ngram": 1,
+          "dense": 2,
+          "conditional_fusion": 1
+        }
+      },
+      {
+        "case_id": "hn_commit_03",
+        "query_class": "commit_hash",
+        "ranks": {
+          "bm25_tok": 1,
+          "char_ngram": 1,
+          "dense": 1,
+          "conditional_fusion": 1
+        }
+      },
+      {
+        "case_id": "hn_num_conflict_04",
+        "query_class": "exact_identifier",
+        "ranks": {
+          "bm25_tok": 2,
+          "char_ngram": 2,
+          "dense": 3,
+          "conditional_fusion": 2
+        }
+      },
+      {
+        "case_id": "hn_expid_05",
+        "query_class": "exact_identifier",
+        "ranks": {
+          "bm25_tok": 1,
+          "char_ngram": 1,
+          "dense": 1,
+          "conditional_fusion": 1
+        }
+      },
+      {
+        "case_id": "hn_symbol_06",
+        "query_class": "exact_identifier",
+        "ranks": {
+          "bm25_tok": 1,
+          "char_ngram": 1,
+          "dense": 1,
+          "conditional_fusion": 1
+        }
+      }
+    ]
+  }
+}

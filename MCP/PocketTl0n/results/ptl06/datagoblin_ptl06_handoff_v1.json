@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.0",
+  "handoff_id": "ptl06_hierarchical_e4bb9cd3ebc0",
+  "policy_version": "ptl-06-hierarchical-v1",
+  "policy_hash": "90878ea482172a6f252628bdfc331c234d68d36ea080702f5c633c22c9c28978",
+  "source_dataset_manifest_sha256": "81e9253fd9dca47a199c53dc80e7bc0cd962933c6cb41fc0d01466c89c1f6ada",
+  "sorter_evaluation_hash": "a1c93dd6568f44ebf436fdf4610ccb0b7a364e46f7eb0574a0790c74ec7f23d7",
+  "sorter_output_is_authority": false,
+  "released_lanes": {
+    "hierarchical_discovery_and_action_utility": {
+      "scientific_verdicts": [
+        "DETERMINISTIC_PLANNER_WINS",
+        "ACTION_READOUT_BOTTLENECK"
+      ],
+      "application_statuses": [
+        "CPU_WORKSPACE_READY",
+        "GPU_QUALIFICATION_BLOCKED"
+      ],
+      "default_policy_preserved": "fixed_budget_replacement",
+      "navigation_decoupled_from_packing": true,
+      "best_deterministic_planner_4k": "beam_search_w4",
+      "best_learned_planner_4k": "ordinary_ce",
+      "bpd_mechanistic_verdict": "ACTION_READOUT_BOTTLENECK",
+      "fresh_synthesis_roots": [
+        "BitAgent",
+        "BitcornWisdom",
+        "BlueBeam",
+        "Pixieology",
+        "Raito-Scrypt",
+        "StableRateStudy",
+        "jev-qwen",
+        "jurassic-bitcoin",
+        "lighto-bitvm-trigger",
+        "metta-storyworld",
+        "q1-adapters",
+        "semaev-d6scan",
+        "stego-bench",
+        "tensor-lab",
+        "vtxo-exit-proof"
+      ]
+    }
+  },
+  "evaluation_item_count": 87,
+  "evaluation_commitment_hash": "a1c93dd6568f44ebf436fdf4610ccb0b7a364e46f7eb0574a0790c74ec7f23d7",
+  "evaluation_items_exported_to_training": false,
+  "raw_content_in_manifest": false,
+  "dedup_audit": "exact_content_sha256_zero_overlap_against_all_49_exposed_repos",
+  "deletion_audit": "content_policy_secret_and_pii_exclusion_applied",
+  "larger_model_training_permitted": false,
+  "next_gate": "cpu_workspace_and_optional_bonsai_qual",
+  "checkpoints_external_registry": {
+    "weights_committed_to_git": false,
+    "hf_repo_id": "AlephFunk/pockettl0n-ptl04b-selectors",
+    "hf_commit_oid": "ebb5d151ddd9a955b701965b1eacb323253c7355",
+    "hf_repo_uri": "https://huggingface.co/AlephFunk/pockettl0n-ptl04b-selectors/tree/ebb5d151ddd9a955b701965b1eacb323253c7355/ptl06",
+    "checkpoints": [
+      {
+        "name": "query_planner_ordinary_ce",
+        "filename": "query_planner_ordinary_ce.pt",
+        "param_count": 245862,
+        "bytes": 988931,
+        "sha256": "5cc9d75984a5d7b7183c37310220700f974c146362ce922ab68c7c8d0f80428f"
+      },
+      {
+        "name": "query_planner_class_balanced_ce",
+        "filename": "query_planner_class_balanced_ce.pt",
+        "param_count": 245862,
+        "bytes": 989039,
+        "sha256": "374ac1c69ccd7e6283bd4b8e069ced16966a5af3e8e7bdfdf240dd0d3cc15138"
+      },
+      {
+        "name": "query_planner_focal_loss",
+        "filename": "query_planner_focal_loss.pt",
+        "param_count": 245862,
+        "bytes": 988913,
+        "sha256": "d91dc07616bb6488f51b04b6c04b65921e3a7755b675f846ba38d47609555cc5"
+      },
+      {
+        "name": "query_planner_pairwise_utility_ranking",
+        "filename": "query_planner_pairwise_utility_ranking.pt",
+        "param_count": 245862,
+        "bytes": 989229,
+        "sha256": "a19d9dadc1e80df6822fb575f433fec6e657d9f3ac136865099eb266c9f71667"
+      },
+      {
+        "name": "query_planner_expected_gain_regression",
+        "filename": "query_planner_expected_gain_regression.pt",
+        "param_count": 245862,
+        "bytes": 989229,
+        "sha256": "64de422b559c91efa4e4e936115cd25fcedf2e3fdb1e4f19d418fe476a53e174"
+      }
+    ]
+  },
+  "trajectories_file": "datagoblin_ptl06_action_utility_dev_trajectories.jsonl",
+  "trajectories_sha256": "81e9253fd9dca47a199c53dc80e7bc0cd962933c6cb41fc0d01466c89c1f6ada"
+}
