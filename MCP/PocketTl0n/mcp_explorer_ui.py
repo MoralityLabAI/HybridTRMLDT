@@ -183,7 +183,50 @@ EXPLORER_HTML = r"""<!DOCTYPE html>
   .stage-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--cyan); margin-bottom: 6px; }
   .pill-wrap { display: flex; gap: 6px; flex-wrap: wrap; }
   .clickable { cursor: pointer; }
+
+  /* 3D Tree Visualizer */
+  .tree3d-grid {
+    display: grid; grid-template-columns: minmax(520px, 1fr) 365px; gap: 14px; align-items: start;
+  }
+  @media (max-width: 1080px) { .tree3d-grid { grid-template-columns: 1fr; } }
+  .tree3d-stage {
+    position: relative; height: 650px; border-radius: 11px; overflow: hidden;
+    background: radial-gradient(circle at 50% 28%, #101d36 0%, #060a13 78%);
+    border: 1px solid var(--border-hi);
+  }
+  #tree3d-canvas-host { width: 100%; height: 100%; display: block; cursor: grab; }
+  #tree3d-canvas-host:active { cursor: grabbing; }
+  .tree3d-hud-top {
+    position: absolute; top: 10px; left: 10px; right: 10px; z-index: 6;
+    display: flex; gap: 6px; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    pointer-events: none;
+  }
+  .tree3d-hud-group {
+    display: flex; gap: 6px; flex-wrap: wrap; align-items: center; pointer-events: auto;
+    background: rgba(9, 14, 26, 0.82); backdrop-filter: blur(8px);
+    padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border);
+  }
+  .tree3d-hud-bottom {
+    position: absolute; bottom: 10px; left: 10px; right: 10px; z-index: 6;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    pointer-events: none; font-size: 11px; color: var(--muted);
+  }
+  .tree3d-legend {
+    display: flex; gap: 10px; flex-wrap: wrap; align-items: center; pointer-events: auto;
+    background: rgba(9, 14, 26, 0.8); backdrop-filter: blur(8px);
+    padding: 5px 10px; border-radius: 7px; border: 1px solid var(--border);
+  }
+  .leg-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+  #tree3d-tooltip {
+    position: absolute; z-index: 10; pointer-events: none; display: none;
+    background: rgba(8, 13, 24, 0.94); border: 1px solid var(--cyan); border-radius: 7px;
+    padding: 7px 10px; max-width: 300px; font-size: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+  }
+  #tree3d-inspector {
+    position: sticky; top: 72px; max-height: 650px; overflow-y: auto;
+  }
 </style>
+<script src="/static/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js';document.head.appendChild(s);"></script>
 </head>
 <body>
 <header>
@@ -202,15 +245,58 @@ EXPLORER_HTML = r"""<!DOCTYPE html>
 <section class="kpi-strip" id="kpi-strip"></section>
 
 <nav class="tabs">
-  <button class="tab active" data-panel="layers" onclick="switchTab('layers', this)">1. Architecture Layers &amp; MCP Tools</button>
+  <button class="tab active" data-panel="tree3d" onclick="switchTab('tree3d', this)">0. 3D Tree Visualizer (Three.js)</button>
+  <button class="tab" data-panel="layers" onclick="switchTab('layers', this)">1. Architecture Layers &amp; MCP Tools</button>
   <button class="tab" data-panel="modules" onclick="switchTab('modules', this)">2. Modules &amp; Dependency Map</button>
   <button class="tab" data-panel="datasets" onclick="switchTab('datasets', this)">3. Training Datasets, Checkpoints &amp; Repos</button>
   <button class="tab" data-panel="parser" onclick="switchTab('parser', this)">4. Text Parser &amp; Live MCP Sense-Maker</button>
 </nav>
 
 <main>
+  <!-- PANEL 0: 3D THREE.JS TREE VISUALIZER -->
+  <section id="panel-tree3d" class="panel active">
+    <div class="tree3d-grid">
+      <div class="tree3d-stage">
+        <div class="tree3d-hud-top">
+          <div class="tree3d-hud-group">
+            <button class="chip active" id="btn-mode-program" onclick="setTreeMode('program')">Research Program Tree</button>
+            <button class="chip" id="btn-mode-arch" onclick="setTreeMode('architecture')">MCP Layers &amp; Modules Tree</button>
+            <span style="color:var(--border-hi)">|</span>
+            <button class="chip active" id="btn-layout-cone" onclick="setTreeLayout('cone')">3D Canopy</button>
+            <button class="chip" id="btn-layout-radial" onclick="setTreeLayout('radial')">3D Orbital</button>
+          </div>
+          <div class="tree3d-hud-group">
+            <input id="tree3d-search" placeholder="Search &amp; fly to node (e.g. DataGoblin, Lean, BPD)…" style="width:230px;padding:4px 8px;font-size:12px" onkeydown="if(event.key==='Enter')searchTree3D()" />
+            <button class="chip primary" onclick="searchTree3D()">Fly To</button>
+            <button class="chip active" id="btn-cross" onclick="toggleTreeOpt('cross')">Cross-Links</button>
+            <button class="chip active" id="btn-labels" onclick="toggleTreeOpt('labels')">Labels</button>
+            <button class="chip active" id="btn-rotate" onclick="toggleTreeOpt('rotate')">Auto-Rotate</button>
+            <button class="chip" onclick="resetTreeCamera()">Reset</button>
+          </div>
+        </div>
+        <div id="tree3d-canvas-host"></div>
+        <div id="tree3d-tooltip"></div>
+        <div class="tree3d-hud-bottom">
+          <div class="tree3d-legend" id="tree3d-legend">
+            <span><i class="leg-dot" style="background:#38bdf8"></i>Root / MCP</span>
+            <span><i class="leg-dot" style="background:#34d399"></i>Git Repo / Domain</span>
+            <span><i class="leg-dot" style="background:#a78bfa"></i>Sieve / Dataset</span>
+            <span><i class="leg-dot" style="background:#fbbf24"></i>Direction / Symbol</span>
+            <span id="tree3d-stats" style="font-family:var(--mono);color:var(--cyan)"></span>
+          </div>
+          <div class="tree3d-legend">Drag: Orbit &middot; Right/Shift-Drag: Pan &middot; Scroll: Zoom &middot; Click: Inspect &middot; Double-Click Repo: Grow 3D Branches</div>
+        </div>
+      </div>
+
+      <div class="card" id="tree3d-inspector">
+        <div class="stage-title">3D Tree Node Inspector</div>
+        <div class="muted">Click any glowing node in the 3D tree to inspect its live PocketTl0n metadata, expand sub-branches (directions &amp; symbols), or jump straight into the Text Parser / Module Code Viewer.</div>
+      </div>
+    </div>
+  </section>
+
   <!-- PANEL 1: ARCHITECTURE LAYERS -->
-  <section id="panel-layers" class="panel active">
+  <section id="panel-layers" class="panel">
     <div class="card">
       <h2>How PocketTl0n Works — 6-Layer Live Architecture Stack</h2>
       <div class="muted" style="margin-bottom:10px">
@@ -389,6 +475,9 @@ function switchTab(id, btn) {
   else {
     const b = document.querySelector(`nav.tabs .tab[data-panel="${id}"]`);
     if (b) b.classList.add('active');
+  }
+  if (id === 'tree3d' && typeof resizeTree3D === 'function') {
+    setTimeout(resizeTree3D, 30);
   }
 }
 
@@ -1039,6 +1128,685 @@ async function runLiveTool() {
   }
 }
 
+/* ================= 3D THREE.JS TREE VISUALIZER ================= */
+const TREE3D = {
+  mode: 'program',
+  layout: 'cone',
+  showCross: true,
+  showLabels: true,
+  autoRotate: true,
+  graph: null,
+  expandedRepos: new Set(),
+  selectedId: null,
+  highlightIds: new Set(),
+  scene: null,
+  camera: null,
+  renderer: null,
+  rootGroup: null,
+  branchGroup: null,
+  crossGroup: null,
+  labelGroup: null,
+  meshes: [],
+  meshById: {},
+  nodeById: {},
+  posById: {},
+  camState: {
+    theta: 0.6, phi: 1.18, radius: 520,
+    targetTheta: 0.6, targetPhi: 1.18, targetRadius: 520,
+    tx: 0, ty: 10, tz: 0,
+    targetTx: 0, targetTy: 10, targetTz: 0,
+  },
+  dragging: false,
+  panning: false,
+  dragMoved: false,
+  lastX: 0, lastY: 0,
+  hoveredId: null,
+  raycaster: null,
+  mouse: null,
+  animId: null,
+};
+
+const COLOR_MAP = {
+  root: 0x38bdf8,
+  local_inference_and_mcp: 0x38bdf8,
+  mechanistic_interpretability: 0xa78bfa,
+  pretraining_and_rl_data: 0x34d399,
+  formal_verification_lean: 0x22d3ee,
+  bitcoin_cryptography_protocols: 0xfbbf24,
+  recurrent_reasoning_trm: 0xf472b6,
+  alignment_and_decision_theory: 0xfb7185,
+  interactive_storyworlds: 0xc084fc,
+  math_and_topology: 0x60a5fa,
+  research_conversations: 0x94a3b8,
+  general_research: 0x64748b,
+  L0_storage: 0x38bdf8,
+  L1_ingestion: 0x22d3ee,
+  L2_repo_rag: 0x34d399,
+  L3_retrieval: 0x2dd4bf,
+  L4_controllers: 0xfbbf24,
+  L5_learned: 0xa78bfa,
+  L6_mechinterp_eval: 0xfb7185,
+  L7_mcp_ui: 0xf472b6,
+  mcp_tools: 0x38bdf8,
+  dataset: 0xc084fc,
+  checkpoint: 0xfbbf24,
+  lean_theorem: 0x22d3ee,
+  python_class: 0x34d399,
+  rust_type: 0xfbbf24,
+  experiment_id: 0xf472b6,
+  entry_file: 0x93c5fd,
+};
+
+function nodeHexColor(n) {
+  return COLOR_MAP[n.color_group] || COLOR_MAP[n.kind] || 0x38bdf8;
+}
+
+function makeTextSprite(text, colorCss, scaleFactor = 1.0) {
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  const label = text.length > 26 ? text.slice(0, 25) + '…' : text;
+  ctx.font = '600 22px ui-monospace, Consolas, monospace';
+  const tw = Math.ceil(ctx.measureText(label).width);
+  canvas.width = Math.min(512, tw + 26);
+  canvas.height = 38;
+  ctx.fillStyle = 'rgba(7, 11, 20, 0.80)';
+  ctx.strokeStyle = colorCss;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(2, 2, canvas.width - 4, canvas.height - 4, 9);
+  else ctx.rect(2, 2, canvas.width - 4, canvas.height - 4);
+  ctx.fill();
+  ctx.stroke();
+  ctx.font = '600 21px ui-monospace, Consolas, monospace';
+  ctx.fillStyle = '#edf4ff';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, 12, canvas.height / 2 + 1);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.minFilter = THREE.LinearFilter;
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false });
+  const sp = new THREE.Sprite(mat);
+  sp.scale.set((canvas.width / 8.5) * scaleFactor, (canvas.height / 8.5) * scaleFactor, 1);
+  return sp;
+}
+
+function initThreeScene() {
+  const host = document.getElementById('tree3d-canvas-host');
+  if (!window.THREE) {
+    host.innerHTML = '<div style="padding:24px;color:var(--rose)">Three.js failed to load. Check /static/three.min.js.</div>';
+    return false;
+  }
+  if (TREE3D.renderer) return true;
+
+  const w = Math.max(400, host.clientWidth || 860);
+  const h = Math.max(400, host.clientHeight || 650);
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x060a13, 0.00072);
+
+  const camera = new THREE.PerspectiveCamera(46, w / h, 1, 4000);
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(w, h);
+  host.innerHTML = '';
+  host.appendChild(renderer.domElement);
+
+  scene.add(new THREE.AmbientLight(0xaec8f0, 0.72));
+  const dir1 = new THREE.DirectionalLight(0x7dd3fc, 0.95);
+  dir1.position.set(220, 340, 260);
+  scene.add(dir1);
+  const dir2 = new THREE.DirectionalLight(0xc084fc, 0.55);
+  dir2.position.set(-260, -140, -180);
+  scene.add(dir2);
+
+  // Subtle floating depth starfield
+  const starGeo = new THREE.BufferGeometry();
+  const starPos = new Float32Array(550 * 3);
+  for (let i = 0; i < 550; i++) {
+    const r = 480 + Math.random() * 820;
+    const th = Math.random() * Math.PI * 2;
+    const ph = Math.acos(2 * Math.random() - 1);
+    starPos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+    starPos[i * 3 + 1] = r * Math.cos(ph);
+    starPos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
+  }
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0x5d7aa8, size: 2.2, transparent: true, opacity: 0.45 }));
+  scene.add(stars);
+
+  // Subtle horizontal spatial reference rings at Canopy tiers
+  const ringMat = new THREE.LineBasicMaterial({ color: 0x1e3252, transparent: true, opacity: 0.42 });
+  [120, 230, 310].forEach(rad => {
+    const pts = [];
+    for (let i = 0; i <= 72; i++) {
+      const a = (i / 72) * Math.PI * 2;
+      pts.push(new THREE.Vector3(Math.cos(a) * rad, -160, Math.sin(a) * rad));
+    }
+    scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), ringMat));
+  });
+
+  TREE3D.scene = scene;
+  TREE3D.camera = camera;
+  TREE3D.renderer = renderer;
+  TREE3D.rootGroup = new THREE.Group();
+  TREE3D.branchGroup = new THREE.Group();
+  TREE3D.crossGroup = new THREE.Group();
+  TREE3D.labelGroup = new THREE.Group();
+  scene.add(TREE3D.rootGroup);
+  scene.add(TREE3D.branchGroup);
+  scene.add(TREE3D.crossGroup);
+  scene.add(TREE3D.labelGroup);
+  TREE3D.raycaster = new THREE.Raycaster();
+  TREE3D.mouse = new THREE.Vector2();
+
+  const dom = renderer.domElement;
+  dom.addEventListener('contextmenu', e => e.preventDefault());
+  dom.addEventListener('pointerdown', e => {
+    TREE3D.dragging = true;
+    TREE3D.panning = (e.button === 2 || e.shiftKey);
+    TREE3D.dragMoved = false;
+    TREE3D.lastX = e.clientX;
+    TREE3D.lastY = e.clientY;
+    TREE3D.autoRotate = false;
+    document.getElementById('btn-rotate')?.classList.remove('active');
+  });
+  window.addEventListener('pointerup', () => { TREE3D.dragging = false; TREE3D.panning = false; });
+  dom.addEventListener('pointermove', e => {
+    const rect = dom.getBoundingClientRect();
+    TREE3D.mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    TREE3D.mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    if (TREE3D.dragging) {
+      const dx = e.clientX - TREE3D.lastX;
+      const dy = e.clientY - TREE3D.lastY;
+      if (Math.abs(dx) + Math.abs(dy) > 3) TREE3D.dragMoved = true;
+      TREE3D.lastX = e.clientX;
+      TREE3D.lastY = e.clientY;
+      if (TREE3D.panning) {
+        const panScale = TREE3D.camState.radius * 0.0014;
+        const rightX = Math.cos(TREE3D.camState.theta);
+        const rightZ = -Math.sin(TREE3D.camState.theta);
+        TREE3D.camState.targetTx -= dx * rightX * panScale;
+        TREE3D.camState.targetTz -= dx * rightZ * panScale;
+        TREE3D.camState.targetTy += dy * panScale;
+      } else {
+        TREE3D.camState.targetTheta -= dx * 0.0065;
+        TREE3D.camState.targetPhi = Math.max(0.18, Math.min(Math.PI - 0.18, TREE3D.camState.targetPhi - dy * 0.0055));
+      }
+      return;
+    }
+    updateTreeHover(e.clientX - rect.left, e.clientY - rect.top);
+  });
+  dom.addEventListener('wheel', e => {
+    e.preventDefault();
+    TREE3D.camState.targetRadius = Math.max(95, Math.min(1300, TREE3D.camState.targetRadius * (1 + Math.sign(e.deltaY) * 0.11)));
+  }, { passive: false });
+  dom.addEventListener('click', () => {
+    if (TREE3D.dragMoved) return;
+    const hit = pickTreeNode();
+    if (hit) selectTreeNode(hit.userData.nodeId, true);
+  });
+  dom.addEventListener('dblclick', () => {
+    const hit = pickTreeNode();
+    if (hit) {
+      const n = TREE3D.nodeById[hit.userData.nodeId];
+      if (n && n.expandable && n.meta && n.meta.repo) expandRepoIn3D(n.meta.repo);
+    }
+  });
+  window.addEventListener('resize', resizeTree3D);
+
+  function animate() {
+    TREE3D.animId = requestAnimationFrame(animate);
+    const cs = TREE3D.camState;
+    if (TREE3D.autoRotate && !TREE3D.dragging) cs.targetTheta += 0.0014;
+    cs.theta += (cs.targetTheta - cs.theta) * 0.11;
+    cs.phi += (cs.targetPhi - cs.phi) * 0.11;
+    cs.radius += (cs.targetRadius - cs.radius) * 0.11;
+    cs.tx += (cs.targetTx - cs.tx) * 0.11;
+    cs.ty += (cs.targetTy - cs.ty) * 0.11;
+    cs.tz += (cs.targetTz - cs.tz) * 0.11;
+
+    camera.position.set(
+      cs.tx + cs.radius * Math.sin(cs.phi) * Math.sin(cs.theta),
+      cs.ty + cs.radius * Math.cos(cs.phi),
+      cs.tz + cs.radius * Math.sin(cs.phi) * Math.cos(cs.theta)
+    );
+    camera.lookAt(cs.tx, cs.ty, cs.tz);
+    renderer.render(scene, camera);
+  }
+  animate();
+  return true;
+}
+
+function resizeTree3D() {
+  if (!TREE3D.renderer) return;
+  const host = document.getElementById('tree3d-canvas-host');
+  const w = host.clientWidth;
+  const h = host.clientHeight;
+  if (w > 20 && h > 20) {
+    TREE3D.camera.aspect = w / h;
+    TREE3D.camera.updateProjectionMatrix();
+    TREE3D.renderer.setSize(w, h);
+  }
+}
+
+function pickTreeNode() {
+  if (!TREE3D.raycaster || !TREE3D.meshes.length) return null;
+  TREE3D.raycaster.setFromCamera(TREE3D.mouse, TREE3D.camera);
+  const hits = TREE3D.raycaster.intersectObjects(TREE3D.meshes, false);
+  return hits.length ? hits[0].object : null;
+}
+
+function updateTreeHover(mx, my) {
+  const tip = document.getElementById('tree3d-tooltip');
+  const hit = pickTreeNode();
+  if (!hit) {
+    tip.style.display = 'none';
+    TREE3D.hoveredId = null;
+    return;
+  }
+  const n = TREE3D.nodeById[hit.userData.nodeId];
+  if (!n) return;
+  TREE3D.hoveredId = n.id;
+  const m = n.meta || {};
+  const statLine = m.unique_bonsai_tokens
+    ? `${fmtNum(m.unique_bonsai_tokens)} Bonsai tok · ${fmtFull(m.chunks_count || m.chunks || 0)} chunks`
+    : (m.lines ? `${m.lines} lines · ${m.classes_count || 0}C / ${m.functions_count || 0}F` : (m.rows ? `${m.rows} rows` : n.kind));
+  tip.innerHTML = `<div style="font-weight:700;color:var(--cyan)">${esc(n.label)}</div>
+    <div style="font-size:11px;color:var(--muted);margin:2px 0">${esc(n.kind)} · ${esc(statLine)}</div>
+    <div style="font-size:11.5px">${esc((m.summary || '').replace(/\*\*|__/g, '').slice(0, 120))}</div>`;
+  tip.style.left = Math.min(mx + 14, (document.getElementById('tree3d-canvas-host').clientWidth || 700) - 310) + 'px';
+  tip.style.top = Math.max(54, my + 12) + 'px';
+  tip.style.display = 'block';
+}
+
+function computeTreePositions(graph, layout) {
+  const childrenMap = {};
+  graph.nodes.forEach(n => {
+    if (n.parent_id) (childrenMap[n.parent_id] ||= []).push(n.id);
+  });
+  const nodeById = {};
+  graph.nodes.forEach(n => nodeById[n.id] = n);
+
+  // Compute leaf weights so wider subtrees claim proportional angular arcs (zero overlap!)
+  const weightMap = {};
+  function calcWeight(id) {
+    const ch = childrenMap[id] || [];
+    if (!ch.length) { weightMap[id] = 1; return 1; }
+    let s = 0;
+    ch.forEach(c => s += calcWeight(c));
+    weightMap[id] = Math.max(1, s);
+    return weightMap[id];
+  }
+  calcWeight(graph.root_id);
+
+  const pos = {};
+  const tierY = [165, 86, 4, -78, -142];
+  const tierR = [0, 118, 224, 294, 342];
+
+  function placeSubtree(id, aStart, aEnd, depth) {
+    const aMid = (aStart + aEnd) / 2;
+    if (depth === 0) {
+      pos[id] = new THREE.Vector3(0, layout === 'cone' ? tierY[0] : 0, 0);
+    } else if (layout === 'cone') {
+      const rBase = tierR[Math.min(depth, tierR.length - 1)];
+      const siblings = childrenMap[nodeById[id]?.parent_id] || [];
+      const sibIdx = siblings.indexOf(id);
+      const waveR = depth >= 2 ? ((sibIdx % 3) - 1) * 18 : 0;
+      const waveY = depth >= 2 ? ((sibIdx % 2) * 2 - 1) * 11 : 0;
+      const r = rBase + waveR;
+      const y = (tierY[Math.min(depth, tierY.length - 1)]) + waveY;
+      pos[id] = new THREE.Vector3(Math.cos(aMid) * r, y, Math.sin(aMid) * r);
+    } else {
+      // 3D Orbital Spherical Shells
+      const shellR = [0, 95, 195, 270, 325][Math.min(depth, 4)];
+      const siblings = childrenMap[nodeById[id]?.parent_id] || [];
+      const sibIdx = siblings.indexOf(id);
+      const elev = depth === 1
+        ? (((sibIdx % 3) - 1) * 0.42)
+        : (Math.sin(aMid * 2.5 + depth) * 0.58 + (((sibIdx % 3) - 1) * 0.16));
+      const cosE = Math.cos(elev);
+      pos[id] = new THREE.Vector3(Math.cos(aMid) * cosE * shellR, Math.sin(elev) * shellR, Math.sin(aMid) * cosE * shellR);
+    }
+
+    const ch = childrenMap[id] || [];
+    if (!ch.length) return;
+    const totalW = ch.reduce((acc, cid) => acc + (weightMap[cid] || 1), 0);
+    let curA = aStart;
+    const span = aEnd - aStart;
+    ch.forEach(cid => {
+      const frac = (weightMap[cid] || 1) / Math.max(1, totalW);
+      const nextA = curA + span * frac;
+      placeSubtree(cid, curA, nextA, depth + 1);
+      curA = nextA;
+    });
+  }
+
+  placeSubtree(graph.root_id, 0, Math.PI * 2, 0);
+  return { pos, childrenMap, nodeById };
+}
+
+function clearGroup(g) {
+  while (g.children.length) {
+    const ch = g.children.pop();
+    if (ch.geometry) ch.geometry.dispose();
+    if (ch.material) {
+      if (ch.material.map) ch.material.map.dispose();
+      ch.material.dispose();
+    }
+  }
+}
+
+function rebuildTree3DScene() {
+  if (!TREE3D.graph || !initThreeScene()) return;
+  clearGroup(TREE3D.rootGroup);
+  clearGroup(TREE3D.branchGroup);
+  clearGroup(TREE3D.crossGroup);
+  clearGroup(TREE3D.labelGroup);
+  TREE3D.meshes = [];
+  TREE3D.meshById = {};
+
+  const { pos, childrenMap, nodeById } = computeTreePositions(TREE3D.graph, TREE3D.layout);
+  TREE3D.posById = pos;
+  TREE3D.nodeById = nodeById;
+  TREE3D.childrenMap = childrenMap;
+
+  // Shared geometries for fast instanced-like rendering
+  const geoIco = new THREE.IcosahedronGeometry(1, 1);
+  const geoOct = new THREE.OctahedronGeometry(1, 0);
+  const geoSph = new THREE.SphereGeometry(1, 18, 14);
+  const geoBox = new THREE.BoxGeometry(1.45, 1.45, 1.45);
+  const geoTet = new THREE.TetrahedronGeometry(1.15, 0);
+
+  // 1. Render glowing 3D nodes
+  TREE3D.graph.nodes.forEach(n => {
+    const p = pos[n.id];
+    if (!p) return;
+    const isHi = TREE3D.highlightIds.has(n.id) || TREE3D.selectedId === n.id;
+    const hex = isHi ? 0xfef08a : nodeHexColor(n);
+
+    let geo = geoSph;
+    let radius = 4.2;
+    if (n.kind === 'program') { geo = geoIco; radius = 14; }
+    else if (n.kind === 'domain' || n.kind === 'layer') { geo = geoOct; radius = 9.5; }
+    else if (n.kind === 'git_repo' || n.kind === 'module') {
+      geo = geoSph;
+      radius = Math.max(4.4, Math.min(10.5, 2.5 + Math.log10(Math.max(50, n.size_metric || 100)) * 1.1));
+    } else if (n.kind === 'hf_sieve_lane' || n.kind === 'archive_session' || n.kind === 'conversation_export') {
+      geo = geoOct; radius = 4.6;
+    } else if (n.kind === 'direction') {
+      geo = geoBox; radius = 3.6;
+    } else {
+      geo = geoTet; radius = 3.5;
+    }
+    if (isHi) radius *= 1.32;
+
+    const mat = new THREE.MeshStandardMaterial({
+      color: hex,
+      emissive: hex,
+      emissiveIntensity: isHi ? 0.85 : (n.tier <= 1 ? 0.45 : 0.28),
+      roughness: 0.32,
+      metalness: 0.25,
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.copy(p);
+    mesh.scale.setScalar(radius);
+    mesh.userData = { nodeId: n.id };
+    TREE3D.rootGroup.add(mesh);
+    TREE3D.meshes.push(mesh);
+    TREE3D.meshById[n.id] = mesh;
+
+    // Halo ring on root & selected node
+    if (n.tier === 0 || isHi) {
+      const haloGeo = new THREE.RingGeometry(radius * 1.35, radius * 1.55, 32);
+      const haloMat = new THREE.MeshBasicMaterial({ color: hex, side: THREE.DoubleSide, transparent: true, opacity: 0.55 });
+      const halo = new THREE.Mesh(haloGeo, haloMat);
+      halo.position.copy(p);
+      halo.rotation.x = Math.PI / 2;
+      TREE3D.rootGroup.add(halo);
+    }
+
+    // Crisp floating labels for key nodes + expanded/highlighted nodes
+    const showLab = TREE3D.showLabels && (
+      n.tier <= 1 || isHi || n.tier === 3 && TREE3D.expandedRepos.has((n.meta || {}).repo) ||
+      (n.tier === 2 && ((n.meta || {}).annotated || (n.size_metric || 0) > 6500000 || TREE3D.mode === 'architecture' && (n.size_metric || 0) > 950))
+    );
+    if (showLab) {
+      const css = '#' + hex.toString(16).padStart(6, '0');
+      const sp = makeTextSprite(n.label, css, n.tier === 0 ? 1.25 : (n.tier === 1 ? 0.95 : 0.72));
+      sp.position.set(p.x, p.y + radius + 9, p.z);
+      TREE3D.labelGroup.add(sp);
+    }
+  });
+
+  // 2. Render smooth cubic Bézier 3D tree branches (parent -> child)
+  TREE3D.graph.tree_edges.forEach(e => {
+    const a = pos[e.src], b = pos[e.dst];
+    if (!a || !b) return;
+    const isHi = TREE3D.highlightIds.has(e.src) && TREE3D.highlightIds.has(e.dst);
+    const dstNode = nodeById[e.dst];
+    const hex = isHi ? 0xfef08a : nodeHexColor(dstNode || {});
+    const midY = (a.y + b.y) * 0.5;
+    const c1 = new THREE.Vector3(a.x, TREE3D.layout === 'cone' ? midY + 14 : a.y * 0.65 + b.y * 0.35, a.z);
+    const c2 = new THREE.Vector3(b.x, TREE3D.layout === 'cone' ? midY - 10 : a.y * 0.35 + b.y * 0.65, b.z);
+    const curve = new THREE.CubicBezierCurve3(a, c1, c2, b);
+    const pts = curve.getPoints(18);
+    const lineMat = new THREE.LineBasicMaterial({
+      color: hex,
+      transparent: true,
+      opacity: isHi ? 0.98 : (dstNode && dstNode.tier <= 2 ? 0.58 : 0.42),
+    });
+    TREE3D.branchGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), lineMat));
+  });
+
+  // 3. Render curved Cross-Repo / Sieve-to-Repo / Module-Dependency arcs
+  if (TREE3D.showCross) {
+    TREE3D.graph.cross_edges.forEach(e => {
+      const a = pos[e.src], b = pos[e.dst];
+      if (!a || !b) return;
+      const connected = TREE3D.selectedId && (e.src === TREE3D.selectedId || e.dst === TREE3D.selectedId);
+      const mid = new THREE.Vector3().addVectors(a, b).multiplyScalar(0.5);
+      mid.y += 42;
+      const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+      const pts = curve.getPoints(16);
+      const col = connected ? 0x38bdf8 : (e.kind === 'discussed_in_sieve' || e.kind === 'trains_module' ? 0xa78bfa : 0x475569);
+      const lineMat = new THREE.LineBasicMaterial({
+        color: col,
+        transparent: true,
+        opacity: connected ? 0.92 : 0.16,
+      });
+      TREE3D.crossGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), lineMat));
+    });
+  }
+
+  document.getElementById('tree3d-stats').textContent =
+    `${TREE3D.graph.nodes.length} nodes · ${TREE3D.graph.tree_edges.length} branches · ${TREE3D.graph.cross_edges.length} links`;
+}
+
+function flyToNode(nodeId) {
+  const p = TREE3D.posById[nodeId];
+  if (!p) return;
+  TREE3D.camState.targetTx = p.x;
+  TREE3D.camState.targetTy = p.y;
+  TREE3D.camState.targetTz = p.z;
+  const n = TREE3D.nodeById[nodeId];
+  TREE3D.camState.targetRadius = n && n.tier === 0 ? 520 : (n && n.tier === 1 ? 300 : 195);
+  TREE3D.autoRotate = false;
+  document.getElementById('btn-rotate')?.classList.remove('active');
+}
+
+function computePathToRoot(nodeId) {
+  const set = new Set();
+  let cur = nodeId;
+  let guard = 0;
+  while (cur && guard++ < 10) {
+    set.add(cur);
+    cur = TREE3D.nodeById[cur]?.parent_id;
+  }
+  return set;
+}
+
+function selectTreeNode(nodeId, fly = true) {
+  const n = TREE3D.nodeById[nodeId];
+  if (!n) return;
+  TREE3D.selectedId = nodeId;
+  TREE3D.highlightIds = computePathToRoot(nodeId);
+  rebuildTree3DScene();
+  if (fly) flyToNode(nodeId);
+
+  const m = n.meta || {};
+  const chIds = TREE3D.childrenMap[nodeId] || [];
+  const childrenHtml = chIds.slice(0, 14).map(cid => {
+    const cn = TREE3D.nodeById[cid];
+    return cn ? `<span class="badge clickable" onclick="selectTreeNode('${esc(cid)}', true)">${esc(cn.label)}</span>` : '';
+  }).join('');
+
+  const actions = [];
+  if (n.expandable && m.repo) {
+    const expLabel = TREE3D.expandedRepos.has(m.repo) ? 'Re-focus Branches' : 'Grow 3D Branches (Directions & Symbols)';
+    actions.push(`<button class="primary chip" onclick="expandRepoIn3D('${esc(m.repo)}')">${expLabel}</button>`);
+    actions.push(`<button class="chip" onclick="switchTab('datasets');inspectRepo('${esc(m.repo)}')">Repo Structure</button>`);
+    actions.push(`<button class="chip" onclick="loadSampleRepo('${esc(m.repo)}')">Parse Text</button>`);
+  }
+  if (m.chunk_id) {
+    actions.push(`<button class="primary chip" onclick="dissectChunkId('${esc(m.chunk_id)}')">Dissect Chunk in MCP Parser</button>`);
+  }
+  if (n.kind === 'module' && m.module_name) {
+    actions.push(`<button class="primary chip" onclick="jumpToModule('${esc(m.module_name)}')">Inspect Module Source</button>`);
+  }
+  if (n.kind === 'dataset') {
+    actions.push(`<button class="primary chip" onclick="switchTab('datasets')">Inspect Training Dataset</button>`);
+  }
+  if (n.kind === 'mcp_tool' && m.tool_name) {
+    actions.push(`<button class="primary chip" onclick="openToolInWorkbench('${esc(m.tool_name)}')">Try Tool Live</button>`);
+  }
+  if (n.parent_id) {
+    actions.push(`<button class="chip" onclick="selectTreeNode('${esc(n.parent_id)}', true)">&uarr; Parent</button>`);
+  }
+
+  const statBadges = [];
+  if (m.unique_bonsai_tokens) statBadges.push(`<span class="badge b-ok">${fmtNum(m.unique_bonsai_tokens)} tok</span>`);
+  if (m.chunks_count || m.chunks) statBadges.push(`<span class="badge">${fmtFull(m.chunks_count || m.chunks)} chunks</span>`);
+  if (m.claims_count) statBadges.push(`<span class="badge b-violet">${fmtFull(m.claims_count)} claims</span>`);
+  if (m.lines) statBadges.push(`<span class="badge b-cyan">${m.lines} lines</span>`);
+  if (m.rows) statBadges.push(`<span class="badge b-violet">${fmtFull(m.rows)} train rows</span>`);
+  if (m.domain) statBadges.push(`<span class="badge b-cyan">${esc(m.domain)}</span>`);
+  if (m.verdict) statBadges.push(`<span class="badge b-ok">${esc(m.verdict)}</span>`);
+
+  document.getElementById('tree3d-inspector').innerHTML = `
+    <div class="row" style="justify-content:space-between;margin-bottom:4px">
+      <div class="stage-title" style="margin:0">${esc(n.kind)} · Tier ${n.tier}</div>
+      <span class="badge">${esc(n.color_group)}</span>
+    </div>
+    <h2 style="margin:2px 0 6px;color:var(--cyan);word-break:break-word">${esc(n.label)}</h2>
+    <div class="pill-wrap" style="margin-bottom:8px">${statBadges.join('')}</div>
+    <div style="margin-bottom:10px;font-size:12.5px">${esc((m.summary || '').replace(/\*\*|__/g, ''))}</div>
+    <div class="pill-wrap" style="margin-bottom:12px">${actions.join('')}</div>
+    ${(m.aliases && m.aliases.length) ? `<div class="stage-box"><div class="stage-title">Aliases &amp; Tags</div><div class="pill-wrap">${m.aliases.map(a=>`<span class="badge">alias:${esc(a)}</span>`).join('')}${(m.tags||[]).slice(0,8).map(t=>`<span class="badge b-ok">#${esc(t)}</span>`).join('')}</div></div>` : ''}
+    ${(m.trained_by_datasets && m.trained_by_datasets.length) ? `<div class="stage-box"><div class="stage-title">Trained By Datasets</div><div class="pill-wrap">${m.trained_by_datasets.map(d=>`<span class="badge b-violet">${esc(d)}</span>`).join('')}</div></div>` : ''}
+    <div class="stage-box">
+      <div class="stage-title">Child Branches (${chIds.length})</div>
+      <div class="pill-wrap">${childrenHtml || '<span class="muted">Leaf node (double-click any Repo node to grow live branches).</span>'}</div>
+    </div>
+  `;
+}
+
+async function loadTree3D(mode) {
+  TREE3D.mode = mode || TREE3D.mode;
+  TREE3D.selectedId = null;
+  TREE3D.highlightIds = new Set();
+  TREE3D.expandedRepos = new Set();
+  document.getElementById('tree3d-stats').textContent = 'loading 3D tree…';
+  try {
+    const g = await apiGet('/api/explorer/tree?mode=' + encodeURIComponent(TREE3D.mode));
+    TREE3D.graph = g;
+    // Mark pre-expanded flagship repos
+    g.nodes.forEach(n => { if (n.kind === 'direction' && n.meta && n.meta.repo) TREE3D.expandedRepos.add(n.meta.repo); });
+    rebuildTree3DScene();
+    selectTreeNode(g.root_id, false);
+    resetTreeCamera();
+  } catch (e) {
+    document.getElementById('tree3d-stats').textContent = 'error: ' + e.message;
+  }
+}
+
+async function expandRepoIn3D(repo) {
+  try {
+    const exp = await apiGet('/api/explorer/tree_expand?repo=' + encodeURIComponent(repo) + '&max_dirs=8&max_syms=3');
+    const haveIds = new Set(TREE3D.graph.nodes.map(n => n.id));
+    exp.nodes.forEach(n => {
+      if (!haveIds.has(n.id)) {
+        TREE3D.graph.nodes.push(n);
+        haveIds.add(n.id);
+      }
+    });
+    const haveEdge = new Set(TREE3D.graph.tree_edges.map(e => e.src + '>' + e.dst));
+    exp.tree_edges.forEach(e => {
+      const k = e.src + '>' + e.dst;
+      if (!haveEdge.has(k)) {
+        TREE3D.graph.tree_edges.push(e);
+        haveEdge.add(k);
+      }
+    });
+    TREE3D.expandedRepos.add(exp.repo);
+    selectTreeNode(exp.parent_id, true);
+  } catch (e) {
+    document.getElementById('tree3d-stats').textContent = 'expand error: ' + e.message;
+  }
+}
+
+function setTreeMode(mode) {
+  document.getElementById('btn-mode-program').classList.toggle('active', mode === 'program');
+  document.getElementById('btn-mode-arch').classList.toggle('active', mode === 'architecture');
+  loadTree3D(mode);
+}
+
+function setTreeLayout(layout) {
+  TREE3D.layout = layout;
+  document.getElementById('btn-layout-cone').classList.toggle('active', layout === 'cone');
+  document.getElementById('btn-layout-radial').classList.toggle('active', layout === 'radial');
+  rebuildTree3DScene();
+  resetTreeCamera();
+}
+
+function toggleTreeOpt(opt) {
+  if (opt === 'cross') {
+    TREE3D.showCross = !TREE3D.showCross;
+    document.getElementById('btn-cross').classList.toggle('active', TREE3D.showCross);
+    rebuildTree3DScene();
+  } else if (opt === 'labels') {
+    TREE3D.showLabels = !TREE3D.showLabels;
+    document.getElementById('btn-labels').classList.toggle('active', TREE3D.showLabels);
+    rebuildTree3DScene();
+  } else if (opt === 'rotate') {
+    TREE3D.autoRotate = !TREE3D.autoRotate;
+    document.getElementById('btn-rotate').classList.toggle('active', TREE3D.autoRotate);
+  }
+}
+
+function resetTreeCamera() {
+  Object.assign(TREE3D.camState, {
+    targetTheta: 0.65,
+    targetPhi: TREE3D.layout === 'cone' ? 1.15 : 1.28,
+    targetRadius: TREE3D.layout === 'cone' ? 540 : 580,
+    targetTx: 0,
+    targetTy: TREE3D.layout === 'cone' ? 8 : 0,
+    targetTz: 0,
+  });
+}
+
+function searchTree3D() {
+  const q = (document.getElementById('tree3d-search').value || '').trim().toLowerCase();
+  if (!q || !TREE3D.graph) return;
+  const hit = TREE3D.graph.nodes.find(n => {
+    const m = n.meta || {};
+    const hay = [n.label, n.kind, m.repo, m.domain, ...(m.aliases || []), ...(m.tags || []), m.summary].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+  if (hit) {
+    selectTreeNode(hit.id, true);
+  } else {
+    document.getElementById('tree3d-stats').textContent = `No 3D node matched "${q}"`;
+  }
+}
+
 async function boot() {
   try {
     const [layersData, modulesData, datasetsData] = await Promise.all([
@@ -1060,6 +1828,7 @@ async function boot() {
     document.getElementById('repo-domain').innerHTML = '<option value="">All Domains</option>' +
       doms.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
 
+    loadTree3D('program');
     searchRepos();
     loadSamplePreset('git_repo', 'source_code');
     runTextParser(null);

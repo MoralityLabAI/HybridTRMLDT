@@ -1035,3 +1035,452 @@ def sample_corpus_chunks(
         "chunks": rows,
         "latency_ms": round((time.perf_counter() - t0) * 1000.0, 2),
     }
+
+
+def build_3d_tree_graph(
+    service: PocketTl0nService,
+    *,
+    mode: str = "program",
+    package_dir: str | Path | None = None,
+    rust_dir: str | Path | None = None,
+    results_dir: str | Path | None = None,
+    cache_dir: str | Path | None = None,
+    max_sieve_nodes: int = 24,
+) -> dict[str, Any]:
+    """Build a structured hierarchical 3D tree payload for Three.js visualization.
+
+    Supports two rich modes:
+      - ``program``: Program Root -> Research Domains -> 49 Git Repos + Top Sieve Roots
+        -> Pre-expanded Directions for flagship repos (with lazy expansion for all others)
+        + cross-repo/sieve link arcs.
+      - ``architecture``: MCP Server Root -> 8 Architectural Layers + 14 Tools Hub ->
+        Python/Rust Modules & MCP Tools -> Training Datasets (PTL-02..06) & Checkpoints
+        + internal module dependency & training arcs.
+    """
+    t0 = time.perf_counter()
+    nodes: list[dict[str, Any]] = []
+    tree_edges: list[dict[str, Any]] = []
+    cross_edges: list[dict[str, Any]] = []
+    node_ids: set[str] = set()
+
+    def _add_node(n: dict[str, Any]) -> None:
+        if n["id"] in node_ids:
+            return
+        node_ids.add(n["id"])
+        nodes.append(n)
+        pid = n.get("parent_id")
+        if pid:
+            tree_edges.append({"src": pid, "dst": n["id"], "kind": "tree"})
+
+    if mode == "architecture":
+        pkg = Path(package_dir) if package_dir else Path(__file__).resolve().parent
+        rdir = Path(rust_dir) if rust_dir else (pkg.parent / "goose_gdk_app" / "src")
+        mod_data = inspect_modules(pkg, rust_dir=rdir if rdir.is_dir() else None)
+        ds_data = inspect_training_datasets(service, results_dir=results_dir, cache_dir=cache_dir)
+
+        root_id = "mcp:root"
+        _add_node({
+            "id": root_id,
+            "label": f"PocketTl0n MCP ({len(TOOLS)} Tools)",
+            "kind": "program",
+            "tier": 0,
+            "parent_id": None,
+            "size_metric": mod_data["total_lines"],
+            "color_group": "root",
+            "expandable": False,
+            "meta": {
+                "summary": f"{mod_data['modules_count']} core modules ({mod_data['total_lines']:,} lines), {len(TOOLS)} MCP tools, {len(ds_data['controller_datasets'])} training trajectory datasets.",
+                "modules_count": mod_data["modules_count"],
+                "tools_count": len(TOOLS),
+            },
+        })
+
+        layer_order = [
+            ("L0_storage", "L0 Storage & Tokenizer"),
+            ("L1_ingestion", "L1 Corpus & Sieve Ingest"),
+            ("L2_repo_rag", "L2 Repo RAG & Hierarchy"),
+            ("L3_retrieval", "L3 Retrieval & Graph"),
+            ("L4_controllers", "L4 Controllers & Policies"),
+            ("L5_learned", "L5 Learned Selectors"),
+            ("L6_mechinterp_eval", "L6 MechInterp & Eval"),
+            ("L7_mcp_ui", "L7 MCP Server, GDK & UI"),
+        ]
+        for lid, llabel in layer_order:
+            _add_node({
+                "id": f"layer:{lid}",
+                "label": llabel,
+                "kind": "layer",
+                "tier": 1,
+                "parent_id": root_id,
+                "size_metric": max(1, mod_data["layer_counts"].get(lid, 1)) * 400,
+                "color_group": lid,
+                "expandable": False,
+                "meta": {"layer_id": lid, "modules_in_layer": mod_data["layer_counts"].get(lid, 0)},
+            })
+
+        # Dedicated MCP 14-Tools branch
+        tools_hub_id = "layer:mcp_tools"
+        _add_node({
+            "id": tools_hub_id,
+            "label": f"MCP 2025-06-18 Tools ({len(TOOLS)})",
+            "kind": "layer",
+            "tier": 1,
+            "parent_id": root_id,
+            "size_metric": len(TOOLS) * 300,
+            "color_group": "mcp_tools",
+            "expandable": False,
+            "meta": {"summary": "14 stdio JSON-RPC research memory & repo-RAG tools."},
+        })
+        for t in TOOLS:
+            _add_node({
+                "id": f"tool:{t['name']}",
+                "label": t["name"],
+                "kind": "mcp_tool",
+                "tier": 2,
+                "parent_id": tools_hub_id,
+                "size_metric": 180,
+                "color_group": "mcp_tools",
+                "expandable": False,
+                "meta": {
+                    "tool_name": t["name"],
+                    "summary": t["description"],
+                    "read_only": bool(t.get("annotations", {}).get("readOnlyHint", True)),
+                },
+            })
+
+        # Core modules (Tier 2)
+        mod_node_map: dict[str, str] = {}
+        for m in mod_data["modules"]:
+            mid = f"mod:{m['name']}"
+            mod_node_map[m["name"]] = mid
+            _add_node({
+                "id": mid,
+                "label": m["name"],
+                "kind": "module",
+                "tier": 2,
+                "parent_id": f"layer:{m['layer_id']}",
+                "size_metric": max(60, int(m["lines"])),
+                "color_group": m["layer_id"],
+                "expandable": False,
+                "meta": {
+                    "module_name": m["name"],
+                    "filename": m["filename"],
+                    "language": m["language"],
+                    "lines": m["lines"],
+                    "classes_count": m["classes_count"],
+                    "functions_count": m["functions_count"],
+                    "summary": m["summary"],
+                    "trained_by_datasets": m["trained_by_datasets"],
+                },
+            })
+
+        # Training datasets (Tier 3) parented under their primary trained module
+        for ds in ds_data["controller_datasets"]:
+            primary_mod = next((m for m in ds["trains_modules"] if m in mod_node_map), None)
+            pid = mod_node_map[primary_mod] if primary_mod else "layer:L5_learned"
+            ds_id = f"dataset:{ds['id']}"
+            _add_node({
+                "id": ds_id,
+                "label": f"{ds['phase']} ({ds['rows']} rows)",
+                "kind": "dataset",
+                "tier": 3,
+                "parent_id": pid,
+                "size_metric": max(150, int(ds["rows"]) * 2),
+                "color_group": "dataset",
+                "expandable": False,
+                "meta": {
+                    "dataset_id": ds["id"],
+                    "title": ds["title"],
+                    "phase": ds["phase"],
+                    "rows": ds["rows"],
+                    "verdict": ds["verdict"],
+                    "summary": ds["objective"],
+                    "trains_modules": ds["trains_modules"],
+                },
+            })
+            for sec_mod in ds["trains_modules"]:
+                if sec_mod in mod_node_map and mod_node_map[sec_mod] != pid:
+                    cross_edges.append({"src": ds_id, "dst": mod_node_map[sec_mod], "kind": "trains_module"})
+
+        # Local checkpoints (Tier 3/4)
+        for ck in (ds_data.get("local_checkpoints") or [])[:12]:
+            mh = ck["module_hint"]
+            pid = mod_node_map.get(mh, "layer:L5_learned")
+            _add_node({
+                "id": f"ckpt:{ck['name']}",
+                "label": ck["name"].replace(".pt", ""),
+                "kind": "checkpoint",
+                "tier": 3,
+                "parent_id": pid,
+                "size_metric": max(90, int(ck["kb"])),
+                "color_group": "checkpoint",
+                "expandable": False,
+                "meta": {"filename": ck["name"], "rel": ck["rel"], "kb": ck["kb"], "summary": f"Trained PyTorch checkpoint ({ck['kb']} KB) for {mh}.py"},
+            })
+
+        # Internal Python import dependency arcs (capped cleanly for visual clarity)
+        for dep in mod_data["dependency_edges"][:110]:
+            s_id = mod_node_map.get(dep["src"])
+            d_id = mod_node_map.get(dep["dst"])
+            if s_id and d_id and s_id != d_id:
+                cross_edges.append({"src": s_id, "dst": d_id, "kind": "imports"})
+
+        return {
+            "mode": "architecture",
+            "root_id": root_id,
+            "nodes": nodes,
+            "tree_edges": tree_edges,
+            "cross_edges": cross_edges,
+            "stats": {
+                "nodes_count": len(nodes),
+                "tree_edges_count": len(tree_edges),
+                "cross_edges_count": len(cross_edges),
+            },
+            "latency_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+        }
+
+    # Default mode: "program" — Unified Research Program 3D Tree
+    st = service.call_tool("corpus_status", {})
+    root_id = "program:root"
+    _add_node({
+        "id": root_id,
+        "label": f"PocketTl0n ({st['unique_bonsai_tokens'] / 1e6:.1f}M tok)",
+        "kind": "program",
+        "tier": 0,
+        "parent_id": None,
+        "size_metric": max(1, int(st["unique_bonsai_tokens"])),
+        "color_group": "root",
+        "expandable": False,
+        "meta": {
+            "snapshot": st["snapshot"],
+            "unique_bonsai_tokens": st["unique_bonsai_tokens"],
+            "chunks": st["chunks"],
+            "claims_count": st["claims_count"],
+            "edges_count": st["edges_count"],
+            "repos_count": st["repos_count"],
+            "summary": f"Unified immutable research-program RAG corpus: {st['unique_bonsai_tokens']:,} unique Bonsai tokens across {st['chunks']:,} chunks, {st['claims_count']:,} claims, and {st['edges_count']:,} edges.",
+        },
+    })
+
+    if service.repo_rag is not None:
+        git_res = service.repo_rag.lookup_repos("", source_kind="git_repo", limit=64)
+        all_res = service.repo_rag.lookup_repos("", source_kind="all", limit=160)
+        git_repos = git_res.get("repos") or []
+        sieve_repos = [r for r in (all_res.get("repos") or []) if r["source_kind"] != "git_repo"][: max(0, int(max_sieve_nodes))]
+        selected_repos = git_repos + sieve_repos
+
+        # Tier 1: Domains present among selected repos
+        dom_tokens: Counter[str] = Counter()
+        dom_counts: Counter[str] = Counter()
+        for r in selected_repos:
+            dom_tokens[r["domain"]] += int(r["unique_bonsai_tokens"])
+            dom_counts[r["domain"]] += 1
+
+        for dom, cnt in dom_counts.most_common():
+            _add_node({
+                "id": f"domain:{dom}",
+                "label": dom.replace("_", " "),
+                "kind": "domain",
+                "tier": 1,
+                "parent_id": root_id,
+                "size_metric": max(1000, dom_tokens[dom]),
+                "color_group": dom,
+                "expandable": False,
+                "meta": {
+                    "domain": dom,
+                    "repos_in_domain": cnt,
+                    "unique_bonsai_tokens": dom_tokens[dom],
+                    "summary": f"Research domain grouping {cnt} repositories/roots ({dom_tokens[dom]:,} unique Bonsai tokens).",
+                },
+            })
+
+        # Tier 2: Git repos + top HF sieve/archive roots
+        repo_node_ids: dict[str, str] = {}
+        for r in selected_repos:
+            rname = r["repo"]
+            nid = f"repo:{rname}"
+            repo_node_ids[rname] = nid
+            _add_node({
+                "id": nid,
+                "label": rname,
+                "kind": r["source_kind"],
+                "tier": 2,
+                "parent_id": f"domain:{r['domain']}",
+                "size_metric": max(500, int(r["unique_bonsai_tokens"])),
+                "color_group": r["domain"],
+                "expandable": True,
+                "meta": {
+                    "repo": rname,
+                    "canonical_repo": r["canonical_repo"],
+                    "source_kind": r["source_kind"],
+                    "domain": r["domain"],
+                    "unique_bonsai_tokens": r["unique_bonsai_tokens"],
+                    "chunks_count": r["chunks_count"],
+                    "claims_count": r["claims_count"],
+                    "conflict_claims_count": r["conflict_claims_count"],
+                    "aliases": r.get("aliases") or [],
+                    "tags": r.get("tags") or [],
+                    "annotated": bool(r.get("annotated")),
+                    "summary": r.get("summary") or "",
+                },
+            })
+
+        # Pre-expand top 4 flagship Git repos with their top 4 directions so Tier 3 is immediately rich!
+        flagships = [r["repo"] for r in git_repos if r["repo"] in ("HybridTRMLDT", "DataGoblin", "BPD", "TradeLayer-Rust")]
+        if len(flagships) < 4:
+            for r in git_repos:
+                if r["repo"] not in flagships:
+                    flagships.append(r["repo"])
+                if len(flagships) >= 4:
+                    break
+        for fr in flagships[:4]:
+            exp = expand_3d_tree_node(service, fr, max_directions=4, max_symbols_per_dir=2)
+            for cn in exp["nodes"]:
+                _add_node(cn)
+
+        # Cross-repo & sieve-to-repo link arcs between visible Tier-2 repos
+        visible_names = list(repo_node_ids.keys())
+        if visible_names:
+            ph = ",".join("?" for _ in visible_names)
+            rows = service.repo_rag.db.execute(
+                f"""
+                SELECT src_repo, dst_repo, link_type, weight
+                FROM repo_links
+                WHERE src_repo IN ({ph}) AND dst_repo IN ({ph}) AND src_repo < dst_repo
+                ORDER BY weight DESC
+                LIMIT 85
+                """,
+                visible_names + visible_names,
+            ).fetchall()
+            for lr in rows:
+                cross_edges.append({
+                    "src": repo_node_ids[str(lr["src_repo"])],
+                    "dst": repo_node_ids[str(lr["dst_repo"])],
+                    "kind": str(lr["link_type"]),
+                    "weight": int(lr["weight"]),
+                })
+    else:
+        # Fallback if repo_rag sidecar is not attached
+        pstate = service.index.get_project_state()
+        for p in (pstate.get("projects") or [])[:48]:
+            rname = str(p["repo"])
+            _add_node({
+                "id": f"repo:{rname}",
+                "label": rname,
+                "kind": "git_repo",
+                "tier": 1,
+                "parent_id": root_id,
+                "size_metric": max(500, int(p.get("unique_bonsai_tokens") or 500)),
+                "color_group": "general_research",
+                "expandable": False,
+                "meta": p,
+            })
+
+    return {
+        "mode": "program",
+        "root_id": root_id,
+        "nodes": nodes,
+        "tree_edges": tree_edges,
+        "cross_edges": cross_edges,
+        "stats": {
+            "nodes_count": len(nodes),
+            "tree_edges_count": len(tree_edges),
+            "cross_edges_count": len(cross_edges),
+        },
+        "latency_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+    }
+
+
+def expand_3d_tree_node(
+    service: PocketTl0nService,
+    repo_name: str,
+    *,
+    max_directions: int = 8,
+    max_symbols_per_dir: int = 3,
+) -> dict[str, Any]:
+    """Lazily expand a repository node in the 3D tree into live Directions (Tier 3) & Symbols/Chunks (Tier 4)."""
+    t0 = time.perf_counter()
+    if service.repo_rag is None:
+        raise RuntimeError("repo_rag sidecar is required to expand repository branches")
+    struct = service.repo_rag.lookup_repo_structure(
+        repo_name,
+        max_directions=max_directions,
+        max_symbols=max_directions * max_symbols_per_dir * 2,
+    )
+    card = struct["repo_card"]
+    resolved = card["repo"]
+    parent_repo_id = f"repo:{resolved}"
+    dom = card["domain"]
+
+    nodes: list[dict[str, Any]] = []
+    tree_edges: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+
+    # Group repo symbols by direction path so leaves attach cleanly under their directory branch!
+    syms_by_dir: dict[str, list[dict[str, Any]]] = {}
+    for sym in struct.get("symbols") or []:
+        src = str(sym.get("source") or "").replace("\\", "/").strip("/")
+        parts = [p for p in src.split("/") if p]
+        dpath = "root" if len(parts) <= 1 else (parts[0] if len(parts) == 2 else f"{parts[0]}/{parts[1]}")
+        syms_by_dir.setdefault(dpath, []).append(sym)
+
+    for d in (struct.get("directions") or [])[: max(1, int(max_directions))]:
+        dpath = str(d["direction_path"])
+        did = f"dir:{resolved}:{dpath}"
+        if did not in seen_ids:
+            seen_ids.add(did)
+            nodes.append({
+                "id": did,
+                "label": dpath,
+                "kind": "direction",
+                "tier": 3,
+                "parent_id": parent_repo_id,
+                "size_metric": max(100, int(d["chunks_count"]) * 120),
+                "color_group": dom,
+                "expandable": False,
+                "meta": {
+                    "repo": resolved,
+                    "direction_path": dpath,
+                    "artifacts_count": d["artifacts_count"],
+                    "chunks_count": d["chunks_count"],
+                    "sample_sources": d.get("sample_sources") or [],
+                    "summary": f"Directory/module `{dpath}` in {resolved}: {d['artifacts_count']} files, {d['chunks_count']} chunks.",
+                },
+            })
+            tree_edges.append({"src": parent_repo_id, "dst": did, "kind": "tree"})
+
+        # Attach top symbols/entry files under this direction (Tier 4 leaves with live chunk_id!)
+        for sym in (syms_by_dir.get(dpath) or [])[: max(0, int(max_symbols_per_dir))]:
+            sid = f"sym:{resolved}:{sym['symbol_kind']}:{sym['symbol_name']}:{sym['chunk_id'][:8]}"
+            if sid in seen_ids:
+                continue
+            seen_ids.add(sid)
+            nodes.append({
+                "id": sid,
+                "label": sym["symbol_name"],
+                "kind": "symbol",
+                "tier": 4,
+                "parent_id": did,
+                "size_metric": 120,
+                "color_group": sym["symbol_kind"],
+                "expandable": False,
+                "meta": {
+                    "repo": resolved,
+                    "symbol_kind": sym["symbol_kind"],
+                    "symbol_name": sym["symbol_name"],
+                    "source": sym["source"],
+                    "revision": sym["revision"],
+                    "chunk_id": sym["chunk_id"],
+                    "summary": f"{sym['symbol_kind']} `{sym['symbol_name']}` in `{sym['source']}` (click to dissect in MCP Text Parser).",
+                },
+            })
+            tree_edges.append({"src": did, "dst": sid, "kind": "tree"})
+
+    return {
+        "repo": resolved,
+        "parent_id": parent_repo_id,
+        "nodes": nodes,
+        "tree_edges": tree_edges,
+        "repo_card": card,
+        "latency_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+    }

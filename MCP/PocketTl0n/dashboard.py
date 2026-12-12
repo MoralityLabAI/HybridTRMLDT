@@ -30,6 +30,8 @@ from typing import Any
 
 from .exact_id_index import ExactIdentifierIndex
 from .mcp_explorer import (
+    build_3d_tree_graph,
+    expand_3d_tree_node,
     inspect_architecture_layers,
     inspect_modules,
     inspect_training_datasets,
@@ -881,6 +883,23 @@ def create_dashboard_server(
                 return self._send_html(EXPLORER_HTML)
             if parsed.path in ("/classic", "/dashboard"):
                 return self._send_html(DASHBOARD_HTML)
+            if parsed.path == "/static/three.min.js":
+                for cand in (
+                    service.index.path.parent / "static" / "three.min.js",
+                    pkg_dir / "static" / "three.min.js",
+                ):
+                    if cand.is_file():
+                        raw_js = cand.read_bytes()
+                        self.send_response(200)
+                        self.send_header("Content-Type", "application/javascript; charset=utf-8")
+                        self.send_header("Content-Length", str(len(raw_js)))
+                        self.send_header("Cache-Control", "public, max-age=86400")
+                        self.end_headers()
+                        self.wfile.write(raw_js)
+                        return
+                self.send_response(404)
+                self.end_headers()
+                return
             if parsed.path == "/api/overview":
                 st = service.call_tool("corpus_status", {})
                 ps = service.call_tool("get_project_state", {"snapshot": service.index.snapshot})
@@ -1069,6 +1088,29 @@ def create_dashboard_server(
                         artifact_type=(qs.get("artifact_type") or [None])[0] or None,
                         repo=(qs.get("repo") or [None])[0] or None,
                         limit=int((qs.get("limit") or ["12"])[0]),
+                    ))
+                except Exception as exc:
+                    return self._send_json(400, {"error": str(exc)})
+            if parsed.path == "/api/explorer/tree":
+                try:
+                    return self._send_json(200, build_3d_tree_graph(
+                        service,
+                        mode=(qs.get("mode") or ["program"])[0],
+                        package_dir=pkg_dir,
+                        rust_dir=rust_dir if rust_dir.is_dir() else None,
+                        results_dir=results_dir,
+                        cache_dir=service.index.path.parent,
+                        max_sieve_nodes=int((qs.get("max_sieve") or ["24"])[0]),
+                    ))
+                except Exception as exc:
+                    return self._send_json(400, {"error": str(exc)})
+            if parsed.path == "/api/explorer/tree_expand":
+                try:
+                    return self._send_json(200, expand_3d_tree_node(
+                        service,
+                        (qs.get("repo") or [""])[0],
+                        max_directions=int((qs.get("max_dirs") or ["8"])[0]),
+                        max_symbols_per_dir=int((qs.get("max_syms") or ["3"])[0]),
                     ))
                 except Exception as exc:
                     return self._send_json(400, {"error": str(exc)})

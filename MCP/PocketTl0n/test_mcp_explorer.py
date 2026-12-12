@@ -131,9 +131,20 @@ class TestMCPExplorer(unittest.TestCase):
                         "/api/explorer/module_preview?name=server",
                         "/api/explorer/datasets",
                         "/api/explorer/sample_chunks?limit=5",
+                        "/api/explorer/tree?mode=program",
+                        "/api/explorer/tree?mode=architecture",
+                        "/api/explorer/tree_expand?repo=HybridTRMLDT",
                     ):
                         with urllib.request.urlopen(f"http://127.0.0.1:{port}{ep}", timeout=15) as r:
                             self.assertEqual(r.status, 200)
+                            if ep.startswith("/api/explorer/tree?mode="):
+                                tdata = json.loads(r.read().decode("utf-8"))
+                                self.assertGreaterEqual(len(tdata["nodes"]), 4)
+                                self.assertGreaterEqual(len(tdata["tree_edges"]), 3)
+                            elif ep.startswith("/api/explorer/tree_expand"):
+                                edata = json.loads(r.read().decode("utf-8"))
+                                self.assertEqual(edata["repo"], "HybridTRMLDT")
+                                self.assertGreaterEqual(len(edata["nodes"]), 1)
 
                     # POST /api/explorer/parse and /api/explorer/call_tool
                     req_p = urllib.request.Request(
