@@ -28,7 +28,9 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
+from .exact_id_index import ExactIdentifierIndex
 from .qualify_bonsai import DEFAULT_VRAMORAMA, query_host_resources, query_nvidia_smi
+from .repo_rag import RepoAnnotationStore, RepoRAGLookup
 from .retrieval import DenseIndex
 from .server import PocketTl0nService
 from .store import ResearchIndex, SessionStore
@@ -985,6 +987,38 @@ def create_dashboard_server(
                 p6_dir = (base_dir / "ptl06") if (base_dir / "ptl06").is_dir() else base_dir
                 fp6 = p6_dir / "ptl06_summary.json"
                 return self._send_json(200, {"summary": json.loads(fp6.read_text(encoding="utf-8")) if fp6.is_file() else None})
+            if parsed.path == "/api/repo_rag/lookup":
+                try:
+                    return self._send_json(200, service.call_tool("lookup_repos", {
+                        "snapshot": service.index.snapshot,
+                        "query": (qs.get("q") or [""])[0],
+                        "domain": (qs.get("domain") or [None])[0] or None,
+                        "source_kind": (qs.get("source_kind") or [None])[0] or None,
+                        "tag": (qs.get("tag") or [None])[0] or None,
+                        "language": (qs.get("language") or [None])[0] or None,
+                        "limit": int((qs.get("limit") or ["20"])[0]),
+                    }))
+                except Exception as exc:
+                    return self._send_json(400, {"error": str(exc)})
+            if parsed.path == "/api/repo_rag/structure":
+                try:
+                    return self._send_json(200, service.call_tool("lookup_repo_structure", {
+                        "snapshot": service.index.snapshot,
+                        "repo": (qs.get("repo") or [""])[0],
+                    }))
+                except Exception as exc:
+                    return self._send_json(400, {"error": str(exc)})
+            if parsed.path == "/api/repo_rag/symbol":
+                try:
+                    return self._send_json(200, service.call_tool("lookup_symbol", {
+                        "snapshot": service.index.snapshot,
+                        "query": (qs.get("q") or [""])[0],
+                        "kind": (qs.get("kind") or [None])[0] or None,
+                        "repo": (qs.get("repo") or [None])[0] or None,
+                        "limit": int((qs.get("limit") or ["24"])[0]),
+                    }))
+                except Exception as exc:
+                    return self._send_json(400, {"error": str(exc)})
             return self._send_json(404, {"error": "not found"})
 
         def do_POST(self):
@@ -1074,6 +1108,12 @@ def create_dashboard_server(
                     return self._send_json(200, ws_engine.export_cited_research_brief(str(body["investigation_id"])))
                 except Exception as exc:
                     return self._send_json(400, {"error": str(exc)})
+            if self.path == "/api/repo_rag/annotate":
+                body["snapshot"] = service.index.snapshot
+                try:
+                    return self._send_json(200, service.call_tool("annotate_repo", body))
+                except Exception as exc:
+                    return self._send_json(400, {"error": str(exc)})
             return self._send_json(404, {"error": "not found"})
 
     srv = http.server.ThreadingHTTPServer((host, port), Handler)
@@ -1086,6 +1126,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("db", help="Immutable PocketTl0n SQLite corpus DB")
     p.add_argument("--dense-dir", help="Optional dense sidecar directory")
     p.add_argument("--session-db", help="Optional session SQLite DB")
+    p.add_argument("--repo-rag-db", help="Optional *.repo_rag.db sidecar (auto-discovered if sibling exists)")
+    p.add_argument("--annotations-db", help="Optional writable repo annotations overlay SQLite DB")
+    p.add_argument("--exact-id-db", help="Optional *.exact_id.db sidecar (auto-discovered if sibling exists)")
     p.add_argument("--workspace-db", type=Path, help="Optional persistent workspace SQLite DB")
     p.add_argument("--results-dir", type=Path, help="Optional directory containing phase_a / gym JSON receipts")
     p.add_argument("--llama-url", help="Optional local llama-server URL")
@@ -1093,11 +1136,21 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--port", type=int, default=18765)
     args = p.parse_args(argv)
 
-    idx = ResearchIndex(args.db)
+    db_path = Path(args.db)
+    idx = ResearchIndex(db_path)
     dense = DenseIndex(args.dense_dir) if args.dense_dir else None
     sessions = SessionStore(args.session_db) if args.session_db else None
+    repo_rag_path = Path(args.repo_rag_db) if args.repo_rag_db else db_path.with_suffix(".repo_rag.db")
+    exact_id_path = Path(args.exact_id_db) if args.exact_id_db else db_path.with_suffix(".exact_id.db")
+    ann_path = Path(args.annotations_db) if args.annotations_db else db_path.with_name(f"{db_path.stem}_annotations.db")
+    exact_idx = ExactIdentifierIndex(exact_id_path) if exact_id_path.is_file() else None
+    annotations = RepoAnnotationStore(ann_path) if (args.annotations_db or ann_path.is_file()) else None
+    repo_rag = RepoRAGLookup(repo_rag_path, annotations=annotations, exact_index=exact_idx) if repo_rag_path.is_file() else None
     tok = load_bonsai_tokenizer(allow_fallback=True)
-    svc = PocketTl0nService(idx, dense=dense, sessions=sessions, counter=tok)
+    svc = PocketTl0nService(
+        idx, dense=dense, sessions=sessions, counter=tok,
+        repo_rag=repo_rag, annotations=annotations, exact_index=exact_idx,
+    )
     srv = create_dashboard_server(
         svc, host=args.host, port=args.port, results_dir=args.results_dir,
         llama_url=args.llama_url, workspace_db=args.workspace_db,
@@ -1110,6 +1163,12 @@ def main(argv: list[str] | None = None) -> int:
     finally:
         srv.server_close()
         idx.close()
+        if repo_rag:
+            repo_rag.close()
+        if exact_idx:
+            exact_idx.close()
+        if annotations:
+            annotations.close()
         if sessions:
             sessions.close()
     return 0

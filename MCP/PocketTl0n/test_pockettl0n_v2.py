@@ -210,7 +210,8 @@ class TestPocketTl0nV2(unittest.TestCase):
         )
         resps = [json.loads(ln) for ln in proc.stdout.splitlines() if ln.strip()]
         self.assertEqual(len(resps), 13)
-        self.assertEqual(len(resps[1]["result"]["tools"]), 10)
+        self.assertEqual(len(resps[1]["result"]["tools"]), len(TOOLS))
+        self.assertGreaterEqual(len(resps[1]["result"]["tools"]), 10)
         tool_names = {t["name"] for t in resps[1]["result"]["tools"]}
         self.assertEqual(tool_names, {t["name"] for t in TOOLS})
         # Verify all tool responses succeeded with real data (no placeholders)
