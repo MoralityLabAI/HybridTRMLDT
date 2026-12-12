@@ -6,80 +6,100 @@ EXPLORER_HTML = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>PocketTl0n — MCP Architecture, Datasets &amp; Text Parser Explorer</title>
+<title>PocketTl0n · Orbis Tertius — First Encyclopaedia &amp; 3D MCP Explorer</title>
 <style>
   :root {
-    --bg: #080c15;
-    --surface: #0f1624;
-    --surface2: #162033;
-    --surface3: #1c2942;
-    --border: #24334e;
-    --border-hi: #35507c;
-    --text: #e6eefc;
-    --muted: #8ea2c2;
-    --cyan: #38bdf8;
-    --emerald: #34d399;
-    --amber: #fbbf24;
-    --violet: #a78bfa;
-    --rose: #fb7185;
+    --bg: #0a0806;
+    --surface: #130f0b;
+    --surface2: #1c1610;
+    --surface3: #261e15;
+    --border: #3d3020;
+    --border-hi: #7a5e39;
+    --text: #f1e5cd;
+    --muted: #a69276;
+    --cyan: #e0b25c;      /* Burnished Tlön brass-gold primary accent */
+    --emerald: #47b897;   /* Verdigris mineral green */
+    --amber: #e5993d;     /* Candlelight ochre */
+    --violet: #b087e8;    /* Tyrian amethyst */
+    --rose: #e06c58;      /* Cinnabar vermilion */
+    --lapis: #5d90e8;     /* Illuminated lapis */
     --mono: ui-monospace, "Cascadia Code", Consolas, "SFMono-Regular", monospace;
-    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    --serif: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Times New Roman", serif;
+    --sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Inter, Roboto, sans-serif;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    background: radial-gradient(circle at 12% 0%, #101b30 0%, var(--bg) 52%);
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(circle at 22% 0%, rgba(168, 118, 46, 0.16) 0%, rgba(10, 8, 6, 0) 48%),
+      radial-gradient(circle at 82% 18%, rgba(114, 78, 168, 0.09) 0%, rgba(10, 8, 6, 0) 42%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill='none' stroke='%23c89d54' stroke-opacity='0.06' stroke-width='1'%3E%3Cpath d='M28 0 L56 16 L56 49 L28 65 L0 49 L0 16 Z M28 65 L28 98 M56 49 L28 65 L0 49'/%3E%3C/g%3E%3C/svg%3E");
     color: var(--text);
-    font: 13.5px/1.5 var(--sans);
+    font: 13.5px/1.52 var(--sans);
     min-height: 100vh;
   }
   header {
     position: sticky; top: 0; z-index: 20;
     display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
     padding: 12px 22px;
-    background: rgba(11, 17, 29, 0.92);
+    background: rgba(16, 12, 8, 0.93);
     backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--border-hi);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
   }
-  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand { display: flex; align-items: center; gap: 11px; flex-wrap: wrap; }
   .brand-dot {
-    width: 11px; height: 11px; border-radius: 50%;
-    background: var(--cyan); box-shadow: 0 0 12px var(--cyan);
+    width: 24px; height: 24px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle, rgba(224,178,92,0.32), rgba(224,178,92,0.06));
+    border: 1px solid var(--cyan);
+    color: var(--cyan); font-size: 13px;
+    box-shadow: 0 0 14px rgba(224, 178, 92, 0.35);
   }
-  .brand h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: 0.2px; }
-  .brand span { color: var(--muted); font-size: 12px; font-family: var(--mono); }
+  .brand h1 {
+    margin: 0; font: 700 18px/1.1 var(--serif); letter-spacing: 0.55px;
+    color: #f6e7c8;
+  }
+  .brand .epigraph {
+    color: var(--cyan); font: italic 12px var(--serif); opacity: 0.9;
+  }
+  .brand span.mono-snap { color: var(--muted); font-size: 11.5px; font-family: var(--mono); }
   .hdr-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .hdr-link {
-    color: var(--muted); text-decoration: none; font-size: 12px;
-    padding: 5px 10px; border: 1px solid var(--border); border-radius: 6px;
+    color: var(--text); text-decoration: none; font-size: 12px; font-family: var(--serif);
+    padding: 5px 11px; border: 1px solid var(--border-hi); border-radius: 6px;
     background: var(--surface2);
   }
   .hdr-link:hover { color: var(--cyan); border-color: var(--cyan); }
 
   .kpi-strip {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;
-    padding: 12px 22px; background: rgba(15, 22, 36, 0.65); border-bottom: 1px solid var(--border);
+    padding: 12px 22px; background: rgba(19, 15, 11, 0.78); border-bottom: 1px solid var(--border);
   }
   .kpi {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px;
+    background: linear-gradient(180deg, rgba(31, 24, 17, 0.92), rgba(18, 14, 10, 0.95));
+    border: 1px solid var(--border); border-top: 2px solid rgba(224, 178, 92, 0.45);
+    border-radius: 8px; padding: 9px 12px;
   }
-  .kpi .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
-  .kpi .v { font-size: 19px; font-weight: 700; font-family: var(--mono); margin-top: 2px; }
+  .kpi .k { font: 600 10.5px var(--serif); text-transform: uppercase; letter-spacing: 0.85px; color: var(--muted); }
+  .kpi .v { font-size: 19px; font-weight: 700; font-family: var(--mono); color: #f6e7c8; margin-top: 2px; }
   .kpi .s { font-size: 11px; color: var(--muted); margin-top: 1px; }
 
   nav.tabs {
     display: flex; gap: 8px; padding: 10px 22px; flex-wrap: wrap;
-    background: var(--surface); border-bottom: 1px solid var(--border);
+    background: rgba(16, 12, 8, 0.92); border-bottom: 1px solid var(--border);
   }
   .tab {
     background: var(--surface2); color: var(--muted); border: 1px solid var(--border);
-    padding: 8px 15px; border-radius: 7px; cursor: pointer; font-weight: 600; font-size: 13px;
-    transition: all 0.14s ease;
+    padding: 8px 15px; border-radius: 6px; cursor: pointer; font: 600 13px var(--serif);
+    letter-spacing: 0.25px; transition: all 0.14s ease;
   }
   .tab:hover { color: var(--text); border-color: var(--border-hi); }
   .tab.active {
-    background: linear-gradient(135deg, rgba(56,189,248,0.18), rgba(167,139,250,0.14));
-    color: var(--cyan); border-color: var(--cyan);
+    background: linear-gradient(135deg, rgba(224,178,92,0.22), rgba(138,94,36,0.16));
+    color: #f9e2af; border-color: var(--cyan);
+    box-shadow: inset 0 0 12px rgba(224, 178, 92, 0.12);
   }
 
   main { max-width: 1500px; margin: 0 auto; padding: 18px 22px 44px; }
@@ -87,11 +107,13 @@ EXPLORER_HTML = r"""<!DOCTYPE html>
   .panel.active { display: block; }
 
   .card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;
+    background: linear-gradient(180deg, rgba(22, 17, 12, 0.96), rgba(16, 12, 9, 0.98));
+    border: 1px solid var(--border); border-radius: 9px; padding: 14px 16px;
     margin-bottom: 14px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.32);
   }
-  .card h2, .card h3 { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
-  .card h3 { font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.45px; color: var(--muted); }
+  .card h2 { margin: 0 0 8px; font: 700 16px/1.25 var(--serif); letter-spacing: 0.3px; color: #f6e7c8; }
+  .card h3 { margin: 0 0 8px; font: 700 11.5px var(--serif); text-transform: uppercase; letter-spacing: 0.9px; color: var(--cyan); }
   .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 14px; }
   .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
   .split-parser { display: grid; grid-template-columns: minmax(360px, 0.95fr) minmax(460px, 1.35fr); gap: 16px; align-items: start; }
@@ -100,19 +122,19 @@ EXPLORER_HTML = r"""<!DOCTYPE html>
   .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
   input, select, textarea, button {
     background: var(--surface2); color: var(--text); border: 1px solid var(--border);
-    border-radius: 7px; padding: 7px 10px; font: 13px var(--sans);
+    border-radius: 6px; padding: 7px 10px; font: 13px var(--sans);
   }
-  textarea { font: 12.5px/1.45 var(--mono); width: 100%; resize: vertical; }
+  textarea { font: 12.5px/1.45 var(--mono); width: 100%; resize: vertical; background: #0e0b08; }
   input:focus, select:focus, textarea:focus { outline: none; border-color: var(--cyan); }
   button { cursor: pointer; font-weight: 600; transition: all 0.12s; outline: none; }
   button:focus-visible { box-shadow: 0 0 0 2px var(--cyan); }
-  button:hover { border-color: var(--cyan); color: var(--cyan); }
+  button:hover { border-color: var(--cyan); color: #f9e2af; }
   button.primary {
-    background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #38bdf8; color: #fff;
+    background: linear-gradient(135deg, #9a6c27, #d8aa54); border-color: #f2ca79; color: #120d07;
   }
-  button.primary:hover { filter: brightness(1.12); color: #fff; }
+  button.primary:hover { filter: brightness(1.1); color: #120d07; }
   button.chip { padding: 4px 10px; font-size: 11.5px; border-radius: 999px; white-space: nowrap; }
-  button.chip.active { background: rgba(56,189,248,0.18); border-color: var(--cyan); color: var(--cyan); }
+  button.chip.active { background: rgba(224,178,92,0.2); border-color: var(--cyan); color: #f9e2af; }
 
   .badge {
     display: inline-block; padding: 2px 8px; border-radius: 999px;
@@ -122,40 +144,40 @@ EXPLORER_HTML = r"""<!DOCTYPE html>
   }
   .tbl-wrap { overflow-x: auto; width: 100%; }
   #mod-drawer { position: sticky; top: 72px; max-height: calc(100vh - 92px); overflow-y: auto; }
-  .b-cyan { background: rgba(56,189,248,0.15); color: var(--cyan); border-color: rgba(56,189,248,0.35); }
-  .b-ok { background: rgba(52,211,153,0.15); color: var(--emerald); border-color: rgba(52,211,153,0.35); }
-  .b-warn { background: rgba(251,191,36,0.16); color: var(--amber); border-color: rgba(251,191,36,0.38); }
-  .b-bad { background: rgba(251,113,133,0.16); color: var(--rose); border-color: rgba(251,113,133,0.4); }
-  .b-violet { background: rgba(167,139,250,0.16); color: var(--violet); border-color: rgba(167,139,250,0.38); }
+  .b-cyan { background: rgba(224,178,92,0.16); color: #f4cc7b; border-color: rgba(224,178,92,0.42); }
+  .b-ok { background: rgba(71,184,151,0.16); color: var(--emerald); border-color: rgba(71,184,151,0.4); }
+  .b-warn { background: rgba(229,153,61,0.18); color: var(--amber); border-color: rgba(229,153,61,0.42); }
+  .b-bad { background: rgba(224,108,88,0.18); color: var(--rose); border-color: rgba(224,108,88,0.45); }
+  .b-violet { background: rgba(176,135,232,0.16); color: var(--violet); border-color: rgba(176,135,232,0.4); }
 
   /* Layer Stack */
   .layer-card {
     background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--cyan);
-    border-radius: 9px; padding: 12px 15px; margin-bottom: 10px; cursor: pointer;
+    border-radius: 8px; padding: 12px 15px; margin-bottom: 10px; cursor: pointer;
     transition: border-color 0.14s, background 0.14s;
   }
   .layer-card:hover { background: var(--surface2); border-color: var(--border-hi); }
   .layer-card.selected { background: var(--surface2); border-color: var(--cyan); }
   .layer-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .layer-title { font-size: 14.5px; font-weight: 700; }
+  .layer-title { font: 700 15px var(--serif); color: #f6e7c8; }
   .layer-role { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
   .layer-metrics { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 8px; }
   .layer-detail { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); display: none; }
   .layer-card.selected .layer-detail { display: block; }
 
   .bar-row { display: grid; grid-template-columns: 185px 1fr 78px; gap: 8px; align-items: center; margin: 4px 0; font-size: 12px; }
-  .bar-track { height: 10px; background: #0a101d; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
-  .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--cyan), var(--violet)); }
+  .bar-track { height: 10px; background: #0c0906; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+  .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #b88435, #e6be6c); }
   .bar-num { text-align: right; font-family: var(--mono); color: var(--muted); font-size: 11.5px; }
 
   table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
   th, td { padding: 7px 9px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
-  th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; background: var(--surface2); }
-  tr:hover td { background: rgba(56,189,248,0.04); }
+  th { color: var(--cyan); font: 700 11px var(--serif); text-transform: uppercase; letter-spacing: 0.6px; background: var(--surface2); }
+  tr:hover td { background: rgba(224,178,92,0.05); }
   code, pre { font-family: var(--mono); font-size: 12px; }
   pre {
-    background: #070b13; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
-    overflow: auto; max-height: 360px; margin: 6px 0 0; color: #cbd8ee; white-space: pre-wrap; word-break: break-word;
+    background: #0b0805; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+    overflow: auto; max-height: 360px; margin: 6px 0 0; color: #e5d8bd; white-space: pre-wrap; word-break: break-word;
   }
 
   .mod-card {
@@ -174,56 +196,63 @@ EXPLORER_HTML = r"""<!DOCTYPE html>
   .sample-meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 11.5px; margin-bottom: 4px; }
   .sample-snip { font-family: var(--mono); font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-  svg.dep-graph { width: 100%; height: 340px; background: #070b13; border: 1px solid var(--border); border-radius: 9px; }
+  svg.dep-graph { width: 100%; height: 340px; background: #0c0906; border: 1px solid var(--border); border-radius: 9px; }
   .muted { color: var(--muted); }
   .stage-box {
     background: var(--surface2); border: 1px solid var(--border); border-radius: 8px;
     padding: 10px 12px; margin-bottom: 10px;
   }
-  .stage-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--cyan); margin-bottom: 6px; }
+  .stage-title { font: 700 11.5px var(--serif); text-transform: uppercase; letter-spacing: 0.75px; color: var(--cyan); margin-bottom: 6px; }
   .pill-wrap { display: flex; gap: 6px; flex-wrap: wrap; }
   .clickable { cursor: pointer; }
 
-  /* 3D Tree Visualizer */
+  /* 3D Borgesian Library of Babel Tree Stage */
   .tree3d-grid {
     display: grid; grid-template-columns: minmax(520px, 1fr) 365px; gap: 14px; align-items: start;
   }
   @media (max-width: 1080px) { .tree3d-grid { grid-template-columns: 1fr; } }
   .tree3d-stage {
-    position: relative; height: 650px; border-radius: 11px; overflow: hidden;
-    background: radial-gradient(circle at 50% 28%, #101d36 0%, #060a13 78%);
+    position: relative; height: 660px; border-radius: 10px; overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 24%, rgba(186, 134, 54, 0.22) 0%, rgba(28, 20, 12, 0.55) 38%, rgba(8, 6, 4, 0.98) 82%);
     border: 1px solid var(--border-hi);
+    box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.72), 0 10px 34px rgba(0, 0, 0, 0.5);
+  }
+  .tree3d-stage::after {
+    content: "";
+    position: absolute; inset: 7px; pointer-events: none; z-index: 4;
+    border: 1px solid rgba(224, 178, 92, 0.22); border-radius: 6px;
   }
   #tree3d-canvas-host { width: 100%; height: 100%; display: block; cursor: grab; }
   #tree3d-canvas-host:active { cursor: grabbing; }
   .tree3d-hud-top {
-    position: absolute; top: 10px; left: 10px; right: 10px; z-index: 6;
+    position: absolute; top: 12px; left: 12px; right: 12px; z-index: 6;
     display: flex; gap: 6px; flex-wrap: wrap; align-items: center; justify-content: space-between;
     pointer-events: none;
   }
   .tree3d-hud-group {
     display: flex; gap: 6px; flex-wrap: wrap; align-items: center; pointer-events: auto;
-    background: rgba(9, 14, 26, 0.82); backdrop-filter: blur(8px);
-    padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border);
+    background: rgba(16, 12, 8, 0.86); backdrop-filter: blur(8px);
+    padding: 6px 8px; border-radius: 7px; border: 1px solid var(--border-hi);
   }
   .tree3d-hud-bottom {
-    position: absolute; bottom: 10px; left: 10px; right: 10px; z-index: 6;
+    position: absolute; bottom: 12px; left: 12px; right: 12px; z-index: 6;
     display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     pointer-events: none; font-size: 11px; color: var(--muted);
   }
   .tree3d-legend {
     display: flex; gap: 10px; flex-wrap: wrap; align-items: center; pointer-events: auto;
-    background: rgba(9, 14, 26, 0.8); backdrop-filter: blur(8px);
+    background: rgba(16, 12, 8, 0.85); backdrop-filter: blur(8px);
     padding: 5px 10px; border-radius: 7px; border: 1px solid var(--border);
   }
   .leg-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
   #tree3d-tooltip {
     position: absolute; z-index: 10; pointer-events: none; display: none;
-    background: rgba(8, 13, 24, 0.94); border: 1px solid var(--cyan); border-radius: 7px;
-    padding: 7px 10px; max-width: 300px; font-size: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+    background: rgba(16, 12, 8, 0.95); border: 1px solid var(--cyan); border-radius: 7px;
+    padding: 8px 11px; max-width: 310px; font-size: 12px; box-shadow: 0 10px 28px rgba(0,0,0,0.65);
   }
   #tree3d-inspector {
-    position: sticky; top: 72px; max-height: 650px; overflow-y: auto;
+    position: sticky; top: 72px; max-height: 660px; overflow-y: auto;
   }
 </style>
 <script src="/static/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js';document.head.appendChild(s);"></script>
@@ -231,14 +260,17 @@ EXPLORER_HTML = r"""<!DOCTYPE html>
 <body>
 <header>
   <div class="brand">
-    <div class="brand-dot"></div>
-    <h1>PocketTl0n MCP Explorer</h1>
-    <span id="hdr-snap">loading…</span>
+    <div class="brand-dot" title="The Aleph / Orbis Tertius">&#10022;</div>
+    <div>
+      <h1>PocketTl0n &middot; Orbis Tertius</h1>
+      <div class="epigraph">First Encyclopaedia &middot; Vol. XI &mdash; The Library of Forking Contexts</div>
+    </div>
+    <span class="mono-snap" id="hdr-snap">loading…</span>
   </div>
   <div class="hdr-right">
     <span class="badge b-ok" id="hdr-tools">14 MCP Tools</span>
     <span class="badge b-cyan" id="hdr-rag">Repo RAG</span>
-    <a class="hdr-link" href="/classic">Classic Telemetry Dashboard &rarr;</a>
+    <a class="hdr-link" href="/classic">Classic Telemetry Folio &rarr;</a>
   </div>
 </header>
 
@@ -266,8 +298,9 @@ EXPLORER_HTML = r"""<!DOCTYPE html>
             <button class="chip" id="btn-layout-radial" onclick="setTreeLayout('radial')">3D Orbital</button>
           </div>
           <div class="tree3d-hud-group">
-            <input id="tree3d-search" placeholder="Search &amp; fly to node (e.g. DataGoblin, Lean, BPD)…" style="width:230px;padding:4px 8px;font-size:12px" onkeydown="if(event.key==='Enter')searchTree3D()" />
+            <input id="tree3d-search" placeholder="Seek folio or repo (DataGoblin, Lean, BPD)…" style="width:230px;padding:4px 8px;font-size:12px" onkeydown="if(event.key==='Enter')searchTree3D()" />
             <button class="chip primary" onclick="searchTree3D()">Fly To</button>
+            <button class="chip active" id="btn-babel" onclick="toggleTreeOpt('babel')">Babel Lattice</button>
             <button class="chip active" id="btn-cross" onclick="toggleTreeOpt('cross')">Cross-Links</button>
             <button class="chip active" id="btn-labels" onclick="toggleTreeOpt('labels')">Labels</button>
             <button class="chip active" id="btn-rotate" onclick="toggleTreeOpt('rotate')">Auto-Rotate</button>
@@ -278,10 +311,10 @@ EXPLORER_HTML = r"""<!DOCTYPE html>
         <div id="tree3d-tooltip"></div>
         <div class="tree3d-hud-bottom">
           <div class="tree3d-legend" id="tree3d-legend">
-            <span><i class="leg-dot" style="background:#38bdf8"></i>Root / MCP</span>
-            <span><i class="leg-dot" style="background:#34d399"></i>Git Repo / Domain</span>
-            <span><i class="leg-dot" style="background:#a78bfa"></i>Sieve / Dataset</span>
-            <span><i class="leg-dot" style="background:#fbbf24"></i>Direction / Symbol</span>
+            <span><i class="leg-dot" style="background:#f4c96b"></i>Aleph Root</span>
+            <span><i class="leg-dot" style="background:#47b897"></i>Git Repo</span>
+            <span><i class="leg-dot" style="background:#b087e8"></i>Hr&ouml;nir / Sieve</span>
+            <span><i class="leg-dot" style="background:#e5993d"></i>Forking Path / Symbol</span>
             <span id="tree3d-stats" style="font-family:var(--mono);color:var(--cyan)"></span>
           </div>
           <div class="tree3d-legend">Drag: Orbit &middot; Right/Shift-Drag: Pan &middot; Scroll: Zoom &middot; Click: Inspect &middot; Double-Click Repo: Grow 3D Branches</div>
@@ -691,7 +724,7 @@ function renderModuleSvg(data) {
   const edgesSvg = data.dependency_edges.filter(e => pos[e.src] && pos[e.dst]).map(e => {
     const a = pos[e.src], b = pos[e.dst];
     const hi = sel && (e.src === sel || e.dst === sel);
-    const stroke = hi ? '#38bdf8' : 'rgba(142,162,194,0.22)';
+    const stroke = hi ? '#e0b25c' : 'rgba(186,154,104,0.22)';
     const w = hi ? 2.1 : 1;
     const mx = (a.x + b.x) / 2;
     return `<path d="M${a.x},${a.y} C${mx},${a.y} ${mx},${b.y} ${b.x},${b.y}" fill="none" stroke="${stroke}" stroke-width="${w}" />`;
@@ -699,15 +732,15 @@ function renderModuleSvg(data) {
 
   const headersSvg = layerOrder.map((lid, ci) => {
     const x = Math.round(ci * colW + colW / 2);
-    return `<text x="${x}" y="20" text-anchor="middle" fill="#8ea2c2" font-size="10.5" font-family="monospace">${lid.replace('_',' ')}</text>`;
+    return `<text x="${x}" y="20" text-anchor="middle" fill="#a69276" font-size="10.5" font-family="Georgia,serif">${lid.replace('_',' ')}</text>`;
   }).join('');
 
   const nodesSvg = Object.entries(pos).map(([name, p]) => {
     const isSel = sel === name;
     const label = name.length > 14 ? name.slice(0, 13) + '…' : name;
     return `<g class="clickable" onclick="selectModule('${esc(name)}')">
-      <rect x="${p.x - 58}" y="${p.y - 13}" width="116" height="25" rx="6" fill="${isSel ? '#1e3a5f' : '#111827'}" stroke="${isSel ? '#38bdf8' : p.color}" stroke-width="${isSel ? 2.2 : 1.1}" />
-      <text x="${p.x}" y="${p.y + 3}" text-anchor="middle" fill="#e6eefc" font-size="10.5" font-family="monospace">${esc(label)}</text>
+      <rect x="${p.x - 58}" y="${p.y - 13}" width="116" height="25" rx="6" fill="${isSel ? '#352614' : '#16110c'}" stroke="${isSel ? '#f4c96b' : p.color}" stroke-width="${isSel ? 2.2 : 1.1}" />
+      <text x="${p.x}" y="${p.y + 3}" text-anchor="middle" fill="#f1e5cd" font-size="10.5" font-family="monospace">${esc(label)}</text>
     </g>`;
   }).join('');
 
@@ -1128,10 +1161,11 @@ async function runLiveTool() {
   }
 }
 
-/* ================= 3D THREE.JS TREE VISUALIZER ================= */
+/* ================= 3D THREE.JS BORGESIAN TLON TREE VISUALIZER ================= */
 const TREE3D = {
   mode: 'program',
   layout: 'cone',
+  showBabel: true,
   showCross: true,
   showLabels: true,
   autoRotate: true,
@@ -1142,6 +1176,9 @@ const TREE3D = {
   scene: null,
   camera: null,
   renderer: null,
+  babelGroup: null,
+  armillaryRings: [],
+  folioMeshes: [],
   rootGroup: null,
   branchGroup: null,
   crossGroup: null,
@@ -1166,67 +1203,204 @@ const TREE3D = {
   animId: null,
 };
 
+// Borgesian Illuminated Manuscript & Celestial Mineral Pigments
 const COLOR_MAP = {
-  root: 0x38bdf8,
-  local_inference_and_mcp: 0x38bdf8,
-  mechanistic_interpretability: 0xa78bfa,
-  pretraining_and_rl_data: 0x34d399,
-  formal_verification_lean: 0x22d3ee,
-  bitcoin_cryptography_protocols: 0xfbbf24,
-  recurrent_reasoning_trm: 0xf472b6,
-  alignment_and_decision_theory: 0xfb7185,
-  interactive_storyworlds: 0xc084fc,
-  math_and_topology: 0x60a5fa,
-  research_conversations: 0x94a3b8,
-  general_research: 0x64748b,
-  L0_storage: 0x38bdf8,
-  L1_ingestion: 0x22d3ee,
-  L2_repo_rag: 0x34d399,
-  L3_retrieval: 0x2dd4bf,
-  L4_controllers: 0xfbbf24,
-  L5_learned: 0xa78bfa,
-  L6_mechinterp_eval: 0xfb7185,
-  L7_mcp_ui: 0xf472b6,
-  mcp_tools: 0x38bdf8,
-  dataset: 0xc084fc,
-  checkpoint: 0xfbbf24,
-  lean_theorem: 0x22d3ee,
-  python_class: 0x34d399,
-  rust_type: 0xfbbf24,
-  experiment_id: 0xf472b6,
-  entry_file: 0x93c5fd,
+  root: 0xf4c96b,                          // Burnished Aleph Gold
+  local_inference_and_mcp: 0xe5b352,       // Antique Brass
+  mechanistic_interpretability: 0xb087e8,  // Tyrian Amethyst
+  pretraining_and_rl_data: 0x47b897,       // Verdigris Emerald
+  formal_verification_lean: 0x52b6c2,      // Celadon Turquoise
+  bitcoin_cryptography_protocols: 0xe5993d,// Candlelight Ochre
+  recurrent_reasoning_trm: 0xe06c58,       // Cinnabar Vermilion
+  alignment_and_decision_theory: 0xd97398, // Carmine Rose
+  interactive_storyworlds: 0xc59be8,       // Soft Violet Ink
+  math_and_topology: 0x5d90e8,             // Ultramarine Lapis
+  research_conversations: 0xcab898,        // Aged Vellum
+  general_research: 0x998468,              // Umber Sepia
+  L0_storage: 0xe5b352,
+  L1_ingestion: 0x52b6c2,
+  L2_repo_rag: 0x47b897,
+  L3_retrieval: 0x5d90e8,
+  L4_controllers: 0xe5993d,
+  L5_learned: 0xb087e8,
+  L6_mechinterp_eval: 0xe06c58,
+  L7_mcp_ui: 0xf4c96b,
+  mcp_tools: 0xf4c96b,
+  dataset: 0xb087e8,
+  checkpoint: 0xe5993d,
+  lean_theorem: 0x52b6c2,
+  python_class: 0x47b897,
+  rust_type: 0xe5993d,
+  experiment_id: 0xe06c58,
+  entry_file: 0xe8d7b7,
 };
 
 function nodeHexColor(n) {
-  return COLOR_MAP[n.color_group] || COLOR_MAP[n.kind] || 0x38bdf8;
+  return COLOR_MAP[n.color_group] || COLOR_MAP[n.kind] || 0xe0b25c;
 }
 
 function makeTextSprite(text, colorCss, scaleFactor = 1.0) {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
   const label = text.length > 26 ? text.slice(0, 25) + '…' : text;
-  ctx.font = '600 22px ui-monospace, Consolas, monospace';
+  ctx.font = '600 21px Georgia, "Palatino Linotype", serif';
   const tw = Math.ceil(ctx.measureText(label).width);
-  canvas.width = Math.min(512, tw + 26);
-  canvas.height = 38;
-  ctx.fillStyle = 'rgba(7, 11, 20, 0.80)';
+  canvas.width = Math.min(512, tw + 30);
+  canvas.height = 40;
+  // Obsidian-vellum illuminated cartouche with double brass rule
+  ctx.fillStyle = 'rgba(17, 13, 9, 0.88)';
   ctx.strokeStyle = colorCss;
   ctx.lineWidth = 2;
   ctx.beginPath();
-  if (ctx.roundRect) ctx.roundRect(2, 2, canvas.width - 4, canvas.height - 4, 9);
+  if (ctx.roundRect) ctx.roundRect(2, 2, canvas.width - 4, canvas.height - 4, 6);
   else ctx.rect(2, 2, canvas.width - 4, canvas.height - 4);
   ctx.fill();
   ctx.stroke();
-  ctx.font = '600 21px ui-monospace, Consolas, monospace';
-  ctx.fillStyle = '#edf4ff';
+  ctx.strokeStyle = 'rgba(224, 178, 92, 0.32)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(5, 5, canvas.width - 10, canvas.height - 10);
+  ctx.font = '600 20px Georgia, "Palatino Linotype", serif';
+  ctx.fillStyle = '#f5e8cc';
   ctx.textBaseline = 'middle';
-  ctx.fillText(label, 12, canvas.height / 2 + 1);
+  ctx.fillText(label, 14, canvas.height / 2 + 1);
   const tex = new THREE.CanvasTexture(canvas);
   tex.minFilter = THREE.LinearFilter;
   const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false });
   const sp = new THREE.Sprite(mat);
-  sp.scale.set((canvas.width / 8.5) * scaleFactor, (canvas.height / 8.5) * scaleFactor, 1);
+  sp.scale.set((canvas.width / 8.4) * scaleFactor, (canvas.height / 8.4) * scaleFactor, 1);
   return sp;
+}
+
+function buildBorgesianBackdrop(scene) {
+  const g = new THREE.Group();
+
+  // 1. Infinite Hexagonal Library of Babel Gallery Prisms (concentric brass wireframes)
+  const hexSpecs = [
+    { r: 440, h: 620, opacity: 0.24, col: 0xc89d54 },
+    { r: 660, h: 860, opacity: 0.14, col: 0x8f6b35 },
+  ];
+  hexSpecs.forEach(sp => {
+    const cyl = new THREE.CylinderGeometry(sp.r, sp.r, sp.h, 6, 4, true);
+    const edges = new THREE.EdgesGeometry(cyl);
+    const line = new THREE.LineSegments(
+      edges,
+      new THREE.LineBasicMaterial({ color: sp.col, transparent: true, opacity: sp.opacity })
+    );
+    g.add(line);
+  });
+
+  // Hexagonal Library Floor Galleries (stepped hexagonal rings below & above the canopy)
+  [-210, -165, 235].forEach((yLvl, idx) => {
+    [130, 250, 360, 440].forEach((rad, rIdx) => {
+      const pts = [];
+      for (let i = 0; i <= 6; i++) {
+        const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
+        pts.push(new THREE.Vector3(Math.cos(a) * rad, yLvl, Math.sin(a) * rad));
+      }
+      g.add(new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(pts),
+        new THREE.LineBasicMaterial({
+          color: idx === 1 ? 0xd4a454 : 0x7c5d30,
+          transparent: true,
+          opacity: idx === 1 ? (0.34 - rIdx * 0.05) : 0.14,
+        })
+      ));
+    });
+    // Radial hexagonal gallery spokes on main floor
+    if (idx === 1) {
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
+        const pts = [
+          new THREE.Vector3(Math.cos(a) * 130, yLvl, Math.sin(a) * 130),
+          new THREE.Vector3(Math.cos(a) * 440, yLvl, Math.sin(a) * 440),
+        ];
+        g.add(new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints(pts),
+          new THREE.LineBasicMaterial({ color: 0x9b753b, transparent: true, opacity: 0.24 })
+        ));
+      }
+    }
+  });
+
+  // 2. Three Counter-Rotating Brass Armillary Astrolabe Meridian Rings (Orbis Tertius)
+  const armSpecs = [
+    { r: 388, tiltX: 0.42, tiltZ: 0.18, speed: 0.00055, col: 0xd9ad5b, op: 0.34 },
+    { r: 422, tiltX: -0.62, tiltZ: 0.55, speed: -0.00042, col: 0xb68942, op: 0.26 },
+    { r: 465, tiltX: 1.08, tiltZ: -0.35, speed: 0.00032, col: 0x8e6b36, op: 0.20 },
+  ];
+  TREE3D.armillaryRings = [];
+  armSpecs.forEach(sp => {
+    const ringGroup = new THREE.Group();
+    const pts = [];
+    for (let i = 0; i <= 96; i++) {
+      const a = (i / 96) * Math.PI * 2;
+      pts.push(new THREE.Vector3(Math.cos(a) * sp.r, 0, Math.sin(a) * sp.r));
+    }
+    ringGroup.add(new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(pts),
+      new THREE.LineBasicMaterial({ color: sp.col, transparent: true, opacity: sp.op })
+    ));
+    // Engraved astrolabe degree tick marks every 15 degrees
+    for (let d = 0; d < 24; d++) {
+      const a = (d / 24) * Math.PI * 2;
+      const tickLen = (d % 6 === 0) ? 14 : 6;
+      const tPts = [
+        new THREE.Vector3(Math.cos(a) * (sp.r - tickLen), 0, Math.sin(a) * (sp.r - tickLen)),
+        new THREE.Vector3(Math.cos(a) * (sp.r + tickLen * 0.5), 0, Math.sin(a) * (sp.r + tickLen * 0.5)),
+      ];
+      ringGroup.add(new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(tPts),
+        new THREE.LineBasicMaterial({ color: sp.col, transparent: true, opacity: sp.op * 0.9 })
+      ));
+    }
+    ringGroup.rotation.x = sp.tiltX;
+    ringGroup.rotation.z = sp.tiltZ;
+    ringGroup.userData = { speed: sp.speed };
+    g.add(ringGroup);
+    TREE3D.armillaryRings.push(ringGroup);
+  });
+
+  // 3. Drifting Illuminated Folio Pages of the First Encyclopaedia of Tlön
+  TREE3D.folioMeshes = [];
+  const folioGeo = new THREE.PlaneGeometry(11, 15);
+  const folioMatA = new THREE.MeshBasicMaterial({ color: 0xe6cfa1, side: THREE.DoubleSide, transparent: true, opacity: 0.14 });
+  const folioMatB = new THREE.MeshBasicMaterial({ color: 0xc59b52, side: THREE.DoubleSide, transparent: true, opacity: 0.11 });
+  for (let i = 0; i < 110; i++) {
+    const f = new THREE.Mesh(folioGeo, i % 2 === 0 ? folioMatA : folioMatB);
+    const rad = 365 + Math.random() * 250;
+    const ang = Math.random() * Math.PI * 2;
+    const y = (Math.random() - 0.5) * 460;
+    f.position.set(Math.cos(ang) * rad, y, Math.sin(ang) * rad);
+    f.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+    f.userData = {
+      ang, rad, y,
+      orbitSpeed: (0.00025 + Math.random() * 0.00045) * (i % 2 === 0 ? 1 : -1),
+      spinX: (Math.random() - 0.5) * 0.006,
+      spinY: (Math.random() - 0.5) * 0.008,
+    };
+    g.add(f);
+    TREE3D.folioMeshes.push(f);
+  }
+
+  // 4. Warm Antique-Gold & Candlelight Dust Motes
+  const starGeo = new THREE.BufferGeometry();
+  const starPos = new Float32Array(620 * 3);
+  for (let i = 0; i < 620; i++) {
+    const r = 340 + Math.random() * 820;
+    const th = Math.random() * Math.PI * 2;
+    const ph = Math.acos(2 * Math.random() - 1);
+    starPos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+    starPos[i * 3 + 1] = r * Math.cos(ph);
+    starPos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
+  }
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+  g.add(new THREE.Points(
+    starGeo,
+    new THREE.PointsMaterial({ color: 0xe8c47a, size: 2.3, transparent: true, opacity: 0.42 })
+  ));
+
+  scene.add(g);
+  return g;
 }
 
 function initThreeScene() {
@@ -1238,9 +1412,9 @@ function initThreeScene() {
   if (TREE3D.renderer) return true;
 
   const w = Math.max(400, host.clientWidth || 860);
-  const h = Math.max(400, host.clientHeight || 650);
+  const h = Math.max(400, host.clientHeight || 660);
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x060a13, 0.00072);
+  scene.fog = new THREE.FogExp2(0x0b0805, 0.00078);
 
   const camera = new THREE.PerspectiveCamera(46, w / h, 1, 4000);
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -1249,39 +1423,17 @@ function initThreeScene() {
   host.innerHTML = '';
   host.appendChild(renderer.domElement);
 
-  scene.add(new THREE.AmbientLight(0xaec8f0, 0.72));
-  const dir1 = new THREE.DirectionalLight(0x7dd3fc, 0.95);
+  // Warm nocturnal candlelight + celestial lapis rim illumination
+  scene.add(new THREE.AmbientLight(0xf3dfc0, 0.72));
+  const dir1 = new THREE.DirectionalLight(0xf7cf86, 1.05);
   dir1.position.set(220, 340, 260);
   scene.add(dir1);
-  const dir2 = new THREE.DirectionalLight(0xc084fc, 0.55);
+  const dir2 = new THREE.DirectionalLight(0x8876d4, 0.52);
   dir2.position.set(-260, -140, -180);
   scene.add(dir2);
 
-  // Subtle floating depth starfield
-  const starGeo = new THREE.BufferGeometry();
-  const starPos = new Float32Array(550 * 3);
-  for (let i = 0; i < 550; i++) {
-    const r = 480 + Math.random() * 820;
-    const th = Math.random() * Math.PI * 2;
-    const ph = Math.acos(2 * Math.random() - 1);
-    starPos[i * 3] = r * Math.sin(ph) * Math.cos(th);
-    starPos[i * 3 + 1] = r * Math.cos(ph);
-    starPos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
-  }
-  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0x5d7aa8, size: 2.2, transparent: true, opacity: 0.45 }));
-  scene.add(stars);
-
-  // Subtle horizontal spatial reference rings at Canopy tiers
-  const ringMat = new THREE.LineBasicMaterial({ color: 0x1e3252, transparent: true, opacity: 0.42 });
-  [120, 230, 310].forEach(rad => {
-    const pts = [];
-    for (let i = 0; i <= 72; i++) {
-      const a = (i / 72) * Math.PI * 2;
-      pts.push(new THREE.Vector3(Math.cos(a) * rad, -160, Math.sin(a) * rad));
-    }
-    scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), ringMat));
-  });
+  TREE3D.babelGroup = buildBorgesianBackdrop(scene);
+  TREE3D.babelGroup.visible = TREE3D.showBabel;
 
   TREE3D.scene = scene;
   TREE3D.camera = camera;
@@ -1355,13 +1507,25 @@ function initThreeScene() {
   function animate() {
     TREE3D.animId = requestAnimationFrame(animate);
     const cs = TREE3D.camState;
-    if (TREE3D.autoRotate && !TREE3D.dragging) cs.targetTheta += 0.0014;
+    if (TREE3D.autoRotate && !TREE3D.dragging) cs.targetTheta += 0.0013;
     cs.theta += (cs.targetTheta - cs.theta) * 0.11;
     cs.phi += (cs.targetPhi - cs.phi) * 0.11;
     cs.radius += (cs.targetRadius - cs.radius) * 0.11;
     cs.tx += (cs.targetTx - cs.tx) * 0.11;
     cs.ty += (cs.targetTy - cs.ty) * 0.11;
     cs.tz += (cs.targetTz - cs.tz) * 0.11;
+
+    // Gentle living rotation of armillary rings & drifting Encyclopaedia folios
+    if (TREE3D.showBabel) {
+      TREE3D.armillaryRings.forEach(r => { r.rotation.y += r.userData.speed; });
+      TREE3D.folioMeshes.forEach(f => {
+        f.userData.ang += f.userData.orbitSpeed;
+        f.position.x = Math.cos(f.userData.ang) * f.userData.rad;
+        f.position.z = Math.sin(f.userData.ang) * f.userData.rad;
+        f.rotation.x += f.userData.spinX;
+        f.rotation.y += f.userData.spinY;
+      });
+    }
 
     camera.position.set(
       cs.tx + cs.radius * Math.sin(cs.phi) * Math.sin(cs.theta),
@@ -1606,11 +1770,11 @@ function rebuildTree3DScene() {
       mid.y += 42;
       const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
       const pts = curve.getPoints(16);
-      const col = connected ? 0x38bdf8 : (e.kind === 'discussed_in_sieve' || e.kind === 'trains_module' ? 0xa78bfa : 0x475569);
+      const col = connected ? 0xf4c96b : (e.kind === 'discussed_in_sieve' || e.kind === 'trains_module' ? 0xb087e8 : 0x7c613d);
       const lineMat = new THREE.LineBasicMaterial({
         color: col,
         transparent: true,
-        opacity: connected ? 0.92 : 0.16,
+        opacity: connected ? 0.92 : 0.22,
       });
       TREE3D.crossGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), lineMat));
     });
@@ -1767,7 +1931,11 @@ function setTreeLayout(layout) {
 }
 
 function toggleTreeOpt(opt) {
-  if (opt === 'cross') {
+  if (opt === 'babel') {
+    TREE3D.showBabel = !TREE3D.showBabel;
+    if (TREE3D.babelGroup) TREE3D.babelGroup.visible = TREE3D.showBabel;
+    document.getElementById('btn-babel').classList.toggle('active', TREE3D.showBabel);
+  } else if (opt === 'cross') {
     TREE3D.showCross = !TREE3D.showCross;
     document.getElementById('btn-cross').classList.toggle('active', TREE3D.showCross);
     rebuildTree3DScene();
