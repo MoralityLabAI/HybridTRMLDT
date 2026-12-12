@@ -29,6 +29,15 @@ from pathlib import Path
 from typing import Any
 
 from .exact_id_index import ExactIdentifierIndex
+from .mcp_explorer import (
+    inspect_architecture_layers,
+    inspect_modules,
+    inspect_training_datasets,
+    parse_text_through_mcp,
+    read_module_preview,
+    sample_corpus_chunks,
+)
+from .mcp_explorer_ui import EXPLORER_HTML
 from .qualify_bonsai import DEFAULT_VRAMORAMA, query_host_resources, query_nvidia_smi
 from .repo_rag import RepoAnnotationStore, RepoRAGLookup
 from .retrieval import DenseIndex
@@ -834,12 +843,16 @@ def create_dashboard_server(
     results_dir: Path | None = None,
     llama_url: str | None = None,
     workspace_db: Path | None = None,
+    hierarchy_db: Path | None = None,
 ) -> http.server.ThreadingHTTPServer:
-    """Create a localhost-bound PocketTl0n dashboard server."""
+    """Create a localhost-bound PocketTl0n MCP Explorer & telemetry dashboard server."""
     import tempfile as _tempfile
     ws_path = workspace_db or (Path(_tempfile.gettempdir()) / f"pockettl0n_ws_{service.index.snapshot[:12]}.db")
     ws_store = ResearchWorkspaceStore(ws_path)
     ws_engine = ResearchWorkspaceEngine(service.index, service.retriever, service.counter, ws_store)
+    pkg_dir = Path(__file__).resolve().parent
+    rust_dir = pkg_dir.parent / "goose_gdk_app" / "src"
+    eff_hier_db = hierarchy_db if hierarchy_db else service.index.path.with_suffix(".hierarchy.db")
 
     class Handler(http.server.BaseHTTPRequestHandler):
         def log_message(self, fmt, *args):
@@ -864,7 +877,9 @@ def create_dashboard_server(
         def do_GET(self):
             parsed = urllib.parse.urlparse(self.path)
             qs = urllib.parse.parse_qs(parsed.query)
-            if parsed.path in ("/", "/index.html"):
+            if parsed.path in ("/", "/index.html", "/explorer"):
+                return self._send_html(EXPLORER_HTML)
+            if parsed.path in ("/classic", "/dashboard"):
                 return self._send_html(DASHBOARD_HTML)
             if parsed.path == "/api/overview":
                 st = service.call_tool("corpus_status", {})
@@ -1019,6 +1034,44 @@ def create_dashboard_server(
                     }))
                 except Exception as exc:
                     return self._send_json(400, {"error": str(exc)})
+            if parsed.path == "/api/explorer/layers":
+                try:
+                    return self._send_json(200, inspect_architecture_layers(service, hierarchy_db=eff_hier_db))
+                except Exception as exc:
+                    return self._send_json(400, {"error": str(exc)})
+            if parsed.path == "/api/explorer/modules":
+                try:
+                    return self._send_json(200, inspect_modules(pkg_dir, rust_dir=rust_dir if rust_dir.is_dir() else None))
+                except Exception as exc:
+                    return self._send_json(400, {"error": str(exc)})
+            if parsed.path == "/api/explorer/module_preview":
+                try:
+                    return self._send_json(200, read_module_preview(
+                        pkg_dir,
+                        (qs.get("name") or [""])[0],
+                        rust_dir=rust_dir if rust_dir.is_dir() else None,
+                    ))
+                except Exception as exc:
+                    return self._send_json(400, {"error": str(exc)})
+            if parsed.path == "/api/explorer/datasets":
+                try:
+                    return self._send_json(200, inspect_training_datasets(
+                        service, results_dir=results_dir, cache_dir=service.index.path.parent,
+                    ))
+                except Exception as exc:
+                    return self._send_json(400, {"error": str(exc)})
+            if parsed.path == "/api/explorer/sample_chunks":
+                try:
+                    return self._send_json(200, sample_corpus_chunks(
+                        service,
+                        query=(qs.get("q") or [""])[0],
+                        source_kind=(qs.get("source_kind") or [None])[0] or None,
+                        artifact_type=(qs.get("artifact_type") or [None])[0] or None,
+                        repo=(qs.get("repo") or [None])[0] or None,
+                        limit=int((qs.get("limit") or ["12"])[0]),
+                    ))
+                except Exception as exc:
+                    return self._send_json(400, {"error": str(exc)})
             return self._send_json(404, {"error": "not found"})
 
         def do_POST(self):
@@ -1114,6 +1167,27 @@ def create_dashboard_server(
                     return self._send_json(200, service.call_tool("annotate_repo", body))
                 except Exception as exc:
                     return self._send_json(400, {"error": str(exc)})
+            if self.path == "/api/explorer/parse":
+                try:
+                    return self._send_json(200, parse_text_through_mcp(
+                        service,
+                        str(body.get("text") or ""),
+                        source=str(body.get("source") or "interactive_sample.md"),
+                        repo=str(body.get("repo") or "Interactive"),
+                        artifact_type=body.get("artifact_type"),
+                        chunk_id=body.get("chunk_id"),
+                    ))
+                except Exception as exc:
+                    return self._send_json(400, {"error": str(exc)})
+            if self.path == "/api/explorer/call_tool":
+                try:
+                    tname = str(body.get("name") or "")
+                    targs = dict(body.get("arguments") or {})
+                    if tname != "corpus_status" and "snapshot" not in targs:
+                        targs["snapshot"] = service.index.snapshot
+                    return self._send_json(200, service.call_tool(tname, targs))
+                except Exception as exc:
+                    return self._send_json(400, {"error": str(exc)})
             return self._send_json(404, {"error": "not found"})
 
     srv = http.server.ThreadingHTTPServer((host, port), Handler)
@@ -1129,6 +1203,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--repo-rag-db", help="Optional *.repo_rag.db sidecar (auto-discovered if sibling exists)")
     p.add_argument("--annotations-db", help="Optional writable repo annotations overlay SQLite DB")
     p.add_argument("--exact-id-db", help="Optional *.exact_id.db sidecar (auto-discovered if sibling exists)")
+    p.add_argument("--hierarchy-db", help="Optional *.hierarchy.db sidecar (auto-discovered if sibling exists)")
+    p.add_argument("--tokenizer-cache", help="Optional cached Bonsai tokenizer.json (auto-discovered in DB dir)")
     p.add_argument("--workspace-db", type=Path, help="Optional persistent workspace SQLite DB")
     p.add_argument("--results-dir", type=Path, help="Optional directory containing phase_a / gym JSON receipts")
     p.add_argument("--llama-url", help="Optional local llama-server URL")
@@ -1142,11 +1218,13 @@ def main(argv: list[str] | None = None) -> int:
     sessions = SessionStore(args.session_db) if args.session_db else None
     repo_rag_path = Path(args.repo_rag_db) if args.repo_rag_db else db_path.with_suffix(".repo_rag.db")
     exact_id_path = Path(args.exact_id_db) if args.exact_id_db else db_path.with_suffix(".exact_id.db")
+    hier_path = Path(args.hierarchy_db) if args.hierarchy_db else db_path.with_suffix(".hierarchy.db")
     ann_path = Path(args.annotations_db) if args.annotations_db else db_path.with_name(f"{db_path.stem}_annotations.db")
+    tok_cache_p = Path(args.tokenizer_cache) if args.tokenizer_cache else (db_path.parent / "bonsai25_tokenizer.json")
     exact_idx = ExactIdentifierIndex(exact_id_path) if exact_id_path.is_file() else None
     annotations = RepoAnnotationStore(ann_path) if (args.annotations_db or ann_path.is_file()) else None
     repo_rag = RepoRAGLookup(repo_rag_path, annotations=annotations, exact_index=exact_idx) if repo_rag_path.is_file() else None
-    tok = load_bonsai_tokenizer(allow_fallback=True)
+    tok = load_bonsai_tokenizer(cache_json=tok_cache_p if tok_cache_p.is_file() else None, allow_fallback=True)
     svc = PocketTl0nService(
         idx, dense=dense, sessions=sessions, counter=tok,
         repo_rag=repo_rag, annotations=annotations, exact_index=exact_idx,
@@ -1154,6 +1232,7 @@ def main(argv: list[str] | None = None) -> int:
     srv = create_dashboard_server(
         svc, host=args.host, port=args.port, results_dir=args.results_dir,
         llama_url=args.llama_url, workspace_db=args.workspace_db,
+        hierarchy_db=hier_path if hier_path.is_file() else None,
     )
     print(f"PocketTl0n dashboard serving on http://{args.host}:{args.port}/ (snapshot={idx.snapshot[:12]})", flush=True)
     try:
