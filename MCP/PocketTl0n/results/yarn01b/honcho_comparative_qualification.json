@@ -1,0 +1,51 @@
+{
+  "schema": "pockettl0n.yarn01b_honcho_qualification.v1",
+  "upstream_repo": "plastic-labs/honcho",
+  "pinned_tag": "v3.8.0",
+  "pinned_commit": "f7dafc6d500beab434723a4d322f2fe72fec0409",
+  "license": "AGPL-3.0 (strictly separate local HTTP service process; never imported or linked into PocketTl0n)",
+  "gpu_vram_mib": 0,
+  "runtime_configuration": {
+    "python": "3.13.18 (isolated uv sync --frozen --no-dev venv)",
+    "storage": "separate pg0-embedded PostgreSQL 18.7 on 127.0.0.1:5434 with pgvector 0.8.7 + pg_trgm 1.6 (resized to 384d via scripts/configure_embeddings.py)",
+    "cache": "CACHE_ENABLED=false (in-memory cache, zero Redis required)",
+    "deriver": "DERIVER_ENABLED=false",
+    "sentry": "SENTRY_ENABLED=false",
+    "embeddings": "exact matched local offline CPU ONNX intfloat/multilingual-e5-small (384d) over loopback 127.0.0.1:18892"
+  },
+  "ingest_receipt": {
+    "workspace": "yarn01b_synth_v1",
+    "honcho_version": "3.8.0",
+    "honcho_commit": "f7dafc6d500beab434723a4d322f2fe72fec0409",
+    "license": "AGPL-3.0 (strictly separate local HTTP service boundary)",
+    "embeddings_provider": "local CPU ONNX intfloat/multilingual-e5-small (384d, 0 MiB GPU)",
+    "docs_ingested": 24,
+    "messages_created": 24,
+    "ingest_seconds": 14.48,
+    "smoke_hits_before_delete": 1,
+    "smoke_hits_after_session_delete": 1,
+    "test_search_hits": 3,
+    "test_search_top_session": "borealis-20260119-02"
+  },
+  "egress_isolation_audit": {
+    "positive_guard_proof": "Before pre-caching tiktoken BPE files, the fail-closed egress guard caught and blocked an outbound HTTPS attempt to openaipublic.blob.core.windows.net:443 (cl100k_base.tiktoken), proving live enforcement.",
+    "post_precache_total_events": 396,
+    "post_precache_blocked_events": 0,
+    "observed_destinations": {
+      "127.0.0.1:18892 (local CPU ONNX embeddings)": 396,
+      "127.0.0.1:5434 (local embedded pg0 via psycopg)": "loopback-only"
+    },
+    "zero_external_egress_verified_after_tiktoken_precache": true
+  },
+  "deletion_verification": {
+    "scratch_workspace": "yarn01b_smoke_del3",
+    "hits_before_session_delete": 1,
+    "hits_after_session_delete": 1,
+    "workspace_delete_response": {
+      "message": "Workspace deletion accepted"
+    },
+    "synchronous_deletion_verified": false,
+    "privacy_finding": "DELETE /v3/workspaces/{ws}/sessions/{sess} performs a soft-delete tombstone leaving the message immediately searchable via POST /v3/workspaces/{ws}/search (hits_before=1 -> hits_after=1), and DELETE /v3/workspaces/{ws} only enqueues async background deletion requiring the deriver worker. This fails synchronous privacy-deletion requirements compared to Hindsight 1.3.2 (immediate HTTP 404)."
+  },
+  "verdict": "HONCHO_FAST_COMPARATIVE_BACKEND_PRIVACY_DELETION_CAVEAT"
+}
