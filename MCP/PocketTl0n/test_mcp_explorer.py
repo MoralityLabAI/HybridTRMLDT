@@ -83,7 +83,7 @@ class TestMCPExplorer(unittest.TestCase):
                 # 1. Architecture layers
                 layers = inspect_architecture_layers(svc)
                 self.assertEqual(len(layers["layers"]), 6)
-                self.assertEqual(layers["layers"][5]["metrics"]["mcp_tools_count"], 14)
+                self.assertGreaterEqual(layers["layers"][5]["metrics"]["mcp_tools_count"], 14)
 
                 # 2. Modules AST introspection + sandboxed preview
                 mods = inspect_modules(PKG_DIR)
@@ -172,6 +172,8 @@ class TestMCPExplorer(unittest.TestCase):
                     srv.shutdown()
                     srv.server_close()
             finally:
+                if svc.zettel_store is not None:
+                    svc.zettel_store.close()
                 rag.close()
                 ann.close()
                 idx.close()

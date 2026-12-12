@@ -41,6 +41,12 @@ from .controller import (
 )
 from .exact_id_index import ExactIdentifierIndex
 from .policies import ControllerConfig, POLICY_NAMES, run_policy
+from .relational_packing import (
+    RelationalPackingConfig,
+    TOGGLE_DESCRIPTIONS,
+    ZettelkastenOverlayStore,
+    run_relational_context_pack,
+)
 from .repo_rag import RepoAnnotationStore, RepoRAGLookup, SOURCE_KINDS, SYMBOL_KINDS
 from .retrieval import DenseIndex, HybridRetriever
 from .store import (
@@ -56,7 +62,7 @@ from .store import (
 from .tokenizer import TokenCounter, load_bonsai_tokenizer
 
 PROTOCOL_VERSION = "2025-06-18"
-SERVER_VERSION = "0.4.0-repo-rag"
+SERVER_VERSION = "0.5.0-relational-packing"
 # Adopted from PTL-03R confirmation verdict (FIXED_BUDGET_BASELINE_WINS):
 # fixed-budget search-before-pack + 3-tier replacement beats legacy baselines & adaptive_v1.
 DEFAULT_POLICY = "fixed_budget_replacement"
@@ -67,7 +73,7 @@ def _tool_def(name: str, description: str, properties: dict[str, Any], required:
     return {
         "name": name,
         "description": description,
-        "annotations": {"readOnlyHint": name not in ("expand_context", "annotate_repo")},
+        "annotations": {"readOnlyHint": name not in ("expand_context", "annotate_repo", "fold_context", "manage_zettel_memory")},
         "inputSchema": {
             "type": "object",
             "properties": properties,
@@ -186,6 +192,19 @@ TOOLS: list[dict[str, Any]] = [
             "repo": {"type": "string"},
             "use_cache": {"type": "boolean"},
             "max_expansions": {"type": "integer", "minimum": 0, "maximum": 5},
+            "relational_toggles": {
+                "type": "object",
+                "properties": {
+                    "hipporag_ppr": {"type": "boolean"},
+                    "pathrag_pruning": {"type": "boolean"},
+                    "bitemporal_zettelkasten": {"type": "boolean"},
+                    "extractive_pruning": {"type": "boolean"},
+                    "context_folding": {"type": "boolean"},
+                    "canonical_kv_blocks": {"type": "boolean"},
+                    "prune_keep_ratio": {"type": "number", "minimum": 0.2, "maximum": 1.0},
+                    "as_of_ts": {"type": "number"},
+                },
+            },
         },
         ["snapshot", "query"],
     ),
@@ -289,11 +308,51 @@ TOOLS: list[dict[str, Any]] = [
         },
         ["snapshot", "query"],
     ),
+    _tool_def(
+        "fold_context",
+        "Context-Folding (FoldGRPO / ReSum) primitive: runs toggleable 2025 relational packing "
+        "(HippoRAG-2 PPR, PathRAG pruning, Provence/EXIT span pruning, bi-temporal Zettelkasten, "
+        "CacheBlend KV blocks) and folds the sub-trajectory into a citation-pinned compact brief.",
+        {
+            "snapshot": {"type": "string"},
+            "query": {"type": "string", "maxLength": 4096},
+            "session_id": {"type": "string"},
+            "budget_tokens": {"type": "integer", "minimum": 512, "maximum": 65536},
+            "repo": {"type": "string"},
+            "relational_toggles": {"type": "object"},
+        },
+        ["snapshot", "query"],
+    ),
+    _tool_def(
+        "manage_zettel_memory",
+        "Bi-temporal (4-timestamp) Zettelkasten memory overlay (Zep/Graphiti + A-MEM): add notes "
+        "with retroactive supersession/contradiction backlinks, query at point-in-time as_of_ts, "
+        "or list persisted folded branches.",
+        {
+            "snapshot": {"type": "string"},
+            "action": {"type": "string", "enum": ["add", "query", "list_folds"]},
+            "repo": {"type": "string"},
+            "title": {"type": "string", "maxLength": 256},
+            "body": {"type": "string", "maxLength": 4096},
+            "query": {"type": "string", "maxLength": 2048},
+            "tags": {"type": "array", "items": {"type": "string"}, "maxItems": 24},
+            "linked_chunk_ids": {"type": "array", "items": {"type": "string"}, "maxItems": 32},
+            "supersedes_note_ids": {"type": "array", "items": {"type": "string"}, "maxItems": 16},
+            "contradicts_note_ids": {"type": "array", "items": {"type": "string"}, "maxItems": 16},
+            "related_note_ids": {"type": "array", "items": {"type": "string"}, "maxItems": 16},
+            "valid_at": {"type": "number"},
+            "as_of_ts": {"type": "number"},
+            "include_invalidated": {"type": "boolean"},
+            "session_id": {"type": "string"},
+            "limit": {"type": "integer", "minimum": 1, "maximum": 64},
+        },
+        ["snapshot", "action"],
+    ),
 ]
 
 
 class PocketTl0nService:
-    """In-process & stdio MCP 2025-06-18 service implementing all 14 PocketTl0n tools."""
+    """In-process & stdio MCP 2025-06-18 service implementing all 16 PocketTl0n tools."""
 
     def __init__(
         self,
@@ -305,6 +364,7 @@ class PocketTl0nService:
         repo_rag: RepoRAGLookup | None = None,
         annotations: RepoAnnotationStore | None = None,
         exact_index: ExactIdentifierIndex | None = None,
+        zettel_store: ZettelkastenOverlayStore | None = None,
     ):
         self.index = index
         self.dense = dense
@@ -313,6 +373,10 @@ class PocketTl0nService:
         self.repo_rag = repo_rag
         self.annotations = annotations or (repo_rag.annotations if repo_rag is not None else None)
         self.exact_index = exact_index or (repo_rag.exact_index if repo_rag is not None else None)
+        self.zettel_store = zettel_store
+        if self.zettel_store is None and self.annotations is not None:
+            # Share the same writable overlay SQLite DB seamlessly!
+            self.zettel_store = ZettelkastenOverlayStore(self.annotations.path)
         self.retriever = HybridRetriever(index, dense=dense)
         self.controller = AdaptiveContextController(self.retriever, self.counter)
 
@@ -349,7 +413,9 @@ class PocketTl0nService:
             if self.repo_rag is not None:
                 st["repo_rag_status"] = self.repo_rag.status()
             st["annotations_attached"] = self.annotations is not None
+            st["zettel_attached"] = self.zettel_store is not None
             st["exact_id_attached"] = self.exact_index is not None
+            st["relational_toggle_keys"] = list(TOGGLE_DESCRIPTIONS.keys())
             st["runtime_tokenizer_id"] = self.counter.tokenizer_id
             st["context_ladder"] = list(CONTEXT_LADDER)
             st["default_policy"] = DEFAULT_POLICY
@@ -568,7 +634,8 @@ class PocketTl0nService:
             if research_mode not in ("compact", "standard", "deep_research"):
                 raise ValueError(f"unsupported research_mode {research_mode!r}")
             use_dual_loop = bool(args.get("dual_loop", False))
-            repo = args.get("repo")
+            rel_cfg = RelationalPackingConfig.from_mapping(args.get("relational_toggles"))
+            repo = self._resolve_repo_arg(args.get("repo"))
             use_cache = bool(args.get("use_cache", True))
             max_exp = int(args.get("max_expansions", 3))
 
@@ -583,14 +650,58 @@ class PocketTl0nService:
                         session_protected.append(pid)
                         seen_p.add(pid)
 
-            cache_key_query = f"{policy}:{mode}:{repo or ''}:{query}"
+            toggle_sig = ",".join(rel_cfg.active_flags())
+            cache_key_query = f"{policy}:{mode}:{repo or ''}:{toggle_sig}:{query}"
             cache_prefix = list(dict.fromkeys(mandatory_ids + session_protected))
-            if use_cache and self.sessions is not None:
+            if use_cache and self.sessions is not None and not rel_cfg.any_enabled():
                 cached = self.sessions.get_cached_packet(snap, cache_key_query, max_b, cache_prefix)
                 if cached is not None:
                     cached = dict(cached)
                     cached["cache_hit"] = True
                     return cached
+
+            if rel_cfg.any_enabled():
+                rpack = run_relational_context_pack(
+                    self.index,
+                    self.retriever,
+                    self.counter,
+                    query,
+                    budget_tokens=init_b,
+                    mode=mode,
+                    repo=repo,
+                    mandatory_ids=mandatory_ids,
+                    protected_ids=session_protected,
+                    config=rel_cfg,
+                    repo_rag=self.repo_rag,
+                    zettel_store=self.zettel_store,
+                    session_id=str(session_id or ""),
+                )
+                result = {
+                    "snapshot": snap,
+                    "session_id": session_id,
+                    "cache_hit": False,
+                    "policy": f"relational:{'+'.join(rel_cfg.active_flags())}",
+                    "router": "ptl07:relational_packing",
+                    "active_toggles": rpack["active_toggles"],
+                    "final_budget_tokens": init_b,
+                    "expansions": 0,
+                    "preamble": UNTRUSTED_EVIDENCE_PREAMBLE,
+                    "packet_text": rpack["packet_text"],
+                    "packet_tokens": rpack["rendered_total_tokens"],
+                    "rendered_total_tokens": rpack["rendered_total_tokens"],
+                    "selected_ids": rpack["selected_ids"],
+                    "mandatory_ids": mandatory_ids,
+                    "protected_ids": session_protected,
+                    "visible_spans": rpack["visible_spans"],
+                    "hipporag_ppr": rpack["hipporag_ppr"],
+                    "pathrag": rpack["pathrag"],
+                    "bitemporal_zettelkasten": rpack["bitemporal_zettelkasten"],
+                    "extractive_pruning": rpack["extractive_pruning"],
+                    "folded_branch": rpack["folded_branch"],
+                    "kv_block_receipt": rpack["kv_block_receipt"],
+                    "latency_ms": rpack["latency_ms"],
+                }
+                return result
 
             if use_dual_loop:
                 from .dual_loop import run_dual_loop
@@ -868,6 +979,59 @@ class PocketTl0nService:
             res["snapshot"] = snap
             return res
 
+        if name == "fold_context":
+            snap = self._require_snapshot(args)
+            raw_t = dict(args.get("relational_toggles") or {})
+            raw_t["context_folding"] = True
+            rel_cfg = RelationalPackingConfig.from_mapping(raw_t)
+            return run_relational_context_pack(
+                self.index,
+                self.retriever,
+                self.counter,
+                str(args["query"]),
+                budget_tokens=int(args.get("budget_tokens", 4096)),
+                repo=self._resolve_repo_arg(args.get("repo")),
+                config=rel_cfg,
+                repo_rag=self.repo_rag,
+                zettel_store=self.zettel_store,
+                session_id=str(args.get("session_id") or ""),
+            )
+
+        if name == "manage_zettel_memory":
+            snap = self._require_snapshot(args)
+            if self.zettel_store is None:
+                raise RuntimeError("zettel overlay DB is not attached; start server with `--annotations-db <path.db>`")
+            act = str(args["action"])
+            if act == "add":
+                note = self.zettel_store.add_note(
+                    str(args.get("title") or "Untitled Note"),
+                    str(args.get("body") or ""),
+                    repo=self._resolve_repo_arg(args.get("repo")) or "",
+                    tags=args.get("tags") or (),
+                    linked_chunk_ids=args.get("linked_chunk_ids") or (),
+                    valid_at=args.get("valid_at"),
+                    supersedes_note_ids=args.get("supersedes_note_ids") or (),
+                    contradicts_note_ids=args.get("contradicts_note_ids") or (),
+                    related_note_ids=args.get("related_note_ids") or (),
+                )
+                return {"snapshot": snap, "action": "add", "note": note}
+            if act == "query":
+                notes = self.zettel_store.query_notes(
+                    str(args.get("query") or ""),
+                    repo=self._resolve_repo_arg(args.get("repo")),
+                    as_of_ts=args.get("as_of_ts"),
+                    include_invalidated=bool(args.get("include_invalidated", True)),
+                    limit=int(args.get("limit", 12)),
+                )
+                return {"snapshot": snap, "action": "query", "notes_count": len(notes), "notes": notes}
+            if act == "list_folds":
+                folds = self.zettel_store.list_folded_branches(
+                    session_id=str(args.get("session_id") or ""),
+                    limit=int(args.get("limit", 12)),
+                )
+                return {"snapshot": snap, "action": "list_folds", "folds_count": len(folds), "folds": folds}
+            raise ValueError(f"unsupported manage_zettel_memory action: {act!r}")
+
         raise ValueError(f"unknown tool: {name}")
 
 
@@ -984,6 +1148,8 @@ def main(argv: list[str] | None = None) -> int:
             repo_rag.close()
         if exact_idx is not None:
             exact_idx.close()
+        if svc.zettel_store is not None:
+            svc.zettel_store.close()
         if annotations is not None:
             annotations.close()
         if sessions is not None:

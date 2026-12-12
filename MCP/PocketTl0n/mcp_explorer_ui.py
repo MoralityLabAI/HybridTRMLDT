@@ -102,7 +102,7 @@ EXPLORER_HTML = r"""<!DOCTYPE html>
 
   /* Floating Left Header-Index Bookmark Rail (Opens Physical 3D Sections in Active Gallery) */
   .index-rail {
-    position: fixed; left: 18px; top: 82px; bottom: 72px; width: 252px; z-index: 11;
+    position: fixed; left: 18px; top: var(--hud-top, 118px); bottom: var(--hud-bottom, 96px); width: 252px; z-index: 11;
     display: flex; flex-direction: column;
     background: rgba(15, 11, 8, 0.82); backdrop-filter: blur(10px);
     border: 1px solid var(--border); border-left: 2px solid var(--border-hi);
@@ -111,9 +111,6 @@ EXPLORER_HTML = r"""<!DOCTYPE html>
     transition: transform 0.24s ease, opacity 0.24s ease;
   }
   .index-rail.collapsed { transform: translateX(-234px); opacity: 0.72; }
-  @media (max-width: 1280px) {
-    .index-rail, .folio-drawer { top: 124px; bottom: 112px; }
-  }
   ::-webkit-scrollbar { width: 6px; height: 6px; }
   ::-webkit-scrollbar-track { background: #100c08; }
   ::-webkit-scrollbar-thumb { background: #5a4427; border-radius: 999px; }
@@ -148,7 +145,7 @@ EXPLORER_HTML = r"""<!DOCTYPE html>
 
   /* Floating Right Illuminated Folio Drawer (Opens when clicking a 3D Header Index / Book / Node) */
   .folio-drawer {
-    position: fixed; right: 18px; top: 82px; bottom: 72px; width: min(500px, calc(100vw - 44px)); z-index: 12;
+    position: fixed; right: 18px; top: var(--hud-top, 118px); bottom: var(--hud-bottom, 96px); width: min(500px, calc(100vw - 44px)); z-index: 12;
     display: flex; flex-direction: column;
     background: rgba(16, 12, 8, 0.93); backdrop-filter: blur(12px);
     border: 1px solid var(--border-hi); border-right: 3px solid var(--gold);
@@ -245,6 +242,38 @@ EXPLORER_HTML = r"""<!DOCTYPE html>
   }
   .sample-card:hover { border-color: var(--gold); }
   .sample-snip { font: 11px var(--mono); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 3px; }
+
+  /* 2025 Relational Packing Toggle Switches (Antique Brass) */
+  .toggle-grid { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+  .toggle-card {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    padding: 7px 9px; border-radius: 7px; cursor: pointer;
+    background: rgba(27, 20, 14, 0.86); border: 1px solid var(--border);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .toggle-card:hover { border-color: var(--border-hi); }
+  .toggle-card.on {
+    border-color: var(--gold);
+    background: linear-gradient(135deg, rgba(58, 42, 22, 0.92), rgba(28, 21, 13, 0.92));
+    box-shadow: inset 0 0 14px rgba(228, 181, 95, 0.14);
+  }
+  .toggle-title { font: 700 12px var(--serif); color: #faecd0; }
+  .toggle-paper { font: 10px var(--mono); color: var(--gold); opacity: 0.9; margin-top: 1px; }
+  .toggle-desc { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+  .brass-switch {
+    position: relative; flex: 0 0 36px; width: 36px; height: 20px; margin-top: 2px;
+    border-radius: 999px; background: #120d08; border: 1px solid var(--border);
+    transition: background 0.16s, border-color 0.16s;
+  }
+  .brass-switch::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px;
+    border-radius: 50%; background: #8f7754; transition: transform 0.16s, background 0.16s;
+  }
+  .toggle-card.on .brass-switch { background: rgba(228,181,95,0.3); border-color: var(--gold); }
+  .toggle-card.on .brass-switch::after { transform: translateX(16px); background: #f6cf76; box-shadow: 0 0 8px #f6cf76; }
+  .kv-bar { display: flex; width: 100%; height: 18px; border-radius: 6px; overflow: hidden; border: 1px solid var(--border); background: #0c0906; margin: 6px 0; }
+  .kv-seg { height: 100%; min-width: 3px; border-right: 1px solid rgba(10,7,5,0.7); transition: opacity 0.15s; }
+  .kv-seg:hover { opacity: 0.85; }
 </style>
 <script src="/static/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js';document.head.appendChild(s);"></script>
 </head>
@@ -270,6 +299,7 @@ EXPLORER_HTML = r"""<!DOCTYPE html>
     <button class="chip active" id="btn-cross" onclick="toggleOpt('cross')">Arcs</button>
     <button class="chip active" id="btn-labels" onclick="toggleOpt('labels')">Cartouches</button>
     <button class="chip" id="btn-rotate" onclick="toggleOpt('rotate')">Drift</button>
+    <button class="primary chip" id="btn-packing-lab" onclick="openPackingLabFromSpine()">Packing Lab (0/6)</button>
     <a class="folio-link" href="/classic">Classic View &rarr;</a>
   </div>
 </div>
@@ -317,10 +347,10 @@ EXPLORER_HTML = r"""<!DOCTYPE html>
 <script>
 const GALLERIES = [
   { idx: 0, roman: 'I', name: 'Atrium of the Research Program', x: 0, y: 12, z: 0, camR: 540, camPhi: 1.18, camTheta: 0.42 },
-  { idx: 1, roman: 'II', name: 'Tower of the Six Layers & Fourteen Instruments', x: 960, y: 20, z: 0, camR: 500, camPhi: 1.22, camTheta: 0.28 },
+  { idx: 1, roman: 'II', name: 'Tower of the Six Layers & MCP Instruments', x: 960, y: 20, z: 0, camR: 500, camPhi: 1.22, camTheta: 0.28 },
   { idx: 2, roman: 'III', name: 'Scriptorium of Modules & Bookcases', x: 1920, y: 10, z: 0, camR: 520, camPhi: 1.16, camTheta: 0.35 },
   { idx: 3, roman: 'IV', name: 'Vault of Training Trajectories & Sieves', x: 2880, y: 12, z: 0, camR: 500, camPhi: 1.20, camTheta: 0.30 },
-  { idx: 4, roman: 'V', name: 'The Aleph Reading Desk & Live MCP Parser', x: 3840, y: 8, z: 0, camR: 420, camPhi: 1.14, camTheta: 0.25 },
+  { idx: 4, roman: 'V', name: 'The Aleph Reading Desk & Relational Packing Lab', x: 3840, y: 8, z: 0, camR: 420, camPhi: 1.14, camTheta: 0.25 },
 ];
 
 const PIGMENTS = {
@@ -379,6 +409,20 @@ const APP = {
   },
   dragging: false, panning: false, moved: false, lastX: 0, lastY: 0,
   sampleCache: [],
+  toggleDefs: {},
+  relationalToggles: {
+    hipporag_ppr: false,
+    pathrag_pruning: false,
+    bitemporal_zettelkasten: false,
+    extractive_pruning: false,
+    context_folding: false,
+    canonical_kv_blocks: false,
+  },
+  zettelAttached: false,
+  zettelNotes: [],
+  foldedBranches: [],
+  lastBlockShas: [],
+  lastPackResult: null,
 };
 
 function esc(s) {
@@ -999,9 +1043,23 @@ function buildGalleryV_ReadingDesk() {
   registerPickable(alephOrb, {
     id: 'desk:parser_workbench',
     kind: 'reading_desk',
-    label: 'Live Text Parser & 14-Tool MCP Workbench',
+    label: 'Live Text Parser & MCP Workbench',
     labelOffsetY: 32,
-  }, 4, 'Open Live Text Parser & MCP Workbench', 0.95, 0xf6cf76);
+  }, 4, 'Live Text Parser & MCP Workbench', 0.92, 0xf6cf76);
+
+  // Floating 3D Relational Packing Astrolabe (Toggleable 2025 Suite: HippoRAG-2, PathRAG, Zep/A-MEM, Provence, Folding, CacheBlend)
+  const astrolabe = new THREE.Mesh(
+    new THREE.TorusKnotGeometry(14, 3.6, 64, 10),
+    new THREE.MeshStandardMaterial({ color: 0xb087e8, emissive: 0x8b5cd6, emissiveIntensity: 0.6, roughness: 0.22, metalness: 0.55 })
+  );
+  astrolabe.position.set(cx, 58, 0);
+  APP.scene.add(astrolabe);
+  registerPickable(astrolabe, {
+    id: 'desk:packing_lab',
+    kind: 'packing_lab',
+    label: '2025 Relational Packing Lab (6 Toggles)',
+    labelOffsetY: 28,
+  }, 4, '2025 Relational Packing Lab (6 Toggles)', 0.95, 0xb087e8);
 
   // 5 Floating Illuminated Manuscript Folios representing live corpus presets (clickable!)
   const presets = [
@@ -1066,6 +1124,72 @@ function spawn3DParsedSparks(parseResult) {
       g.add(sp);
     }
   });
+}
+
+function spawn3DRelationalGraph(packResult) {
+  const g = APP.deskSparksGroup;
+  while (g.children.length) {
+    const ch = g.children.pop();
+    if (ch.geometry) ch.geometry.dispose();
+    if (ch.material) {
+      if (ch.material.map) ch.material.map.dispose();
+      ch.material.dispose();
+    }
+  }
+  const pprNodes = (packResult.hipporag_ppr && packResult.hipporag_ppr.top_ppr_nodes) || [];
+  const blocks = ((packResult.kv_block_receipt || {}).blocks || []).filter(b => b.tier !== 'system_preamble');
+  const items = pprNodes.length
+    ? pprNodes.map(n => ({
+        label: `${n.repo}:${(n.source || '').split('/').pop()} (d=${n.d_fwd ?? '-'})`,
+        col: n.d_fwd === 0 ? 0xf6cf76 : (n.d_fwd === 1 ? 0x52b6c2 : 0xb087e8),
+        score: n.ppr_score || 0.1,
+      }))
+    : blocks.slice(0, 12).map(b => ({
+        label: b.repo ? `${b.repo}:${(b.source || '').split('/').pop()}` : b.block_id,
+        col: b.tier === 'mandatory' ? 0xf6cf76 : (b.tier === 'relational_header' ? 0xb087e8 : 0x47b897),
+        score: 0.25,
+      }));
+
+  const positions = [];
+  items.forEach((it, i) => {
+    const a = (i / Math.max(1, items.length)) * Math.PI * 2;
+    const r = 78 + (i % 3) * 26;
+    const y = 32 + (i % 4) * 22;
+    const sz = 5.4 + Math.min(4.0, (it.score || 0.1) * 14);
+    const orb = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(sz, 1),
+      new THREE.MeshStandardMaterial({ color: it.col, emissive: it.col, emissiveIntensity: 0.85, roughness: 0.25 })
+    );
+    orb.position.set(Math.cos(a) * r, y, Math.sin(a) * r);
+    positions.push(orb.position.clone());
+    g.add(orb);
+    // Anchor spoke to central astrolabe
+    g.add(new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 58, 0), orb.position.clone()]),
+      new THREE.LineBasicMaterial({ color: it.col, transparent: true, opacity: 0.45 })
+    ));
+    if (i < 8) {
+      const sp = makeCartouche(it.label, it.col, 0.56);
+      sp.position.set(orb.position.x, orb.position.y + sz + 8, orb.position.z);
+      g.add(sp);
+    }
+  });
+
+  // PathRAG glowing multi-hop arcs linking sequential nodes in 3D!
+  const pathCount = ((packResult.pathrag || {}).relational_paths || []).length;
+  if (positions.length >= 2) {
+    const arcLinks = Math.min(positions.length - 1, Math.max(pathCount, 4));
+    for (let i = 0; i < arcLinks; i++) {
+      const a = positions[i], b = positions[(i + 1) % positions.length];
+      const mid = new THREE.Vector3().addVectors(a, b).multiplyScalar(0.5);
+      mid.y += 28;
+      const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+      g.add(new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(curve.getPoints(16)),
+        new THREE.LineBasicMaterial({ color: pathCount ? 0xe5993d : 0x52b6c2, transparent: true, opacity: 0.78 })
+      ));
+    }
+  }
 }
 
 /* ==================== CONTROLS & ANIMATION ==================== */
@@ -1295,7 +1419,7 @@ function renderLeftHeaderIndexRail(gi) {
         ).join('')}</div>
       </details>
       <details class="hdr-idx-group" open>
-        <summary><span>Fourteen MCP Instruments</span><span class="hdr-idx-meta">${tools.length}</span></summary>
+        <summary><span>MCP Instruments</span><span class="hdr-idx-meta">${tools.length}</span></summary>
         <div class="hdr-idx-list">${tools.map(t =>
           `<div class="hdr-idx-item" onclick="handlePick('tool:${esc(t.name)}')">
             <code>${esc(t.name)}</code><span class="hdr-idx-meta">${t.read_only ? 'RO' : 'RW'}</span>
@@ -1341,7 +1465,15 @@ function renderLeftHeaderIndexRail(gi) {
         ).join('')}</div>
       </details>`;
   } else if (gi === 4) {
+    const activeN = Object.values(APP.relationalToggles).filter(Boolean).length;
     body.innerHTML = `
+      <details class="hdr-idx-group" open>
+        <summary><span>2025 Relational Packing Lab</span><span class="hdr-idx-meta">${activeN}/6</span></summary>
+        <div class="hdr-idx-list">
+          <div class="hdr-idx-item" onclick="handlePick('desk:packing_lab')"><span>Open 6-Toggle Packing Lab</span><span class="hdr-idx-meta">Astrolabe</span></div>
+          <div class="hdr-idx-item" onclick="openPackingLabFolio(true)"><span>Bi-Temporal Zettelkasten</span><span class="hdr-idx-meta">${APP.zettelNotes.length}</span></div>
+        </div>
+      </details>
       <details class="hdr-idx-group" open>
         <summary><span>Live Reading Desk</span></summary>
         <div class="hdr-idx-list">
@@ -1414,6 +1546,10 @@ async function handlePick(pickId) {
   }
   if (d.kind === 'reading_desk') {
     openParserAndToolFolio(null, 'lookup_repos');
+    return;
+  }
+  if (d.kind === 'packing_lab') {
+    openPackingLabFolio(false);
     return;
   }
   if (d.kind === 'sample_folio') {
@@ -1558,7 +1694,7 @@ function renderLayerFolio(L) {
   }
   if (L.breakdowns?.tools) {
     const tRows = L.breakdowns.tools.map(t => `<tr><td><code>${esc(t.name)}</code></td><td><button class="chip" onclick="openParserAndToolFolio(null,'${esc(t.name)}')">Try Live</button></td></tr>`).join('');
-    sections.push(`<details class="folio-idx" open><summary>Header Index: 14 MCP Instruments</summary><div class="idx-inner"><table><tbody>${tRows}</tbody></table></div></details>`);
+    sections.push(`<details class="folio-idx" open><summary>Header Index: ${L.breakdowns.tools.length} MCP Instruments</summary><div class="idx-inner"><table><tbody>${tRows}</tbody></table></div></details>`);
   }
 
   openFolio(`GALLERY II · LAYER ${L.index}`, L.name, `
@@ -1678,7 +1814,18 @@ const DEFAULT_TOOL_ARGS = {
   get_counterevidence: { query: 'negative result regression', limit: 6 },
   get_project_state: { repo: 'HybridTRMLDT' },
   compare_revisions: { repo: 'HybridTRMLDT', limit: 8 },
-  expand_context: { query: 'PocketTl0n fixed_budget_replacement and DataGoblin Muon', initial_budget_tokens: 4096, policy: 'fixed_budget_replacement' },
+  expand_context: {
+    query: 'PocketTl0n fixed_budget_replacement and DataGoblin Muon',
+    initial_budget_tokens: 4096,
+    policy: 'fixed_budget_replacement',
+    relational_toggles: { hipporag_ppr: true, pathrag_pruning: true, extractive_pruning: true, canonical_kv_blocks: true },
+  },
+  fold_context: {
+    query: 'How does PocketTl0n fixed_budget_replacement connect to DataGoblin Muon and BPD?',
+    budget_tokens: 4096,
+    relational_toggles: { hipporag_ppr: true, pathrag_pruning: true, extractive_pruning: true, context_folding: true },
+  },
+  manage_zettel_memory: { action: 'query', query: '', include_invalidated: true, limit: 10 },
   read_evidence: { id: '<chunk_id>' },
   get_dependencies: { node_id: '<chunk_id>', max_hops: 1 },
   verify_citation: { chunk_id: '<chunk_id>', quoted_span: '' },
@@ -1697,7 +1844,7 @@ function openChunkInReadingDesk(chunkId) {
 function openParserAndToolFolio(preset, toolName, chunkId = null) {
   const tools = APP.layersData?.layers?.[5]?.breakdowns?.tools || [];
   const initTool = toolName || 'lookup_repos';
-  openFolio('GALLERY V · THE ALEPH READING DESK', 'Live MCP Text Parser & 14-Tool Workbench', `
+  openFolio('GALLERY V · THE ALEPH READING DESK', `Live MCP Text Parser & ${tools.length || 16}-Tool Workbench`, `
     <details class="folio-idx" open>
       <summary>Header Index: Sample Live Corpus Manuscripts</summary>
       <div class="idx-inner">
@@ -1730,7 +1877,7 @@ Contact: synthetic.researcher@gmail.com</textarea>
     </details>
 
     <details class="folio-idx" ${toolName ? 'open' : ''}>
-      <summary>Header Index: Execute Any of the 14 MCP Tools Live</summary>
+      <summary>Header Index: Execute Any of the ${tools.length || 16} MCP Tools Live</summary>
       <div class="idx-inner">
         <div class="row">
           <select id="desk-tool-sel" style="flex:1" onchange="document.getElementById('desk-tool-args').value=JSON.stringify(DEFAULT_TOOL_ARGS[this.value]||{},null,2)">
@@ -1818,6 +1965,332 @@ async function runDeskTool() {
   } catch (e) { out.textContent = 'Error: ' + e.message; }
 }
 
+/* ==================== 2025 RELATIONAL PACKING LAB & BI-TEMPORAL ZETTELKASTEN ==================== */
+const TOGGLE_ORDER = [
+  'hipporag_ppr',
+  'pathrag_pruning',
+  'bitemporal_zettelkasten',
+  'extractive_pruning',
+  'context_folding',
+  'canonical_kv_blocks',
+];
+
+function updateToggleSpineLabel() {
+  const n = TOGGLE_ORDER.filter(k => !!APP.relationalToggles[k]).length;
+  const btn = document.getElementById('btn-packing-lab');
+  if (btn) btn.textContent = `Packing Lab (${n}/6)`;
+  if (APP.activeGallery === 4) renderLeftHeaderIndexRail(4);
+}
+
+function openPackingLabFromSpine() {
+  goToGallery(4, true);
+  focusObjectIn3D('desk:packing_lab', 260);
+  openPackingLabFolio(false);
+}
+
+function renderToggleCardsHtml() {
+  return TOGGLE_ORDER.map(key => {
+    const meta = APP.toggleDefs[key] || { label: key, paper: '', summary: '' };
+    const on = !!APP.relationalToggles[key];
+    return `<div class="toggle-card ${on ? 'on' : ''}" id="tcard-${key}" onclick="toggleRelationalFeature('${key}')" role="switch" aria-checked="${on ? 'true' : 'false'}">
+      <div style="flex:1;min-width:0">
+        <div class="toggle-title">${esc(meta.label)}</div>
+        <div class="toggle-paper">${esc(meta.paper)}</div>
+        <div class="toggle-desc">${esc(meta.summary)}</div>
+      </div>
+      <div class="brass-switch" aria-hidden="true"></div>
+    </div>`;
+  }).join('');
+}
+
+function toggleRelationalFeature(key) {
+  APP.relationalToggles[key] = !APP.relationalToggles[key];
+  const card = document.getElementById('tcard-' + key);
+  if (card) {
+    card.classList.toggle('on', APP.relationalToggles[key]);
+    card.setAttribute('aria-checked', APP.relationalToggles[key] ? 'true' : 'false');
+  }
+  updateToggleSpineLabel();
+}
+
+function applyPackingPreset(preset) {
+  TOGGLE_ORDER.forEach(k => { APP.relationalToggles[k] = false; });
+  if (preset === 'all') {
+    TOGGLE_ORDER.forEach(k => { APP.relationalToggles[k] = true; });
+  } else if (preset === 'compact') {
+    APP.relationalToggles.hipporag_ppr = true;
+    APP.relationalToggles.extractive_pruning = true;
+    APP.relationalToggles.context_folding = true;
+    APP.relationalToggles.canonical_kv_blocks = true;
+  } else if (preset === 'graph') {
+    APP.relationalToggles.hipporag_ppr = true;
+    APP.relationalToggles.pathrag_pruning = true;
+    APP.relationalToggles.bitemporal_zettelkasten = true;
+  }
+  const host = document.getElementById('pack-toggle-grid');
+  if (host) host.innerHTML = renderToggleCardsHtml();
+  updateToggleSpineLabel();
+}
+
+function openPackingLabFolio(openZettel = false) {
+  const prevQ = APP.lastPackResult?.query || 'PocketTl0n fixed_budget_replacement DataGoblin Muon BPD LoopScope';
+  openFolio('GALLERY V · 2025 RELATIONAL CONTEXT PACKING LAB', 'Toggleable 6-Feature Context Engine', `
+    <div class="row" style="margin-bottom:8px">
+      <button class="chip" onclick="applyPackingPreset('none')">Baseline (0/6)</button>
+      <button class="chip" onclick="applyPackingPreset('graph')">Graph + Temporal (3/6)</button>
+      <button class="chip" onclick="applyPackingPreset('compact')">Compact Fold (4/6)</button>
+      <button class="primary chip" onclick="applyPackingPreset('all')">Full 2025 Stack (6/6)</button>
+    </div>
+
+    <details class="folio-idx" open>
+      <summary>Header Index: Six Toggleable 2025 Mechanisms</summary>
+      <div class="idx-inner">
+        <div class="toggle-grid" id="pack-toggle-grid">${renderToggleCardsHtml()}</div>
+      </div>
+    </details>
+
+    <details class="folio-idx" open>
+      <summary>Header Index: Run Live Context Packing</summary>
+      <div class="idx-inner">
+        <div class="row">
+          <input id="pack-query" value="${esc(prevQ)}" placeholder="Research query across 269M Bonsai corpus…" style="flex:1" onkeydown="if(event.key==='Enter')runRelationalPack()" />
+        </div>
+        <div class="row">
+          <select id="pack-budget">
+            <option value="2048">2,048 tok (Compact)</option>
+            <option value="4096" selected>4,096 tok (Standard)</option>
+            <option value="8192">8,192 tok (Deep)</option>
+          </select>
+          <input id="pack-repo" placeholder="Optional repo filter (e.g. HybridTRMLDT)" style="flex:1" />
+          <button class="primary chip" id="pack-run-btn" onclick="runRelationalPack()">Run Relational Pack</button>
+        </div>
+        <div id="pack-results-slot">${APP.lastPackResult ? renderPackResultsHtml(APP.lastPackResult) : '<div class="muted">Flip any of the 6 toggles above and click <b>Run Relational Pack</b> to compare live PPR hops, PathRAG chains, span pruning, context folding, and KV block reuse.</div>'}</div>
+      </div>
+    </details>
+
+    <details class="folio-idx" ${openZettel ? 'open' : ''} id="zettel-folio-section">
+      <summary>Header Index: Bi-Temporal Zettelkasten Overlay (${APP.zettelNotes.length} notes)</summary>
+      <div class="idx-inner" id="zettel-inner-slot">${renderZettelPanelHtml()}</div>
+    </details>
+  `);
+}
+
+async function runRelationalPack() {
+  const slot = document.getElementById('pack-results-slot');
+  const q = (document.getElementById('pack-query')?.value || '').trim();
+  if (!q || !slot) return;
+  const budget = Number(document.getElementById('pack-budget')?.value || 4096);
+  const repo = (document.getElementById('pack-repo')?.value || '').trim() || null;
+  slot.innerHTML = '<div class="muted" style="margin-top:6px">Running relational packing pipeline on CPU (0 MiB VRAM)…</div>';
+  try {
+    const res = await apiPost('/api/explorer/relational_pack', {
+      query: q,
+      budget_tokens: budget,
+      repo,
+      toggles: APP.relationalToggles,
+      prev_block_shas: APP.lastBlockShas || [],
+      session_id: 'library-3d',
+    });
+    APP.lastPackResult = res;
+    APP.lastBlockShas = ((res.kv_block_receipt || {}).blocks || []).map(b => b.content_sha256);
+    slot.innerHTML = renderPackResultsHtml(res);
+    spawn3DRelationalGraph(res);
+    if (res.folded_branch && res.folded_branch.branch_id) {
+      refreshRelationalMetadata();
+    }
+  } catch (e) {
+    slot.innerHTML = `<span class="badge b-bad">Error: ${esc(e.message)}</span>`;
+  }
+}
+
+function renderPackResultsHtml(res) {
+  const active = res.active_toggles || [];
+  const kv = res.kv_block_receipt || {};
+  const prn = res.extractive_pruning || {};
+  const ppr = res.hipporag_ppr;
+  const path = res.pathrag;
+  const zt = res.bitemporal_zettelkasten || {};
+  const fold = res.folded_branch;
+
+  const tierColors = {
+    system_preamble: '#7d633b',
+    mandatory: '#f6cf76',
+    protected: '#47b897',
+    relational_header: '#b087e8',
+    replaceable: '#52b6c2',
+  };
+  const totalTok = Math.max(1, kv.total_tokens || res.rendered_total_tokens || 1);
+  const kvBar = (kv.blocks || []).map(b => {
+    const pct = Math.max(1.2, (Number(b.tokens || 0) / totalTok) * 100);
+    const col = tierColors[b.tier] || '#9b866a';
+    const title = `${b.tier} | ${b.block_id} | ${b.tokens} tok [${b.start_token}..${b.end_token}] sha=${b.content_sha256}`;
+    return `<div class="kv-seg" style="width:${pct.toFixed(2)}%;background:${col}" title="${esc(title)}"></div>`;
+  }).join('');
+
+  const pprHtml = ppr ? `
+    <details class="folio-idx" open style="margin-top:8px">
+      <summary>HippoRAG-2 PPR Hops &amp; DDE (${ppr.graph_edges_traversed} edges · ${ppr.symbol_seeds_count} symbol seeds · ${ppr.latency_ms} ms)</summary>
+      <div class="idx-inner">
+        <table><thead><tr><th>Repo / Source</th><th>PPR</th><th>DDE (fwd,rev)</th></tr></thead><tbody>
+          ${(ppr.top_ppr_nodes || []).map(n => `<tr>
+            <td class="clickable" onclick="openChunkInReadingDesk('${esc(n.id)}')"><b>${esc(n.repo)}</b> / <code>${esc((n.source || '').split('/').slice(-2).join('/'))}</code></td>
+            <td style="font-family:var(--mono)">${Number(n.ppr_score || 0).toFixed(4)}</td>
+            <td style="font-family:var(--mono)">(${n.d_fwd ?? '—'}, ${n.d_rev ?? '—'})</td>
+          </tr>`).join('')}
+        </tbody></table>
+      </div>
+    </details>` : '';
+
+  const pathHtml = path ? `
+    <details class="folio-idx" open style="margin-top:8px">
+      <summary>PathRAG Relational Chains (${path.paths_count} paths · ${path.pruned_redundant_count} redundant pruned · ${path.latency_ms} ms)</summary>
+      <div class="idx-inner">
+        ${(path.relational_paths || []).length
+          ? (path.relational_paths || []).map(rp => `<div style="margin-bottom:4px"><span class="badge b-warn">rel=${rp.reliability}</span> <span style="font-size:11.5px">${esc(rp.summary)}</span></div>`).join('')
+          : '<div class="muted">No multi-hop typed edges exceeded flow threshold; U-shaped boundary ordering applied to primary chunks.</div>'}
+      </div>
+    </details>` : '';
+
+  const foldHtml = fold ? `
+    <details class="folio-idx" open style="margin-top:8px">
+      <summary>Context-Folding Brief (${fmtFull(fold.raw_tokens_scanned)} &rarr; ${fmtFull(fold.folded_tokens)} tok · ${fold.compression_factor}&times;)</summary>
+      <div class="idx-inner">
+        <div class="pill-wrap" style="margin-bottom:5px">
+          ${fold.branch_id ? `<span class="badge b-violet">branch: ${esc(fold.branch_id)}</span>` : ''}
+          <span class="badge b-ok">${(fold.pinned_chunk_ids || []).length} citations pinned</span>
+        </div>
+        <pre>${esc(fold.folded_brief || '')}</pre>
+      </div>
+    </details>` : '';
+
+  const ztHtml = (zt.enabled && (zt.notes || []).length) ? `
+    <details class="folio-idx" open style="margin-top:8px">
+      <summary>Injected Bi-Temporal Zettelkasten Notes (${zt.notes_count})</summary>
+      <div class="idx-inner">
+        ${(zt.notes || []).map(n => `<div style="margin-bottom:5px">
+          <span class="badge ${n.status==='active'?'b-ok':(n.status==='superseded'?'b-warn':'b-bad')}">${esc(n.status)}</span>
+          <b>${esc(n.title)}</b> <span class="muted">(${esc(n.repo || 'global')})</span>
+          <div style="font-size:11px;color:var(--muted)">${esc((n.body || '').slice(0, 180))}</div>
+        </div>`).join('')}
+      </div>
+    </details>` : '';
+
+  return `
+    <div class="pill-wrap" style="margin:8px 0">
+      <span class="badge b-gold">${fmtFull(res.rendered_total_tokens)} / ${fmtFull(res.budget_tokens)} tok</span>
+      <span class="badge b-ok">${res.selected_count} chunks</span>
+      <span class="badge">${active.length ? active.length + ' toggles ON' : 'Baseline (0 toggles)'}</span>
+      ${prn.raw_tokens ? `<span class="badge b-violet">Pruned ${prn.tokens_saved_pct}% (${prn.chunks_pruned} chunks)</span>` : ''}
+      <span class="badge ${kv.prefix_reuse_ratio > 0 ? 'b-ok' : ''}">KV Prefix Reuse: ${Math.round((kv.prefix_reuse_ratio || 0) * 100)}%</span>
+      <span class="badge">${res.latency_ms} ms</span>
+    </div>
+    <div style="font:10.5px var(--serif);color:var(--gold);text-transform:uppercase;margin-top:4px">CacheBlend KV Block Layout (${kv.blocks_count || 0} blocks · canonical=${kv.canonical_ordering_enabled ? 'ON' : 'OFF'})</div>
+    <div class="kv-bar">${kvBar}</div>
+    <div class="pill-wrap" style="margin-bottom:4px;font-size:10px">
+      <span class="badge" style="border-color:#7d633b">Preamble</span>
+      <span class="badge" style="border-color:#f6cf76">Mandatory</span>
+      <span class="badge" style="border-color:#47b897">Protected</span>
+      <span class="badge" style="border-color:#b087e8">Relational Hdr</span>
+      <span class="badge" style="border-color:#52b6c2">Replaceable</span>
+    </div>
+    ${pprHtml}
+    ${pathHtml}
+    ${ztHtml}
+    ${foldHtml}
+    <details class="folio-idx" style="margin-top:8px">
+      <summary>Packed Untrusted Evidence &amp; Visible Spans (${Object.keys(res.visible_spans || {}).length} chunks)</summary>
+      <div class="idx-inner"><pre>${esc((res.packet_text || '').slice(0, 3200))}${(res.packet_text || '').length > 3200 ? '\n… [truncated preview]' : ''}</pre></div>
+    </details>
+  `;
+}
+
+function renderZettelPanelHtml() {
+  if (!APP.zettelAttached) {
+    return '<div class="muted">Writable overlay DB is not attached. Start dashboard with <code>--annotations-db</code> to enable bi-temporal Zettelkasten memory.</div>';
+  }
+  const opts = (APP.zettelNotes || []).map(n =>
+    `<option value="${esc(n.note_id)}">${esc(n.note_id)} · ${esc(n.title.slice(0, 42))} [${esc(n.status)}]</option>`
+  ).join('');
+  const listHtml = (APP.zettelNotes || []).map(n => {
+    const stCls = n.status === 'active' ? 'b-ok' : (n.status === 'superseded' ? 'b-warn' : 'b-bad');
+    const sup = n.superseded_by_note_id ? `<span class="badge b-warn">superseded by ${esc(n.superseded_by_note_id)}</span>` : '';
+    const ev = (n.evolution_log || []).length ? `<span class="badge b-violet">${n.evolution_log.length} evolution events</span>` : '';
+    return `<div class="sample-card" style="cursor:default">
+      <div class="pill-wrap" style="margin-bottom:3px">
+        <span class="badge ${stCls}">${esc(n.status)}</span>
+        <span class="badge b-gold">${esc(n.repo || 'program')}</span>
+        <code>${esc(n.note_id)}</code>
+        ${sup} ${ev}
+      </div>
+      <div style="font-weight:700;color:#faecd0">${esc(n.title)}</div>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:2px">${esc(n.body)}</div>
+    </div>`;
+  }).join('') || '<div class="muted">No Zettelkasten notes recorded yet. Add one below — future notes can retroactively supersede or contradict earlier ones while preserving bi-temporal history.</div>';
+
+  return `
+    <div class="row"><input id="zt-title" placeholder="Note title (e.g. PTL-07 PPR Gain Hypothesis)" style="flex:1" /><input id="zt-repo" value="HybridTRMLDT" style="width:120px" /></div>
+    <textarea id="zt-body" rows="2" placeholder="Atomic research finding or hypothesis with evidence citations…"></textarea>
+    <div class="row" style="margin-top:6px">
+      <input id="zt-tags" placeholder="tags (comma-sep)" style="width:130px" />
+      <select id="zt-rel-type" style="width:118px">
+        <option value="none">Standalone</option>
+        <option value="supersedes">Supersedes &rarr;</option>
+        <option value="contradicts">Contradicts &rarr;</option>
+        <option value="evolves">Evolves &rarr;</option>
+      </select>
+      <select id="zt-target-id" style="flex:1"><option value="">(select prior note)</option>${opts}</select>
+    </div>
+    <div class="row">
+      <button class="primary chip" onclick="submitZettelNote()">Record Bi-Temporal Note</button>
+      <span id="zt-status"></span>
+    </div>
+    <div style="margin-top:8px;max-height:210px;overflow-y:auto">${listHtml}</div>
+  `;
+}
+
+async function refreshRelationalMetadata() {
+  try {
+    const rt = await apiGet('/api/explorer/relational_toggles');
+    APP.toggleDefs = rt.toggles || {};
+    APP.zettelAttached = !!rt.zettel_attached;
+    APP.zettelNotes = rt.notes || [];
+    APP.foldedBranches = rt.folded_branches || [];
+    const zSlot = document.getElementById('zettel-inner-slot');
+    if (zSlot) zSlot.innerHTML = renderZettelPanelHtml();
+    const zSec = document.getElementById('zettel-folio-section');
+    if (zSec) {
+      const sum = zSec.querySelector('summary');
+      if (sum) sum.textContent = `Header Index: Bi-Temporal Zettelkasten Overlay (${APP.zettelNotes.length} notes)`;
+    }
+    updateToggleSpineLabel();
+  } catch (e) { /* non-fatal */ }
+}
+
+async function submitZettelNote() {
+  const title = (document.getElementById('zt-title')?.value || '').trim();
+  const body = (document.getElementById('zt-body')?.value || '').trim();
+  const repo = (document.getElementById('zt-repo')?.value || '').trim();
+  const tags = (document.getElementById('zt-tags')?.value || '').split(',').map(s => s.trim()).filter(Boolean);
+  const relType = document.getElementById('zt-rel-type')?.value || 'none';
+  const targetId = document.getElementById('zt-target-id')?.value || '';
+  const st = document.getElementById('zt-status');
+  if (!title || !body) {
+    if (st) st.innerHTML = '<span class="badge b-warn">Enter title &amp; body</span>';
+    return;
+  }
+  const payload = { action: 'add', title, body, repo, tags };
+  if (relType === 'supersedes' && targetId) payload.supersedes_note_ids = [targetId];
+  else if (relType === 'contradicts' && targetId) payload.contradicts_note_ids = [targetId];
+  else if (relType === 'evolves' && targetId) payload.related_note_ids = [targetId];
+  try {
+    const res = await apiPost('/api/explorer/zettel', payload);
+    if (st) st.innerHTML = `<span class="badge b-ok">Saved ${esc(res.note?.note_id || '')}</span>`;
+    await refreshRelationalMetadata();
+  } catch (e) {
+    if (st) st.innerHTML = `<span class="badge b-bad">${esc(e.message)}</span>`;
+  }
+}
+
 /* ==================== GLOBAL SEARCH & OPTIONS ==================== */
 function seekInLibrary() {
   const q = (document.getElementById('lib-search').value || '').trim().toLowerCase();
@@ -1841,26 +2314,55 @@ function toggleOpt(opt) {
 
 function updateStatsHud() {
   document.getElementById('lib-stats').textContent = `${APP.pickables.length} 3D volumes across 5 galleries`;
+  syncHudInsets();
+}
+
+function syncHudInsets() {
+  const topEl = document.querySelector('.top-spine');
+  const botEl = document.querySelector('.bottom-compass');
+  if (topEl) {
+    const topPx = Math.ceil(topEl.getBoundingClientRect().bottom + 10);
+    document.documentElement.style.setProperty('--hud-top', topPx + 'px');
+  }
+  if (botEl) {
+    const botPx = Math.ceil(window.innerHeight - botEl.getBoundingClientRect().top + 10);
+    document.documentElement.style.setProperty('--hud-bottom', botPx + 'px');
+  }
 }
 
 async function bootLibrary() {
+  syncHudInsets();
+  window.addEventListener('resize', syncHudInsets);
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(syncHudInsets);
+    const t = document.querySelector('.top-spine');
+    const b = document.querySelector('.bottom-compass');
+    if (t) ro.observe(t);
+    if (b) ro.observe(b);
+  }
   if (!window.THREE) {
     document.getElementById('top-kpis').textContent = 'Three.js failed to load';
     return;
   }
   initThreeLibrary();
   try {
-    const [tree, layers, mods, dsets] = await Promise.all([
+    const [tree, layers, mods, dsets, relMeta] = await Promise.all([
       apiGet('/api/explorer/tree?mode=program'),
       apiGet('/api/explorer/layers'),
       apiGet('/api/explorer/modules'),
       apiGet('/api/explorer/datasets'),
+      apiGet('/api/explorer/relational_toggles'),
     ]);
     APP.programTree = tree;
     APP.layersData = layers;
     APP.modulesData = mods;
     APP.datasetsData = dsets;
     APP.snapshot = layers.snapshot;
+    APP.toggleDefs = relMeta.toggles || {};
+    APP.zettelAttached = !!relMeta.zettel_attached;
+    APP.zettelNotes = relMeta.notes || [];
+    APP.foldedBranches = relMeta.folded_branches || [];
+    updateToggleSpineLabel();
 
     const L0 = layers.layers[0].metrics;
     const L2 = layers.layers[2].metrics;

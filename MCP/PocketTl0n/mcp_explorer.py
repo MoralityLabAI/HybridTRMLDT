@@ -80,6 +80,7 @@ MODULE_LAYER_MAP: dict[str, tuple[str, str]] = {
     "deterministic_planners": ("L3_retrieval", "L3 Retrieval & Graph"),
     "controller": ("L4_controllers", "L4 Controllers & Policies"),
     "policies": ("L4_controllers", "L4 Controllers & Policies"),
+    "relational_packing": ("L4_controllers", "L4 Controllers & Policies"),
     "dual_loop": ("L4_controllers", "L4 Controllers & Policies"),
     "dual_loop_sessions": ("L4_controllers", "L4 Controllers & Policies"),
     "ptl04a_compression": ("L5_learned", "L5 Learned Selectors & Training"),

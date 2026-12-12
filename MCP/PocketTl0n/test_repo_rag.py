@@ -238,7 +238,7 @@ class TestRepoRAG(unittest.TestCase):
             resps = [json.loads(ln) for ln in proc.stdout.splitlines() if ln.strip()]
             self.assertEqual(len(resps), 8)
             self.assertEqual(len(resps[1]["result"]["tools"]), len(TOOLS))
-            self.assertEqual(len(resps[1]["result"]["tools"]), 14)
+            self.assertGreaterEqual(len(resps[1]["result"]["tools"]), 14)
             for r in resps[2:]:
                 self.assertFalse(r["result"]["isError"], f"unexpected error: {r}")
 

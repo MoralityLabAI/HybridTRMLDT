@@ -41,6 +41,7 @@ from .mcp_explorer import (
 )
 from .mcp_explorer_ui import EXPLORER_HTML
 from .qualify_bonsai import DEFAULT_VRAMORAMA, query_host_resources, query_nvidia_smi
+from .relational_packing import RelationalPackingConfig, TOGGLE_DESCRIPTIONS, run_relational_context_pack
 from .repo_rag import RepoAnnotationStore, RepoRAGLookup
 from .retrieval import DenseIndex
 from .server import PocketTl0nService
@@ -1114,6 +1115,15 @@ def create_dashboard_server(
                     ))
                 except Exception as exc:
                     return self._send_json(400, {"error": str(exc)})
+            if parsed.path == "/api/explorer/relational_toggles":
+                notes = service.zettel_store.query_notes("", limit=16) if service.zettel_store else []
+                folds = service.zettel_store.list_folded_branches(limit=10) if service.zettel_store else []
+                return self._send_json(200, {
+                    "toggles": TOGGLE_DESCRIPTIONS,
+                    "zettel_attached": service.zettel_store is not None,
+                    "notes": notes,
+                    "folded_branches": folds,
+                })
             return self._send_json(404, {"error": "not found"})
 
         def do_POST(self):
@@ -1230,6 +1240,32 @@ def create_dashboard_server(
                     return self._send_json(200, service.call_tool(tname, targs))
                 except Exception as exc:
                     return self._send_json(400, {"error": str(exc)})
+            if self.path == "/api/explorer/relational_pack":
+                try:
+                    cfg = RelationalPackingConfig.from_mapping(body.get("toggles"))
+                    res = run_relational_context_pack(
+                        service.index,
+                        service.retriever,
+                        service.counter,
+                        str(body.get("query") or ""),
+                        budget_tokens=int(body.get("budget_tokens", 4096)),
+                        repo=service._resolve_repo_arg(body.get("repo")),
+                        prev_block_shas=body.get("prev_block_shas") or (),
+                        config=cfg,
+                        repo_rag=service.repo_rag,
+                        zettel_store=service.zettel_store,
+                        session_id=str(body.get("session_id") or "library-3d"),
+                    )
+                    return self._send_json(200, res)
+                except Exception as exc:
+                    return self._send_json(400, {"error": str(exc)})
+            if self.path == "/api/explorer/zettel":
+                try:
+                    zargs = dict(body)
+                    zargs["snapshot"] = service.index.snapshot
+                    return self._send_json(200, service.call_tool("manage_zettel_memory", zargs))
+                except Exception as exc:
+                    return self._send_json(400, {"error": str(exc)})
             return self._send_json(404, {"error": "not found"})
 
     srv = http.server.ThreadingHTTPServer((host, port), Handler)
@@ -1288,6 +1324,8 @@ def main(argv: list[str] | None = None) -> int:
             repo_rag.close()
         if exact_idx:
             exact_idx.close()
+        if svc.zettel_store:
+            svc.zettel_store.close()
         if annotations:
             annotations.close()
         if sessions:
