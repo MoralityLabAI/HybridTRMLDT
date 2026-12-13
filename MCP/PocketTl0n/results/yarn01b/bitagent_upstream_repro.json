@@ -1,0 +1,40 @@
+{
+  "schema": "pockettl0n.yarn01b_bitagent_repro.v1",
+  "upstream_repo": "BitAgent/BitAgent (apps/yarn-mcp)",
+  "pinned_commit": "91a3d2d6ee0507edffef4b32871a91c71182eb3a",
+  "baseline_yarn01_commit": "66e95e33bd7dee5843e9a91bbc8cad57f993a716",
+  "python_unittest": {
+    "command": "python -m unittest discover -s tests",
+    "passed": 20,
+    "failed": 0,
+    "errors": 0,
+    "elapsed_seconds": 0.528
+  },
+  "rust_cargo_test": {
+    "command": "cargo test",
+    "passed": 7,
+    "failed": 0,
+    "elapsed_seconds": 0.01
+  },
+  "ci_smoke_binary": {
+    "ok": true,
+    "themes": 4,
+    "threads": 3,
+    "native_calls": 7,
+    "packet_tokens": 2307,
+    "citations": [
+      "c:covenants-00",
+      "c:covenants-06"
+    ],
+    "text_calls": 1
+  },
+  "yarn01_baseline_protocol_tests": {
+    "passed": 8,
+    "failed": 0,
+    "hosted_checks": {
+      "build-and-smoke": "success",
+      "fixture-and-protocol": "success"
+    }
+  },
+  "verdict": "UPSTREAM_REPRODUCED"
+}

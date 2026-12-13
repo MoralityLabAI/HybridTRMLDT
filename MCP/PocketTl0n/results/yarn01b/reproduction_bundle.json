@@ -1,0 +1,78 @@
+{
+  "schema": "pockettl0n.yarn01b_reproduction_bundle.v1",
+  "branch": "research/yarn-01-memory-bridge",
+  "draft_pr": 71,
+  "parent_commit": "66e95e33bd7dee5843e9a91bbc8cad57f993a716",
+  "pinned_upstreams": {
+    "bitagent_yarn_mcp_commit": "91a3d2d6ee0507edffef4b32871a91c71182eb3a",
+    "hindsight_package": "hindsight-api-slim[embedded-db,local-onnx]==1.3.2",
+    "hindsight_license": "MIT",
+    "honcho_tag": "v3.8.0",
+    "honcho_commit": "f7dafc6d500beab434723a4d322f2fe72fec0409",
+    "honcho_license": "AGPL-3.0"
+  },
+  "gpu_vram_mib": 0,
+  "synthetic_data_only": true,
+  "local_test_status": {
+    "bitagent_yarn_mcp_python": "20/20 passed",
+    "bitagent_yarn_mcp_rust": "7/7 passed",
+    "bitagent_yarn_mcp_ci_smoke": "ok=true",
+    "test_yarn_bridge": "13/13 passed",
+    "pockettl0n_pure_stdlib_ci": "70 ran, 0 failed, 0 errors (6 torch-gated skipped)",
+    "goose_gdk_rust": "18/18 passed (12 goblin_gdk + 6 pockettl0n_gdk)"
+  },
+  "verdicts": {
+    "upstream_repro": "UPSTREAM_REPRODUCED",
+    "hindsight_local_isolated": "HINDSIGHT_QUALIFIED_LOCAL_ISOLATED",
+    "live_bridge_integration": "LIVE_BRIDGE_VERIFIED",
+    "matched_token_comparison": "COMBINED_RRF_WINS_LONGITUDINAL_MEMORY",
+    "honcho_comparative": "HONCHO_FAST_COMPARATIVE_BACKEND_PRIVACY_DELETION_CAVEAT",
+    "naive_handoff_expansion": "NAIVE_HANDOFF_HURTS_CONSTRAINED_RECOVERY"
+  },
+  "files": {
+    "MCP/PocketTl0n/yarn_bridge.py": {
+      "bytes": 39207,
+      "sha256": "b8915f8d7760b4f4f8fa2bb7be1783ed0c13047e8051908b22c7df3e8bd9ecd9"
+    },
+    "MCP/PocketTl0n/test_yarn_bridge.py": {
+      "bytes": 15247,
+      "sha256": "f323fbc0ff394c237e5465829ac4d524f7bde8d2fa81974f8a747da6ee954b35"
+    },
+    "MCP/PocketTl0n/yarn01b_longitudinal_gym.py": {
+      "bytes": 65312,
+      "sha256": "d8c28bad20e1552d62d4a18c06936510ac3130e370b7fd18884ef380142318ba"
+    },
+    "MCP/PocketTl0n/yarn01b_eval.py": {
+      "bytes": 37626,
+      "sha256": "a0b7a3a0eebf1d767a0f01efa645f230c6f3e42d89110bd5edba1f96c7da93a5"
+    },
+    "MCP/PocketTl0n/YARN01B_REPORT.md": {
+      "bytes": 20467,
+      "sha256": "4df76ff03d2e5ccd23cf4a2109657cc3dd53dc2e07db42b392332686ad5b44a0"
+    },
+    "MCP/PocketTl0n/results/yarn01b/bitagent_upstream_repro.json": {
+      "bytes": 969,
+      "sha256": "b05f2297a666a408723615379ab57480d19d0419bc4a49f4c60613995efaa134"
+    },
+    "MCP/PocketTl0n/results/yarn01b/hindsight_qualification_and_egress.json": {
+      "bytes": 3623,
+      "sha256": "82f029a5b168248492f27e531a3464345598e0a4a0efc23575848a2bd7733af9"
+    },
+    "MCP/PocketTl0n/results/yarn01b/honcho_comparative_qualification.json": {
+      "bytes": 2797,
+      "sha256": "24fade275ce78c07ae7f513b0139c74315ed19342b30e1255cdf96ef086843d8"
+    },
+    "MCP/PocketTl0n/results/yarn01b/synthetic_gym_manifest.json": {
+      "bytes": 1203,
+      "sha256": "ce7f0db5b2916edf7e4761118fcd42d64a09d3162c0d8bc06187b62313da93f7"
+    },
+    "MCP/PocketTl0n/results/yarn01b/live_bridge_integration.json": {
+      "bytes": 1432,
+      "sha256": "d88929b490923ee5003d15c17a2338473eb4c4158992cddcdc4da04beaf9f1c8"
+    },
+    "MCP/PocketTl0n/results/yarn01b/longitudinal_benchmark.json": {
+      "bytes": 74117,
+      "sha256": "76ae18703d3b66ca3be07ae75cd375f7e9e9335df7a7baf7ce6be0269f6a34a8"
+    }
+  }
+}
