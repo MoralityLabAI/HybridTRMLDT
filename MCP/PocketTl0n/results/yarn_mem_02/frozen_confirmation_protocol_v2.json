@@ -1,0 +1,274 @@
+{
+  "protocol": "YARN-MEM-02-FROZEN-CONFIRMATION-PROTOCOL",
+  "status": "CPU_QUALIFIED_AWAITING_SEPARATE_LIVE_NPU_AUTHORIZATION",
+  "primary_solver_model": "qwen2.5-it:3b",
+  "primary_solver_tokenizer": {
+    "id": "native:qwen2.5-it:3b:tokenizer.json",
+    "exact_native": true
+  },
+  "secondary_tokenizer_preflight": {
+    "model": "dory-1.0-4b",
+    "id": "native:dory-1.0-4b:tokenizer.json",
+    "exact_native": true,
+    "checked": 64,
+    "overruns": 0
+  },
+  "native_context_caps": [
+    2048,
+    7680
+  ],
+  "output_reserve_tokens": 192,
+  "uniform_solver_system_prompt_sha256": "76e8636fd7153b990c36f033dc41ca1422062f3628ddf5a5ebd7ba61fec4b9af",
+  "main_arms": [
+    "arm_a_lexical",
+    "arm_d_source_grounded_wiki",
+    "arm_e_wiki_sim_standard",
+    "arm_f_v2_hard_reserved"
+  ],
+  "prespecified_secondary_controls": [
+    "ctrl_f_v2_no_graph",
+    "ctrl_a_no_ops_logs",
+    "ctrl_f_v2_shuffled_edges",
+    "arm_adaptive_router"
+  ],
+  "planned_main_solver_calls": 768,
+  "planned_main_preflight_pass_count": 768,
+  "planned_main_preflight_overruns": 0,
+  "planned_main_requests_commitment_sha256": "0f4e104ae2239b6d57b7b7ad3848e6276d65be8ec27666993a5a741233668331",
+  "frozen_calibration": {
+    "calibrated_on": "24_exposed_yarn_mem_01_roots_only",
+    "frozen_lexical_abstention_threshold": 3.387,
+    "exposed_min_answerable_rel": 5.6452,
+    "exposed_unans_without_explicit_id_count": 0
+  },
+  "adaptive_router_config": {
+    "high_budget_threshold": 4096,
+    "compiled_intents": [
+      "rationale_failure",
+      "cross_thread",
+      "applicability",
+      "continuation"
+    ],
+    "tight_budget_max": 2500,
+    "prefer_raw_on_exact_id_tight": true
+  },
+  "confirmation_manifest": {
+    "protocol": "YARN-MEM-02-FRESH-CONFIRMATION",
+    "roots_total": 12,
+    "tasks_total": 96,
+    "named_plan_recovery_roots": 6,
+    "unseen_novel_proposal_roots": 6,
+    "planned_main_npu_solver_calls": 768,
+    "roots": [
+      {
+        "root_id": "ym2_conf_00",
+        "cutoff": 23,
+        "continuation_mode": "named_plan_recovery",
+        "visible_events_count": 23,
+        "hidden_future_events_count": 2,
+        "distractor_kinds": [
+          "near_miss_receipt",
+          "ops_log",
+          "sibling_memo"
+        ],
+        "visible_corpus_sha256": "796751f906ce8463c5f5faf075214ad9adfcd7f216aa99b30082c514fc6d0b03",
+        "tasks_count": 8,
+        "tasks_sha256": "fa5c594e2710839cd7f2d784f9095d59279656e8d13b18bfdc250c8651075f0e"
+      },
+      {
+        "root_id": "ym2_conf_01",
+        "cutoff": 26,
+        "continuation_mode": "unseen_novel_proposal",
+        "visible_events_count": 26,
+        "hidden_future_events_count": 2,
+        "distractor_kinds": [
+          "near_miss_receipt",
+          "ops_log",
+          "sibling_memo"
+        ],
+        "visible_corpus_sha256": "778cc91ce2ddb853676cf94b7c6441714cd235e9c8f9fe993dd21112036c1c3f",
+        "tasks_count": 8,
+        "tasks_sha256": "e1bca6fbbf562470f6f8657c32b1c537fb1a13c6a055d0ac2e4d51304eba5e23"
+      },
+      {
+        "root_id": "ym2_conf_02",
+        "cutoff": 25,
+        "continuation_mode": "named_plan_recovery",
+        "visible_events_count": 25,
+        "hidden_future_events_count": 2,
+        "distractor_kinds": [
+          "near_miss_receipt",
+          "ops_log",
+          "sibling_memo"
+        ],
+        "visible_corpus_sha256": "8b32b89c61aa2c8f70f74b80942d34e903f5ac3910a8d8d9b07aebfb5cef9790",
+        "tasks_count": 8,
+        "tasks_sha256": "4f073a10f925b8368072322dc238f4a20447b86c35da98403da7aa5aa2f40662"
+      },
+      {
+        "root_id": "ym2_conf_03",
+        "cutoff": 26,
+        "continuation_mode": "unseen_novel_proposal",
+        "visible_events_count": 26,
+        "hidden_future_events_count": 2,
+        "distractor_kinds": [
+          "near_miss_receipt",
+          "ops_log",
+          "sibling_memo"
+        ],
+        "visible_corpus_sha256": "0c660517bcd10ea589cc5ad0b99c73f63856eef906d4be8f4fcb1aa97a6b697b",
+        "tasks_count": 8,
+        "tasks_sha256": "46a0ab779780eda60205e49a83b31cc37e08acc936bc3ce9bf128e38474d847b"
+      },
+      {
+        "root_id": "ym2_conf_04",
+        "cutoff": 24,
+        "continuation_mode": "named_plan_recovery",
+        "visible_events_count": 24,
+        "hidden_future_events_count": 2,
+        "distractor_kinds": [
+          "near_miss_receipt",
+          "ops_log",
+          "sibling_memo"
+        ],
+        "visible_corpus_sha256": "f090a53af40cc364e3828bdf86b46d5c1b09fc740643ef65fba1f08430c49f05",
+        "tasks_count": 8,
+        "tasks_sha256": "0254e4e9d4594069b9179de57f881a00d7a103738640e74f12acb47d1db430eb"
+      },
+      {
+        "root_id": "ym2_conf_05",
+        "cutoff": 27,
+        "continuation_mode": "unseen_novel_proposal",
+        "visible_events_count": 27,
+        "hidden_future_events_count": 2,
+        "distractor_kinds": [
+          "near_miss_receipt",
+          "ops_log",
+          "sibling_memo"
+        ],
+        "visible_corpus_sha256": "18bf72b5726cae5337afa81b3a0800d9a09cfca79011004b03591ce65cf72721",
+        "tasks_count": 8,
+        "tasks_sha256": "e0da7df18c193c5ad0ef70036f4ae81cb1dfd98f49f1da313c31d208a9a645f8"
+      },
+      {
+        "root_id": "ym2_conf_06",
+        "cutoff": 27,
+        "continuation_mode": "named_plan_recovery",
+        "visible_events_count": 27,
+        "hidden_future_events_count": 2,
+        "distractor_kinds": [
+          "near_miss_receipt",
+          "ops_log",
+          "sibling_memo"
+        ],
+        "visible_corpus_sha256": "ddc2120bc8e9c46fbfa555724b1cd87e32e94cd004a2edc29cb10078fe313c32",
+        "tasks_count": 8,
+        "tasks_sha256": "62d5a2f137a6eb7cb362a5058bb63aca1617fad578d80004d0b4cf67a98c1671"
+      },
+      {
+        "root_id": "ym2_conf_07",
+        "cutoff": 23,
+        "continuation_mode": "unseen_novel_proposal",
+        "visible_events_count": 23,
+        "hidden_future_events_count": 2,
+        "distractor_kinds": [
+          "near_miss_receipt",
+          "ops_log",
+          "sibling_memo"
+        ],
+        "visible_corpus_sha256": "88d3a1a48dc22e06e0c78bc2d4d52cbb56c2ec53dbf70c767841784c4ee19691",
+        "tasks_count": 8,
+        "tasks_sha256": "5a90a1540038603db2bb5572107fb843339603aabdbadb02cc9fff3be85b8859"
+      },
+      {
+        "root_id": "ym2_conf_08",
+        "cutoff": 27,
+        "continuation_mode": "named_plan_recovery",
+        "visible_events_count": 27,
+        "hidden_future_events_count": 2,
+        "distractor_kinds": [
+          "near_miss_receipt",
+          "ops_log",
+          "sibling_memo"
+        ],
+        "visible_corpus_sha256": "57c24fbf9a7c540b5a5d6d16ee0477d82c6a7c27317d128357489bb5bc7ef6d2",
+        "tasks_count": 8,
+        "tasks_sha256": "32fcf609718fffe6128b6a18194c1203b37bc1f7f2391a30e39ec18ac6a37e05"
+      },
+      {
+        "root_id": "ym2_conf_09",
+        "cutoff": 23,
+        "continuation_mode": "unseen_novel_proposal",
+        "visible_events_count": 23,
+        "hidden_future_events_count": 2,
+        "distractor_kinds": [
+          "near_miss_receipt",
+          "ops_log",
+          "sibling_memo"
+        ],
+        "visible_corpus_sha256": "8b73c6f919118857b53296521d88faebd13e17daf824f67836d22f2ba20e912a",
+        "tasks_count": 8,
+        "tasks_sha256": "0fc25441f5c7183bc2ba6f8049d9de00b672c66e51acc8cfecd49dd820836374"
+      },
+      {
+        "root_id": "ym2_conf_10",
+        "cutoff": 24,
+        "continuation_mode": "named_plan_recovery",
+        "visible_events_count": 24,
+        "hidden_future_events_count": 2,
+        "distractor_kinds": [
+          "near_miss_receipt",
+          "ops_log",
+          "sibling_memo"
+        ],
+        "visible_corpus_sha256": "765eaf4d0002268a5cabb8fc174a6d5b94799ec38419b4beb7228e86ba341eca",
+        "tasks_count": 8,
+        "tasks_sha256": "c2e884bffe9f2e9bc504f21611da18573c39b98aa3cbfec869f6a99d10a1cafb"
+      },
+      {
+        "root_id": "ym2_conf_11",
+        "cutoff": 25,
+        "continuation_mode": "unseen_novel_proposal",
+        "visible_events_count": 25,
+        "hidden_future_events_count": 2,
+        "distractor_kinds": [
+          "near_miss_receipt",
+          "ops_log",
+          "sibling_memo"
+        ],
+        "visible_corpus_sha256": "6add6e10f5e12485443508eb95575167b52b6c3ca23869feea20d1853bde74ab",
+        "tasks_count": 8,
+        "tasks_sha256": "76cd6cbee5db4a3a872cc7bf1e9beffcb016399c22456a41c108c0c853a2852e"
+      }
+    ],
+    "sealed_answer_keys_sha256": "e21ce8875ea9d6138b924a03547691f3551a79e55d72fcc68906845520be2167",
+    "commitment_sha256": "fc20beaa40a5320ec74b468423453b9c3b02fa0615e74d6176768d4ade37885e"
+  },
+  "deterministic_opaque_memory_hashes": {
+    "ym2_conf_00": "7c4fed56477c38526b40f698e902dbd0e6c70f07ccd5e58030d942319d6f8677",
+    "ym2_conf_01": "5517fe56ac7b5640d77d7bd5c0820b50c9609a4b16e884a4cc09c33f93adb026",
+    "ym2_conf_02": "a390b4e780554d1cfd7fd04bbaf4f7d3498b803b9aaff8fbd5e7b8e6df030b50",
+    "ym2_conf_03": "11d33f21e48d1905aaa6c049a8ad7f401afab485707d437eb22c65870b851070",
+    "ym2_conf_04": "9d0808f89e3390b4a2540f4ac4deab20171f6f1c72baffb9183ee2a3a95dc120",
+    "ym2_conf_05": "a7c875f8d6e716f52183ad5764ef30294dc8d2dd1276443bbc09f8ccccb43295",
+    "ym2_conf_06": "b5b4e60174651b8aa9b4dcb5f9822124a4895491639b81ec15e843c4f6aed555",
+    "ym2_conf_07": "6f3af68b3e5d9e1b2146471828dcbb20926bd2f2995f747a79f6c29cbef65dac",
+    "ym2_conf_08": "80097d9480abb7514757fac3970c6489dca48b73f6d2edfee1b22b0794d2cddf",
+    "ym2_conf_09": "ad352e9d446ca0dfec8aa1cd1999ec9e0a03b551f78b67d5df98a598f180e2ad",
+    "ym2_conf_10": "750c3ab8cc200b7cd2163921216ac56dc60c4b4ea5e69eed123b3248eb49251c",
+    "ym2_conf_11": "4213006aab797c933c7aaffa24d0b01cb6690bba86440bd2f2f1ee1049379cd9"
+  },
+  "deterministic_opaque_memory_commitment_sha256": "49fbc3d1f4f899f63784b67101a4239d55c21b4c7b06d5ded7d51621624fe57b",
+  "live_npu_gate": {
+    "primary_budget": 7680,
+    "primary_comparisons": [
+      "Fv2 - A",
+      "Fv2 - D"
+    ],
+    "minimum_gain_pp": 5.0,
+    "multiplicity_adjustment": "Holm-Bonferroni over 12 confirmation roots (10,000 bootstrap + exact 2^12 sign-flip)",
+    "efficiency_requirement": "utility_per_1k_native_tokens(Fv2) >= strongest simple baseline after full amortized writer cost over 8 tasks",
+    "separate_2048_gate": "2048 must independently qualify before deployment at 2K"
+  },
+  "protocol_sha256": "eae1a6088cd2023540b1844b8161c0927d5766a9467fc5e1efb0c944de89e03b"
+}
