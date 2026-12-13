@@ -20,6 +20,7 @@ import re
 from typing import Any, Callable, Mapping, Sequence
 
 from .memory_store_v2 import (
+    NOTE_KINDS,
     BiTemporalMemoryStore,
     OpaqueEventView,
     ProvenanceViolationError,
@@ -521,27 +522,35 @@ class SingleObjectLLMWriter:
             if missing_k:
                 receipt["reason"] = f"missing_keys:{','.join(missing_k)}"
                 return self._maybe_fallback(store, root_id, cutoff, event, record_kind, receipt)
+            note_kind = str(obj["kind"]).strip().lower()
+            if note_kind not in NOTE_KINDS:
+                receipt["reason"] = f"invalid_note_kind:{note_kind}"
+                return self._maybe_fallback(store, root_id, cutoff, event, record_kind, receipt)
             claims = list(obj.get("claimed_values") or []) + _extract_claim_tokens(str(obj["body"]))
             ok_sup, missing_vals = verify_claim_supported_by_spans(claims, [span_dict], vis)
             if not ok_sup:
                 receipt["reason"] = f"unsupported_claimed_values:{','.join(missing_vals[:4])}"
                 return receipt  # Never silently accept hallucinated values!
             origin = "llm_partial" if truncated else "llm_authored"
-            rev_id = store.propose_and_approve(
-                root_id, "topic_notes",
-                {
-                    "logical_note_id": f"{root_id}_llm_note_{event.event_id[:10]}",
-                    "topic_slug": f"llm_{event.event_id[:10]}",
-                    "title": str(obj["title"])[:160],
-                    "kind": str(obj["kind"]),
-                    "body": str(obj["body"])[:640],
-                    "source_spans": [span_dict],
-                    "valid_from_seq": event.seq,
-                    "author_model": self.writer_model,
-                    "provenance_origin": origin,
-                },
-                as_of_cutoff=cutoff, proposer=self.writer_model, reviewer="single_obj_claim_gate",
-            )
+            try:
+                rev_id = store.propose_and_approve(
+                    root_id, "topic_notes",
+                    {
+                        "logical_note_id": f"{root_id}_llm_note_{event.event_id[:10]}",
+                        "topic_slug": f"llm_{event.event_id[:10]}",
+                        "title": str(obj["title"])[:160],
+                        "kind": note_kind,
+                        "body": str(obj["body"])[:640],
+                        "source_spans": [span_dict],
+                        "valid_from_seq": event.seq,
+                        "author_model": self.writer_model,
+                        "provenance_origin": origin,
+                    },
+                    as_of_cutoff=cutoff, proposer=self.writer_model, reviewer="single_obj_claim_gate",
+                )
+            except Exception as exc:
+                receipt["reason"] = f"store_rejected:{exc}"
+                return receipt
             receipt.update({"status": "approved", "provenance_origin": origin, "committed_revision_id": rev_id})
             return receipt
 
@@ -561,29 +570,33 @@ class SingleObjectLLMWriter:
             receipt["reason"] = f"unsupported_claimed_values:{','.join(missing_vals[:4])}"
             return receipt
         origin = "llm_partial" if truncated else "llm_authored"
-        rev_id = store.propose_and_approve(
-            root_id, "sim_records",
-            {
-                "logical_record_id": f"{root_id}_llm_sim_{event.event_id[:10]}",
-                "problem_id": str(obj.get("problem_id") or "unknown"),
-                "attempt_id": str(obj["attempt_id"]),
-                "hypothesis": str(obj.get("hypothesis") or "unknown"),
-                "rationale": str(obj["rationale"]),
-                "intervention": str(obj["intervention"]),
-                "expected_outcome": str(obj.get("expected_outcome") or "unknown"),
-                "observed_outcome": str(obj["observed_outcome"]),
-                "failed_attempt": bool(obj["failed_attempt"]),
-                "failure_mode": str(obj.get("failure_mode") or ""),
-                "applicability_conditions": str(obj.get("applicability_conditions") or "unknown"),
-                "source_commit": str(obj.get("source_commit") or event.source_revision),
-                "source_spans": [span_dict],
-                "verification_status": "failed_verified" if bool(obj["failed_attempt"]) else "verified",
-                "valid_from_seq": event.seq,
-                "author_model": self.writer_model,
-                "provenance_origin": origin,
-            },
-            as_of_cutoff=cutoff, proposer=self.writer_model, reviewer="single_obj_claim_gate",
-        )
+        try:
+            rev_id = store.propose_and_approve(
+                root_id, "sim_records",
+                {
+                    "logical_record_id": f"{root_id}_llm_sim_{event.event_id[:10]}",
+                    "problem_id": str(obj.get("problem_id") or "unknown"),
+                    "attempt_id": str(obj["attempt_id"]),
+                    "hypothesis": str(obj.get("hypothesis") or "unknown"),
+                    "rationale": str(obj["rationale"]),
+                    "intervention": str(obj["intervention"]),
+                    "expected_outcome": str(obj.get("expected_outcome") or "unknown"),
+                    "observed_outcome": str(obj["observed_outcome"]),
+                    "failed_attempt": bool(obj["failed_attempt"]),
+                    "failure_mode": str(obj.get("failure_mode") or ""),
+                    "applicability_conditions": str(obj.get("applicability_conditions") or "unknown"),
+                    "source_commit": str(obj.get("source_commit") or event.source_revision),
+                    "source_spans": [span_dict],
+                    "verification_status": "failed_verified" if bool(obj["failed_attempt"]) else "verified",
+                    "valid_from_seq": event.seq,
+                    "author_model": self.writer_model,
+                    "provenance_origin": origin,
+                },
+                as_of_cutoff=cutoff, proposer=self.writer_model, reviewer="single_obj_claim_gate",
+            )
+        except Exception as exc:
+            receipt["reason"] = f"store_rejected:{exc}"
+            return receipt
         receipt.update({"status": "approved", "provenance_origin": origin, "committed_revision_id": rev_id})
         return receipt
 

@@ -523,6 +523,17 @@ class TestOpaqueWritersV2(unittest.TestCase):
         self.assertEqual(r_hal["status"], "rejected")
         self.assertIn("unsupported_claimed_values", r_hal["reason"])
 
+        # 3b. Invalid topic_note kind (e.g. echoing event source_kind 'governance_note') rejected cleanly without raising!
+        bad_kind_json = json.dumps({
+            "title": "Bad Kind Note", "kind": "governance_note",
+            "body": "CALDERA-EXP-01 failed with 0.62x.",
+            "claimed_values": ["0.62x"], "event_id_prefix": ev.event_id[:12],
+        })
+        w_kind = SingleObjectLLMWriter(lambda m, t: {"ok": True, "content": bad_kind_json, "finish_reason": "stop"}, writer_model="mock_llm", allow_extractive_fallback=False)
+        r_kind = w_kind.extract_single_record(store, "r_w", 1, op_ev, record_kind="topic_note")
+        self.assertEqual(r_kind["status"], "rejected")
+        self.assertEqual(r_kind["reason"], "invalid_note_kind:governance_note")
+
         # 4. Valid supported single-object SIM record -> approved as `llm_authored`
         good_sim = json.dumps({
             "problem_id": "PROB-FUMAROLE-01", "attempt_id": "CALDERA-EXP-01",
