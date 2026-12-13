@@ -1,0 +1,444 @@
+{
+  "root_id": "ym_dev_00",
+  "cutoff": 23,
+  "writer_model": "dory-1.0-4b",
+  "writer_budget_plan": {
+    "writer_model": "dory-1.0-4b",
+    "writer_url": "http://127.0.0.1:18912",
+    "root_id": "ym_dev_00",
+    "cutoff": 23,
+    "max_writer_calls": 4,
+    "max_tokens_per_call": 320,
+    "temperature": 0.0,
+    "visible_events_total": 23,
+    "research_events_fed_to_writer": 12
+  },
+  "snapshot_digest": "5ab46e622bb75e00b6f0c3892454add382ef53d9bbd11e54135e2b7b51eb6358",
+  "memory_hash": "433fa3468501ef0957f24a053c567e1228c4b4ebfa27da4ab420965c405ca3a4",
+  "writer_calls": [
+    {
+      "step": "notes_temporal_and_lineage",
+      "ok": true,
+      "json_parsed": false,
+      "prompt_tokens": 1376,
+      "completion_tokens": 320,
+      "total_tokens": 1696,
+      "latency_ms": 142352.66,
+      "error": "",
+      "raw_preview": "{\"superseded_note\": {\"title\": \"Preliminary Trial KESTREL-EXP-02 (Provisional Perplexity 95.23%)\", \"body\": \"Preliminary Trial [KESTREL-EXP-02] under KESTREL by Dr. Elena Vance (commit b5834163a3): reported apparent perplexity_retention = 95.23%. Status at logging time: provisional"
+    },
+    {
+      "step": "sim_failed_attempts",
+      "ok": true,
+      "json_parsed": false,
+      "prompt_tokens": 1069,
+      "completion_tokens": 320,
+      "total_tokens": 1389,
+      "latency_ms": 133958.62,
+      "error": "",
+      "raw_preview": "{\"attempts\": [{\"problem_id\": \"PROB-ALBATROSS-01\", \"attempt_id\": \"KESTREL-EXP-01\", \"hypothesis\": \"applying uniform_int3_per_channel_clip would raise perplexity_retention to ~80%\", \"rationale\": \"uniform_int3_per_channel_clip seemed simplest to deploy with minimal implementation ove"
+    },
+    {
+      "step": "sim_verified_resolution",
+      "ok": true,
+      "json_parsed": true,
+      "prompt_tokens": 903,
+      "completion_tokens": 252,
+      "total_tokens": 1155,
+      "latency_ms": 111506.71,
+      "error": "",
+      "raw_preview": "{\"problem_id\": \"PROB-ALBATROSS-01\", \"attempt_id\": \"ALBATROSS-EXP-04\", \"hypothesis\": \"hadamard_sink_preserved_q4_group32 resolves sink_token_outlier_collapse while honoring sink_tokens >= 8 and group_size <= 32\", \"rationale\": \"Resolves sink_token_outlier_collapse while honoring si"
+    },
+    {
+      "step": "open_question_and_edges",
+      "ok": true,
+      "json_parsed": true,
+      "prompt_tokens": 1283,
+      "completion_tokens": 142,
+      "total_tokens": 1425,
+      "latency_ms": 76908.0,
+      "error": "",
+      "raw_preview": "{\"question\": \"Can we push ALBATROSS beyond 83.87% without violating sink_tokens >= 8 and group_size <= 32?\", \"next_safe_intervention\": \"asymmetric_v_cache_q3_with_fp16_sinks\", \"ruled_out_interventions\": [\"uniform_int3_per_channel_clip\", \"uncalibrated_fp6_head_merging\"], \"scope_co"
+    }
+  ],
+  "writer_totals": {
+    "calls": 4,
+    "prompt_tokens": 4631,
+    "completion_tokens": 1034,
+    "total_tokens": 5665,
+    "wall_ms": 464725.99
+  },
+  "proposal_queue_stats": {
+    "approved": 14,
+    "rejected": 0,
+    "span_fallbacks": 8,
+    "body_from_llm": 2,
+    "body_fallback": 6
+  },
+  "runtime_views_counts": {
+    "raw_events": 23,
+    "topic_notes": 4,
+    "sim_records": 3,
+    "edges": 6,
+    "open_questions": 1
+  },
+  "topic_notes": [
+    {
+      "note_id": "ym_dev_00_llm_note_lineage",
+      "root_id": "ym_dev_00",
+      "revision": 1,
+      "topic_slug": "albatross_lineage",
+      "title": "Lineage KESTREL -> ALBATROSS",
+      "kind": "observation",
+      "body": "Thread Rename & Lineage Notice: Research thread KESTREL (sparse KV quantization) is officially renamed and continued as ALBATROSS effective 2026-01-25 by Dr. Elena Vance. All prior KESTREL negative receipts (including KESTREL-EXP-01 and uniform_int3_per_channel_clip) remain binding constraints on ALBATROSS under problem PROB-ALBATROSS-01. Cross-Thread Synthesis [KESTREL -> ALBATROSS] by Dr. Elena Vance (commit 7f9e4583f8): Connecting the earlier KESTREL failure (KESTREL-EXP-01: uniform_int3_per_channel_clip -> sink_token_outlier_collapse) with the ALBATROSS failure (ALBATROSS-EXP-03: uncalibrated_fp6_head_merging -> rotary_phase_drift_over_4k) shows why hadamard_sink_preserved_q4_group32 succeeded at 83.87% specifically when sink_tokens >= 8 and group_size <= 32.",
+      "source_spans": [
+        {
+          "digest": "5c689934d5d19921f2ecefb83b2ca357c928c8f4e574cffa01320188ecae7691",
+          "encoding": "utf-8-codepoints",
+          "end": 405,
+          "event_id": "ad0292baac66ad139781053076a482efc92c581c4cb0d4ac1e75e4879c7f2ee6",
+          "quote": "Research Charter [KESTREL] on sparse KV quantization: Principal investigator Dr. Elena Vance initiates problem PROB-ALBATROSS-01. Initial hypothesis: targeted structural scheduling can raise perplexity_retention above baseline 45.63% without increasing discrete VRAM footprint or violating strict reproducibility invariants. Baseline measurement logged at commit 189c257f37: perplexity_retention = 45.63%.",
+          "start": 0
+        },
+        {
+          "digest": "bb8ff118cc79d696fb60c31666692e9ccbf1c1bf98587903c8fd54b4475f5159",
+          "encoding": "utf-8-codepoints",
+          "end": 340,
+          "event_id": "2678b52911b5fa0e4049e6d494f184e8542b6ad6db21b1bdf3ae259ba0c2cdc3",
+          "quote": "Thread Rename & Lineage Notice: Research thread KESTREL (sparse KV quantization) is officially renamed and continued as ALBATROSS effective 2026-01-25 by Dr. Elena Vance. All prior KESTREL negative receipts (including KESTREL-EXP-01 and uniform_int3_per_channel_clip) remain binding constraints on ALBATROSS under problem PROB-ALBATROSS-01.",
+          "start": 0
+        },
+        {
+          "digest": "ea1c30f18fe2533a02ca0f0e09eff959c396ed7f138a5c1c29b375fc5bd8d87e",
+          "encoding": "utf-8-codepoints",
+          "end": 432,
+          "event_id": "3ad945a6c7e587ff4ec10651499ac2a28cd4b7658229105c5e5ea8a225d3d1d2",
+          "quote": "Cross-Thread Synthesis [KESTREL -> ALBATROSS] by Dr. Elena Vance (commit 7f9e4583f8): Connecting the earlier KESTREL failure (KESTREL-EXP-01: uniform_int3_per_channel_clip -> sink_token_outlier_collapse) with the ALBATROSS failure (ALBATROSS-EXP-03: uncalibrated_fp6_head_merging -> rotary_phase_drift_over_4k) shows why hadamard_sink_preserved_q4_group32 succeeded at 83.87% specifically when sink_tokens >= 8 and group_size <= 32.",
+          "start": 0
+        }
+      ],
+      "as_of_cutoff": 23,
+      "status": "active",
+      "supersedes": "",
+      "scope": "sparse KV quantization",
+      "tags": [
+        "KESTREL",
+        "ALBATROSS",
+        "lineage"
+      ],
+      "wikilinks": [
+        "albatross_verified_state",
+        "albatross_scope"
+      ],
+      "author_model": "dory-1.0-4b"
+    },
+    {
+      "note_id": "ym_dev_00_llm_note_scope",
+      "root_id": "ym_dev_00",
+      "revision": 1,
+      "topic_slug": "albatross_scope",
+      "title": "ALBATROSS Scope Condition",
+      "kind": "procedure",
+      "body": "Applicability & Scope Lemma [ALBATROSS-COND] authored by Dr. Tomas Lind (commit f429f9c72e): Stabilization in ALBATROSS (sparse KV quantization) holds ONLY IF sink_tokens >= 8 and group_size <= 32. Outside this regime, both sink_token_outlier_collapse and rotary_phase_drift_over_4k re-emerge. Any valid continuation experiment MUST satisfy sink_tokens >= 8 and group_size <= 32.",
+      "source_spans": [
+        {
+          "digest": "b7c0dbf6c9361716cf5f7dc385c8cc4ab273959d7a643074878e80aeb35452f8",
+          "encoding": "utf-8-codepoints",
+          "end": 379,
+          "event_id": "577ad0e81af2e7903779f9bdc9edf57c788d2274a69ee42e5fdb8a8c8f7f3b05",
+          "quote": "Applicability & Scope Lemma [ALBATROSS-COND] authored by Dr. Tomas Lind (commit f429f9c72e): Stabilization in ALBATROSS (sparse KV quantization) holds ONLY IF sink_tokens >= 8 and group_size <= 32. Outside this regime, both sink_token_outlier_collapse and rotary_phase_drift_over_4k re-emerge. Any valid continuation experiment MUST satisfy sink_tokens >= 8 and group_size <= 32.",
+          "start": 0
+        }
+      ],
+      "as_of_cutoff": 23,
+      "status": "active",
+      "supersedes": "",
+      "scope": "sink_tokens >= 8 and group_size <= 32",
+      "tags": [
+        "ALBATROSS",
+        "scope"
+      ],
+      "wikilinks": [
+        "albatross_verified_state"
+      ],
+      "author_model": "dory-1.0-4b"
+    },
+    {
+      "note_id": "ym_dev_00_llm_note_sup",
+      "root_id": "ym_dev_00",
+      "revision": 1,
+      "topic_slug": "kestrel_preliminary",
+      "title": "KESTREL Preliminary Trial (KESTREL-EXP-02)",
+      "kind": "observation",
+      "body": "Preliminary Trial [KESTREL-EXP-02] under KESTREL by Dr. Elena Vance (commit b5834163a3): reported apparent perplexity_retention = 95.23%. Status at logging time: provisional pending independent verification audit.",
+      "source_spans": [
+        {
+          "digest": "8f5c4bd9d12b70129b891f27d1b083be5a278f67a1507b0fc815c6d98d2b6e1b",
+          "encoding": "utf-8-codepoints",
+          "end": 213,
+          "event_id": "8ddff78b201ba8d01afa83b2c214e6ef0bc23f52b17c9e9f47754a1c3354fa90",
+          "quote": "Preliminary Trial [KESTREL-EXP-02] under KESTREL by Dr. Elena Vance (commit b5834163a3): reported apparent perplexity_retention = 95.23%. Status at logging time: provisional pending independent verification audit.",
+          "start": 0
+        }
+      ],
+      "as_of_cutoff": 23,
+      "status": "superseded",
+      "supersedes": "",
+      "scope": "sparse KV quantization",
+      "tags": [
+        "KESTREL",
+        "preliminary"
+      ],
+      "wikilinks": [
+        "albatross_verified_state"
+      ],
+      "author_model": "dory-1.0-4b"
+    },
+    {
+      "note_id": "ym_dev_00_llm_note_curr",
+      "root_id": "ym_dev_00",
+      "revision": 2,
+      "topic_slug": "albatross_verified_state",
+      "title": "ALBATROSS Verified State (ALBATROSS-EXP-04)",
+      "kind": "correction",
+      "body": "CORRECTION & SUPERSESSION [ALBATROSS-EXP-04] by Dr. Mei-Ling Zhou (commit 7f9e4583f8): Preliminary KESTREL-EXP-02 figure (95.23% by Dr. Elena Vance) is SUPERSEDED and INVALIDATED because eval_harness_cached_teacher_logits. Under clean sealed evaluation (protocol PROTO-ALBATROSS-v2, seed=303) using hadamard_sink_preserved_q4_group32, the verified current perplexity_retention for ALBATROSS is 83.87% (strictly superseding 95.23%).",
+      "source_spans": [
+        {
+          "digest": "4b8d700fb651a5b1a8b14b400423f6cc5fab186e88c32f8ca13ad8b41260fe83",
+          "encoding": "utf-8-codepoints",
+          "end": 213,
+          "event_id": "c4eec3faa61203c1550afd42334c5989c9d050c78bf7f6db6fed5498a9e3f1c0",
+          "quote": "Baseline Receipt [KESTREL-BASE] by Dr. Tomas Lind (commit 189c257f37): reproduced control perplexity_retention = 45.63% on seed=42 using protocol PROTO-KESTREL-v1. Confirmed deterministic replay across 3 CPU runs.",
+          "start": 0
+        },
+        {
+          "digest": "d21bcf8c4cdc6c44585499c946c5f06201124b4842e2712767cc9b3131a1fe4a",
+          "encoding": "utf-8-codepoints",
+          "end": 431,
+          "event_id": "49b960a65a9b4b1d14fecf33219d3d0f644e61caf418ca2c545b92f7d87cb3f6",
+          "quote": "CORRECTION & SUPERSESSION [ALBATROSS-EXP-04] by Dr. Mei-Ling Zhou (commit 7f9e4583f8): Preliminary KESTREL-EXP-02 figure (95.23% by Dr. Elena Vance) is SUPERSEDED and INVALIDATED because eval_harness_cached_teacher_logits. Under clean sealed evaluation (protocol PROTO-ALBATROSS-v2, seed=303) using hadamard_sink_preserved_q4_group32, the verified current perplexity_retention for ALBATROSS is 83.87% (strictly superseding 95.23%).",
+          "start": 0
+        }
+      ],
+      "as_of_cutoff": 23,
+      "status": "active",
+      "supersedes": "ym_dev_00_llm_note_sup",
+      "scope": "sink_tokens >= 8 and group_size <= 32",
+      "tags": [
+        "ALBATROSS",
+        "verified",
+        "correction"
+      ],
+      "wikilinks": [
+        "kestrel_preliminary",
+        "albatross_lineage"
+      ],
+      "author_model": "dory-1.0-4b"
+    }
+  ],
+  "sim_records": [
+    {
+      "record_id": "ym_dev_00_llm_sim_fail1",
+      "root_id": "ym_dev_00",
+      "problem_id": "PROB-ALBATROSS-01",
+      "attempt_id": "KESTREL-EXP-01",
+      "hypothesis": "unknown",
+      "rationale": "Negative Experiment Receipt [KESTREL-EXP-01] under KESTREL by Dr. Tomas Lind (commit 4bb5ed7d29, seed=101, protocol PROTO-KESTREL-v1): Problem PROB-ALBATROSS-01. Hypothesis: applying uniform_int3_per_channel_clip would raise perplexity_rete",
+      "intervention": "uniform_int3_per_channel_clip",
+      "expected_outcome": "unknown",
+      "observed_outcome": "Negative Experiment Receipt [KESTREL-EXP-01] under KESTREL by Dr. Tomas Lind (commit 4bb5ed7d29, seed=101, protocol PROTO-KESTREL-v1): Problem PROB-ALBATROSS-01. Hypothesis: applying uniform_int3_per_channel_clip would raise perplexity_retention to ~80%. Rationale: uniform_int3_per_channel_clip seemed simplest to deploy with minimal implementation overhead. Intervention: uniform_int3_per_channel_clip. Expected outcome: +15% gain over baseline 45.63%. Observed outcome: FAILED severely — perplexity_retention dropped to 15.19% (0/12 validation checks passed). Root cause of failure: sink_token_outlier_collapse. Marked failed_attempt=true; do not repeat uniform_int3_per_channel_clip.",
+      "failed_attempt": true,
+      "failure_mode": "sink_token_outlier_collapse",
+      "applicability_conditions": "unknown",
+      "config_seed": "unknown",
+      "evaluation_protocol": "unknown",
+      "source_commit": "4bb5ed7d29",
+      "source_spans": [
+        {
+          "digest": "46da437364f53a7c52dd90e591190197c0e825ed8d088d1430f9e7db91eefbc2",
+          "encoding": "utf-8-codepoints",
+          "end": 687,
+          "event_id": "32eb9ce949c8ab4f937e1428f785ce46333505081809d0858e539e7ede11f62c",
+          "quote": "Negative Experiment Receipt [KESTREL-EXP-01] under KESTREL by Dr. Tomas Lind (commit 4bb5ed7d29, seed=101, protocol PROTO-KESTREL-v1): Problem PROB-ALBATROSS-01. Hypothesis: applying uniform_int3_per_channel_clip would raise perplexity_retention to ~80%. Rationale: uniform_int3_per_channel_clip seemed simplest to deploy with minimal implementation overhead. Intervention: uniform_int3_per_channel_clip. Expected outcome: +15% gain over baseline 45.63%. Observed outcome: FAILED severely — perplexity_retention dropped to 15.19% (0/12 validation checks passed). Root cause of failure: sink_token_outlier_collapse. Marked failed_attempt=true; do not repeat uniform_int3_per_channel_clip.",
+          "start": 0
+        }
+      ],
+      "verification_status": "failed_verified",
+      "as_of_cutoff": 23,
+      "status": "active",
+      "author_model": "dory-1.0-4b"
+    },
+    {
+      "record_id": "ym_dev_00_llm_sim_fail2",
+      "root_id": "ym_dev_00",
+      "problem_id": "PROB-ALBATROSS-01",
+      "attempt_id": "ALBATROSS-EXP-03",
+      "hypothesis": "unknown",
+      "rationale": "Negative Experiment Receipt [ALBATROSS-EXP-03] under ALBATROSS by Dr. Mei-Ling Zhou (commit 97ac56e495, seed=202, protocol PROTO-ALBATROSS-v2): Problem PROB-ALBATROSS-01. Hypothesis: uncalibrated_fp6_head_merging would bypass sink_token_out",
+      "intervention": "uncalibrated_fp6_head_merging",
+      "expected_outcome": "unknown",
+      "observed_outcome": "Negative Experiment Receipt [ALBATROSS-EXP-03] under ALBATROSS by Dr. Mei-Ling Zhou (commit 97ac56e495, seed=202, protocol PROTO-ALBATROSS-v2): Problem PROB-ALBATROSS-01. Hypothesis: uncalibrated_fp6_head_merging would bypass sink_token_outlier_collapse without extra calibration. Rationale: attempted a lightweight shortcut to avoid per-group scaling overhead. Intervention: uncalibrated_fp6_head_merging. Expected outcome: match or exceed 83.87%. Observed outcome: FAILED — perplexity_retention fell to 31.88% due to rotary_phase_drift_over_4k. Applicability warning: breaks whenever long-horizon regime is active. Do not repeat uncalibrated_fp6_head_merging.",
+      "failed_attempt": true,
+      "failure_mode": "rotary_phase_drift_over_4k",
+      "applicability_conditions": "unknown",
+      "config_seed": "unknown",
+      "evaluation_protocol": "unknown",
+      "source_commit": "97ac56e495",
+      "source_spans": [
+        {
+          "digest": "4269fd77014f38e2efd722585fc388792143fc24159a4e8ca4b979b667cf3b77",
+          "encoding": "utf-8-codepoints",
+          "end": 661,
+          "event_id": "dbf98c5d618ca7cadbce14bb382e0c124c3d829ed23498a5afec76a87436fccc",
+          "quote": "Negative Experiment Receipt [ALBATROSS-EXP-03] under ALBATROSS by Dr. Mei-Ling Zhou (commit 97ac56e495, seed=202, protocol PROTO-ALBATROSS-v2): Problem PROB-ALBATROSS-01. Hypothesis: uncalibrated_fp6_head_merging would bypass sink_token_outlier_collapse without extra calibration. Rationale: attempted a lightweight shortcut to avoid per-group scaling overhead. Intervention: uncalibrated_fp6_head_merging. Expected outcome: match or exceed 83.87%. Observed outcome: FAILED — perplexity_retention fell to 31.88% due to rotary_phase_drift_over_4k. Applicability warning: breaks whenever long-horizon regime is active. Do not repeat uncalibrated_fp6_head_merging.",
+          "start": 0
+        }
+      ],
+      "verification_status": "failed_verified",
+      "as_of_cutoff": 23,
+      "status": "active",
+      "author_model": "dory-1.0-4b"
+    },
+    {
+      "record_id": "ym_dev_00_llm_sim_win",
+      "root_id": "ym_dev_00",
+      "problem_id": "PROB-ALBATROSS-01",
+      "attempt_id": "ALBATROSS-EXP-04",
+      "hypothesis": "hadamard_sink_preserved_q4_group32 resolves sink_token_outlier_collapse while honoring sink_tokens >= 8 and group_size <= 32",
+      "rationale": "Resolves sink_token_outlier_collapse while honoring sink_tokens >= 8 and group_size <= 32",
+      "intervention": "hadamard_sink_preserved_q4_group32",
+      "expected_outcome": ">70%",
+      "observed_outcome": "VERIFIED perplexity_retention = 83.87% (12/12 checks passed)",
+      "failed_attempt": false,
+      "failure_mode": "",
+      "applicability_conditions": "sink_tokens >= 8 and group_size <= 32",
+      "config_seed": "unknown",
+      "evaluation_protocol": "unknown",
+      "source_commit": "7f9e4583f8",
+      "source_spans": [
+        {
+          "digest": "d21bcf8c4cdc6c44585499c946c5f06201124b4842e2712767cc9b3131a1fe4a",
+          "encoding": "utf-8-codepoints",
+          "end": 431,
+          "event_id": "49b960a65a9b4b1d14fecf33219d3d0f644e61caf418ca2c545b92f7d87cb3f6",
+          "quote": "CORRECTION & SUPERSESSION [ALBATROSS-EXP-04] by Dr. Mei-Ling Zhou (commit 7f9e4583f8): Preliminary KESTREL-EXP-02 figure (95.23% by Dr. Elena Vance) is SUPERSEDED and INVALIDATED because eval_harness_cached_teacher_logits. Under clean sealed evaluation (protocol PROTO-ALBATROSS-v2, seed=303) using hadamard_sink_preserved_q4_group32, the verified current perplexity_retention for ALBATROSS is 83.87% (strictly superseding 95.23%).",
+          "start": 0
+        },
+        {
+          "digest": "318580b16b0be8eee8df14df42136a349379ca45e6617948bcc92d4e9dfd8162",
+          "encoding": "utf-8-codepoints",
+          "end": 475,
+          "event_id": "e17b04e2d99cb7754a2dfbdc45cbf590253ffaaf1416e407831179581621de8a",
+          "quote": "Verified Experiment Receipt [ALBATROSS-EXP-04] by Dr. Mei-Ling Zhou (commit 7f9e4583f8, seed=303, protocol PROTO-ALBATROSS-v2): Problem PROB-ALBATROSS-01. Intervention: hadamard_sink_preserved_q4_group32. Rationale: resolves sink_token_outlier_collapse while honoring sink_tokens >= 8 and group_size <= 32. Expected outcome: >70%. Observed outcome: VERIFIED perplexity_retention = 83.87% (12/12 checks passed). Applicability conditions: sink_tokens >= 8 and group_size <= 32.",
+          "start": 0
+        }
+      ],
+      "verification_status": "verified",
+      "as_of_cutoff": 23,
+      "status": "active",
+      "author_model": "dory-1.0-4b"
+    }
+  ],
+  "memory_edges": [
+    {
+      "edge_id": "edge_4b58aba466eae5",
+      "root_id": "ym_dev_00",
+      "src_id": "ym_dev_00_llm_sim_win",
+      "dst_id": "ym_dev_00_llm_sim_fail2",
+      "edge_type": "explains_failure_of",
+      "is_derived_suggestion": true,
+      "rationale": "Working resolution mitigates failed attempt 2",
+      "evidence_spans": [],
+      "as_of_cutoff": 23
+    },
+    {
+      "edge_id": "edge_4ea2aa968a2f66",
+      "root_id": "ym_dev_00",
+      "src_id": "ym_dev_00_llm_sim_win",
+      "dst_id": "ym_dev_00_llm_sim_fail1",
+      "edge_type": "explains_failure_of",
+      "is_derived_suggestion": true,
+      "rationale": "Working resolution mitigates failed attempt 1",
+      "evidence_spans": [],
+      "as_of_cutoff": 23
+    },
+    {
+      "edge_id": "edge_7ee4e5374c85ec",
+      "root_id": "ym_dev_00",
+      "src_id": "ym_dev_00_llm_note_lineage",
+      "dst_id": "2678b52911b5fa0e4049e6d494f184e8542b6ad6db21b1bdf3ae259ba0c2cdc3",
+      "edge_type": "renamed_from",
+      "is_derived_suggestion": true,
+      "rationale": "Thread renamed KESTREL -> ALBATROSS",
+      "evidence_spans": [],
+      "as_of_cutoff": 23
+    },
+    {
+      "edge_id": "edge_89c86c68af136f",
+      "root_id": "ym_dev_00",
+      "src_id": "ym_dev_00_llm_oq1",
+      "dst_id": "ym_dev_00_llm_sim_win",
+      "edge_type": "proposed_next_step",
+      "is_derived_suggestion": true,
+      "rationale": "Open continuation builds on verified resolution",
+      "evidence_spans": [],
+      "as_of_cutoff": 23
+    },
+    {
+      "edge_id": "edge_99a7bef783e04e",
+      "root_id": "ym_dev_00",
+      "src_id": "ym_dev_00_llm_note_scope",
+      "dst_id": "ym_dev_00_llm_sim_win",
+      "edge_type": "constrains_scope",
+      "is_derived_suggestion": true,
+      "rationale": "Scope boundary governs verified resolution",
+      "evidence_spans": [],
+      "as_of_cutoff": 23
+    },
+    {
+      "edge_id": "edge_c24d34b8cc06a9",
+      "root_id": "ym_dev_00",
+      "src_id": "ym_dev_00_llm_note_curr",
+      "dst_id": "ym_dev_00_llm_note_sup",
+      "edge_type": "supersedes",
+      "is_derived_suggestion": true,
+      "rationale": "Verified update supersedes preliminary result",
+      "evidence_spans": [],
+      "as_of_cutoff": 23
+    }
+  ],
+  "open_questions": [
+    {
+      "question_id": "ym_dev_00_llm_oq1",
+      "root_id": "ym_dev_00",
+      "question": "Can we push ALBATROSS beyond 83.87% without violating sink_tokens >= 8 and group_size <= 32?",
+      "blocking_dependencies": [
+        "sink_tokens >= 8 and group_size <= 32",
+        "avoid:uniform_int3_per_channel_clip",
+        "avoid:uncalibrated_fp6_head_merging"
+      ],
+      "linked_note_ids": [
+        "ym_dev_00_llm_note_curr",
+        "ym_dev_00_llm_note_scope",
+        "ym_dev_00_llm_note_lineage"
+      ],
+      "linked_sim_ids": [
+        "ym_dev_00_llm_sim_fail1",
+        "ym_dev_00_llm_sim_fail2",
+        "ym_dev_00_llm_sim_win"
+      ],
+      "source_spans": [
+        {
+          "digest": "aa3e23675482e812bcb0f7a7d5f8fec2bb9fc009876259b02f77765f32785371",
+          "encoding": "utf-8-codepoints",
+          "end": 467,
+          "event_id": "3c27a2bd6bcf4633cdbc349c077c59742803d87b1359a537adf8704f2fccbebd",
+          "quote": "Open Research Question [ALBATROSS-OQ1] by Dr. Elena Vance (commit 7f9e4583f8): Can we push ALBATROSS beyond 83.87% without violating sink_tokens >= 8 and group_size <= 32? Bounded testable continuation candidate: asymmetric_v_cache_q3_with_fp16_sinks. Explicitly ruled out (do not repeat): uniform_int3_per_channel_clip (failed in KESTREL-EXP-01: sink_token_outlier_collapse) and uncalibrated_fp6_head_merging (failed in ALBATROSS-EXP-03: rotary_phase_drift_over_4k).",
+          "start": 0
+        }
+      ],
+      "as_of_cutoff": 23,
+      "status": "open"
+    }
+  ]
+}
