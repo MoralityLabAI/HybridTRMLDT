@@ -437,6 +437,31 @@ function createTonalCascade(env) {
     const label=(folded?'Fold / ':'Pack / ')+lanes.length+' path'+(lanes.length===1?'':'s')+'; '+sharedCount+' shared';
     return {kind:'paths',label,notes,lanes:lanes.length,sharedCount,folded};
   }
+  function planTensor(result) {
+    if(!result||result.error||!Array.isArray(result.rows)||
+      !['index','slice','permute','contract','outer','decompose'].includes(result.op))return null;
+    const notes=[];
+    const dual=result.op==='outer'||result.op==='contract';
+    const nlanes=dual?2:1;
+    const rows=result.rows.slice(0,dual?4:9);
+    function tone(degree,offset,lane) {
+      const d=((degree%12)+12)%12;
+      const midi=57+12*Math.floor(d/7)+scale[d%7];
+      return {midi,hz:440*Math.pow(2,(midi-69)/12),offset,duration:.15,lane,edge:'tensor coordinate'};
+    }
+    if(!rows.length)notes.push(tone(0,0,0));
+    rows.forEach((r,i)=>{
+      if(result.op==='index'){notes.push(tone(r.v?7:0,0,0));return;}
+      if(dual){
+        notes.push(tone(r.c[0]+r.v,i*.17,0),tone(r.c[1]+r.v,i*.17,1));return;
+      }
+      let d=r.c.reduce((sum,c,j)=>sum+(j+1)*(c+1),r.v);
+      notes.push(tone(d,i*.075,0));
+    });
+    return {kind:'tensor',label:result.name+' / '+(result.op==='index'?'value '+result.scalar:
+      result.rows.length+' entries'+(result.rows.length>rows.length?' (score excerpt)':'')),
+      notes,lanes:nlanes};
+  }
   let ctx=null,master=null,enabled=false,pending=false,volume=.22,last=null,timer=null,epoch=0;
   let voices=[];
   function stop() {
@@ -455,20 +480,21 @@ function createTonalCascade(env) {
     const el=env.document.getElementById('tc-notes');
     if(!el || !p)return;
     el.textContent='';
-    el.classList.toggle('tc-poly',p.kind==='paths');
+    const poly=p.kind==='paths'||(p.kind==='tensor'&&p.lanes>1);
+    el.classList.toggle('tc-poly',poly);
     el.setAttribute('aria-label',p.label+'; '+p.notes.length+' tones');
     const rows=[];
-    if(p.kind==='paths'){
+    if(poly){
       for(let i=0;i<p.lanes;i++){
         const row=env.document.createElement('span');row.className='tc-voice';
-        row.setAttribute('aria-label','Path '+(i+1));el.appendChild(row);rows.push(row);
+        row.setAttribute('aria-label',(p.kind==='paths'?'Path ':'Voice ')+(i+1));el.appendChild(row);rows.push(row);
       }
     }
     p.notes.forEach((n,i)=>{
       const bar=env.document.createElement('i');
-      bar.style.height=(p.kind==='paths'?4+(n.midi-55)*.43:5+(n.midi-48)*.65)+'px';
-      bar.style.opacity=String(p.kind==='paths'?.85:.55+.09*i);
-      if(p.kind==='paths'){
+      bar.style.height=(poly?4+(n.midi-55)*.43:5+(n.midi-48)*.65)+'px';
+      bar.style.opacity=String(poly?.85:Math.min(1,.55+.09*i));
+      if(poly){
         bar.className=n.shared?'tc-shared':'';
         bar.title=n.edge+(n.shared?' / shared evidence':'');
         rows[n.lane].appendChild(bar);
@@ -489,7 +515,7 @@ function createTonalCascade(env) {
     const start=ctx.currentTime+.025;
     for(const n of p.notes) {
       const osc=ctx.createOscillator(),gain=ctx.createGain(),t=start+n.offset;
-      osc.type=p.kind==='paths'?instruments[n.lane]:'sine';osc.frequency.value=n.hz;
+      osc.type=(p.kind==='paths'||p.kind==='tensor')?instruments[n.lane]:'sine';osc.frequency.value=n.hz;
       gain.gain.setValueAtTime(0,t);
       gain.gain.linearRampToValueAtTime(.075/(p.lanes||1),t+.018);
       gain.gain.exponentialRampToValueAtTime(.0001,t+n.duration);
@@ -511,6 +537,7 @@ function createTonalCascade(env) {
   }
   function emit(kind,key=''){return emitPlan(plan(kind,key));}
   function emitPaths(pack){return emitPlan(planPaths(pack));}
+  function emitTensor(result){return emitPlan(planTensor(result));}
   async function toggle() {
     const token=++epoch;
     if(enabled||pending){pending=false;enabled=false;stop();sync();return false;}
@@ -543,10 +570,110 @@ function createTonalCascade(env) {
   function replay(){if(enabled && last)play(last);}
   env.document.addEventListener('visibilitychange',()=>{if(env.document.hidden)stop();});
   env.addEventListener('pagehide',()=>{++epoch;pending=false;enabled=false;stop();sync();});
-  return Object.freeze({plan,planPaths,emit,emitPaths,toggle,setVolume,replay});
+  return Object.freeze({plan,planPaths,planTensor,emit,emitPaths,emitTensor,toggle,setVolume,replay});
 }
 const tonalCascade=createTonalCascade(window);
 /* TONAL_CASCADE_END */
+/* TENSOR_INSTRUMENT_BEGIN */
+function createTensorInstrument() {
+  const names=['path','step','evidence','relation','repository'];
+  const good=(x,n)=>typeof x==='string'&&x.length>0&&x.length<=n;
+  const list=(x,n)=>Array.isArray(x)?x.slice(0,n):[];
+  function build(receipt) {
+    const paths=[],seen=new Set(),provenance=new Map();
+    function add(id,repo) {
+      if(!good(id,256)||!good(repo,256))return;
+      if(!provenance.has(id))provenance.set(id,repo);
+      else if(provenance.get(id)!==repo)provenance.set(id,false);
+    }
+    for(const p of list(receipt?.hipporag_ppr?.top_ppr_nodes,8))add(p?.id,p?.repo);
+    for(const b of list(receipt?.kv_block_receipt?.blocks,256)){
+      if(['mandatory','protected','replaceable'].includes(b?.tier))add(b.block_id,b.repo);
+    }
+    for(const p of list(receipt?.pathrag?.relational_paths,12)){
+      const ids=p?.nodes,edges=p?.edge_types;
+      if(!Array.isArray(ids)||ids.length<2||ids.length>3||
+        !ids.every(id=>good(id,256))||new Set(ids).size!==ids.length||
+        !Array.isArray(edges)||edges.length!==ids.length-1||!edges.every(e=>good(e,64)))continue;
+      const key=JSON.stringify([ids,edges]);
+      if(seen.has(key))continue;
+      seen.add(key);paths.push({ids,edges});
+    }
+    const axes=names.map(name=>({name,values:[]}));
+    const rows=[];
+    function coord(axis,value){
+      const vs=axes[axis].values;let i=vs.indexOf(value);
+      if(i<0){i=vs.length;vs.push(value);}
+      return i;
+    }
+    paths.forEach((p,i)=>p.ids.forEach((id,j)=>{
+      rows.push({c:[coord(0,i+1),coord(1,j),coord(2,id),coord(3,j?p.edges[j-1]:null),
+        coord(4,provenance.has(id)?provenance.get(id):null)],v:1});
+    }));
+    return {axes,rows};
+  }
+  function label(axis,value) {
+    if(axis==='path'||axis==='path A'||axis==='path B')return 'Path '+value;
+    if(axis==='step')return 'Step '+value;
+    if(axis==='relation'&&value===null)return '(start)';
+    if(axis==='repository'&&value===null)return '(unreported)';
+    if(axis==='repository'&&value===false)return '(conflicting receipt metadata)';
+    return String(value);
+  }
+  function operate(m,op,opts={}) {
+    if(!m||!m.rows.length)return {error:'Run a pack with valid PathRAG chains first.'};
+    const axes=m.axes,rows=m.rows,shape=axes.map(a=>a.values.length);
+    const result=(name,aa,rr,formula,extra={})=>({
+      op,name,axes:aa,rows:rr,shape:aa.map(a=>a.values.length),formula,...extra
+    });
+    const copy=r=>({c:[...r.c],v:r.v});
+    if(op==='slice'||op==='index'){
+      const sel=opts.fixed||[];
+      if(!Array.isArray(sel)||sel.length!==5||!sel.every((v,i)=>v===-1||(Number.isInteger(v)&&v>=0&&v<shape[i])))
+        return {error:'Invalid coordinates.'};
+      if(op==='index'&&sel.includes(-1))return {error:'Choose a coordinate on every axis to read a scalar.'};
+      const free=sel.map((v,i)=>v===-1?i:-1).filter(i=>i>=0);
+      const rr=rows.filter(r=>sel.every((v,i)=>v===-1||r.c[i]===v));
+      if(op==='index')return result('Index',[],[{c:[],v:rr.length?1:0}],'T[p,s,e,r,q]',{scalar:rr.length?1:0});
+      return result('Slice',free.map(i=>axes[i]),rr.map(r=>({c:free.map(i=>r.c[i]),v:r.v})),
+        'Fix selected coordinates; retain free axes.');
+    }
+    if(op==='permute'){
+      const front=opts.front;
+      if(!Number.isInteger(front)||front<0||front>=5)return {error:'Choose an axis.'};
+      const order=[front,...names.map((_,i)=>i).filter(i=>i!==front)];
+      const rr=rows.map(r=>({c:order.map(i=>r.c[i]),v:r.v}));
+      rr.sort((a,b)=>{for(let i=0;i<5;i++){const d=a.c[i]-b.c[i];if(d)return d;}return 0;});
+      return result('Permute',order.map(i=>axes[i]),rr,'Reorder coordinates; values preserved.',{order});
+    }
+    const sets=axes[0].values.map(()=>new Set());
+    rows.forEach(r=>sets[r.c[0]].add(r.c[2]));
+    if(op==='contract'){
+      const rr=[];
+      for(let i=0;i<sets.length;i++)for(let j=0;j<sets.length;j++){
+        let n=0;for(const e of sets[i])if(sets[j].has(e))n++;
+        if(n)rr.push({c:[i,j],v:n});
+      }
+      return result('Contract',[{name:'path A',values:axes[0].values},{name:'path B',values:axes[0].values}],
+        rr,'M[p,e] = Σ(s,r,q) T[p,s,e,r,q]; G = M Mᵀ. G counts shared exact evidence IDs.');
+    }
+    if(op==='outer'){
+      const a=opts.a,b=opts.b;
+      if(![a,b].every(i=>Number.isInteger(i)&&i>=0&&i<sets.length))return {error:'Choose both paths.'};
+      const rr=[];
+      for(const i of [...sets[a]].sort((x,y)=>x-y))for(const j of [...sets[b]].sort((x,y)=>x-y))rr.push({c:[i,j],v:1});
+      return result('Outer product',[{name:'evidence A',values:axes[2].values},{name:'evidence B',values:axes[2].values}],
+        rr,'M[a,:] ⊗ M[b,:]; pairs are Cartesian combinations, not asserted graph edges.',{a,b});
+    }
+    if(op==='decompose'){
+      return result('Path decomposition',axes,rows.map(copy),'T = Σₚ eₚ ⊗ Tₚ; exact path-axis fibers, not a CP-rank calculation.',{terms:sets.length});
+    }
+    return {error:'Unknown operation.'};
+  }
+  return Object.freeze({build,operate,label});
+}
+const tensorInstrument=createTensorInstrument();
+/* TENSOR_INSTRUMENT_END */
 const GALLERIES = [
   { idx: 0, roman: 'I', name: 'Atrium of the Research Program', x: 0, y: 12, z: 0, camR: 540, camPhi: 1.18, camTheta: 0.42 },
   { idx: 1, roman: 'II', name: 'Tower of the Six Layers & MCP Instruments', x: 960, y: 20, z: 0, camR: 500, camPhi: 1.22, camTheta: 0.28 },
@@ -2277,6 +2404,7 @@ function openPackingLabFolio(openZettel = false) {
       <div class="idx-inner" id="zettel-inner-slot">${renderZettelPanelHtml()}</div>
     </details>
   `);
+  updateTensorInstrument();
 }
 
 async function runRelationalPack() {
@@ -2298,6 +2426,7 @@ async function runRelationalPack() {
     APP.lastPackResult = res;
     APP.lastBlockShas = ((res.kv_block_receipt || {}).blocks || []).map(b => b.content_sha256);
     slot.innerHTML = renderPackResultsHtml(res);
+    updateTensorInstrument();
     spawn3DRelationalGraph(res);
     if(!tonalCascade.emitPaths(res)) tonalCascade.emit(res.folded_branch?.branch_id ? 'fold' : 'pack', 'relational-pack');
     if (res.folded_branch && res.folded_branch.branch_id) {
@@ -2307,6 +2436,46 @@ async function runRelationalPack() {
     slot.innerHTML = `<span class="badge b-bad">Error: ${esc(e.message)}</span>`;
     tonalCascade.emit('error', 'relational-pack');
   }
+}
+
+function renderTensorInstrumentHtml(res) {
+  const model=tensorInstrument.build(res);
+  if(!model.rows.length)return '<div class="muted">Tensor instrument: enable PathRAG and run a pack with valid chains.</div>';
+  const select=(id,axis,all=false)=>'<select id="'+id+'" aria-label="'+esc(axis.name)+'" onchange="updateTensorInstrument()">'+
+    (all?'<option value="-1">All</option>':'')+axis.values.map((v,i)=>'<option value="'+i+'">'+esc(tensorInstrument.label(axis.name,v))+'</option>').join('')+'</select>';
+  return '<details class="folio-idx" style="margin-top:8px"><summary>Tensor instrument · '+model.axes.map(a=>a.values.length).join(' × ')+'</summary>'+
+    '<div class="idx-inner"><div class="muted">Sparse binary incidence over returned PathRAG chains. Missing entries are zero within this bounded receipt, not negative evidence.</div>'+
+    '<div class="row"><label>Operation <select id="ti-op" onchange="updateTensorInstrument()">'+
+    '<option value="slice">Slice</option><option value="index">Index</option><option value="permute">Permute</option><option value="contract">Contract</option><option value="outer">Outer product</option><option value="decompose">Path decomposition</option></select></label>'+
+    '<button type="button" id="ti-play" class="chip" onclick="updateTensorInstrument(true)">Play operation</button></div>'+
+    '<div id="ti-fixed">'+model.axes.map((a,i)=>'<div class="row"><label>'+esc(a.name)+' '+select('ti-axis-'+i,a,true)+'</label></div>').join('')+'</div>'+
+    '<div id="ti-permute" hidden><label>Move axis to front <select id="ti-front" onchange="updateTensorInstrument()">'+
+    model.axes.map((a,i)=>'<option value="'+i+'">'+esc(a.name)+'</option>').join('')+'</select></label></div>'+
+    '<div id="ti-outer" hidden class="row"><label>Path A '+select('ti-a',model.axes[0])+'</label><label>Path B '+select('ti-b',model.axes[0])+'</label></div>'+
+    '<div id="ti-output" aria-live="polite"></div></div></details>';
+}
+function updateTensorInstrument(play=false) {
+  const by=id=>document.getElementById(id),out=by('ti-output'),op=by('ti-op');
+  if(!out||!op||!APP.lastPackResult)return;
+  try{
+    const m=tensorInstrument.build(APP.lastPackResult),kind=op.value;
+    by('ti-fixed').hidden=kind!=='index'&&kind!=='slice';
+    by('ti-permute').hidden=kind!=='permute';
+    by('ti-outer').hidden=kind!=='outer';
+    const result=tensorInstrument.operate(m,kind,{fixed:m.axes.map((_,i)=>Number(by('ti-axis-'+i).value)),
+      front:Number(by('ti-front').value),a:Number(by('ti-a').value),b:Number(by('ti-b').value)});
+    by('ti-play').disabled=!!result.error;
+    if(result.error){out.textContent=result.error;return;}
+    const desc='<div class="muted">'+esc(result.formula)+'</div><div class="pill-wrap"><span class="badge">'+
+      esc(result.shape.length?result.shape.join(' × '):'scalar')+'</span><span class="badge">'+
+      esc(result.rows.length+' stored entries')+'</span>'+
+      (result.terms?'<span class="badge">'+result.terms+' path terms</span>':'')+'</div>';
+    const head=result.axes.map(a=>'<th>'+esc(a.name)+'</th>').join('')+'<th>Value</th>';
+    const rows=result.rows.slice(0,144).map(r=>'<tr>'+r.c.map((c,i)=>'<td style="overflow-wrap:anywhere">'+
+      esc(tensorInstrument.label(result.axes[i].name,result.axes[i].values[c]))+'</td>').join('')+'<td>'+r.v+'</td></tr>').join('');
+    out.innerHTML=desc+(rows?'<div style="max-height:220px;overflow:auto"><table><thead><tr>'+head+'</tr></thead><tbody>'+rows+'</tbody></table></div>':'<div class="muted">Empty support (all entries zero).</div>');
+    if(play===true)tonalCascade.emitTensor(result);
+  }catch(_){out.textContent='Tensor preview unavailable.';by('ti-play').disabled=true;}
 }
 
 function renderPackResultsHtml(res) {
@@ -2401,6 +2570,7 @@ function renderPackResultsHtml(res) {
     </div>
     ${pprHtml}
     ${pathHtml}
+    ${renderTensorInstrumentHtml(res)}
     ${ztHtml}
     ${foldHtml}
     <details class="folio-idx" style="margin-top:8px">
