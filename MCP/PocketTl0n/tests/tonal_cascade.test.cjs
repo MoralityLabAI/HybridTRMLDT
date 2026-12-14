@@ -6,6 +6,9 @@ if(!block)throw Error('missing cascade');
 const script=source.match(/<script>\n([\s\S]*?)<\/script>/);
 new Function(script[1]);
 const make=new Function(block[1].replace('const tonalCascade=createTonalCascade(window);','')+'\nreturn createTonalCascade;')();
+const tensorBlock=source.match(/\/\* TENSOR_INSTRUMENT_BEGIN \*\/([\s\S]*?)\/\* TENSOR_INSTRUMENT_END \*\//);
+if(!tensorBlock)throw Error('missing tensor instrument');
+const makeTensor=new Function(tensorBlock[1]+'\nreturn createTensorInstrument;')();
 async function testCascade(make) {
   let checks=0;
   const assert=(v,m)=>{if(!v)throw Error(m);checks++;};
@@ -77,6 +80,60 @@ async function testCascade(make) {
   const delayed=make({...env,AudioContext:DelayedAC});
   const enable=delayed.toggle();assert(await delayed.toggle()===false,'cancel pending opt-in');
   resolveResume();assert(await enable===false,'stale resume cannot enable');
+
+  const ti=makeTensor();
+  const m=ti.build({...receipt,hipporag_ppr:{top_ppr_nodes:[{id:'a',repo:'R'},{id:'shared',repo:'S'}]},
+    kv_block_receipt:{blocks:[{tier:'mandatory',block_id:'shared',repo:'T'},{tier:'protected',block_id:'b',repo:'R'},
+      {tier:'relational_header',block_id:'c',repo:'ignored'}]}});
+  assert(m.rows.length===10&&m.axes[0].values.length===4,'actual receipt paths, dedup and bounded model');
+  assert(m.axes.map(a=>a.name).join(',')==='path,step,evidence,relation,repository','five named axes');
+  assert(m.rows.every(r=>r.v===1&&r.c.length===5),'binary incidence');
+  assert(new Set(m.rows.map(r=>JSON.stringify(r.c))).size===m.rows.length,'unique coordinates');
+  assert(m.axes[4].values.includes(false)&&m.axes[4].values.includes(null),'conflicting and missing provenance explicit');
+  assert(m.rows.filter(r=>m.axes[2].values[r.c[2]]==='shared').every(r=>m.axes[4].values[r.c[4]]===false),'conflict propagated by exact identity');
+  assert(!m.axes[4].values.includes('ignored'),'structural headers excluded');
+  assert(ti.build({hipporag_ppr:{top_ppr_nodes:[{id:'a',repo:'R'}]}}).rows.length===0,'no fabricated paths');
+  const idx=ti.operate(m,'index',{fixed:m.rows[0].c});
+  assert(idx.scalar===1&&idx.shape.length===0,'present coordinate scalar');
+  const absent=[...m.rows[0].c];absent[0]=1;
+  assert(ti.operate(m,'index',{fixed:absent}).scalar===0,'absent coordinate scalar');
+  assert(!!ti.operate(m,'index',{fixed:[-1,-1,-1,-1,-1]}).error,'index requires all coordinates');
+  const slice=ti.operate(m,'slice',{fixed:[0,-1,-1,-1,-1]});
+  assert(slice.rows.length===3&&slice.shape.length===4&&slice.axes[0].name==='step','slice reduces order');
+  const empty=ti.operate(m,'slice',{fixed:[1,-1,m.rows[0].c[2],-1,-1]});
+  assert(empty.rows.length===0,'empty slice');
+  const perm=ti.operate(m,'permute',{front:4});
+  const back=perm.rows.map(r=>JSON.stringify([...r.c.slice(1),r.c[0]])).sort();
+  assert(perm.axes[0].name==='repository'&&JSON.stringify(back)===JSON.stringify(m.rows.map(r=>JSON.stringify(r.c)).sort()),'permutation invertible');
+  const gram=ti.operate(m,'contract');
+  const val=(i,j)=>gram.rows.find(r=>r.c[0]===i&&r.c[1]===j)?.v||0;
+  assert(val(0,0)===3&&val(1,1)===2&&val(2,2)===3&&val(3,3)===2,'Gram diagonal');
+  assert(val(0,1)===1&&val(1,0)===1&&val(0,3)===0&&val(0,2)===1,'Gram exact intersections');
+  assert(gram.rows.every(r=>val(r.c[1],r.c[0])===r.v),'Gram symmetric');
+  const outer=ti.operate(m,'outer',{a:0,b:1});
+  assert(outer.rows.length===6&&outer.rows.every(r=>r.v===1)&&outer.shape.length===2,'Cartesian product');
+  assert(outer.rows.every(r=>m.rows.some(x=>x.c[0]===0&&x.c[2]===r.c[0])&&m.rows.some(x=>x.c[0]===1&&x.c[2]===r.c[1])),'outer coordinates exact');
+  const dec=ti.operate(m,'decompose');
+  assert(dec.terms===4&&JSON.stringify(dec.rows)===JSON.stringify(m.rows),'exact fiber reconstruction');
+  assert(!!ti.operate(m,'outer',{a:99,b:0}).error&&!!ti.operate(m,'permute',{front:5}).error,'invalid operations rejected');
+  const many=ti.build({pathrag:{relational_paths:Array.from({length:20},(_,i)=>({nodes:['id'+i,'x','y'],edge_types:['supports','proves']}))}});
+  assert(many.rows.length===36&&many.axes[0].values.length===12,'model bounded 12x3');
+  assert(ti.operate(many,'contract').rows.length<=144,'Gram bounded 12x12');
+  assert(JSON.stringify(m)===JSON.stringify(ti.build({...receipt,hipporag_ppr:{top_ppr_nodes:[{id:'a',repo:'R'},{id:'shared',repo:'S'}]},
+    kv_block_receipt:{blocks:[{tier:'mandatory',block_id:'shared',repo:'T'},{tier:'protected',block_id:'b',repo:'R'},
+      {tier:'relational_header',block_id:'c',repo:'ignored'}]}})),'tensor deterministic');
+  for(const r of [idx,slice,empty,perm,gram,outer,dec]){
+    const p=t.planTensor(r);
+    assert(p.notes.length<=9&&p.notes.every(n=>n.offset+n.duration<1&&n.hz>=180&&n.hz<=880),'bounded tensor score '+r.op);
+    assert(JSON.stringify(p)===JSON.stringify(t.planTensor(r)),'stable tensor score '+r.op);
+  }
+  assert(t.planTensor(idx).notes[0].midi!==t.planTensor(ti.operate(m,'index',{fixed:absent})).notes[0].midi,'audible index 0/1');
+  assert(t.planTensor(gram).lanes===2&&t.planTensor(outer).lanes===2,'matrix dyads');
+  assert(t.planTensor({error:'bad'})===null,'no invalid score');
+  n=created;t.emitTensor(gram);flush();assert(created===n,'tensor stays muted');
+  assert(await t.toggle(),'gesture enables tensor');
+  assert(created-n===8,'bounded dyad schedule');
+  await t.toggle();
   return checks;
 }
 testCascade(make).then(n=>console.log('Tonal cascade checks: '+n+' passed')).catch(e=>{console.error(e);process.exitCode=1;});
