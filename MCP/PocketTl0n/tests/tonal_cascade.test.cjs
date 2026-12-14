@@ -9,6 +9,10 @@ const make=new Function(block[1].replace('const tonalCascade=createTonalCascade(
 const tensorBlock=source.match(/\/\* TENSOR_INSTRUMENT_BEGIN \*\/([\s\S]*?)\/\* TENSOR_INSTRUMENT_END \*\//);
 if(!tensorBlock)throw Error('missing tensor instrument');
 const makeTensor=new Function(tensorBlock[1]+'\nreturn createTensorInstrument;')();
+const uiBlock=source.slice(source.indexOf('function renderTensorInstrumentHtml(res) {'),source.indexOf('function renderPackResultsHtml(res) {'));
+const escBlock=source.slice(source.indexOf('function esc(s) {'),source.indexOf('function fmtNum(n) {'));
+const makeUI=new Function('tensorInstrument','APP','document','tonalCascade',
+  escBlock+'\n'+uiBlock+'\nreturn {renderTensorInstrumentHtml,updateTensorInstrument};');
 async function testCascade(make) {
   let checks=0;
   const assert=(v,m)=>{if(!v)throw Error(m);checks++;};
@@ -134,6 +138,41 @@ async function testCascade(make) {
   assert(await t.toggle(),'gesture enables tensor');
   assert(created-n===8,'bounded dyad schedule');
   await t.toggle();
+
+  const unsafe='<img src=x onerror=alert(1)>';
+  const uiReceipt={pathrag:{relational_paths:[{nodes:[unsafe,'shared'],edge_types:['supports']},{nodes:['b','shared'],edge_types:['depends_on']}]},
+    hipporag_ppr:{top_ppr_nodes:[{id:unsafe,repo:unsafe}]}};
+  const fields=Object.fromEntries(['ti-op','ti-output','ti-play','ti-fixed','ti-permute','ti-outer','ti-front','ti-a','ti-b',
+    ...Array.from({length:5},(_,i)=>'ti-axis-'+i)].map(k=>[k,{value:'0',hidden:false,disabled:false,innerHTML:'',textContent:''}]));
+  let played=[];
+  const app={lastPackResult:uiReceipt};
+  const ui=makeUI(ti,app,{getElementById:id=>fields[id]}, {emitTensor:r=>played.push(r)});
+  const html=ui.renderTensorInstrumentHtml(uiReceipt);
+  assert(html.includes('id="ti-op"')&&html.includes('id="ti-play"'),'interactive controls rendered');
+  assert(!html.includes(unsafe)&&html.includes('&lt;img'),'escaped evidence and provenance options');
+  assert(html.includes('value="1" selected>Path 2'),'default distinct second path');
+  assert(ui.renderTensorInstrumentHtml({}).includes('enable PathRAG'),'empty receipt guidance');
+  fields['ti-op'].value='slice';
+  for(let i=0;i<5;i++)fields['ti-axis-'+i].value='-1';
+  ui.updateTensorInstrument();
+  assert(!fields['ti-fixed'].hidden&&fields['ti-permute'].hidden&&fields['ti-outer'].hidden,'slice controls');
+  assert(!fields['ti-output'].innerHTML.includes(unsafe)&&fields['ti-output'].innerHTML.includes('&lt;img'),'escaped result table');
+  assert(played.length===0,'preview does not auto-play');
+  fields['ti-op'].value='index';
+  ui.updateTensorInstrument(true);
+  assert(fields['ti-play'].disabled&&played.length===0,'incomplete index cannot play');
+  const uiModel=ti.build(uiReceipt);
+  uiModel.rows[0].c.forEach((c,i)=>fields['ti-axis-'+i].value=String(c));
+  ui.updateTensorInstrument(true);
+  assert(!fields['ti-play'].disabled&&played.length===1&&played[0].scalar===1,'explicit scalar playback');
+  fields['ti-op'].value='permute';fields['ti-front'].value='4';
+  ui.updateTensorInstrument();
+  assert(fields['ti-fixed'].hidden&&!fields['ti-permute'].hidden&&fields['ti-outer'].hidden,'permutation controls');
+  fields['ti-op'].value='outer';fields['ti-a'].value='0';fields['ti-b'].value='1';
+  ui.updateTensorInstrument(true);
+  assert(fields['ti-fixed'].hidden&&fields['ti-permute'].hidden&&!fields['ti-outer'].hidden&&played[1].rows.length===4,'outer product controls and explicit score');
+  fields['ti-op'].value='contract';ui.updateTensorInstrument(true);
+  assert(fields['ti-outer'].hidden&&played[2].rows.some(r=>r.c[0]===0&&r.c[1]===1&&r.v===1),'contraction through UI');
   return checks;
 }
 testCascade(make).then(n=>console.log('Tonal cascade checks: '+n+' passed')).catch(e=>{console.error(e);process.exitCode=1;});
