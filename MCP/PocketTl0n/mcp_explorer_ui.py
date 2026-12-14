@@ -36,6 +36,23 @@ EXPLORER_HTML = r"""<!DOCTYPE html>
     font: 13px/1.5 var(--sans);
   }
 
+  .tc-controls {display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:100%;font:11px var(--mono);}
+  .tc-volume {display:inline-flex;align-items:center;gap:3px;color:var(--muted);}
+  .tc-volume input {width:64px;padding:0;accent-color:var(--gold);}
+  #tc-notes {display:inline-flex;align-items:flex-end;justify-content:center;gap:3px;height:24px;min-width:26px;}
+  #tc-notes i {display:block;width:4px;border-radius:3px;background:var(--gold);}
+  #tc-notes.tc-poly {display:flex;flex-direction:column;align-items:flex-start;height:auto;gap:2px;}
+  #tc-notes .tc-voice {display:flex;align-items:flex-end;gap:3px;height:16px;}
+  #tc-notes .tc-voice i {width:5px;border-radius:2px;}
+  #tc-notes .tc-voice i.tc-shared {outline:1px solid var(--text);outline-offset:1px;}
+  #tc-notes .tc-voice:nth-child(2) i {background:var(--celadon);}
+  #tc-notes .tc-voice:nth-child(3) i {background:var(--violet);}
+  #ti-fixed[hidden],#ti-permute[hidden],#ti-outer[hidden] {display:none;}
+  #ti-fixed select,#ti-permute select,#ti-outer select {max-width:100%;}
+  #ti-fixed label,#ti-permute label,#ti-outer label {max-width:100%;min-width:0;}
+  .tc-status {color:var(--muted);}
+  #tc-replay:disabled {opacity:.45;cursor:default;}
+
   /* Full-viewport 3D Library Canvas */
   #library-3d-root {
     position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1;
@@ -300,6 +317,13 @@ EXPLORER_HTML = r"""<!DOCTYPE html>
     <button class="chip active" id="btn-labels" onclick="toggleOpt('labels')">Cartouches</button>
     <button class="chip" id="btn-rotate" onclick="toggleOpt('rotate')">Drift</button>
     <button class="primary chip" id="btn-packing-lab" onclick="openPackingLabFromSpine()">Packing Lab (0/6)</button>
+    <span class="tc-controls" aria-label="Tonal cascade">
+      <button type="button" class="chip" id="tc-enable" aria-pressed="false" onclick="tonalCascade.toggle()">Sound off</button>
+      <label class="tc-volume">Volume <input aria-label="Cascade volume" type="range" min="0" max=".5" value=".22" step=".01" oninput="tonalCascade.setVolume(this.value)" /></label>
+      <span id="tc-notes" role="img" aria-label="No tonal cue" title="Path score: each row is an extracted chain; outlined tones share the same evidence ID"></span>
+      <span class="tc-status" id="tc-status" aria-live="off">Tonal cascade</span>
+      <button type="button" class="chip" id="tc-replay" onclick="tonalCascade.replay()" disabled>Replay</button>
+    </span>
     <a class="folio-link" href="/classic">Classic View &rarr;</a>
   </div>
 </div>
@@ -345,6 +369,314 @@ EXPLORER_HTML = r"""<!DOCTYPE html>
 </div>
 
 <script>
+/* TONAL_CASCADE_BEGIN */
+function createTonalCascade(env) {
+  const kinds = Object.freeze({
+    gallery: {notes:[0,2,4,7], step:.105, label:'Gallery / ascent'},
+    focus: {notes:[0,2,1,4], step:.080, label:'Folio / slice'},
+    pack: {notes:[0,2,4,4,7], step:.085, label:'Context / contraction'},
+    fold: {notes:[7,4,2,0], step:.100, label:'Branch / folding'},
+    note: {notes:[0,4,7], step:.105, label:'Zettel / link'},
+    error: {notes:[0,-1], step:.130, label:'Operation / error'}
+  });
+  const scale = [0,2,3,5,7,9,10];
+  const clamp = (x,lo,hi) => Math.min(hi, Math.max(lo,x));
+  function hash(key) {
+    let h=2166136261;
+    for (const c of String(key).slice(0,256)) {
+      h=Math.imul(h ^ c.codePointAt(0),16777619);
+    }
+    return h >>> 0;
+  }
+  function plan(kind,key='') {
+    if (!Object.prototype.hasOwnProperty.call(kinds,kind)) return null;
+    const p=kinds[kind];
+    const root=kind==='gallery' ? clamp(Math.trunc(Number(key)||0),0,4) : hash(key)%5;
+    const notes=p.notes.map((d,i)=>{
+      const degree=root+d;
+      const octave=Math.floor(degree/7);
+      const midi=57+12*octave+scale[((degree%7)+7)%7];
+      return {midi, hz:440*Math.pow(2,(midi-69)/12), offset:i*p.step, duration:.24};
+    });
+    return {kind,label:p.label,notes};
+  }
+  // The backend supplies actual ordered PathRAG node IDs and typed edges.
+  // The score never infers edges from the decorative 3D arcs or retrieval scores.
+  const edgeGaps=Object.freeze({
+    proves:.18, falsifies:.20, contradicts:.28, supersedes:.24,
+    reproduces:.21, benchmarks:.23, implements:.19, depends_on:.26, supports:.22
+  });
+  const instruments=['sine','triangle','sine'];
+  function planPaths(pack) {
+    const rows=pack?.pathrag?.relational_paths;
+    if(!Array.isArray(rows))return null;
+    const lanes=[],seen=new Set(),counts=new Map();
+    for(const p of rows.slice(0,12)) {
+      if(lanes.length===3)break;
+      const ids=p?.nodes, edges=p?.edge_types;
+      if(!Array.isArray(ids)||ids.length<2||ids.length>3||
+         !ids.every(id=>typeof id==='string'&&id.length>0&&id.length<=256)||
+         new Set(ids).size!==ids.length||!Array.isArray(edges)||edges.length!==ids.length-1||
+         !edges.every(e=>typeof e==='string'&&e.length>0&&e.length<=64))continue;
+      const key=JSON.stringify([ids,edges]);
+      if(seen.has(key))continue;
+      seen.add(key);
+      const lane=lanes.length;
+      let offset=lane*.045;
+      const notes=ids.map((id,i)=>{
+        const degree=hash(id)%12;
+        const midi=57+12*Math.floor(degree/7)+scale[degree%7];
+        const edge=i===0?'start':(Object.prototype.hasOwnProperty.call(edgeGaps,edges[i-1])?edges[i-1]:'other');
+        if(i)offset+=edgeGaps[edge]||.25;
+        counts.set(id,(counts.get(id)||0)+1);
+        return {midi,hz:440*Math.pow(2,(midi-69)/12),offset,duration:.18,lane,edge,id};
+      });
+      lanes.push(notes);
+    }
+    if(!lanes.length)return null;
+    const sharedCount=[...counts.values()].filter(n=>n>1).length;
+    const notes=lanes.flat().map(({id,...n})=>({...n,shared:counts.get(id)>1}));
+    const folded=!!pack.folded_branch?.branch_id;
+    const label=(folded?'Fold / ':'Pack / ')+lanes.length+' path'+(lanes.length===1?'':'s')+'; '+sharedCount+' shared';
+    return {kind:'paths',label,notes,lanes:lanes.length,sharedCount,folded};
+  }
+  function planTensor(result) {
+    if(!result||result.error||!Array.isArray(result.rows)||
+      !['index','slice','permute','contract','outer','decompose'].includes(result.op))return null;
+    const notes=[];
+    const dual=result.op==='outer'||result.op==='contract';
+    const nlanes=dual?2:1;
+    const rows=result.rows.slice(0,dual?4:9);
+    function tone(degree,offset,lane) {
+      const d=((degree%12)+12)%12;
+      const midi=57+12*Math.floor(d/7)+scale[d%7];
+      return {midi,hz:440*Math.pow(2,(midi-69)/12),offset,duration:.15,lane,edge:'tensor coordinate'};
+    }
+    if(!rows.length)notes.push(tone(0,0,0));
+    rows.forEach((r,i)=>{
+      if(result.op==='index'){notes.push(tone(r.v?7:0,0,0));return;}
+      if(dual){
+        notes.push(tone(r.c[0]+r.v,i*.17,0),tone(r.c[1]+r.v,i*.17,1));return;
+      }
+      let d=r.c.reduce((sum,c,j)=>sum+(j+1)*(c+1),r.v);
+      notes.push(tone(d,i*.075,0));
+    });
+    return {kind:'tensor',label:result.name+' / '+(result.op==='index'?'value '+result.scalar:
+      result.rows.length+' entries'+(result.rows.length>rows.length?' (score excerpt)':'')),
+      notes,lanes:nlanes};
+  }
+  let ctx=null,master=null,enabled=false,pending=false,volume=.22,last=null,timer=null,epoch=0;
+  let voices=[];
+  function stop() {
+    if(timer!==null){env.clearTimeout(timer);timer=null;}
+    for(const v of voices) {
+      try{
+        const t=ctx.currentTime;
+        v.gain.gain.cancelScheduledValues(t);
+        v.gain.gain.setTargetAtTime(0,t,.008);
+        v.osc.stop(t+.035);
+      }catch(_){}
+    }
+    voices=[];
+  }
+  function draw(p) {
+    const el=env.document.getElementById('tc-notes');
+    if(!el || !p)return;
+    el.textContent='';
+    const poly=p.kind==='paths'||(p.kind==='tensor'&&p.lanes>1);
+    el.classList.toggle('tc-poly',poly);
+    el.setAttribute('aria-label',p.label+'; '+p.notes.length+' tones');
+    const rows=[];
+    if(poly){
+      for(let i=0;i<p.lanes;i++){
+        const row=env.document.createElement('span');row.className='tc-voice';
+        row.setAttribute('aria-label',(p.kind==='paths'?'Path ':'Voice ')+(i+1));el.appendChild(row);rows.push(row);
+      }
+    }
+    p.notes.forEach((n,i)=>{
+      const bar=env.document.createElement('i');
+      bar.style.height=(poly?4+(n.midi-55)*.43:5+(n.midi-48)*.65)+'px';
+      bar.style.opacity=String(poly?.85:Math.min(1,.55+.09*i));
+      if(poly){
+        bar.className=n.shared?'tc-shared':'';
+        bar.title=n.edge+(n.shared?' / shared evidence':'');
+        rows[n.lane].appendChild(bar);
+      }else el.appendChild(bar);
+    });
+    const label=env.document.getElementById('tc-status');
+    if(label) label.textContent=p.label;
+  }
+  function sync() {
+    const b=env.document.getElementById('tc-enable');
+    if(b){b.textContent=pending?'Enabling…':(enabled?'Sound on':'Sound off');b.setAttribute('aria-pressed',String(enabled));}
+    const r=env.document.getElementById('tc-replay');
+    if(r)r.disabled=!enabled||!last;
+  }
+  function play(p) {
+    if(!enabled || env.document.hidden || !ctx || ctx.state!=='running' || !p)return;
+    stop();
+    const start=ctx.currentTime+.025;
+    for(const n of p.notes) {
+      const osc=ctx.createOscillator(),gain=ctx.createGain(),t=start+n.offset;
+      osc.type=(p.kind==='paths'||p.kind==='tensor')?instruments[n.lane]:'sine';osc.frequency.value=n.hz;
+      gain.gain.setValueAtTime(0,t);
+      gain.gain.linearRampToValueAtTime(.075/(p.lanes||1),t+.018);
+      gain.gain.exponentialRampToValueAtTime(.0001,t+n.duration);
+      osc.connect(gain);gain.connect(master);
+      const voice={osc,gain};
+      voices.push(voice);
+      osc.onended=()=>{osc.disconnect();gain.disconnect();voices=voices.filter(v=>v!==voice);};
+      osc.start(t);osc.stop(t+n.duration+.015);
+    }
+  }
+  function emitPlan(p) {
+    if(!p)return false;
+    last=p;draw(p);sync();
+    if(enabled && !env.document.hidden){
+      stop();
+      timer=env.setTimeout(()=>{timer=null;play(p);},85);
+    }
+    return true;
+  }
+  function emit(kind,key=''){return emitPlan(plan(kind,key));}
+  function emitPaths(pack){return emitPlan(planPaths(pack));}
+  function emitTensor(result){return emitPlan(planTensor(result));}
+  async function toggle() {
+    const token=++epoch;
+    if(enabled||pending){pending=false;enabled=false;stop();sync();return false;}
+    pending=true;sync();
+    try{
+      const C=env.AudioContext||env.webkitAudioContext;
+      if(!C)throw Error('Web Audio unavailable');
+      if(!ctx){ctx=new C();master=ctx.createGain();master.gain.value=volume;master.connect(ctx.destination);}
+      await ctx.resume();
+      if(token!==epoch)return false;
+      pending=false;enabled=ctx.state==='running';
+      sync();
+      if(enabled && last)play(last);
+      return enabled;
+    }catch(_){
+      if(token!==epoch)return false;
+      pending=false;enabled=false;sync();
+      const el=env.document.getElementById('tc-status');
+      if(el)el.textContent='Audio unavailable';
+      return false;
+    }
+  }
+  function setVolume(value) {
+    const n=Number(value);
+    if(!Number.isFinite(n))return volume;
+    volume=clamp(n,0,.5);
+    if(master)master.gain.setTargetAtTime(volume,ctx.currentTime,.015);
+    return volume;
+  }
+  function replay(){if(enabled && last)play(last);}
+  env.document.addEventListener('visibilitychange',()=>{if(env.document.hidden)stop();});
+  env.addEventListener('pagehide',()=>{++epoch;pending=false;enabled=false;stop();sync();});
+  return Object.freeze({plan,planPaths,planTensor,emit,emitPaths,emitTensor,toggle,setVolume,replay});
+}
+const tonalCascade=createTonalCascade(window);
+/* TONAL_CASCADE_END */
+/* TENSOR_INSTRUMENT_BEGIN */
+function createTensorInstrument() {
+  const names=['path','step','evidence','relation','repository'];
+  const good=(x,n)=>typeof x==='string'&&x.length>0&&x.length<=n;
+  const list=(x,n)=>Array.isArray(x)?x.slice(0,n):[];
+  function build(receipt) {
+    const paths=[],seen=new Set(),provenance=new Map();
+    function add(id,repo) {
+      if(!good(id,256)||!good(repo,256))return;
+      if(!provenance.has(id))provenance.set(id,repo);
+      else if(provenance.get(id)!==repo)provenance.set(id,false);
+    }
+    for(const p of list(receipt?.hipporag_ppr?.top_ppr_nodes,8))add(p?.id,p?.repo);
+    for(const b of list(receipt?.kv_block_receipt?.blocks,256)){
+      if(['mandatory','protected','replaceable'].includes(b?.tier))add(b.block_id,b.repo);
+    }
+    for(const p of list(receipt?.pathrag?.relational_paths,12)){
+      const ids=p?.nodes,edges=p?.edge_types;
+      if(!Array.isArray(ids)||ids.length<2||ids.length>3||
+        !ids.every(id=>good(id,256))||new Set(ids).size!==ids.length||
+        !Array.isArray(edges)||edges.length!==ids.length-1||!edges.every(e=>good(e,64)))continue;
+      const key=JSON.stringify([ids,edges]);
+      if(seen.has(key))continue;
+      seen.add(key);paths.push({ids,edges});
+    }
+    const axes=names.map(name=>({name,values:[]}));
+    const rows=[];
+    function coord(axis,value){
+      const vs=axes[axis].values;let i=vs.indexOf(value);
+      if(i<0){i=vs.length;vs.push(value);}
+      return i;
+    }
+    paths.forEach((p,i)=>p.ids.forEach((id,j)=>{
+      rows.push({c:[coord(0,i+1),coord(1,j),coord(2,id),coord(3,j?p.edges[j-1]:null),
+        coord(4,provenance.has(id)?provenance.get(id):null)],v:1});
+    }));
+    return {axes,rows};
+  }
+  function label(axis,value) {
+    if(axis==='path'||axis==='path A'||axis==='path B')return 'Path '+value;
+    if(axis==='step')return 'Step '+value;
+    if(axis==='relation'&&value===null)return '(start)';
+    if(axis==='repository'&&value===null)return '(unreported)';
+    if(axis==='repository'&&value===false)return '(conflicting receipt metadata)';
+    return String(value);
+  }
+  function operate(m,op,opts={}) {
+    if(!m||!m.rows.length)return {error:'Run a pack with valid PathRAG chains first.'};
+    const axes=m.axes,rows=m.rows,shape=axes.map(a=>a.values.length);
+    const result=(name,aa,rr,formula,extra={})=>({
+      op,name,axes:aa,rows:rr,shape:aa.map(a=>a.values.length),formula,...extra
+    });
+    const copy=r=>({c:[...r.c],v:r.v});
+    if(op==='slice'||op==='index'){
+      const sel=opts.fixed||[];
+      if(!Array.isArray(sel)||sel.length!==5||!sel.every((v,i)=>v===-1||(Number.isInteger(v)&&v>=0&&v<shape[i])))
+        return {error:'Invalid coordinates.'};
+      if(op==='index'&&sel.includes(-1))return {error:'Choose a coordinate on every axis to read a scalar.'};
+      const free=sel.map((v,i)=>v===-1?i:-1).filter(i=>i>=0);
+      const rr=rows.filter(r=>sel.every((v,i)=>v===-1||r.c[i]===v));
+      if(op==='index')return result('Index',[],[{c:[],v:rr.length?1:0}],'T[p,s,e,r,q]',{scalar:rr.length?1:0});
+      return result('Slice',free.map(i=>axes[i]),rr.map(r=>({c:free.map(i=>r.c[i]),v:r.v})),
+        'Fix selected coordinates; retain free axes.');
+    }
+    if(op==='permute'){
+      const front=opts.front;
+      if(!Number.isInteger(front)||front<0||front>=5)return {error:'Choose an axis.'};
+      const order=[front,...names.map((_,i)=>i).filter(i=>i!==front)];
+      const rr=rows.map(r=>({c:order.map(i=>r.c[i]),v:r.v}));
+      rr.sort((a,b)=>{for(let i=0;i<5;i++){const d=a.c[i]-b.c[i];if(d)return d;}return 0;});
+      return result('Permute',order.map(i=>axes[i]),rr,'Reorder coordinates; values preserved.',{order});
+    }
+    const sets=axes[0].values.map(()=>new Set());
+    rows.forEach(r=>sets[r.c[0]].add(r.c[2]));
+    if(op==='contract'){
+      const rr=[];
+      for(let i=0;i<sets.length;i++)for(let j=0;j<sets.length;j++){
+        let n=0;for(const e of sets[i])if(sets[j].has(e))n++;
+        if(n)rr.push({c:[i,j],v:n});
+      }
+      return result('Contract',[{name:'path A',values:axes[0].values},{name:'path B',values:axes[0].values}],
+        rr,'M[p,e] = Σ(s,r,q) T[p,s,e,r,q]; G = M Mᵀ. G counts shared exact evidence IDs.');
+    }
+    if(op==='outer'){
+      const a=opts.a,b=opts.b;
+      if(![a,b].every(i=>Number.isInteger(i)&&i>=0&&i<sets.length))return {error:'Choose both paths.'};
+      const rr=[];
+      for(const i of [...sets[a]].sort((x,y)=>x-y))for(const j of [...sets[b]].sort((x,y)=>x-y))rr.push({c:[i,j],v:1});
+      return result('Outer product',[{name:'evidence A',values:axes[2].values},{name:'evidence B',values:axes[2].values}],
+        rr,'M[a,:] ⊗ M[b,:]; pairs are Cartesian combinations, not asserted graph edges.',{a,b});
+    }
+    if(op==='decompose'){
+      return result('Path decomposition',axes,rows.map(copy),'T = Σₚ eₚ ⊗ Tₚ; exact path-axis fibers, not a CP-rank calculation.',{terms:sets.length});
+    }
+    return {error:'Unknown operation.'};
+  }
+  return Object.freeze({build,operate,label});
+}
+const tensorInstrument=createTensorInstrument();
+/* TENSOR_INSTRUMENT_END */
 const GALLERIES = [
   { idx: 0, roman: 'I', name: 'Atrium of the Research Program', x: 0, y: 12, z: 0, camR: 540, camPhi: 1.18, camTheta: 0.42 },
   { idx: 1, roman: 'II', name: 'Tower of the Six Layers & MCP Instruments', x: 960, y: 20, z: 0, camR: 500, camPhi: 1.22, camTheta: 0.28 },
@@ -1329,6 +1661,7 @@ function goToGallery(idx, keepFolio = false) {
   document.getElementById('active-gallery-subtitle').textContent = `Gallery ${g.roman} — ${g.name}`;
   document.querySelectorAll('.gallery-step').forEach(b => b.classList.toggle('active', Number(b.dataset.gal) === gi));
   renderLeftHeaderIndexRail(gi);
+  tonalCascade.emit('gallery', gi);
   if (!keepFolio) closeFolio();
 }
 
@@ -1348,6 +1681,7 @@ function focusObjectIn3D(id, dist = 240) {
   }
   APP.cam.tTx = rec.pos.x; APP.cam.tTy = rec.pos.y; APP.cam.tTz = rec.pos.z;
   APP.cam.tRadius = dist;
+  tonalCascade.emit('focus', id);
 
   // Slide pulled module book slightly off shelf!
   if (APP.selectedSpineMesh && APP.selectedSpineMesh !== rec.mesh) {
@@ -2073,6 +2407,7 @@ function openPackingLabFolio(openZettel = false) {
       <div class="idx-inner" id="zettel-inner-slot">${renderZettelPanelHtml()}</div>
     </details>
   `);
+  updateTensorInstrument();
 }
 
 async function runRelationalPack() {
@@ -2094,13 +2429,56 @@ async function runRelationalPack() {
     APP.lastPackResult = res;
     APP.lastBlockShas = ((res.kv_block_receipt || {}).blocks || []).map(b => b.content_sha256);
     slot.innerHTML = renderPackResultsHtml(res);
+    updateTensorInstrument();
     spawn3DRelationalGraph(res);
+    if(!tonalCascade.emitPaths(res)) tonalCascade.emit(res.folded_branch?.branch_id ? 'fold' : 'pack', 'relational-pack');
     if (res.folded_branch && res.folded_branch.branch_id) {
       refreshRelationalMetadata();
     }
   } catch (e) {
     slot.innerHTML = `<span class="badge b-bad">Error: ${esc(e.message)}</span>`;
+    tonalCascade.emit('error', 'relational-pack');
   }
+}
+
+function renderTensorInstrumentHtml(res) {
+  const model=tensorInstrument.build(res);
+  if(!model.rows.length)return '<div class="muted">Tensor instrument: enable PathRAG and run a pack with valid chains.</div>';
+  const select=(id,axis,all=false,selected=0)=>'<select id="'+id+'" aria-label="'+esc(axis.name)+'" onchange="updateTensorInstrument()">'+
+    (all?'<option value="-1">All</option>':'')+axis.values.map((v,i)=>'<option value="'+i+'"'+(!all&&i===selected?' selected':'')+'>'+esc(tensorInstrument.label(axis.name,v))+'</option>').join('')+'</select>';
+  return '<details class="folio-idx" style="margin-top:8px"><summary>Tensor instrument · '+model.axes.map(a=>a.values.length).join(' × ')+'</summary>'+
+    '<div class="idx-inner"><div class="muted">Sparse binary incidence over returned PathRAG chains. Missing entries are zero within this bounded receipt, not negative evidence.</div>'+
+    '<div class="row"><label>Operation <select id="ti-op" onchange="updateTensorInstrument()">'+
+    '<option value="slice">Slice</option><option value="index">Index</option><option value="permute">Permute</option><option value="contract">Contract</option><option value="outer">Outer product</option><option value="decompose">Path decomposition</option></select></label>'+
+    '<button type="button" id="ti-play" class="chip" onclick="updateTensorInstrument(true)">Play operation</button></div>'+
+    '<div id="ti-fixed">'+model.axes.map((a,i)=>'<div class="row"><label>'+esc(a.name)+' '+select('ti-axis-'+i,a,true)+'</label></div>').join('')+'</div>'+
+    '<div id="ti-permute" hidden><label>Move axis to front <select id="ti-front" onchange="updateTensorInstrument()">'+
+    model.axes.map((a,i)=>'<option value="'+i+'">'+esc(a.name)+'</option>').join('')+'</select></label></div>'+
+    '<div id="ti-outer" hidden class="row"><label>Path A '+select('ti-a',model.axes[0])+'</label><label>Path B '+select('ti-b',model.axes[0],false,Math.min(1,model.axes[0].values.length-1))+'</label></div>'+
+    '<div id="ti-output" aria-live="polite"></div></div></details>';
+}
+function updateTensorInstrument(play=false) {
+  const by=id=>document.getElementById(id),out=by('ti-output'),op=by('ti-op');
+  if(!out||!op||!APP.lastPackResult)return;
+  try{
+    const m=tensorInstrument.build(APP.lastPackResult),kind=op.value;
+    by('ti-fixed').hidden=kind!=='index'&&kind!=='slice';
+    by('ti-permute').hidden=kind!=='permute';
+    by('ti-outer').hidden=kind!=='outer';
+    const result=tensorInstrument.operate(m,kind,{fixed:m.axes.map((_,i)=>Number(by('ti-axis-'+i).value)),
+      front:Number(by('ti-front').value),a:Number(by('ti-a').value),b:Number(by('ti-b').value)});
+    by('ti-play').disabled=!!result.error;
+    if(result.error){out.textContent=result.error;return;}
+    const desc='<div class="muted">'+esc(result.formula)+'</div><div class="pill-wrap"><span class="badge">'+
+      esc(result.shape.length?result.shape.join(' × '):'scalar')+'</span><span class="badge">'+
+      esc(result.rows.length+' stored entries')+'</span>'+
+      (result.terms?'<span class="badge">'+result.terms+' path terms</span>':'')+'</div>';
+    const head=result.axes.map(a=>'<th>'+esc(a.name)+'</th>').join('')+'<th>Value</th>';
+    const rows=result.rows.slice(0,144).map(r=>'<tr>'+r.c.map((c,i)=>'<td style="overflow-wrap:anywhere">'+
+      esc(tensorInstrument.label(result.axes[i].name,result.axes[i].values[c]))+'</td>').join('')+'<td>'+r.v+'</td></tr>').join('');
+    out.innerHTML=desc+(rows?'<div style="max-height:220px;overflow:auto"><table><thead><tr>'+head+'</tr></thead><tbody>'+rows+'</tbody></table></div>':'<div class="muted">Empty support (all entries zero).</div>');
+    if(play===true)tonalCascade.emitTensor(result);
+  }catch(_){out.textContent='Tensor preview unavailable.';by('ti-play').disabled=true;}
 }
 
 function renderPackResultsHtml(res) {
@@ -2195,6 +2573,7 @@ function renderPackResultsHtml(res) {
     </div>
     ${pprHtml}
     ${pathHtml}
+    ${renderTensorInstrumentHtml(res)}
     ${ztHtml}
     ${foldHtml}
     <details class="folio-idx" style="margin-top:8px">
@@ -2285,8 +2664,10 @@ async function submitZettelNote() {
   try {
     const res = await apiPost('/api/explorer/zettel', payload);
     if (st) st.innerHTML = `<span class="badge b-ok">Saved ${esc(res.note?.note_id || '')}</span>`;
+    tonalCascade.emit('note', relType);
     await refreshRelationalMetadata();
   } catch (e) {
+    tonalCascade.emit('error', 'zettel');
     if (st) st.innerHTML = `<span class="badge b-bad">${esc(e.message)}</span>`;
   }
 }
