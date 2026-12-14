@@ -36,6 +36,14 @@ EXPLORER_HTML = r"""<!DOCTYPE html>
     font: 13px/1.5 var(--sans);
   }
 
+  .tc-controls {display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:100%;font:11px var(--mono);}
+  .tc-volume {display:inline-flex;align-items:center;gap:3px;color:var(--muted);}
+  .tc-volume input {width:64px;padding:0;accent-color:var(--gold);}
+  #tc-notes {display:inline-flex;align-items:flex-end;justify-content:center;gap:3px;height:24px;min-width:26px;}
+  #tc-notes i {display:block;width:4px;border-radius:3px;background:var(--gold);}
+  .tc-status {color:var(--muted);}
+  #tc-replay:disabled {opacity:.45;cursor:default;}
+
   /* Full-viewport 3D Library Canvas */
   #library-3d-root {
     position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1;
@@ -300,6 +308,13 @@ EXPLORER_HTML = r"""<!DOCTYPE html>
     <button class="chip active" id="btn-labels" onclick="toggleOpt('labels')">Cartouches</button>
     <button class="chip" id="btn-rotate" onclick="toggleOpt('rotate')">Drift</button>
     <button class="primary chip" id="btn-packing-lab" onclick="openPackingLabFromSpine()">Packing Lab (0/6)</button>
+    <span class="tc-controls" aria-label="Tonal cascade">
+      <button type="button" class="chip" id="tc-enable" aria-pressed="false" onclick="tonalCascade.toggle()">Sound off</button>
+      <label class="tc-volume">Volume <input aria-label="Cascade volume" type="range" min="0" max=".5" value=".22" step=".01" oninput="tonalCascade.setVolume(this.value)" /></label>
+      <span id="tc-notes" role="img" aria-label="No tonal cue"></span>
+      <span class="tc-status" id="tc-status" aria-live="off">Tonal cascade</span>
+      <button type="button" class="chip" id="tc-replay" onclick="tonalCascade.replay()" disabled>Replay</button>
+    </span>
     <a class="folio-link" href="/classic">Classic View &rarr;</a>
   </div>
 </div>
@@ -345,6 +360,132 @@ EXPLORER_HTML = r"""<!DOCTYPE html>
 </div>
 
 <script>
+/* TONAL_CASCADE_BEGIN */
+function createTonalCascade(env) {
+  const kinds = Object.freeze({
+    gallery: {notes:[0,2,4,7], step:.105, label:'Gallery / ascent'},
+    focus: {notes:[0,2,1,4], step:.080, label:'Folio / slice'},
+    pack: {notes:[0,2,4,4,7], step:.085, label:'Context / contraction'},
+    fold: {notes:[7,4,2,0], step:.100, label:'Branch / folding'},
+    note: {notes:[0,4,7], step:.105, label:'Zettel / link'},
+    error: {notes:[0,-1], step:.130, label:'Operation / error'}
+  });
+  const scale = [0,2,3,5,7,9,10];
+  const clamp = (x,lo,hi) => Math.min(hi, Math.max(lo,x));
+  function hash(key) {
+    let h=2166136261;
+    for (const c of String(key).slice(0,256)) {
+      h=Math.imul(h ^ c.codePointAt(0),16777619);
+    }
+    return h >>> 0;
+  }
+  function plan(kind,key='') {
+    if (!Object.prototype.hasOwnProperty.call(kinds,kind)) return null;
+    const p=kinds[kind];
+    const root=kind==='gallery' ? clamp(Math.trunc(Number(key)||0),0,4) : hash(key)%5;
+    const notes=p.notes.map((d,i)=>{
+      const degree=root+d;
+      const octave=Math.floor(degree/7);
+      const midi=57+12*octave+scale[((degree%7)+7)%7];
+      return {midi, hz:440*Math.pow(2,(midi-69)/12), offset:i*p.step, duration:.24};
+    });
+    return {kind,label:p.label,notes};
+  }
+  let ctx=null,master=null,enabled=false,volume=.22,last=null,timer=null,epoch=0;
+  let voices=[];
+  function stop() {
+    if(timer!==null){env.clearTimeout(timer);timer=null;}
+    for(const v of voices) {
+      try{
+        const t=ctx.currentTime;
+        v.gain.gain.cancelScheduledValues(t);
+        v.gain.gain.setTargetAtTime(0,t,.008);
+        v.osc.stop(t+.035);
+      }catch(_){}
+    }
+    voices=[];
+  }
+  function draw(p) {
+    const el=env.document.getElementById('tc-notes');
+    if(!el || !p)return;
+    el.textContent='';
+    el.setAttribute('aria-label',p.label+'; '+p.notes.length+' tones');
+    p.notes.forEach((n,i)=>{
+      const bar=env.document.createElement('i');
+      bar.style.height=(5+(n.midi-48)*.65)+'px';
+      bar.style.opacity=String(.55+.09*i);
+      el.appendChild(bar);
+    });
+    const label=env.document.getElementById('tc-status');
+    if(label) label.textContent=p.label;
+  }
+  function sync() {
+    const b=env.document.getElementById('tc-enable');
+    if(b){b.textContent=enabled?'Sound on':'Sound off';b.setAttribute('aria-pressed',String(enabled));}
+    const r=env.document.getElementById('tc-replay');
+    if(r)r.disabled=!enabled||!last;
+  }
+  function play(p) {
+    if(!enabled || env.document.hidden || !ctx || ctx.state!=='running' || !p)return;
+    stop();
+    const start=ctx.currentTime+.025;
+    for(const n of p.notes) {
+      const osc=ctx.createOscillator(),gain=ctx.createGain(),t=start+n.offset;
+      osc.type='sine';osc.frequency.value=n.hz;
+      gain.gain.setValueAtTime(0,t);
+      gain.gain.linearRampToValueAtTime(.075,t+.018);
+      gain.gain.exponentialRampToValueAtTime(.0001,t+n.duration);
+      osc.connect(gain);gain.connect(master);
+      const voice={osc,gain};
+      voices.push(voice);
+      osc.onended=()=>{osc.disconnect();gain.disconnect();voices=voices.filter(v=>v!==voice);};
+      osc.start(t);osc.stop(t+n.duration+.015);
+    }
+  }
+  function emit(kind,key='') {
+    const p=plan(kind,key);
+    if(!p)return false;
+    last=p;draw(p);sync();
+    if(enabled && !env.document.hidden){
+      stop();
+      timer=env.setTimeout(()=>{timer=null;play(p);},85);
+    }
+    return true;
+  }
+  async function toggle() {
+    const token=++epoch;
+    if(enabled){enabled=false;stop();sync();return false;}
+    try{
+      const C=env.AudioContext||env.webkitAudioContext;
+      if(!C)throw Error('Web Audio unavailable');
+      if(!ctx){ctx=new C();master=ctx.createGain();master.gain.value=volume;master.connect(ctx.destination);}
+      await ctx.resume();
+      if(token!==epoch)return false;
+      enabled=ctx.state==='running';
+      sync();
+      if(enabled && last)play(last);
+      return enabled;
+    }catch(_){
+      enabled=false;sync();
+      const el=env.document.getElementById('tc-status');
+      if(el)el.textContent='Audio unavailable';
+      return false;
+    }
+  }
+  function setVolume(value) {
+    const n=Number(value);
+    if(!Number.isFinite(n))return volume;
+    volume=clamp(n,0,.5);
+    if(master)master.gain.setTargetAtTime(volume,ctx.currentTime,.015);
+    return volume;
+  }
+  function replay(){if(enabled && last)play(last);}
+  env.document.addEventListener('visibilitychange',()=>{if(env.document.hidden)stop();});
+  env.addEventListener('pagehide',()=>{++epoch;enabled=false;stop();sync();});
+  return Object.freeze({plan,emit,toggle,setVolume,replay});
+}
+const tonalCascade=createTonalCascade(window);
+/* TONAL_CASCADE_END */
 const GALLERIES = [
   { idx: 0, roman: 'I', name: 'Atrium of the Research Program', x: 0, y: 12, z: 0, camR: 540, camPhi: 1.18, camTheta: 0.42 },
   { idx: 1, roman: 'II', name: 'Tower of the Six Layers & MCP Instruments', x: 960, y: 20, z: 0, camR: 500, camPhi: 1.22, camTheta: 0.28 },
@@ -1329,6 +1470,7 @@ function goToGallery(idx, keepFolio = false) {
   document.getElementById('active-gallery-subtitle').textContent = `Gallery ${g.roman} — ${g.name}`;
   document.querySelectorAll('.gallery-step').forEach(b => b.classList.toggle('active', Number(b.dataset.gal) === gi));
   renderLeftHeaderIndexRail(gi);
+  tonalCascade.emit('gallery', gi);
   if (!keepFolio) closeFolio();
 }
 
@@ -1348,6 +1490,7 @@ function focusObjectIn3D(id, dist = 240) {
   }
   APP.cam.tTx = rec.pos.x; APP.cam.tTy = rec.pos.y; APP.cam.tTz = rec.pos.z;
   APP.cam.tRadius = dist;
+  tonalCascade.emit('focus', id);
 
   // Slide pulled module book slightly off shelf!
   if (APP.selectedSpineMesh && APP.selectedSpineMesh !== rec.mesh) {
@@ -2095,11 +2238,13 @@ async function runRelationalPack() {
     APP.lastBlockShas = ((res.kv_block_receipt || {}).blocks || []).map(b => b.content_sha256);
     slot.innerHTML = renderPackResultsHtml(res);
     spawn3DRelationalGraph(res);
+    tonalCascade.emit(res.folded_branch?.branch_id ? 'fold' : 'pack', 'relational-pack');
     if (res.folded_branch && res.folded_branch.branch_id) {
       refreshRelationalMetadata();
     }
   } catch (e) {
     slot.innerHTML = `<span class="badge b-bad">Error: ${esc(e.message)}</span>`;
+    tonalCascade.emit('error', 'relational-pack');
   }
 }
 
@@ -2285,8 +2430,10 @@ async function submitZettelNote() {
   try {
     const res = await apiPost('/api/explorer/zettel', payload);
     if (st) st.innerHTML = `<span class="badge b-ok">Saved ${esc(res.note?.note_id || '')}</span>`;
+    tonalCascade.emit('note', relType);
     await refreshRelationalMetadata();
   } catch (e) {
+    tonalCascade.emit('error', 'zettel');
     if (st) st.innerHTML = `<span class="badge b-bad">${esc(e.message)}</span>`;
   }
 }
