@@ -47,6 +47,9 @@ EXPLORER_HTML = r"""<!DOCTYPE html>
   #tc-notes .tc-voice i.tc-shared {outline:1px solid var(--text);outline-offset:1px;}
   #tc-notes .tc-voice:nth-child(2) i {background:var(--celadon);}
   #tc-notes .tc-voice:nth-child(3) i {background:var(--violet);}
+  #ti-fixed[hidden],#ti-permute[hidden],#ti-outer[hidden] {display:none;}
+  #ti-fixed select,#ti-permute select,#ti-outer select {max-width:100%;}
+  #ti-fixed label,#ti-permute label,#ti-outer label {max-width:100%;min-width:0;}
   .tc-status {color:var(--muted);}
   #tc-replay:disabled {opacity:.45;cursor:default;}
 
@@ -2441,8 +2444,8 @@ async function runRelationalPack() {
 function renderTensorInstrumentHtml(res) {
   const model=tensorInstrument.build(res);
   if(!model.rows.length)return '<div class="muted">Tensor instrument: enable PathRAG and run a pack with valid chains.</div>';
-  const select=(id,axis,all=false)=>'<select id="'+id+'" aria-label="'+esc(axis.name)+'" onchange="updateTensorInstrument()">'+
-    (all?'<option value="-1">All</option>':'')+axis.values.map((v,i)=>'<option value="'+i+'">'+esc(tensorInstrument.label(axis.name,v))+'</option>').join('')+'</select>';
+  const select=(id,axis,all=false,selected=0)=>'<select id="'+id+'" aria-label="'+esc(axis.name)+'" onchange="updateTensorInstrument()">'+
+    (all?'<option value="-1">All</option>':'')+axis.values.map((v,i)=>'<option value="'+i+'"'+(!all&&i===selected?' selected':'')+'>'+esc(tensorInstrument.label(axis.name,v))+'</option>').join('')+'</select>';
   return '<details class="folio-idx" style="margin-top:8px"><summary>Tensor instrument · '+model.axes.map(a=>a.values.length).join(' × ')+'</summary>'+
     '<div class="idx-inner"><div class="muted">Sparse binary incidence over returned PathRAG chains. Missing entries are zero within this bounded receipt, not negative evidence.</div>'+
     '<div class="row"><label>Operation <select id="ti-op" onchange="updateTensorInstrument()">'+
@@ -2451,7 +2454,7 @@ function renderTensorInstrumentHtml(res) {
     '<div id="ti-fixed">'+model.axes.map((a,i)=>'<div class="row"><label>'+esc(a.name)+' '+select('ti-axis-'+i,a,true)+'</label></div>').join('')+'</div>'+
     '<div id="ti-permute" hidden><label>Move axis to front <select id="ti-front" onchange="updateTensorInstrument()">'+
     model.axes.map((a,i)=>'<option value="'+i+'">'+esc(a.name)+'</option>').join('')+'</select></label></div>'+
-    '<div id="ti-outer" hidden class="row"><label>Path A '+select('ti-a',model.axes[0])+'</label><label>Path B '+select('ti-b',model.axes[0])+'</label></div>'+
+    '<div id="ti-outer" hidden class="row"><label>Path A '+select('ti-a',model.axes[0])+'</label><label>Path B '+select('ti-b',model.axes[0],false,Math.min(1,model.axes[0].values.length-1))+'</label></div>'+
     '<div id="ti-output" aria-live="polite"></div></div></details>';
 }
 function updateTensorInstrument(play=false) {
