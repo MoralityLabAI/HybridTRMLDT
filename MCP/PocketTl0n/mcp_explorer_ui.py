@@ -41,6 +41,12 @@ EXPLORER_HTML = r"""<!DOCTYPE html>
   .tc-volume input {width:64px;padding:0;accent-color:var(--gold);}
   #tc-notes {display:inline-flex;align-items:flex-end;justify-content:center;gap:3px;height:24px;min-width:26px;}
   #tc-notes i {display:block;width:4px;border-radius:3px;background:var(--gold);}
+  #tc-notes.tc-poly {display:flex;flex-direction:column;align-items:flex-start;height:auto;gap:2px;}
+  #tc-notes .tc-voice {display:flex;align-items:flex-end;gap:3px;height:16px;}
+  #tc-notes .tc-voice i {width:5px;border-radius:2px;}
+  #tc-notes .tc-voice i.tc-shared {outline:1px solid var(--text);outline-offset:1px;}
+  #tc-notes .tc-voice:nth-child(2) i {background:var(--celadon);}
+  #tc-notes .tc-voice:nth-child(3) i {background:var(--violet);}
   .tc-status {color:var(--muted);}
   #tc-replay:disabled {opacity:.45;cursor:default;}
 
@@ -311,7 +317,7 @@ EXPLORER_HTML = r"""<!DOCTYPE html>
     <span class="tc-controls" aria-label="Tonal cascade">
       <button type="button" class="chip" id="tc-enable" aria-pressed="false" onclick="tonalCascade.toggle()">Sound off</button>
       <label class="tc-volume">Volume <input aria-label="Cascade volume" type="range" min="0" max=".5" value=".22" step=".01" oninput="tonalCascade.setVolume(this.value)" /></label>
-      <span id="tc-notes" role="img" aria-label="No tonal cue"></span>
+      <span id="tc-notes" role="img" aria-label="No tonal cue" title="Path score: each row is an extracted chain; outlined tones share the same evidence ID"></span>
       <span class="tc-status" id="tc-status" aria-live="off">Tonal cascade</span>
       <button type="button" class="chip" id="tc-replay" onclick="tonalCascade.replay()" disabled>Replay</button>
     </span>
@@ -391,7 +397,47 @@ function createTonalCascade(env) {
     });
     return {kind,label:p.label,notes};
   }
-  let ctx=null,master=null,enabled=false,volume=.22,last=null,timer=null,epoch=0;
+  // The backend supplies actual ordered PathRAG node IDs and typed edges.
+  // The score never infers edges from the decorative 3D arcs or retrieval scores.
+  const edgeGaps=Object.freeze({
+    proves:.18, falsifies:.20, contradicts:.28, supersedes:.24,
+    reproduces:.21, benchmarks:.23, implements:.19, depends_on:.26, supports:.22
+  });
+  const instruments=['sine','triangle','sine'];
+  function planPaths(pack) {
+    const rows=pack?.pathrag?.relational_paths;
+    if(!Array.isArray(rows))return null;
+    const lanes=[],seen=new Set(),counts=new Map();
+    for(const p of rows.slice(0,12)) {
+      if(lanes.length===3)break;
+      const ids=p?.nodes, edges=p?.edge_types;
+      if(!Array.isArray(ids)||ids.length<2||ids.length>3||
+         !ids.every(id=>typeof id==='string'&&id.length>0&&id.length<=256)||
+         new Set(ids).size!==ids.length||!Array.isArray(edges)||edges.length!==ids.length-1||
+         !edges.every(e=>typeof e==='string'&&e.length>0&&e.length<=64))continue;
+      const key=JSON.stringify([ids,edges]);
+      if(seen.has(key))continue;
+      seen.add(key);
+      const lane=lanes.length;
+      let offset=lane*.045;
+      const notes=ids.map((id,i)=>{
+        const degree=hash(id)%12;
+        const midi=57+12*Math.floor(degree/7)+scale[degree%7];
+        const edge=i===0?'start':(Object.prototype.hasOwnProperty.call(edgeGaps,edges[i-1])?edges[i-1]:'other');
+        if(i)offset+=edgeGaps[edge]||.25;
+        counts.set(id,(counts.get(id)||0)+1);
+        return {midi,hz:440*Math.pow(2,(midi-69)/12),offset,duration:.18,lane,edge,id};
+      });
+      lanes.push(notes);
+    }
+    if(!lanes.length)return null;
+    const sharedCount=[...counts.values()].filter(n=>n>1).length;
+    const notes=lanes.flat().map(({id,...n})=>({...n,shared:counts.get(id)>1}));
+    const folded=!!pack.folded_branch?.branch_id;
+    const label=(folded?'Fold / ':'Pack / ')+lanes.length+' path'+(lanes.length===1?'':'s')+'; '+sharedCount+' shared';
+    return {kind:'paths',label,notes,lanes:lanes.length,sharedCount,folded};
+  }
+  let ctx=null,master=null,enabled=false,pending=false,volume=.22,last=null,timer=null,epoch=0;
   let voices=[];
   function stop() {
     if(timer!==null){env.clearTimeout(timer);timer=null;}
@@ -409,19 +455,31 @@ function createTonalCascade(env) {
     const el=env.document.getElementById('tc-notes');
     if(!el || !p)return;
     el.textContent='';
+    el.classList.toggle('tc-poly',p.kind==='paths');
     el.setAttribute('aria-label',p.label+'; '+p.notes.length+' tones');
+    const rows=[];
+    if(p.kind==='paths'){
+      for(let i=0;i<p.lanes;i++){
+        const row=env.document.createElement('span');row.className='tc-voice';
+        row.setAttribute('aria-label','Path '+(i+1));el.appendChild(row);rows.push(row);
+      }
+    }
     p.notes.forEach((n,i)=>{
       const bar=env.document.createElement('i');
-      bar.style.height=(5+(n.midi-48)*.65)+'px';
-      bar.style.opacity=String(.55+.09*i);
-      el.appendChild(bar);
+      bar.style.height=(p.kind==='paths'?4+(n.midi-55)*.43:5+(n.midi-48)*.65)+'px';
+      bar.style.opacity=String(p.kind==='paths'?.85:.55+.09*i);
+      if(p.kind==='paths'){
+        bar.className=n.shared?'tc-shared':'';
+        bar.title=n.edge+(n.shared?' / shared evidence':'');
+        rows[n.lane].appendChild(bar);
+      }else el.appendChild(bar);
     });
     const label=env.document.getElementById('tc-status');
     if(label) label.textContent=p.label;
   }
   function sync() {
     const b=env.document.getElementById('tc-enable');
-    if(b){b.textContent=enabled?'Sound on':'Sound off';b.setAttribute('aria-pressed',String(enabled));}
+    if(b){b.textContent=pending?'Enabling…':(enabled?'Sound on':'Sound off');b.setAttribute('aria-pressed',String(enabled));}
     const r=env.document.getElementById('tc-replay');
     if(r)r.disabled=!enabled||!last;
   }
@@ -431,9 +489,9 @@ function createTonalCascade(env) {
     const start=ctx.currentTime+.025;
     for(const n of p.notes) {
       const osc=ctx.createOscillator(),gain=ctx.createGain(),t=start+n.offset;
-      osc.type='sine';osc.frequency.value=n.hz;
+      osc.type=p.kind==='paths'?instruments[n.lane]:'sine';osc.frequency.value=n.hz;
       gain.gain.setValueAtTime(0,t);
-      gain.gain.linearRampToValueAtTime(.075,t+.018);
+      gain.gain.linearRampToValueAtTime(.075/(p.lanes||1),t+.018);
       gain.gain.exponentialRampToValueAtTime(.0001,t+n.duration);
       osc.connect(gain);gain.connect(master);
       const voice={osc,gain};
@@ -442,8 +500,7 @@ function createTonalCascade(env) {
       osc.start(t);osc.stop(t+n.duration+.015);
     }
   }
-  function emit(kind,key='') {
-    const p=plan(kind,key);
+  function emitPlan(p) {
     if(!p)return false;
     last=p;draw(p);sync();
     if(enabled && !env.document.hidden){
@@ -452,21 +509,25 @@ function createTonalCascade(env) {
     }
     return true;
   }
+  function emit(kind,key=''){return emitPlan(plan(kind,key));}
+  function emitPaths(pack){return emitPlan(planPaths(pack));}
   async function toggle() {
     const token=++epoch;
-    if(enabled){enabled=false;stop();sync();return false;}
+    if(enabled||pending){pending=false;enabled=false;stop();sync();return false;}
+    pending=true;sync();
     try{
       const C=env.AudioContext||env.webkitAudioContext;
       if(!C)throw Error('Web Audio unavailable');
       if(!ctx){ctx=new C();master=ctx.createGain();master.gain.value=volume;master.connect(ctx.destination);}
       await ctx.resume();
       if(token!==epoch)return false;
-      enabled=ctx.state==='running';
+      pending=false;enabled=ctx.state==='running';
       sync();
       if(enabled && last)play(last);
       return enabled;
     }catch(_){
-      enabled=false;sync();
+      if(token!==epoch)return false;
+      pending=false;enabled=false;sync();
       const el=env.document.getElementById('tc-status');
       if(el)el.textContent='Audio unavailable';
       return false;
@@ -481,8 +542,8 @@ function createTonalCascade(env) {
   }
   function replay(){if(enabled && last)play(last);}
   env.document.addEventListener('visibilitychange',()=>{if(env.document.hidden)stop();});
-  env.addEventListener('pagehide',()=>{++epoch;enabled=false;stop();sync();});
-  return Object.freeze({plan,emit,toggle,setVolume,replay});
+  env.addEventListener('pagehide',()=>{++epoch;pending=false;enabled=false;stop();sync();});
+  return Object.freeze({plan,planPaths,emit,emitPaths,toggle,setVolume,replay});
 }
 const tonalCascade=createTonalCascade(window);
 /* TONAL_CASCADE_END */
@@ -2238,7 +2299,7 @@ async function runRelationalPack() {
     APP.lastBlockShas = ((res.kv_block_receipt || {}).blocks || []).map(b => b.content_sha256);
     slot.innerHTML = renderPackResultsHtml(res);
     spawn3DRelationalGraph(res);
-    tonalCascade.emit(res.folded_branch?.branch_id ? 'fold' : 'pack', 'relational-pack');
+    if(!tonalCascade.emitPaths(res)) tonalCascade.emit(res.folded_branch?.branch_id ? 'fold' : 'pack', 'relational-pack');
     if (res.folded_branch && res.folded_branch.branch_id) {
       refreshRelationalMetadata();
     }
