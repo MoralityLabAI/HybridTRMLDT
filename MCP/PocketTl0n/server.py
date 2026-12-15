@@ -27,8 +27,12 @@ Run:
 from __future__ import annotations
 
 import argparse
+import datetime
 import json
+import os
 import sys
+import time
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -348,6 +352,14 @@ TOOLS: list[dict[str, Any]] = [
         },
         ["snapshot", "action"],
     ),
+    _tool_def(
+        "session_bloat_report",
+        "Inspect the PocketTl0n session storage bloat log (per-call bytes, estimated tokens, bloat flags >8KB, cumulative session tokens, and session DB size).",
+        {
+            "last_n": {"type": "integer", "minimum": 1, "maximum": 200},
+        },
+        [],
+    ),
 ]
 
 
@@ -365,6 +377,8 @@ class PocketTl0nService:
         annotations: RepoAnnotationStore | None = None,
         exact_index: ExactIdentifierIndex | None = None,
         zettel_store: ZettelkastenOverlayStore | None = None,
+        bloat_log: Path | None = None,
+        bloat_byte_threshold: int = 8000,
     ):
         self.index = index
         self.dense = dense
@@ -379,6 +393,72 @@ class PocketTl0nService:
             self.zettel_store = ZettelkastenOverlayStore(self.annotations.path)
         self.retriever = HybridRetriever(index, dense=dense)
         self.controller = AdaptiveContextController(self.retriever, self.counter)
+        env_bloat = os.environ.get("POCKETTL0N_BLOAT_LOG")
+        self.bloat_log: Path | None = bloat_log or (Path(env_bloat) if env_bloat else None)
+        self.bloat_byte_threshold = int(bloat_byte_threshold)
+        self._bloat_session_id = uuid.uuid4().hex[:12]
+        self._bloat_cum_tokens = 0
+        self._bloat_calls = 0
+
+    def log_bloat_event(self, tool: str, args: Any, resp_text: str, elapsed_ms: float, is_error: bool) -> None:
+        arg_bytes = len(json.dumps(args or {}, ensure_ascii=False, default=str).encode("utf-8"))
+        resp_bytes = len(resp_text.encode("utf-8"))
+        est_tokens = max(1, (arg_bytes + resp_bytes) // 4)
+        self._bloat_cum_tokens += est_tokens
+        self._bloat_calls += 1
+        if self.bloat_log is None:
+            return
+        sess_db_bytes = 0
+        if self.sessions is not None and hasattr(self.sessions, "path") and Path(self.sessions.path).is_file():
+            sess_db_bytes = Path(self.sessions.path).stat().st_size
+        row = {
+            "ts_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "app": "pockettl0n",
+            "session_id": self._bloat_session_id,
+            "call_idx": self._bloat_calls,
+            "tool": tool,
+            "arg_bytes": arg_bytes,
+            "resp_bytes": resp_bytes,
+            "est_tokens": est_tokens,
+            "cumulative_tokens": self._bloat_cum_tokens,
+            "elapsed_ms": round(elapsed_ms, 2),
+            "bloat_flag": resp_bytes > self.bloat_byte_threshold,
+            "is_error": bool(is_error),
+            "session_db_bytes": sess_db_bytes,
+        }
+        try:
+            self.bloat_log.parent.mkdir(parents=True, exist_ok=True)
+            with self.bloat_log.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+        except OSError:
+            pass
+
+    def bloat_report(self, last_n: int = 20) -> dict[str, Any]:
+        rows: list[dict[str, Any]] = []
+        if self.bloat_log is not None and self.bloat_log.is_file():
+            for line in self.bloat_log.read_text(encoding="utf-8", errors="ignore").splitlines():
+                if line.strip():
+                    try:
+                        rows.append(json.loads(line))
+                    except Exception:
+                        pass
+        recent = rows[-max(1, min(200, int(last_n))):]
+        bloated = [r for r in recent if r.get("bloat_flag")]
+        top_heavy = sorted(recent, key=lambda r: r.get("resp_bytes", 0), reverse=True)[:5]
+        return {
+            "log_path": str(self.bloat_log) if self.bloat_log is not None else None,
+            "log_bytes": self.bloat_log.stat().st_size if (self.bloat_log is not None and self.bloat_log.is_file()) else 0,
+            "current_session_id": self._bloat_session_id,
+            "current_session_calls": self._bloat_calls,
+            "current_session_cum_tokens": self._bloat_cum_tokens,
+            "recent_window": len(recent),
+            "recent_bloated_calls": len(bloated),
+            "bloat_byte_threshold": self.bloat_byte_threshold,
+            "top_heaviest_calls": [
+                {"tool": r.get("tool"), "resp_bytes": r.get("resp_bytes"), "est_tokens": r.get("est_tokens"), "ts_utc": r.get("ts_utc")}
+                for r in top_heavy
+            ],
+        }
 
     def _resolve_repo_arg(self, repo: Any) -> str | None:
         if not repo:
@@ -1032,6 +1112,9 @@ class PocketTl0nService:
                 return {"snapshot": snap, "action": "list_folds", "folds_count": len(folds), "folds": folds}
             raise ValueError(f"unsupported manage_zettel_memory action: {act!r}")
 
+        if name == "session_bloat_report":
+            return self.bloat_report(int(args.get("last_n", 20)))
+
         raise ValueError(f"unknown tool: {name}")
 
 
@@ -1058,26 +1141,34 @@ def rpc_dispatch(service: PocketTl0nService, msg: Any) -> dict[str, Any] | None:
     if method == "tools/list":
         return {"jsonrpc": "2.0", "id": mid, "result": {"tools": TOOLS}}
     if method == "tools/call":
+        t0 = time.perf_counter()
         try:
             if not isinstance(params, dict) or not isinstance(params.get("name"), str):
                 raise ValueError("tools/call requires string name")
-            payload = service.call_tool(params["name"], params.get("arguments"))
+            tool_name = params["name"]
+            tool_args = params.get("arguments")
+            payload = service.call_tool(tool_name, tool_args)
+            wire_txt = wire(payload)
+            service.log_bloat_event(tool_name, tool_args, wire_txt, (time.perf_counter() - t0) * 1000.0, False)
             return {
                 "jsonrpc": "2.0",
                 "id": mid,
                 "result": {
-                    "content": [{"type": "text", "text": wire(payload)}],
+                    "content": [{"type": "text", "text": wire_txt}],
                     "structuredContent": payload,
                     "isError": False,
                 },
             }
         except (ValueError, KeyError, RuntimeError, TypeError) as exc:
             err = {"error": str(exc)}
+            err_txt = wire(err)
+            t_name = params.get("name", "unknown") if isinstance(params, dict) else "unknown"
+            service.log_bloat_event(str(t_name), params.get("arguments") if isinstance(params, dict) else {}, err_txt, (time.perf_counter() - t0) * 1000.0, True)
             return {
                 "jsonrpc": "2.0",
                 "id": mid,
                 "result": {
-                    "content": [{"type": "text", "text": wire(err)}],
+                    "content": [{"type": "text", "text": err_txt}],
                     "structuredContent": err,
                     "isError": True,
                 },
@@ -1114,6 +1205,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--exact-id-db", help="Optional path to *.exact_id.db sidecar (auto-discovered if sibling exists)")
     p.add_argument("--gguf", help="Optional path to Bonsai 2.5 GGUF for exact tokenizer")
     p.add_argument("--tokenizer-cache", help="Optional path to cached Bonsai tokenizer.json")
+    p.add_argument("--bloat-log", help="Optional path to append-only JSONL session storage bloat log")
     args = p.parse_args(argv)
 
     db_path = Path(args.db)
@@ -1131,6 +1223,7 @@ def main(argv: list[str] | None = None) -> int:
     repo_rag = RepoRAGLookup(repo_rag_path, annotations=annotations, exact_index=exact_idx) if repo_rag_path.is_file() else None
 
     counter = load_bonsai_tokenizer(args.gguf, cache_json=args.tokenizer_cache, allow_fallback=True)
+    bloat_log_path = Path(args.bloat_log) if args.bloat_log else db_path.with_name(f"{db_path.stem}_session_bloat.jsonl")
     svc = PocketTl0nService(
         idx,
         dense=dense,
@@ -1139,6 +1232,7 @@ def main(argv: list[str] | None = None) -> int:
         repo_rag=repo_rag,
         annotations=annotations,
         exact_index=exact_idx,
+        bloat_log=bloat_log_path,
     )
     try:
         serve_stdio(svc)
