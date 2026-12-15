@@ -1,0 +1,58 @@
+{
+  "schema": "pockettl0n.ptl06_phase_j_application_qual.v1",
+  "cpu_workspace_qualification": {
+    "schema": "pockettl0n.ptl06_cpu_workspace_qual.v1",
+    "status": "CPU_WORKSPACE_READY",
+    "remote_endpoint_privacy_guard_verified": true,
+    "browser_repos_visible": 49,
+    "browser_unique_bonsai_tokens": 191037474,
+    "modes_verified": {
+      "compact": {
+        "budget_tokens": 4096,
+        "rendered_total_tokens": 4013,
+        "fits_budget": true,
+        "policy_used": "fixed_budget_replacement",
+        "citations_selected": 10,
+        "answer_valid_citations": 3
+      },
+      "standard": {
+        "budget_tokens": 16384,
+        "rendered_total_tokens": 16310,
+        "fits_budget": true,
+        "policy_used": "fixed_budget_replacement",
+        "citations_selected": 32,
+        "answer_valid_citations": 3
+      },
+      "deep_research": {
+        "budget_tokens": 32768,
+        "rendered_total_tokens": 32579,
+        "fits_budget": true,
+        "policy_used": "fixed_budget_replacement",
+        "citations_selected": 68,
+        "answer_valid_citations": 3
+      }
+    },
+    "brief_export": {
+      "citations_count": 70,
+      "questions_count": 1,
+      "pins_count": 1,
+      "brief_sha256": "1960d0708feb037b26aa536eda50684cb7d11aeb01b9534333a2070eee7f9d80"
+    },
+    "elapsed_seconds": 2.24
+  },
+  "bonsai_gpu_qualification": {
+    "schema": "pockettl0n.ptl06_bonsai_app_qual.v1",
+    "application_gpu_status": "GPU_QUALIFICATION_BLOCKED",
+    "reason": "RTX 5080 contended: ['external_vram_mib=3933 > max_external=1536', 'external_compute_processes=3 > 0']",
+    "gpu_lease_check": {
+      "vram_used_mib": 3933,
+      "vram_total_mib": 16303,
+      "external_compute_processes": 3,
+      "uncontended": false,
+      "violations": [
+        "external_vram_mib=3933 > max_external=1536",
+        "external_compute_processes=3 > 0"
+      ]
+    }
+  }
+}

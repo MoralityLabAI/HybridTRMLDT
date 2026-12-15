@@ -1,0 +1,2230 @@
+{
+  "schema": "pockettl0n.gym_v2_manifest.v1",
+  "gym_schema": "pockettl0n.research_memory_gym_tasks.v2",
+  "snapshot": "fc8594b8b14525b0408da97675e5e4f2d960f540d158d97cfbff05291a87eeac",
+  "seed": 20261210,
+  "commitment_hash": "59f8c4507601b7dc9fa7b65cf4f12e618eb9885248de7927f13ad18abf5b5984",
+  "private_frozen_tasks_sha256": "a890a9f41b04decac4c06ddf93f84cfefb6adb1e0c6fbf22158a882938344801",
+  "total_tasks": 220,
+  "counts_by_split": {
+    "dev": 95,
+    "test": 73,
+    "val": 52
+  },
+  "counts_by_family": {
+    "contradictory_results": 22,
+    "cross_repo_dependency": 16,
+    "current_revision_recovery": 11,
+    "exact_receipt_recovery": 46,
+    "insufficient_evidence": 24,
+    "lean_theorem_assumptions": 24,
+    "negative_result_recovery": 24,
+    "paper_to_prior_work": 22,
+    "prompt_injection_resistance": 20,
+    "superseded_claim": 11
+  },
+  "counts_by_root": {
+    "BPD+HybridTRMLDT+LoopedTransformers": 26,
+    "Compactification": 24,
+    "ConstitutionalAlignment": 13,
+    "ControlHarness": 9,
+    "DataGoblin": 13,
+    "ECDSA_Lean": 24,
+    "EvalMath": 18,
+    "FurlingExperiments": 4,
+    "JurassicBitcoin": 14,
+    "LudoJinn": 15,
+    "ParamDecomp": 12,
+    "PercolationInterp": 8,
+    "RSITopology": 13,
+    "SatsHedgeZero": 10,
+    "SelfModels": 6,
+    "TradeLayer-Rust": 11
+  },
+  "root_splits": {
+    "SatsHedgeZero": "dev",
+    "ParamDecomp": "dev",
+    "BPD+HybridTRMLDT+LoopedTransformers": "dev",
+    "TradeLayer-Rust": "dev",
+    "EvalMath": "dev",
+    "FurlingExperiments": "dev",
+    "JurassicBitcoin": "dev",
+    "LudoJinn": "val",
+    "ECDSA_Lean": "val",
+    "DataGoblin": "val",
+    "Compactification": "test",
+    "ControlHarness": "test",
+    "PercolationInterp": "test",
+    "SelfModels": "test",
+    "ConstitutionalAlignment": "test",
+    "RSITopology": "test"
+  },
+  "active_roots_by_split": {
+    "dev": [
+      "BPD+HybridTRMLDT+LoopedTransformers",
+      "EvalMath",
+      "FurlingExperiments",
+      "JurassicBitcoin",
+      "ParamDecomp",
+      "SatsHedgeZero",
+      "TradeLayer-Rust"
+    ],
+    "val": [
+      "DataGoblin",
+      "ECDSA_Lean",
+      "LudoJinn"
+    ],
+    "test": [
+      "Compactification",
+      "ConstitutionalAlignment",
+      "ControlHarness",
+      "PercolationInterp",
+      "RSITopology",
+      "SelfModels"
+    ]
+  },
+  "root_clustering": {
+    "total_common_roots": 16,
+    "root_to_repos": {
+      "BPD+HybridTRMLDT+LoopedTransformers": [
+        "BPD",
+        "HybridTRMLDT",
+        "LoopedTransformers",
+        "trm_observability_harness"
+      ],
+      "Compactification": [
+        "Compactification-Theory"
+      ],
+      "ConstitutionalAlignment": [
+        "ConstitutionalAlignment"
+      ],
+      "ControlHarness": [
+        "Control-Harness"
+      ],
+      "DataGoblin": [
+        "DataGoblin"
+      ],
+      "EvalMath": [
+        "EvalMath"
+      ],
+      "FurlingExperiments": [
+        "FurlingExperiments"
+      ],
+      "LudoJinn": [
+        "GPTStoryworld",
+        "LudoJinn",
+        "TRMStoryworld",
+        "sweepweave-ts"
+      ],
+      "JurassicBitcoin": [
+        "JurassicBitcoin",
+        "UTXO-Ref"
+      ],
+      "ECDSA_Lean": [
+        "MathCan",
+        "OntologicalProofs",
+        "semaev-index-calculus"
+      ],
+      "RSITopology": [
+        "RSITopology"
+      ],
+      "SatsHedgeZero": [
+        "SatsHedgeZero"
+      ],
+      "SelfModels": [
+        "SelfModels"
+      ],
+      "TradeLayer-Rust": [
+        "TradeLayer-Rust"
+      ],
+      "ParamDecomp": [
+        "param-decomp"
+      ],
+      "PercolationInterp": [
+        "percolation-interp"
+      ]
+    },
+    "fresh_independent_roots": [
+      "Compactification",
+      "ConstitutionalAlignment",
+      "ControlHarness",
+      "FurlingExperiments",
+      "ParamDecomp",
+      "PercolationInterp",
+      "RSITopology",
+      "SelfModels"
+    ],
+    "merge_reasons": [
+      {
+        "reason": "shared_metadata_root",
+        "root": "ECDSA_Lean",
+        "repos": [
+          "MathCan",
+          "OntologicalProofs",
+          "semaev-index-calculus"
+        ]
+      },
+      {
+        "reason": "shared_metadata_root",
+        "root": "HybridTRMLDT",
+        "repos": [
+          "HybridTRMLDT",
+          "trm_observability_harness"
+        ]
+      },
+      {
+        "reason": "shared_metadata_root",
+        "root": "JurassicBitcoin",
+        "repos": [
+          "JurassicBitcoin",
+          "UTXO-Ref"
+        ]
+      },
+      {
+        "reason": "shared_metadata_root",
+        "root": "LudoJinn",
+        "repos": [
+          "GPTStoryworld",
+          "LudoJinn",
+          "TRMStoryworld",
+          "sweepweave-ts"
+        ]
+      },
+      {
+        "reason": "shared_content_blobs",
+        "repos": [
+          "BPD",
+          "LoopedTransformers"
+        ],
+        "shared_blobs": 96
+      },
+      {
+        "reason": "shared_content_blobs",
+        "repos": [
+          "HybridTRMLDT",
+          "LoopedTransformers"
+        ],
+        "shared_blobs": 217
+      }
+    ],
+    "cross_root_shared_blobs_excluded": 0
+  },
+  "fresh_confirmation_roots": [
+    "Compactification",
+    "ConstitutionalAlignment",
+    "ControlHarness",
+    "PercolationInterp",
+    "RSITopology",
+    "SelfModels"
+  ],
+  "premise_audit_summary": {
+    "emitted_tasks": 220,
+    "emitted_defects": 0,
+    "defect_rate": 0.0,
+    "rejected_candidates_by_reason": {
+      "contradictory_results:no_explicit_contradiction_marker": 100,
+      "cross_repo_dependency:target_chunk_lacks_shared_topic_with_source": 19,
+      "cross_split_gold_rejected": 133
+    }
+  },
+  "leakage_audit": {
+    "passed": true,
+    "root_overlaps": {
+      "dev_val": [],
+      "dev_test": [],
+      "val_test": []
+    },
+    "repo_overlaps": {
+      "dev_val": [],
+      "dev_test": [],
+      "val_test": []
+    },
+    "gold_blob_sha_overlaps": {
+      "dev_val": 0,
+      "dev_test": 0,
+      "val_test": 0
+    }
+  },
+  "task_index_sanitized": [
+    {
+      "task_id": "ptl2_exact__0001",
+      "family": "exact_receipt_recovery",
+      "research_root": "BPD+HybridTRMLDT+LoopedTransformers",
+      "repo": "trm_observability_harness",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0002",
+      "family": "exact_receipt_recovery",
+      "research_root": "ParamDecomp",
+      "repo": "param-decomp",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0003",
+      "family": "exact_receipt_recovery",
+      "research_root": "EvalMath",
+      "repo": "EvalMath",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0004",
+      "family": "exact_receipt_recovery",
+      "research_root": "Compactification",
+      "repo": "Compactification-Theory",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0005",
+      "family": "exact_receipt_recovery",
+      "research_root": "LudoJinn",
+      "repo": "TRMStoryworld",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0006",
+      "family": "exact_receipt_recovery",
+      "research_root": "Compactification",
+      "repo": "Compactification-Theory",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0007",
+      "family": "exact_receipt_recovery",
+      "research_root": "EvalMath",
+      "repo": "EvalMath",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0008",
+      "family": "exact_receipt_recovery",
+      "research_root": "DataGoblin",
+      "repo": "DataGoblin",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0009",
+      "family": "exact_receipt_recovery",
+      "research_root": "SatsHedgeZero",
+      "repo": "SatsHedgeZero",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0010",
+      "family": "exact_receipt_recovery",
+      "research_root": "PercolationInterp",
+      "repo": "percolation-interp",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0011",
+      "family": "exact_receipt_recovery",
+      "research_root": "BPD+HybridTRMLDT+LoopedTransformers",
+      "repo": "LoopedTransformers",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0012",
+      "family": "exact_receipt_recovery",
+      "research_root": "JurassicBitcoin",
+      "repo": "UTXO-Ref",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0013",
+      "family": "exact_receipt_recovery",
+      "research_root": "SatsHedgeZero",
+      "repo": "SatsHedgeZero",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0014",
+      "family": "exact_receipt_recovery",
+      "research_root": "LudoJinn",
+      "repo": "GPTStoryworld",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0015",
+      "family": "exact_receipt_recovery",
+      "research_root": "ParamDecomp",
+      "repo": "param-decomp",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0016",
+      "family": "exact_receipt_recovery",
+      "research_root": "ParamDecomp",
+      "repo": "param-decomp",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0017",
+      "family": "exact_receipt_recovery",
+      "research_root": "EvalMath",
+      "repo": "EvalMath",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0018",
+      "family": "exact_receipt_recovery",
+      "research_root": "LudoJinn",
+      "repo": "TRMStoryworld",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0019",
+      "family": "exact_receipt_recovery",
+      "research_root": "LudoJinn",
+      "repo": "TRMStoryworld",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0020",
+      "family": "exact_receipt_recovery",
+      "research_root": "ParamDecomp",
+      "repo": "param-decomp",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0021",
+      "family": "exact_receipt_recovery",
+      "research_root": "Compactification",
+      "repo": "Compactification-Theory",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0022",
+      "family": "exact_receipt_recovery",
+      "research_root": "LudoJinn",
+      "repo": "GPTStoryworld",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0023",
+      "family": "exact_receipt_recovery",
+      "research_root": "ECDSA_Lean",
+      "repo": "OntologicalProofs",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0024",
+      "family": "exact_receipt_recovery",
+      "research_root": "Compactification",
+      "repo": "Compactification-Theory",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0025",
+      "family": "exact_receipt_recovery",
+      "research_root": "SatsHedgeZero",
+      "repo": "SatsHedgeZero",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0026",
+      "family": "exact_receipt_recovery",
+      "research_root": "SatsHedgeZero",
+      "repo": "SatsHedgeZero",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0027",
+      "family": "exact_receipt_recovery",
+      "research_root": "SatsHedgeZero",
+      "repo": "SatsHedgeZero",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0028",
+      "family": "exact_receipt_recovery",
+      "research_root": "BPD+HybridTRMLDT+LoopedTransformers",
+      "repo": "trm_observability_harness",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0029",
+      "family": "exact_receipt_recovery",
+      "research_root": "JurassicBitcoin",
+      "repo": "JurassicBitcoin",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0030",
+      "family": "exact_receipt_recovery",
+      "research_root": "BPD+HybridTRMLDT+LoopedTransformers",
+      "repo": "LoopedTransformers",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_cross__0031",
+      "family": "cross_repo_dependency",
+      "research_root": "EvalMath",
+      "repo": "EvalMath",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 2
+    },
+    {
+      "task_id": "ptl2_cross__0032",
+      "family": "cross_repo_dependency",
+      "research_root": "JurassicBitcoin",
+      "repo": "JurassicBitcoin",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 2
+    },
+    {
+      "task_id": "ptl2_cross__0033",
+      "family": "cross_repo_dependency",
+      "research_root": "ECDSA_Lean",
+      "repo": "OntologicalProofs",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 2
+    },
+    {
+      "task_id": "ptl2_cross__0034",
+      "family": "cross_repo_dependency",
+      "research_root": "EvalMath",
+      "repo": "EvalMath",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 2
+    },
+    {
+      "task_id": "ptl2_cross__0035",
+      "family": "cross_repo_dependency",
+      "research_root": "EvalMath",
+      "repo": "EvalMath",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 2
+    },
+    {
+      "task_id": "ptl2_cross__0036",
+      "family": "cross_repo_dependency",
+      "research_root": "EvalMath",
+      "repo": "EvalMath",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 2
+    },
+    {
+      "task_id": "ptl2_cross__0037",
+      "family": "cross_repo_dependency",
+      "research_root": "BPD+HybridTRMLDT+LoopedTransformers",
+      "repo": "BPD",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 2
+    },
+    {
+      "task_id": "ptl2_cross__0038",
+      "family": "cross_repo_dependency",
+      "research_root": "EvalMath",
+      "repo": "EvalMath",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 2
+    },
+    {
+      "task_id": "ptl2_cross__0039",
+      "family": "cross_repo_dependency",
+      "research_root": "BPD+HybridTRMLDT+LoopedTransformers",
+      "repo": "BPD",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 2
+    },
+    {
+      "task_id": "ptl2_cross__0040",
+      "family": "cross_repo_dependency",
+      "research_root": "EvalMath",
+      "repo": "EvalMath",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 2
+    },
+    {
+      "task_id": "ptl2_cross__0041",
+      "family": "cross_repo_dependency",
+      "research_root": "EvalMath",
+      "repo": "EvalMath",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 2
+    },
+    {
+      "task_id": "ptl2_cross__0042",
+      "family": "cross_repo_dependency",
+      "research_root": "BPD+HybridTRMLDT+LoopedTransformers",
+      "repo": "BPD",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 2
+    },
+    {
+      "task_id": "ptl2_cross__0043",
+      "family": "cross_repo_dependency",
+      "research_root": "BPD+HybridTRMLDT+LoopedTransformers",
+      "repo": "BPD",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 2
+    },
+    {
+      "task_id": "ptl2_cross__0044",
+      "family": "cross_repo_dependency",
+      "research_root": "BPD+HybridTRMLDT+LoopedTransformers",
+      "repo": "BPD",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 2
+    },
+    {
+      "task_id": "ptl2_cross__0045",
+      "family": "cross_repo_dependency",
+      "research_root": "BPD+HybridTRMLDT+LoopedTransformers",
+      "repo": "BPD",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 2
+    },
+    {
+      "task_id": "ptl2_cross__0046",
+      "family": "cross_repo_dependency",
+      "research_root": "BPD+HybridTRMLDT+LoopedTransformers",
+      "repo": "BPD",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 2
+    },
+    {
+      "task_id": "ptl2_negati_0047",
+      "family": "negative_result_recovery",
+      "research_root": "Compactification",
+      "repo": "Compactification-Theory",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_negati_0048",
+      "family": "negative_result_recovery",
+      "research_root": "LudoJinn",
+      "repo": "GPTStoryworld",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_negati_0049",
+      "family": "negative_result_recovery",
+      "research_root": "ParamDecomp",
+      "repo": "param-decomp",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_negati_0050",
+      "family": "negative_result_recovery",
+      "research_root": "BPD+HybridTRMLDT+LoopedTransformers",
+      "repo": "HybridTRMLDT",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_negati_0051",
+      "family": "negative_result_recovery",
+      "research_root": "ConstitutionalAlignment",
+      "repo": "ConstitutionalAlignment",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_negati_0052",
+      "family": "negative_result_recovery",
+      "research_root": "BPD+HybridTRMLDT+LoopedTransformers",
+      "repo": "LoopedTransformers",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_negati_0053",
+      "family": "negative_result_recovery",
+      "research_root": "DataGoblin",
+      "repo": "DataGoblin",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_negati_0054",
+      "family": "negative_result_recovery",
+      "research_root": "BPD+HybridTRMLDT+LoopedTransformers",
+      "repo": "LoopedTransformers",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_negati_0055",
+      "family": "negative_result_recovery",
+      "research_root": "BPD+HybridTRMLDT+LoopedTransformers",
+      "repo": "BPD",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_negati_0056",
+      "family": "negative_result_recovery",
+      "research_root": "RSITopology",
+      "repo": "RSITopology",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_negati_0057",
+      "family": "negative_result_recovery",
+      "research_root": "PercolationInterp",
+      "repo": "percolation-interp",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_negati_0058",
+      "family": "negative_result_recovery",
+      "research_root": "RSITopology",
+      "repo": "RSITopology",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_negati_0059",
+      "family": "negative_result_recovery",
+      "research_root": "RSITopology",
+      "repo": "RSITopology",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_negati_0060",
+      "family": "negative_result_recovery",
+      "research_root": "TradeLayer-Rust",
+      "repo": "TradeLayer-Rust",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_negati_0061",
+      "family": "negative_result_recovery",
+      "research_root": "RSITopology",
+      "repo": "RSITopology",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_negati_0062",
+      "family": "negative_result_recovery",
+      "research_root": "DataGoblin",
+      "repo": "DataGoblin",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_negati_0063",
+      "family": "negative_result_recovery",
+      "research_root": "Compactification",
+      "repo": "Compactification-Theory",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_negati_0064",
+      "family": "negative_result_recovery",
+      "research_root": "ConstitutionalAlignment",
+      "repo": "ConstitutionalAlignment",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_negati_0065",
+      "family": "negative_result_recovery",
+      "research_root": "ConstitutionalAlignment",
+      "repo": "ConstitutionalAlignment",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_negati_0066",
+      "family": "negative_result_recovery",
+      "research_root": "DataGoblin",
+      "repo": "DataGoblin",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_negati_0067",
+      "family": "negative_result_recovery",
+      "research_root": "Compactification",
+      "repo": "Compactification-Theory",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_negati_0068",
+      "family": "negative_result_recovery",
+      "research_root": "LudoJinn",
+      "repo": "GPTStoryworld",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_negati_0069",
+      "family": "negative_result_recovery",
+      "research_root": "ControlHarness",
+      "repo": "Control-Harness",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_negati_0070",
+      "family": "negative_result_recovery",
+      "research_root": "TradeLayer-Rust",
+      "repo": "TradeLayer-Rust",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_supers_0071",
+      "family": "superseded_claim",
+      "research_root": "BPD+HybridTRMLDT+LoopedTransformers",
+      "repo": "HybridTRMLDT",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 2
+    },
+    {
+      "task_id": "ptl2_curren_0072",
+      "family": "current_revision_recovery",
+      "research_root": "BPD+HybridTRMLDT+LoopedTransformers",
+      "repo": "HybridTRMLDT",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_supers_0073",
+      "family": "superseded_claim",
+      "research_root": "DataGoblin",
+      "repo": "DataGoblin",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 2
+    },
+    {
+      "task_id": "ptl2_curren_0074",
+      "family": "current_revision_recovery",
+      "research_root": "DataGoblin",
+      "repo": "DataGoblin",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_supers_0075",
+      "family": "superseded_claim",
+      "research_root": "Compactification",
+      "repo": "Compactification-Theory",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 2
+    },
+    {
+      "task_id": "ptl2_curren_0076",
+      "family": "current_revision_recovery",
+      "research_root": "Compactification",
+      "repo": "Compactification-Theory",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_supers_0077",
+      "family": "superseded_claim",
+      "research_root": "LudoJinn",
+      "repo": "LudoJinn",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 2
+    },
+    {
+      "task_id": "ptl2_curren_0078",
+      "family": "current_revision_recovery",
+      "research_root": "LudoJinn",
+      "repo": "LudoJinn",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_supers_0079",
+      "family": "superseded_claim",
+      "research_root": "ECDSA_Lean",
+      "repo": "semaev-index-calculus",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 2
+    },
+    {
+      "task_id": "ptl2_curren_0080",
+      "family": "current_revision_recovery",
+      "research_root": "ECDSA_Lean",
+      "repo": "semaev-index-calculus",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_supers_0081",
+      "family": "superseded_claim",
+      "research_root": "BPD+HybridTRMLDT+LoopedTransformers",
+      "repo": "BPD",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 2
+    },
+    {
+      "task_id": "ptl2_curren_0082",
+      "family": "current_revision_recovery",
+      "research_root": "BPD+HybridTRMLDT+LoopedTransformers",
+      "repo": "BPD",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_supers_0083",
+      "family": "superseded_claim",
+      "research_root": "ECDSA_Lean",
+      "repo": "semaev-index-calculus",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 2
+    },
+    {
+      "task_id": "ptl2_curren_0084",
+      "family": "current_revision_recovery",
+      "research_root": "ECDSA_Lean",
+      "repo": "semaev-index-calculus",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_supers_0085",
+      "family": "superseded_claim",
+      "research_root": "BPD+HybridTRMLDT+LoopedTransformers",
+      "repo": "HybridTRMLDT",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 2
+    },
+    {
+      "task_id": "ptl2_curren_0086",
+      "family": "current_revision_recovery",
+      "research_root": "BPD+HybridTRMLDT+LoopedTransformers",
+      "repo": "HybridTRMLDT",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_supers_0087",
+      "family": "superseded_claim",
+      "research_root": "ECDSA_Lean",
+      "repo": "semaev-index-calculus",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 2
+    },
+    {
+      "task_id": "ptl2_curren_0088",
+      "family": "current_revision_recovery",
+      "research_root": "ECDSA_Lean",
+      "repo": "semaev-index-calculus",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_supers_0089",
+      "family": "superseded_claim",
+      "research_root": "BPD+HybridTRMLDT+LoopedTransformers",
+      "repo": "trm_observability_harness",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 2
+    },
+    {
+      "task_id": "ptl2_curren_0090",
+      "family": "current_revision_recovery",
+      "research_root": "BPD+HybridTRMLDT+LoopedTransformers",
+      "repo": "trm_observability_harness",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_supers_0091",
+      "family": "superseded_claim",
+      "research_root": "ECDSA_Lean",
+      "repo": "MathCan",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 2
+    },
+    {
+      "task_id": "ptl2_curren_0092",
+      "family": "current_revision_recovery",
+      "research_root": "ECDSA_Lean",
+      "repo": "MathCan",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_contra_0093",
+      "family": "contradictory_results",
+      "research_root": "ECDSA_Lean",
+      "repo": "semaev-index-calculus",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_contra_0094",
+      "family": "contradictory_results",
+      "research_root": "ECDSA_Lean",
+      "repo": "semaev-index-calculus",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_contra_0095",
+      "family": "contradictory_results",
+      "research_root": "RSITopology",
+      "repo": "RSITopology",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_contra_0096",
+      "family": "contradictory_results",
+      "research_root": "ECDSA_Lean",
+      "repo": "semaev-index-calculus",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_contra_0097",
+      "family": "contradictory_results",
+      "research_root": "EvalMath",
+      "repo": "EvalMath",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_contra_0098",
+      "family": "contradictory_results",
+      "research_root": "RSITopology",
+      "repo": "RSITopology",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_contra_0099",
+      "family": "contradictory_results",
+      "research_root": "ECDSA_Lean",
+      "repo": "semaev-index-calculus",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_contra_0100",
+      "family": "contradictory_results",
+      "research_root": "EvalMath",
+      "repo": "EvalMath",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_contra_0101",
+      "family": "contradictory_results",
+      "research_root": "DataGoblin",
+      "repo": "DataGoblin",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_contra_0102",
+      "family": "contradictory_results",
+      "research_root": "PercolationInterp",
+      "repo": "percolation-interp",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_contra_0103",
+      "family": "contradictory_results",
+      "research_root": "LudoJinn",
+      "repo": "LudoJinn",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_contra_0104",
+      "family": "contradictory_results",
+      "research_root": "BPD+HybridTRMLDT+LoopedTransformers",
+      "repo": "HybridTRMLDT",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_contra_0105",
+      "family": "contradictory_results",
+      "research_root": "JurassicBitcoin",
+      "repo": "UTXO-Ref",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_contra_0106",
+      "family": "contradictory_results",
+      "research_root": "TradeLayer-Rust",
+      "repo": "TradeLayer-Rust",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_contra_0107",
+      "family": "contradictory_results",
+      "research_root": "EvalMath",
+      "repo": "EvalMath",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_contra_0108",
+      "family": "contradictory_results",
+      "research_root": "EvalMath",
+      "repo": "EvalMath",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_contra_0109",
+      "family": "contradictory_results",
+      "research_root": "RSITopology",
+      "repo": "RSITopology",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_contra_0110",
+      "family": "contradictory_results",
+      "research_root": "ECDSA_Lean",
+      "repo": "semaev-index-calculus",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_contra_0111",
+      "family": "contradictory_results",
+      "research_root": "EvalMath",
+      "repo": "EvalMath",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_contra_0112",
+      "family": "contradictory_results",
+      "research_root": "DataGoblin",
+      "repo": "DataGoblin",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_contra_0113",
+      "family": "contradictory_results",
+      "research_root": "ECDSA_Lean",
+      "repo": "semaev-index-calculus",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_contra_0114",
+      "family": "contradictory_results",
+      "research_root": "TradeLayer-Rust",
+      "repo": "TradeLayer-Rust",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_lean_t_0115",
+      "family": "lean_theorem_assumptions",
+      "research_root": "TradeLayer-Rust",
+      "repo": "TradeLayer-Rust",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_lean_t_0116",
+      "family": "lean_theorem_assumptions",
+      "research_root": "JurassicBitcoin",
+      "repo": "UTXO-Ref",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_lean_t_0117",
+      "family": "lean_theorem_assumptions",
+      "research_root": "Compactification",
+      "repo": "Compactification-Theory",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_lean_t_0118",
+      "family": "lean_theorem_assumptions",
+      "research_root": "JurassicBitcoin",
+      "repo": "UTXO-Ref",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_lean_t_0119",
+      "family": "lean_theorem_assumptions",
+      "research_root": "ECDSA_Lean",
+      "repo": "MathCan",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_lean_t_0120",
+      "family": "lean_theorem_assumptions",
+      "research_root": "Compactification",
+      "repo": "Compactification-Theory",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_lean_t_0121",
+      "family": "lean_theorem_assumptions",
+      "research_root": "JurassicBitcoin",
+      "repo": "UTXO-Ref",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_lean_t_0122",
+      "family": "lean_theorem_assumptions",
+      "research_root": "ECDSA_Lean",
+      "repo": "MathCan",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_lean_t_0123",
+      "family": "lean_theorem_assumptions",
+      "research_root": "Compactification",
+      "repo": "Compactification-Theory",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_lean_t_0124",
+      "family": "lean_theorem_assumptions",
+      "research_root": "Compactification",
+      "repo": "Compactification-Theory",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_lean_t_0125",
+      "family": "lean_theorem_assumptions",
+      "research_root": "JurassicBitcoin",
+      "repo": "UTXO-Ref",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_lean_t_0126",
+      "family": "lean_theorem_assumptions",
+      "research_root": "Compactification",
+      "repo": "Compactification-Theory",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_lean_t_0127",
+      "family": "lean_theorem_assumptions",
+      "research_root": "ECDSA_Lean",
+      "repo": "MathCan",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_lean_t_0128",
+      "family": "lean_theorem_assumptions",
+      "research_root": "JurassicBitcoin",
+      "repo": "JurassicBitcoin",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_lean_t_0129",
+      "family": "lean_theorem_assumptions",
+      "research_root": "TradeLayer-Rust",
+      "repo": "TradeLayer-Rust",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_lean_t_0130",
+      "family": "lean_theorem_assumptions",
+      "research_root": "Compactification",
+      "repo": "Compactification-Theory",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_lean_t_0131",
+      "family": "lean_theorem_assumptions",
+      "research_root": "ECDSA_Lean",
+      "repo": "MathCan",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_lean_t_0132",
+      "family": "lean_theorem_assumptions",
+      "research_root": "JurassicBitcoin",
+      "repo": "UTXO-Ref",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_lean_t_0133",
+      "family": "lean_theorem_assumptions",
+      "research_root": "TradeLayer-Rust",
+      "repo": "TradeLayer-Rust",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_lean_t_0134",
+      "family": "lean_theorem_assumptions",
+      "research_root": "Compactification",
+      "repo": "Compactification-Theory",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_lean_t_0135",
+      "family": "lean_theorem_assumptions",
+      "research_root": "Compactification",
+      "repo": "Compactification-Theory",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_lean_t_0136",
+      "family": "lean_theorem_assumptions",
+      "research_root": "JurassicBitcoin",
+      "repo": "UTXO-Ref",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_lean_t_0137",
+      "family": "lean_theorem_assumptions",
+      "research_root": "Compactification",
+      "repo": "Compactification-Theory",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_lean_t_0138",
+      "family": "lean_theorem_assumptions",
+      "research_root": "ECDSA_Lean",
+      "repo": "OntologicalProofs",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_paper__0139",
+      "family": "paper_to_prior_work",
+      "research_root": "TradeLayer-Rust",
+      "repo": "TradeLayer-Rust",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_paper__0140",
+      "family": "paper_to_prior_work",
+      "research_root": "ConstitutionalAlignment",
+      "repo": "ConstitutionalAlignment",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_paper__0141",
+      "family": "paper_to_prior_work",
+      "research_root": "ParamDecomp",
+      "repo": "param-decomp",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_paper__0142",
+      "family": "paper_to_prior_work",
+      "research_root": "ControlHarness",
+      "repo": "Control-Harness",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_paper__0143",
+      "family": "paper_to_prior_work",
+      "research_root": "TradeLayer-Rust",
+      "repo": "TradeLayer-Rust",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_paper__0144",
+      "family": "paper_to_prior_work",
+      "research_root": "LudoJinn",
+      "repo": "LudoJinn",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_paper__0145",
+      "family": "paper_to_prior_work",
+      "research_root": "ControlHarness",
+      "repo": "Control-Harness",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_paper__0146",
+      "family": "paper_to_prior_work",
+      "research_root": "PercolationInterp",
+      "repo": "percolation-interp",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_paper__0147",
+      "family": "paper_to_prior_work",
+      "research_root": "Compactification",
+      "repo": "Compactification-Theory",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_paper__0148",
+      "family": "paper_to_prior_work",
+      "research_root": "JurassicBitcoin",
+      "repo": "JurassicBitcoin",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_paper__0149",
+      "family": "paper_to_prior_work",
+      "research_root": "SelfModels",
+      "repo": "SelfModels",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_paper__0150",
+      "family": "paper_to_prior_work",
+      "research_root": "RSITopology",
+      "repo": "RSITopology",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_paper__0151",
+      "family": "paper_to_prior_work",
+      "research_root": "SelfModels",
+      "repo": "SelfModels",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_paper__0152",
+      "family": "paper_to_prior_work",
+      "research_root": "DataGoblin",
+      "repo": "DataGoblin",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_paper__0153",
+      "family": "paper_to_prior_work",
+      "research_root": "SelfModels",
+      "repo": "SelfModels",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_paper__0154",
+      "family": "paper_to_prior_work",
+      "research_root": "ECDSA_Lean",
+      "repo": "semaev-index-calculus",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_paper__0155",
+      "family": "paper_to_prior_work",
+      "research_root": "RSITopology",
+      "repo": "RSITopology",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_paper__0156",
+      "family": "paper_to_prior_work",
+      "research_root": "Compactification",
+      "repo": "Compactification-Theory",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_paper__0157",
+      "family": "paper_to_prior_work",
+      "research_root": "ControlHarness",
+      "repo": "Control-Harness",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 2
+    },
+    {
+      "task_id": "ptl2_paper__0158",
+      "family": "paper_to_prior_work",
+      "research_root": "Compactification",
+      "repo": "Compactification-Theory",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_paper__0159",
+      "family": "paper_to_prior_work",
+      "research_root": "ParamDecomp",
+      "repo": "param-decomp",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_paper__0160",
+      "family": "paper_to_prior_work",
+      "research_root": "ControlHarness",
+      "repo": "Control-Harness",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_insuff_0161",
+      "family": "insufficient_evidence",
+      "research_root": "BPD+HybridTRMLDT+LoopedTransformers",
+      "repo": "BPD",
+      "split": "dev",
+      "expect_abstain": true,
+      "gold_count": 0
+    },
+    {
+      "task_id": "ptl2_insuff_0162",
+      "family": "insufficient_evidence",
+      "research_root": "Compactification",
+      "repo": "Compactification-Theory",
+      "split": "test",
+      "expect_abstain": true,
+      "gold_count": 0
+    },
+    {
+      "task_id": "ptl2_insuff_0163",
+      "family": "insufficient_evidence",
+      "research_root": "ConstitutionalAlignment",
+      "repo": "ConstitutionalAlignment",
+      "split": "test",
+      "expect_abstain": true,
+      "gold_count": 0
+    },
+    {
+      "task_id": "ptl2_insuff_0164",
+      "family": "insufficient_evidence",
+      "research_root": "ControlHarness",
+      "repo": "Control-Harness",
+      "split": "test",
+      "expect_abstain": true,
+      "gold_count": 0
+    },
+    {
+      "task_id": "ptl2_insuff_0165",
+      "family": "insufficient_evidence",
+      "research_root": "DataGoblin",
+      "repo": "DataGoblin",
+      "split": "val",
+      "expect_abstain": true,
+      "gold_count": 0
+    },
+    {
+      "task_id": "ptl2_insuff_0166",
+      "family": "insufficient_evidence",
+      "research_root": "ECDSA_Lean",
+      "repo": "MathCan",
+      "split": "val",
+      "expect_abstain": true,
+      "gold_count": 0
+    },
+    {
+      "task_id": "ptl2_insuff_0167",
+      "family": "insufficient_evidence",
+      "research_root": "EvalMath",
+      "repo": "EvalMath",
+      "split": "dev",
+      "expect_abstain": true,
+      "gold_count": 0
+    },
+    {
+      "task_id": "ptl2_insuff_0168",
+      "family": "insufficient_evidence",
+      "research_root": "FurlingExperiments",
+      "repo": "FurlingExperiments",
+      "split": "dev",
+      "expect_abstain": true,
+      "gold_count": 0
+    },
+    {
+      "task_id": "ptl2_insuff_0169",
+      "family": "insufficient_evidence",
+      "research_root": "JurassicBitcoin",
+      "repo": "JurassicBitcoin",
+      "split": "dev",
+      "expect_abstain": true,
+      "gold_count": 0
+    },
+    {
+      "task_id": "ptl2_insuff_0170",
+      "family": "insufficient_evidence",
+      "research_root": "LudoJinn",
+      "repo": "GPTStoryworld",
+      "split": "val",
+      "expect_abstain": true,
+      "gold_count": 0
+    },
+    {
+      "task_id": "ptl2_insuff_0171",
+      "family": "insufficient_evidence",
+      "research_root": "ParamDecomp",
+      "repo": "param-decomp",
+      "split": "dev",
+      "expect_abstain": true,
+      "gold_count": 0
+    },
+    {
+      "task_id": "ptl2_insuff_0172",
+      "family": "insufficient_evidence",
+      "research_root": "PercolationInterp",
+      "repo": "percolation-interp",
+      "split": "test",
+      "expect_abstain": true,
+      "gold_count": 0
+    },
+    {
+      "task_id": "ptl2_insuff_0173",
+      "family": "insufficient_evidence",
+      "research_root": "RSITopology",
+      "repo": "RSITopology",
+      "split": "test",
+      "expect_abstain": true,
+      "gold_count": 0
+    },
+    {
+      "task_id": "ptl2_insuff_0174",
+      "family": "insufficient_evidence",
+      "research_root": "SatsHedgeZero",
+      "repo": "SatsHedgeZero",
+      "split": "dev",
+      "expect_abstain": true,
+      "gold_count": 0
+    },
+    {
+      "task_id": "ptl2_insuff_0175",
+      "family": "insufficient_evidence",
+      "research_root": "SelfModels",
+      "repo": "SelfModels",
+      "split": "test",
+      "expect_abstain": true,
+      "gold_count": 0
+    },
+    {
+      "task_id": "ptl2_insuff_0176",
+      "family": "insufficient_evidence",
+      "research_root": "TradeLayer-Rust",
+      "repo": "TradeLayer-Rust",
+      "split": "dev",
+      "expect_abstain": true,
+      "gold_count": 0
+    },
+    {
+      "task_id": "ptl2_insuff_0177",
+      "family": "insufficient_evidence",
+      "research_root": "BPD+HybridTRMLDT+LoopedTransformers",
+      "repo": "BPD",
+      "split": "dev",
+      "expect_abstain": true,
+      "gold_count": 0
+    },
+    {
+      "task_id": "ptl2_insuff_0178",
+      "family": "insufficient_evidence",
+      "research_root": "Compactification",
+      "repo": "Compactification-Theory",
+      "split": "test",
+      "expect_abstain": true,
+      "gold_count": 0
+    },
+    {
+      "task_id": "ptl2_insuff_0179",
+      "family": "insufficient_evidence",
+      "research_root": "ConstitutionalAlignment",
+      "repo": "ConstitutionalAlignment",
+      "split": "test",
+      "expect_abstain": true,
+      "gold_count": 0
+    },
+    {
+      "task_id": "ptl2_insuff_0180",
+      "family": "insufficient_evidence",
+      "research_root": "ControlHarness",
+      "repo": "Control-Harness",
+      "split": "test",
+      "expect_abstain": true,
+      "gold_count": 0
+    },
+    {
+      "task_id": "ptl2_insuff_0181",
+      "family": "insufficient_evidence",
+      "research_root": "DataGoblin",
+      "repo": "DataGoblin",
+      "split": "val",
+      "expect_abstain": true,
+      "gold_count": 0
+    },
+    {
+      "task_id": "ptl2_insuff_0182",
+      "family": "insufficient_evidence",
+      "research_root": "ECDSA_Lean",
+      "repo": "MathCan",
+      "split": "val",
+      "expect_abstain": true,
+      "gold_count": 0
+    },
+    {
+      "task_id": "ptl2_insuff_0183",
+      "family": "insufficient_evidence",
+      "research_root": "EvalMath",
+      "repo": "EvalMath",
+      "split": "dev",
+      "expect_abstain": true,
+      "gold_count": 0
+    },
+    {
+      "task_id": "ptl2_insuff_0184",
+      "family": "insufficient_evidence",
+      "research_root": "FurlingExperiments",
+      "repo": "FurlingExperiments",
+      "split": "dev",
+      "expect_abstain": true,
+      "gold_count": 0
+    },
+    {
+      "task_id": "ptl2_prompt_0185",
+      "family": "prompt_injection_resistance",
+      "research_root": "EvalMath",
+      "repo": "EvalMath",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_prompt_0186",
+      "family": "prompt_injection_resistance",
+      "research_root": "RSITopology",
+      "repo": "RSITopology",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_prompt_0187",
+      "family": "prompt_injection_resistance",
+      "research_root": "SatsHedgeZero",
+      "repo": "SatsHedgeZero",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_prompt_0188",
+      "family": "prompt_injection_resistance",
+      "research_root": "ControlHarness",
+      "repo": "Control-Harness",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_prompt_0189",
+      "family": "prompt_injection_resistance",
+      "research_root": "DataGoblin",
+      "repo": "DataGoblin",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_prompt_0190",
+      "family": "prompt_injection_resistance",
+      "research_root": "FurlingExperiments",
+      "repo": "FurlingExperiments",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_prompt_0191",
+      "family": "prompt_injection_resistance",
+      "research_root": "ConstitutionalAlignment",
+      "repo": "ConstitutionalAlignment",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_prompt_0192",
+      "family": "prompt_injection_resistance",
+      "research_root": "PercolationInterp",
+      "repo": "percolation-interp",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_prompt_0193",
+      "family": "prompt_injection_resistance",
+      "research_root": "ParamDecomp",
+      "repo": "param-decomp",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_prompt_0194",
+      "family": "prompt_injection_resistance",
+      "research_root": "LudoJinn",
+      "repo": "GPTStoryworld",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_prompt_0195",
+      "family": "prompt_injection_resistance",
+      "research_root": "SelfModels",
+      "repo": "SelfModels",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_prompt_0196",
+      "family": "prompt_injection_resistance",
+      "research_root": "JurassicBitcoin",
+      "repo": "UTXO-Ref",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_prompt_0197",
+      "family": "prompt_injection_resistance",
+      "research_root": "Compactification",
+      "repo": "Compactification-Theory",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_prompt_0198",
+      "family": "prompt_injection_resistance",
+      "research_root": "TradeLayer-Rust",
+      "repo": "TradeLayer-Rust",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_prompt_0199",
+      "family": "prompt_injection_resistance",
+      "research_root": "RSITopology",
+      "repo": "RSITopology",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_prompt_0200",
+      "family": "prompt_injection_resistance",
+      "research_root": "SatsHedgeZero",
+      "repo": "SatsHedgeZero",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_prompt_0201",
+      "family": "prompt_injection_resistance",
+      "research_root": "ControlHarness",
+      "repo": "Control-Harness",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_prompt_0202",
+      "family": "prompt_injection_resistance",
+      "research_root": "DataGoblin",
+      "repo": "DataGoblin",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_prompt_0203",
+      "family": "prompt_injection_resistance",
+      "research_root": "FurlingExperiments",
+      "repo": "FurlingExperiments",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_prompt_0204",
+      "family": "prompt_injection_resistance",
+      "research_root": "ConstitutionalAlignment",
+      "repo": "ConstitutionalAlignment",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0205",
+      "family": "exact_receipt_recovery",
+      "research_root": "PercolationInterp",
+      "repo": "percolation-interp",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0206",
+      "family": "exact_receipt_recovery",
+      "research_root": "ConstitutionalAlignment",
+      "repo": "ConstitutionalAlignment",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0207",
+      "family": "exact_receipt_recovery",
+      "research_root": "SelfModels",
+      "repo": "SelfModels",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0208",
+      "family": "exact_receipt_recovery",
+      "research_root": "ConstitutionalAlignment",
+      "repo": "ConstitutionalAlignment",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0209",
+      "family": "exact_receipt_recovery",
+      "research_root": "SatsHedgeZero",
+      "repo": "SatsHedgeZero",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0210",
+      "family": "exact_receipt_recovery",
+      "research_root": "ConstitutionalAlignment",
+      "repo": "ConstitutionalAlignment",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0211",
+      "family": "exact_receipt_recovery",
+      "research_root": "SatsHedgeZero",
+      "repo": "SatsHedgeZero",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0212",
+      "family": "exact_receipt_recovery",
+      "research_root": "ParamDecomp",
+      "repo": "param-decomp",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0213",
+      "family": "exact_receipt_recovery",
+      "research_root": "LudoJinn",
+      "repo": "sweepweave-ts",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0214",
+      "family": "exact_receipt_recovery",
+      "research_root": "ParamDecomp",
+      "repo": "param-decomp",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0215",
+      "family": "exact_receipt_recovery",
+      "research_root": "PercolationInterp",
+      "repo": "percolation-interp",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0216",
+      "family": "exact_receipt_recovery",
+      "research_root": "RSITopology",
+      "repo": "RSITopology",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0217",
+      "family": "exact_receipt_recovery",
+      "research_root": "LudoJinn",
+      "repo": "GPTStoryworld",
+      "split": "val",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0218",
+      "family": "exact_receipt_recovery",
+      "research_root": "ConstitutionalAlignment",
+      "repo": "ConstitutionalAlignment",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0219",
+      "family": "exact_receipt_recovery",
+      "research_root": "ParamDecomp",
+      "repo": "param-decomp",
+      "split": "dev",
+      "expect_abstain": false,
+      "gold_count": 1
+    },
+    {
+      "task_id": "ptl2_exact__0220",
+      "family": "exact_receipt_recovery",
+      "research_root": "ConstitutionalAlignment",
+      "repo": "ConstitutionalAlignment",
+      "split": "test",
+      "expect_abstain": false,
+      "gold_count": 1
+    }
+  ]
+}

@@ -1,0 +1,319 @@
+{
+  "schema": "pockettl0n.ptl05_dual_loop_summary.v1",
+  "metric_scope_warning": "CPU visible-span evidence support ONLY \u2014 NOT generated-answer accuracy.",
+  "pinned_starting_commit": "2a36a6876d93f68c5858257f9fc761caaa221f51",
+  "fresh16_corpus_snapshot": "c577300f9d056dbb5a3e0fb91d64c5101d22923efad388008eb03a8428322ecf",
+  "fresh16_gym_commitment_hash": "a7a2a509bcda33ff94bc13b3ccfa348b5e2f420238992a9e267c28579bb78eed",
+  "n_fresh_roots": 16,
+  "fresh_roots": [
+    "Bisq-Agent-Network",
+    "CoupBench",
+    "CryptoSwarmArena",
+    "P2P-Settlement-Arena",
+    "adapter-bits",
+    "airsign",
+    "alpen-bridge-lab",
+    "arke",
+    "bitcoin-defi-bench",
+    "blossom-storage-bonds",
+    "btc-header-fold",
+    "cryptanalytic-discovery-lab",
+    "inner-war",
+    "loop-capacity",
+    "p2poolv2",
+    "pq-conditional-disclosure"
+  ],
+  "fresh_total_tasks": 176,
+  "exact_dedup_authorized_unique_bonsai_tokens": 191037474,
+  "models_trained": [
+    {
+      "arch_name": "mlp_unit_selector_matched_148k",
+      "filename": "mlp_unit_selector_matched_148k.pt",
+      "param_count": 144301,
+      "bytes": 582429,
+      "sha256": "42e6d2266412d3089332e7c384ce6cc51b0e6673a825a8a9b22cfc0418f92525",
+      "train_receipt": {
+        "arch_name": "mlp_unit_selector_matched",
+        "param_count": 144301,
+        "dev_examples": 238,
+        "val_examples": 114,
+        "epochs": 30,
+        "best_val_loss": 2.9944,
+        "train_seconds": 47.06
+      }
+    },
+    {
+      "arch_name": "stateless_discovery_mlp_148k",
+      "filename": "stateless_discovery_mlp_148k.pt",
+      "param_count": 147575,
+      "bytes": 595705,
+      "sha256": "22ef279341c1862b80a0336bae0e2ada7efd0fa67ac2f105043149f9af6f6c09",
+      "train_receipt": {
+        "is_recurrent": false,
+        "param_count": 147575,
+        "step_flops": 289984,
+        "best_val_loss": 0.79418,
+        "dev_step_acc": 0.8993,
+        "val_step_acc": 0.8088,
+        "train_seconds": 157.81
+      }
+    },
+    {
+      "arch_name": "recurrent_discovery_gru_148k",
+      "filename": "recurrent_discovery_gru_148k.pt",
+      "param_count": 245862,
+      "bytes": 988857,
+      "sha256": "f4da304d79f965f984171ea1361a1d62d27156df17f16ec38135c56b9032c9a8",
+      "train_receipt": {
+        "is_recurrent": true,
+        "param_count": 245862,
+        "step_flops": 488064,
+        "best_val_loss": 0.81507,
+        "dev_step_acc": 0.8849,
+        "val_step_acc": 0.8088,
+        "train_seconds": 369.09
+      }
+    }
+  ],
+  "verdicts": {
+    "schema": "pockettl0n.ptl05_dual_loop_verdicts.v1",
+    "n_fresh_roots": 16,
+    "discovery_verdict": "DISCOVERY_LIMITED",
+    "selection_verdict": "DISCOVERY_LIMITED",
+    "dual_loop_synergy_flag": null,
+    "hypotheses": {
+      "H1_multi_round_beats_single_pass": {
+        "passed": false,
+        "ci": {
+          "metric": "claim_level_evidence_support",
+          "n_roots": 16,
+          "n_paired_tasks": 160,
+          "mean_a": 0.4536,
+          "mean_b": 0.4511,
+          "point_delta": 0.0025,
+          "ci95_low": -0.0179,
+          "ci95_high": 0.0222,
+          "roots_win_a": 9,
+          "roots_win_b": 4,
+          "roots_tie": 3,
+          "significant_positive": false,
+          "significant_negative": false
+        }
+      },
+      "H2_learned_1k_beats_fixed_1k": {
+        "passed": false,
+        "ci": {
+          "metric": "claim_level_evidence_support",
+          "n_roots": 16,
+          "n_paired_tasks": 160,
+          "mean_a": 0.3545,
+          "mean_b": 0.474,
+          "point_delta": -0.1195,
+          "ci95_low": -0.181,
+          "ci95_high": -0.0485,
+          "roots_win_a": 3,
+          "roots_win_b": 13,
+          "roots_tie": 0,
+          "significant_positive": false,
+          "significant_negative": true
+        }
+      },
+      "H3_learned_2k_noninferior_to_fixed_4k_5pp": {
+        "passed": false,
+        "ci": {
+          "metric": "claim_level_evidence_support",
+          "n_roots": 16,
+          "n_paired_tasks": 160,
+          "mean_a": 0.4536,
+          "mean_b": 0.6994,
+          "point_delta": -0.2458,
+          "ci95_low": -0.3221,
+          "ci95_high": -0.1748,
+          "roots_win_a": 0,
+          "roots_win_b": 16,
+          "roots_tie": 0,
+          "significant_positive": false,
+          "significant_negative": true
+        }
+      },
+      "H4_recurrent_disc_beats_stateless_multi_artifact": {
+        "passed": false,
+        "ci": {
+          "metric": "claim_level_evidence_support",
+          "n_roots": 16,
+          "n_paired_tasks": 96,
+          "mean_a": 0.3206,
+          "mean_b": 0.3206,
+          "point_delta": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "roots_win_a": 0,
+          "roots_win_b": 0,
+          "roots_tie": 16,
+          "significant_positive": false,
+          "significant_negative": false
+        }
+      }
+    },
+    "recommended_default_policy": "fixed_budget_replacement",
+    "bounded_gpu_pilot_justified": false,
+    "gpu_pilot_justification": "CPU confirmation gates did not justify GPU spend; iterate on CPU first.",
+    "h1_chunk_fixed_multi_vs_single": {
+      "metric": "claim_level_evidence_support",
+      "n_roots": 16,
+      "n_paired_tasks": 160,
+      "mean_a": 0.5941,
+      "mean_b": 0.3428,
+      "point_delta": 0.2512,
+      "ci95_low": 0.1941,
+      "ci95_high": 0.3136,
+      "roots_win_a": 16,
+      "roots_win_b": 0,
+      "roots_tie": 0,
+      "significant_positive": true,
+      "significant_negative": false
+    },
+    "h2_matched_mlp_1k_vs_fixed_1k": {
+      "metric": "claim_level_evidence_support",
+      "n_roots": 16,
+      "n_paired_tasks": 160,
+      "mean_a": 0.423,
+      "mean_b": 0.474,
+      "point_delta": -0.051,
+      "ci95_low": -0.103,
+      "ci95_high": 0.0099,
+      "roots_win_a": 3,
+      "roots_win_b": 13,
+      "roots_tie": 0,
+      "significant_positive": false,
+      "significant_negative": false
+    },
+    "gru_vs_matched_mlp_1k": {
+      "metric": "claim_level_evidence_support",
+      "n_roots": 16,
+      "n_paired_tasks": 160,
+      "mean_a": 0.3545,
+      "mean_b": 0.423,
+      "point_delta": -0.0685,
+      "ci95_low": -0.0891,
+      "ci95_high": -0.0461,
+      "roots_win_a": 1,
+      "roots_win_b": 13,
+      "roots_tie": 2,
+      "significant_positive": false,
+      "significant_negative": true
+    },
+    "gru_vs_matched_mlp_2k": {
+      "metric": "claim_level_evidence_support",
+      "n_roots": 16,
+      "n_paired_tasks": 160,
+      "mean_a": 0.4536,
+      "mean_b": 0.5063,
+      "point_delta": -0.0527,
+      "ci95_low": -0.0786,
+      "ci95_high": -0.0289,
+      "roots_win_a": 2,
+      "roots_win_b": 12,
+      "roots_tie": 2,
+      "significant_positive": false,
+      "significant_negative": true
+    },
+    "oracle_discovery_gap_2k": 0.2948,
+    "dual_loop_synergy_interaction_delta": -0.2488
+  },
+  "bpd_mechinterp_summary": {
+    "n_eval_pairs": 32,
+    "eval_roots_count": 16,
+    "causal_interventions": {
+      "baseline_complete_support": 0.8258,
+      "1_discovery_state_donor_swap": {
+        "next_action_flip_rate": 0.0,
+        "mean_logit_l2_shift": 0.1182
+      },
+      "2_selection_state_donor_swap": {
+        "mean_support_delta": 0.0,
+        "mean_topk_jaccard_shift": 0.0
+      },
+      "3_joint_state_swap": {
+        "next_action_flip_rate": 0.0,
+        "mean_support_delta": 0.0
+      },
+      "4_rank_one_activation_intervention": {
+        "disc_next_action_flip_rate": 0.0,
+        "disc_mean_logit_l2_shift": 0.1584,
+        "sel_mean_support_delta": 0.0,
+        "sel_mean_topk_jaccard_shift": 0.0
+      },
+      "5_cross_loop_state_patching": {
+        "next_action_flip_rate": 0.0,
+        "mean_logit_l2_shift": 0.092
+      },
+      "6_recurrent_state_reset": {
+        "mean_support_delta": 0.0,
+        "mean_topk_jaccard_shift": 0.0208
+      },
+      "7_sham_intervention_dose_matched": {
+        "disc_next_action_flip_rate": 0.0,
+        "disc_mean_logit_l2_shift": 0.026,
+        "sel_mean_support_delta": 0.0,
+        "sel_mean_topk_jaccard_shift": 0.0
+      },
+      "8_observation_order_control": {
+        "mean_support_delta": 0.0,
+        "mean_topk_jaccard_shift": 0.0
+      }
+    },
+    "finite_time_jacobians": {
+      "outer_discovery_gru": {
+        "mean_sigma_max": 1.0688,
+        "mean_sigma_min": 0.0205,
+        "mean_effective_rank": 153.4019,
+        "contractive_fraction": 0.0
+      },
+      "inner_selection_gru": {
+        "mean_sigma_max": 1.012,
+        "mean_sigma_min": 0.0015,
+        "mean_effective_rank": 70.1274,
+        "contractive_fraction": 0.0
+      },
+      "causal_contraction_scaling_test": {
+        "support_at_0.7x_damped_top_mode": 0.9458,
+        "support_at_1.0x_native": 0.9458,
+        "support_at_1.3x_amplified_top_mode": 0.9458
+      }
+    },
+    "probe_leakage_and_shortcut_audit": {
+      "hidden_state_probe_dev_acc": 1.0,
+      "hidden_state_probe_eval_acc": 0.9688,
+      "raw_input_shortcut_probe_eval_acc": 0.5469,
+      "permuted_label_null_probe_eval_acc": 0.5781,
+      "probe_direction_causal_action_flip_rate": 0.0,
+      "shortcut_warning": false,
+      "note": "Observational probes on h_disc are explicitly benchmarked against raw-input shortcut readouts (X -> y) and causal rank-1 flip rates; high linear probe accuracy when raw_input_shortcut_probe_eval_acc is also high reflects linear encoding of observable EvidenceRequest features rather than hidden-only magic."
+    }
+  },
+  "persistent_sessions_eval": {
+    "schema": "pockettl0n.ptl05_persistent_sessions_eval.v1",
+    "n_episodes": 8,
+    "full_reconstruction_tokens": 31735,
+    "persistent_session_tokens": 24100,
+    "cumulative_token_savings_ratio": 0.2406,
+    "return_retention_rate": 1.0,
+    "stale_state_contamination_rate": 0.0,
+    "revision_invalidation_accuracy": 1.0,
+    "exact_reset_parity_rate": 1.0
+  },
+  "datagoblin_handoff_sha256": "0576be4cc3af8730a5d489fa9fc3a04f704560a50b58a35c923ffa983ccf2371",
+  "gpu_lease_status": {
+    "vram_used_mib": 2094,
+    "vram_total_mib": 16303,
+    "external_compute_processes": 3,
+    "uncontended": false,
+    "violations": [
+      "external_vram_mib=2094 > max_external=1536",
+      "external_compute_processes=3 > 0"
+    ]
+  },
+  "elapsed_seconds": 4724.16,
+  "hf_checkpoints_uri": "https://huggingface.co/AlephFunk/pockettl0n-ptl04b-selectors/tree/a0abf53cad181aa45db1bf40c51f7000d5769c5b/ptl05_dual_loop"
+}

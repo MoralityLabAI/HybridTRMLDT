@@ -1,0 +1,277 @@
+{
+  "corpus_reconciliation": {
+    "schema": "pockettl0n.ptl05_corpus_reconciliation.v1",
+    "per_db": {
+      "ptl_100m.db": {
+        "blobs": 175639,
+        "unique_bonsai_tokens": 182068384,
+        "n_repos": 25
+      },
+      "ptl_04b_100m.db": {
+        "blobs": 101926,
+        "unique_bonsai_tokens": 101002123,
+        "n_repos": 33
+      },
+      "ptl_04b_10m.db": {
+        "blobs": 20704,
+        "unique_bonsai_tokens": 10697328,
+        "n_repos": 33
+      },
+      "ptl_05_fresh16.db": {
+        "blobs": 7167,
+        "unique_bonsai_tokens": 6303390,
+        "n_repos": 16
+      }
+    },
+    "ptl04a_estimate_unique_tokens": 182068384,
+    "ptl04b_naive_sum_tokens": 192765712,
+    "exact_dedup_prior_union_tokens": 184734084,
+    "exact_dedup_total_authorized_blobs": 186704,
+    "exact_dedup_total_authorized_unique_bonsai_tokens": 191037474,
+    "fresh16_verified_exposed_blob_overlap": 0
+  },
+  "exact_id_sidecars": {
+    "10M_dev": {
+      "by_type": {
+        "commit_hash": {
+          "entries": 56493,
+          "distinct_keys": 6965
+        },
+        "experiment_id": {
+          "entries": 82,
+          "distinct_keys": 31
+        },
+        "lean_theorem": {
+          "entries": 2746,
+          "distinct_keys": 2517
+        },
+        "model_checkpoint": {
+          "entries": 1686,
+          "distinct_keys": 261
+        },
+        "receipt_key": {
+          "entries": 62342,
+          "distinct_keys": 6435
+        },
+        "repo_path": {
+          "entries": 70719,
+          "distinct_keys": 11177
+        }
+      },
+      "total_entries": 194068,
+      "sidecar_bytes": 82018304
+    },
+    "fresh16": {
+      "by_type": {
+        "commit_hash": {
+          "entries": 17200,
+          "distinct_keys": 1773
+        },
+        "experiment_id": {
+          "entries": 10,
+          "distinct_keys": 1
+        },
+        "lean_theorem": {
+          "entries": 54,
+          "distinct_keys": 50
+        },
+        "model_checkpoint": {
+          "entries": 775,
+          "distinct_keys": 84
+        },
+        "receipt_key": {
+          "entries": 8315,
+          "distinct_keys": 1639
+        },
+        "repo_path": {
+          "entries": 23038,
+          "distinct_keys": 4605
+        }
+      },
+      "total_entries": 49392,
+      "sidecar_bytes": 19976192
+    },
+    "101M_prod": {
+      "by_type": {
+        "commit_hash": {
+          "entries": 414304,
+          "distinct_keys": 62374
+        },
+        "experiment_id": {
+          "entries": 2159,
+          "distinct_keys": 139
+        },
+        "lean_theorem": {
+          "entries": 6121,
+          "distinct_keys": 5643
+        },
+        "model_checkpoint": {
+          "entries": 10237,
+          "distinct_keys": 883
+        },
+        "receipt_key": {
+          "entries": 736516,
+          "distinct_keys": 31471
+        },
+        "repo_path": {
+          "entries": 370024,
+          "distinct_keys": 47642
+        }
+      },
+      "total_entries": 1539361,
+      "sidecar_bytes": 643772416
+    }
+  },
+  "profile_101m_cold_vs_warm": {
+    "schema": "pockettl0n.cold_warm_retrieval_profile.v1",
+    "corpus_snapshot": "500c5b5849812820094a2cdece04a2419d0157031c9582360dbb1763cc88d323",
+    "unique_bonsai_tokens": 101002123,
+    "total_bonsai_tokens": 119159526,
+    "chunks": 117047,
+    "db_mb": 916.47,
+    "sidecar_stats": {
+      "by_type": {
+        "commit_hash": {
+          "entries": 414304,
+          "distinct_keys": 62374
+        },
+        "experiment_id": {
+          "entries": 2159,
+          "distinct_keys": 139
+        },
+        "lean_theorem": {
+          "entries": 6121,
+          "distinct_keys": 5643
+        },
+        "model_checkpoint": {
+          "entries": 10237,
+          "distinct_keys": 883
+        },
+        "receipt_key": {
+          "entries": 736516,
+          "distinct_keys": 31471
+        },
+        "repo_path": {
+          "entries": 370024,
+          "distinct_keys": 47642
+        }
+      },
+      "total_entries": 1539361,
+      "sidecar_bytes": 643772416
+    },
+    "n_queries": 16,
+    "cold_ms": {
+      "bm25_mean": 1486.91,
+      "exact_id_mean": 14.42,
+      "unified_mean": 4032.37
+    },
+    "warm_ms": {
+      "bm25_mean": 1322.25,
+      "exact_id_mean": 5.78,
+      "unified_mean": 1006.31
+    },
+    "recall": {
+      "bm25_at_16": 0.875,
+      "exact_id_at_16": 0.8125,
+      "unified_at_24": 0.9375
+    }
+  },
+  "fresh16_gym_manifest": {
+    "schema": "pockettl0n.ptl05_fresh16_gym.v1",
+    "commitment_hash": "a7a2a509bcda33ff94bc13b3ccfa348b5e2f420238992a9e267c28579bb78eed",
+    "corpus_snapshot": "c577300f9d056dbb5a3e0fb91d64c5101d22923efad388008eb03a8428322ecf",
+    "seed": 20261210,
+    "n_fresh_roots": 16,
+    "fresh_roots": [
+      "Bisq-Agent-Network",
+      "CoupBench",
+      "CryptoSwarmArena",
+      "P2P-Settlement-Arena",
+      "adapter-bits",
+      "airsign",
+      "alpen-bridge-lab",
+      "arke",
+      "bitcoin-defi-bench",
+      "blossom-storage-bonds",
+      "btc-header-fold",
+      "cryptanalytic-discovery-lab",
+      "inner-war",
+      "loop-capacity",
+      "p2poolv2",
+      "pq-conditional-disclosure"
+    ],
+    "total_tasks": 176,
+    "counts_by_k_artifacts": {
+      "0": 16,
+      "1": 64,
+      "2": 48,
+      "4": 16,
+      "8": 16,
+      "16": 8,
+      "32": 8
+    },
+    "counts_by_family": {
+      "abandoned_hypothesis": 16,
+      "branching_discovery": 32,
+      "cross_repo_synthesis_k16": 8,
+      "cross_repo_synthesis_k32": 8,
+      "insufficient_evidence": 16,
+      "misleading_identifier": 16,
+      "multi_artifact_synthesis": 32,
+      "revision_conflict": 16,
+      "single_artifact_exact": 32
+    },
+    "preregistered_hypotheses": {
+      "H1": {
+        "name": "multi_round_discovery_beats_single_pass_at_fixed_budget",
+        "description": "Multi-round discovery improves evidence support over single-pass discovery at matched 2K budget.",
+        "primary_metric": "claim_level_evidence_support",
+        "budget_tokens": 2048,
+        "decision_rule": "point_delta > 0.0 and ci95_low > 0.0",
+        "margin": 0.0
+      },
+      "H2": {
+        "name": "learned_unit_selection_beats_fixed_replacement_at_1k",
+        "description": "Learned unit selection improves 1K evidence support over deterministic fixed_budget_replacement.",
+        "primary_metric": "claim_level_evidence_support",
+        "budget_tokens": 1024,
+        "decision_rule": "point_delta > 0.0 and ci95_low > 0.0",
+        "margin": 0.0
+      },
+      "H3": {
+        "name": "learned_2k_noninferior_to_fixed_4k",
+        "description": "A 2K learned packet achieves non-inferiority to the fixed 4K baseline with preregistered -5.0 pp margin.",
+        "primary_metric": "claim_level_evidence_support",
+        "budget_tokens_a": 2048,
+        "budget_tokens_b": 4096,
+        "decision_rule": "point_delta >= -0.05 and ci95_low >= -0.05",
+        "margin": -0.05
+      },
+      "H4": {
+        "name": "recurrent_discovery_beats_stateless_discovery_multi_artifact",
+        "description": "Recurrent discovery improves multi-artifact (k>=2) recovery over compute-matched stateless discovery.",
+        "primary_metric": "claim_level_evidence_support",
+        "subset": "multi_artifact_k_ge_2",
+        "budget_tokens": 2048,
+        "decision_rule": "point_delta > 0.0 and ci95_low > 0.0",
+        "margin": 0.0
+      }
+    },
+    "prospective_power_analysis": {
+      "schema": "pockettl0n.prospective_root_power.v1",
+      "observed_root_sd_from_ptl04a": 0.085,
+      "alpha": 0.05,
+      "power_target": 0.8,
+      "target_effect_h2": 0.085,
+      "noninferiority_margin_h3": 0.05,
+      "required_roots_h2_superiority": 10,
+      "required_roots_h3_noninferiority_5pp": 20,
+      "expected_ci95_half_width_by_n_roots": {
+        "n=6_prior": 0.0892,
+        "n=12_minimum": 0.054,
+        "n=16_acquired": 0.0453
+      },
+      "precision_gain_16_vs_6_factor": 1.97
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "schema": "datagoblin.research_memory_skill_contract.v1",
+  "skill_id": "pockettl0n.research_memory_manager.v1",
+  "environment": {
+    "name": "PocketTl0nResearchMemoryEnv",
+    "version": "0.4.0-ptl04b",
+    "immutable_corpus_snapshot_required": true,
+    "oracle_access_at_inference": false,
+    "default_production_policy": "fixed_budget_replacement",
+    "promotion_rule": "Preserve fixed_budget_replacement as default until a learned controller clears independent fresh_confirmation root-bootstrap gates without unacceptable regression."
+  },
+  "observation_space": {
+    "query_features_dim": 20,
+    "gap_and_budget_features_dim": 14,
+    "candidate_features_dim": 24,
+    "max_candidates": 48,
+    "slots": [
+      "h_query",
+      "h_cands",
+      "h_mem",
+      "h_req",
+      "h_conf",
+      "h_budget"
+    ],
+    "raw_text_in_observation_export": false
+  },
+  "action_space": {
+    "discrete_actions": [
+      "retrieve",
+      "retain",
+      "replace",
+      "refine",
+      "stop",
+      "abstain"
+    ],
+    "candidate_ranking_head": "continuous_marginal_utility_logits[M]",
+    "stopping_head": "scalar_stop_probability"
+  },
+  "reward_function": {
+    "name": "counterfactual_research_evidence_utility",
+    "positive_terms": [
+      "claim_level_evidence_support (0.40)",
+      "gold_evidence_recall (0.30)",
+      "complete_evidence_set_recovery (0.20)",
+      "current_revision_recovery (0.10)",
+      "true_abstention_on_unanswerable (1.0)"
+    ],
+    "penalties": [
+      "false_abstention_on_answerable (-0.25)",
+      "rendered_token_cost (-0.06 * tokens / 8192)",
+      "external_search_ops (-0.005 * ops)",
+      "stale_superseded_candidate_penalty",
+      "duplicate_content_redundancy_penalty"
+    ]
+  }
+}

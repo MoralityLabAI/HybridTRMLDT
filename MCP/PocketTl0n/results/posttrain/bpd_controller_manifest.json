@@ -1,0 +1,99 @@
+{
+  "schema": "moralitylab.bpd.pockettl0n_controller_manifest.v1",
+  "repository": "MoralityLabAI/HybridTRMLDT",
+  "corpus_snapshot": "62231f229fecec86d78cff3795a69435ff00eb037458c2dcd1fd69894fea622d",
+  "evaluation_commitment_hash": "f315d16852acdc6326ead242d1289d852617c13383026bdfa17d18eeeb98adc2",
+  "independent_unit": "research_root",
+  "root_splits": {
+    "EvalMath": "dev",
+    "ECDSA_Lean": "dev",
+    "LoopedTransformers": "dev",
+    "TRMStoryworld": "dev",
+    "TradeLayer-Rust": "dev",
+    "DataGoblin": "dev",
+    "UTXO-Ref": "dev",
+    "BPD": "dev",
+    "HybridTRMLDT": "val",
+    "sweepweave-ts": "val",
+    "OntologicalProofs": "val",
+    "GPTStoryworld": "test",
+    "semaev-index-calculus": "test",
+    "LudoJinn": "test",
+    "JurassicBitcoin": "test",
+    "SatsHedgeZero": "test",
+    "MathCan": "test"
+  },
+  "sealed_test_roots_exported": false,
+  "controller_interface": "MCP.PocketTl0n.controller.ResearchRouter",
+  "pocketgoblin_adapter": "MCP.PocketTl0n.controller.PocketGoblinPolicyAdapter",
+  "feature_dim": 16,
+  "context_ladder": [
+    8192,
+    16384,
+    32768,
+    65536,
+    100000
+  ],
+  "utility_weights": {
+    "verified_answer": 1.0,
+    "citation_correctness": 0.45,
+    "evidence_recall": 0.35,
+    "prompt_tokens_per_10k_penalty": -0.12,
+    "retrieval_ops_penalty": -0.04,
+    "latency_sec_penalty": -0.02,
+    "unsupported_claim_penalty": -0.6,
+    "stale_penalty": -0.35,
+    "redundant_penalty": -0.25
+  },
+  "negative_class_counts": {
+    "redundant_retrieval": 183,
+    "stale_findings": 183,
+    "fabricated_citations": 182,
+    "wasteful_expansion": 182
+  },
+  "train_dev_rows": 1290,
+  "val_rows": 170,
+  "heldout_test_trajectory_rows_withheld": 70,
+  "offline_recurrent_controller_smoke": {
+    "architecture": "GRUCell(16->32)+UtilityHead",
+    "params": 4882,
+    "device": "cpu",
+    "epochs": 12,
+    "train_seconds": 8.396,
+    "dev_loss_curve": [
+      0.5755,
+      0.4546,
+      0.4471,
+      0.4417,
+      0.4364,
+      0.4317,
+      0.4268,
+      0.4216,
+      0.416,
+      0.4105,
+      0.4052,
+      0.4003
+    ],
+    "metrics_by_split": {
+      "dev": {
+        "n": 129,
+        "top1_gold_hit_rate": 0.5581,
+        "top3_gold_hit_rate": 0.7287,
+        "expand_decision_acc": 0.7829
+      },
+      "val": {
+        "n": 17,
+        "top1_gold_hit_rate": 0.4706,
+        "top3_gold_hit_rate": 0.5294,
+        "expand_decision_acc": 0.7059
+      },
+      "test": {
+        "n": 14,
+        "top1_gold_hit_rate": 0.4286,
+        "top3_gold_hit_rate": 0.4286,
+        "expand_decision_acc": 0.8571
+      }
+    },
+    "trained_exclusively_on_dev_roots": true
+  }
+}

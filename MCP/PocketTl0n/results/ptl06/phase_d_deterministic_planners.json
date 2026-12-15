@@ -1,0 +1,910 @@
+{
+  "schema": "pockettl0n.ptl06_phase_d_planners.v1",
+  "fresh_synthesis_gym_manifest": {
+    "schema": "pockettl0n.ptl06_fresh_synthesis_gym.v1",
+    "commitment_hash": "a1c93dd6568f44ebf436fdf4610ccb0b7a364e46f7eb0574a0790c74ec7f23d7",
+    "corpus_snapshot": "2095f17a3def63320b674c3141323041cfa9a003c2be3bda0fdd98f592145721",
+    "seed": 20261211,
+    "n_fresh_roots": 15,
+    "fresh_roots": [
+      "BitAgent",
+      "BitcornWisdom",
+      "BlueBeam",
+      "Pixieology",
+      "Raito-Scrypt",
+      "StableRateStudy",
+      "jev-qwen",
+      "jurassic-bitcoin",
+      "lighto-bitvm-trigger",
+      "metta-storyworld",
+      "q1-adapters",
+      "semaev-d6scan",
+      "stego-bench",
+      "tensor-lab",
+      "vtxo-exit-proof"
+    ],
+    "sufficient_independent_roots": true,
+    "total_tasks": 87,
+    "counts_by_k_artifacts": {
+      "2": 30,
+      "4": 15,
+      "8": 15,
+      "16": 8,
+      "32": 4,
+      "0": 15
+    },
+    "counts_by_family": {
+      "architecture_synthesis_k2": 15,
+      "dependency_reconciliation_k2": 15,
+      "hypothesis_and_module_synthesis_k4": 15,
+      "project_deep_synthesis_k8": 15,
+      "cross_repo_program_synthesis_k16": 8,
+      "program_wide_synthesis_k32": 4,
+      "insufficient_evidence_k0": 15
+    }
+  },
+  "fresh_synthesis_corpus_meta": {
+    "schema": "pockettl0n.ptl06_fresh_synthesis_corpus.v1",
+    "accepted_repos": [
+      "BitAgent",
+      "BitcornWisdom",
+      "BlueBeam",
+      "Pixieology",
+      "Raito-Scrypt",
+      "StableRateStudy",
+      "jev-qwen",
+      "jurassic-bitcoin",
+      "lighto-bitvm-trigger",
+      "metta-storyworld",
+      "q1-adapters",
+      "semaev-d6scan",
+      "stego-bench",
+      "tensor-lab",
+      "vtxo-exit-proof"
+    ],
+    "n_fresh_roots": 15,
+    "verified_exposed_blob_overlap": 0,
+    "skipped_overlapping_blobs_during_build": 4,
+    "chunks_count": 3589,
+    "unique_blobs": 3451,
+    "unique_bonsai_tokens": 2862079,
+    "snapshot": "2095f17a3def63320b674c3141323041cfa9a003c2be3bda0fdd98f592145721",
+    "elapsed_seconds": 54.28
+  },
+  "planners_by_budget": {
+    "2048": {
+      "multipass_fixed_replacement": {
+        "root_grouped": {
+          "n_roots": 15,
+          "n_tasks": 72,
+          "discovery_gold_recall": 0.8431,
+          "gold_evidence_recall": 0.2587,
+          "claim_level_evidence_support": 0.3493,
+          "complete_evidence_set_recovery": 0.0689,
+          "irrelevant_evidence_density": 0.3433,
+          "rendered_prompt_tokens": 1916.1178,
+          "backend_searches": 1.8478,
+          "internal_retrieval_rounds": 3.2433,
+          "graph_traversals": 0.0,
+          "unique_candidates_exposed": 60.95,
+          "retrieval_latency_ms": 89.4592
+        },
+        "per_task": {
+          "discovery_gold_recall": 0.8333,
+          "gold_evidence_recall": 0.2574,
+          "claim_level_evidence_support": 0.3538,
+          "complete_evidence_set_recovery": 0.0694,
+          "irrelevant_evidence_density": 0.3396,
+          "rendered_prompt_tokens": 1914.9444,
+          "backend_searches": 1.875,
+          "internal_retrieval_rounds": 3.2361,
+          "graph_traversals": 0.0,
+          "unique_candidates_exposed": 61.5,
+          "retrieval_latency_ms": 89.0351
+        }
+      },
+      "best_first_discovery": {
+        "root_grouped": {
+          "n_roots": 15,
+          "n_tasks": 72,
+          "discovery_gold_recall": 0.8577,
+          "gold_evidence_recall": 0.3202,
+          "claim_level_evidence_support": 0.3945,
+          "complete_evidence_set_recovery": 0.1367,
+          "irrelevant_evidence_density": 0.2476,
+          "rendered_prompt_tokens": 1915.8211,
+          "backend_searches": 7.7544,
+          "internal_retrieval_rounds": 3.1867,
+          "graph_traversals": 1.06,
+          "unique_candidates_exposed": 46.95,
+          "retrieval_latency_ms": 345.3374
+        },
+        "per_task": {
+          "discovery_gold_recall": 0.8503,
+          "gold_evidence_recall": 0.3199,
+          "claim_level_evidence_support": 0.3984,
+          "complete_evidence_set_recovery": 0.1389,
+          "irrelevant_evidence_density": 0.2468,
+          "rendered_prompt_tokens": 1917.4028,
+          "backend_searches": 7.8194,
+          "internal_retrieval_rounds": 3.2083,
+          "graph_traversals": 1.0556,
+          "unique_candidates_exposed": 47.3333,
+          "retrieval_latency_ms": 350.5704
+        }
+      },
+      "beam_search_w2": {
+        "root_grouped": {
+          "n_roots": 15,
+          "n_tasks": 72,
+          "discovery_gold_recall": 0.8849,
+          "gold_evidence_recall": 0.3231,
+          "claim_level_evidence_support": 0.3932,
+          "complete_evidence_set_recovery": 0.1367,
+          "irrelevant_evidence_density": 0.2705,
+          "rendered_prompt_tokens": 1915.18,
+          "backend_searches": 2.1133,
+          "internal_retrieval_rounds": 3.5878,
+          "graph_traversals": 0.6756,
+          "unique_candidates_exposed": 59.8533,
+          "retrieval_latency_ms": 35.7106
+        },
+        "per_task": {
+          "discovery_gold_recall": 0.8754,
+          "gold_evidence_recall": 0.3225,
+          "claim_level_evidence_support": 0.3933,
+          "complete_evidence_set_recovery": 0.1389,
+          "irrelevant_evidence_density": 0.2711,
+          "rendered_prompt_tokens": 1917.9861,
+          "backend_searches": 2.1528,
+          "internal_retrieval_rounds": 3.5972,
+          "graph_traversals": 0.6528,
+          "unique_candidates_exposed": 60.1667,
+          "retrieval_latency_ms": 35.4728
+        }
+      },
+      "beam_search_w4": {
+        "root_grouped": {
+          "n_roots": 15,
+          "n_tasks": 72,
+          "discovery_gold_recall": 0.8755,
+          "gold_evidence_recall": 0.3279,
+          "claim_level_evidence_support": 0.3991,
+          "complete_evidence_set_recovery": 0.1367,
+          "irrelevant_evidence_density": 0.2376,
+          "rendered_prompt_tokens": 1903.6533,
+          "backend_searches": 2.1122,
+          "internal_retrieval_rounds": 3.5878,
+          "graph_traversals": 0.6756,
+          "unique_candidates_exposed": 45.24,
+          "retrieval_latency_ms": 25.861
+        },
+        "per_task": {
+          "discovery_gold_recall": 0.8659,
+          "gold_evidence_recall": 0.3277,
+          "claim_level_evidence_support": 0.4016,
+          "complete_evidence_set_recovery": 0.1389,
+          "irrelevant_evidence_density": 0.2387,
+          "rendered_prompt_tokens": 1907.5278,
+          "backend_searches": 2.1667,
+          "internal_retrieval_rounds": 3.5972,
+          "graph_traversals": 0.6528,
+          "unique_candidates_exposed": 45.5417,
+          "retrieval_latency_ms": 25.6981
+        }
+      },
+      "beam_search_w8": {
+        "root_grouped": {
+          "n_roots": 15,
+          "n_tasks": 72,
+          "discovery_gold_recall": 0.8741,
+          "gold_evidence_recall": 0.3254,
+          "claim_level_evidence_support": 0.3956,
+          "complete_evidence_set_recovery": 0.1367,
+          "irrelevant_evidence_density": 0.2235,
+          "rendered_prompt_tokens": 1883.6189,
+          "backend_searches": 2.3967,
+          "internal_retrieval_rounds": 3.5878,
+          "graph_traversals": 0.6756,
+          "unique_candidates_exposed": 41.06,
+          "retrieval_latency_ms": 32.989
+        },
+        "per_task": {
+          "discovery_gold_recall": 0.8642,
+          "gold_evidence_recall": 0.3216,
+          "claim_level_evidence_support": 0.3933,
+          "complete_evidence_set_recovery": 0.1389,
+          "irrelevant_evidence_density": 0.2294,
+          "rendered_prompt_tokens": 1886.3889,
+          "backend_searches": 2.4444,
+          "internal_retrieval_rounds": 3.5972,
+          "graph_traversals": 0.6528,
+          "unique_candidates_exposed": 41.2361,
+          "retrieval_latency_ms": 32.131
+        }
+      },
+      "diversity_chunk_selection": {
+        "root_grouped": {
+          "n_roots": 15,
+          "n_tasks": 72,
+          "discovery_gold_recall": 0.8791,
+          "gold_evidence_recall": 0.3189,
+          "claim_level_evidence_support": 0.3955,
+          "complete_evidence_set_recovery": 0.1267,
+          "irrelevant_evidence_density": 0.2576,
+          "rendered_prompt_tokens": 1903.0156,
+          "backend_searches": 0.4845,
+          "internal_retrieval_rounds": 3.0,
+          "graph_traversals": 0.6756,
+          "unique_candidates_exposed": 46.5956,
+          "retrieval_latency_ms": 22.8961
+        },
+        "per_task": {
+          "discovery_gold_recall": 0.8685,
+          "gold_evidence_recall": 0.3142,
+          "claim_level_evidence_support": 0.3937,
+          "complete_evidence_set_recovery": 0.125,
+          "irrelevant_evidence_density": 0.262,
+          "rendered_prompt_tokens": 1906.7778,
+          "backend_searches": 0.4861,
+          "internal_retrieval_rounds": 3.0,
+          "graph_traversals": 0.6528,
+          "unique_candidates_exposed": 46.75,
+          "retrieval_latency_ms": 22.7092
+        }
+      },
+      "query_conditioned_dependency": {
+        "root_grouped": {
+          "n_roots": 15,
+          "n_tasks": 72,
+          "discovery_gold_recall": 0.8622,
+          "gold_evidence_recall": 0.292,
+          "claim_level_evidence_support": 0.3728,
+          "complete_evidence_set_recovery": 0.0989,
+          "irrelevant_evidence_density": 0.2405,
+          "rendered_prompt_tokens": 1895.5456,
+          "backend_searches": 0.0222,
+          "internal_retrieval_rounds": 3.1978,
+          "graph_traversals": 1.0,
+          "unique_candidates_exposed": 42.2778,
+          "retrieval_latency_ms": 13.9265
+        },
+        "per_task": {
+          "discovery_gold_recall": 0.8511,
+          "gold_evidence_recall": 0.2869,
+          "claim_level_evidence_support": 0.3703,
+          "complete_evidence_set_recovery": 0.0972,
+          "irrelevant_evidence_density": 0.24,
+          "rendered_prompt_tokens": 1897.75,
+          "backend_searches": 0.0278,
+          "internal_retrieval_rounds": 3.2222,
+          "graph_traversals": 1.0,
+          "unique_candidates_exposed": 42.5139,
+          "retrieval_latency_ms": 13.9926
+        }
+      },
+      "hierarchical_chunk_mu": {
+        "root_grouped": {
+          "n_roots": 15,
+          "n_tasks": 72,
+          "discovery_gold_recall": 0.8729,
+          "gold_evidence_recall": 0.2966,
+          "claim_level_evidence_support": 0.3656,
+          "complete_evidence_set_recovery": 0.11,
+          "irrelevant_evidence_density": 0.2822,
+          "rendered_prompt_tokens": 1942.5067,
+          "backend_searches": 3.0522,
+          "internal_retrieval_rounds": 3.1289,
+          "graph_traversals": 0.4356,
+          "unique_candidates_exposed": 49.6522,
+          "retrieval_latency_ms": 41.171
+        },
+        "per_task": {
+          "discovery_gold_recall": 0.865,
+          "gold_evidence_recall": 0.2938,
+          "claim_level_evidence_support": 0.3651,
+          "complete_evidence_set_recovery": 0.1111,
+          "irrelevant_evidence_density": 0.2762,
+          "rendered_prompt_tokens": 1939.9167,
+          "backend_searches": 3.1111,
+          "internal_retrieval_rounds": 3.1528,
+          "graph_traversals": 0.4583,
+          "unique_candidates_exposed": 50.1667,
+          "retrieval_latency_ms": 41.81
+        }
+      }
+    },
+    "4096": {
+      "multipass_fixed_replacement": {
+        "root_grouped": {
+          "n_roots": 15,
+          "n_tasks": 72,
+          "discovery_gold_recall": 0.8399,
+          "gold_evidence_recall": 0.4765,
+          "claim_level_evidence_support": 0.5905,
+          "complete_evidence_set_recovery": 0.2556,
+          "irrelevant_evidence_density": 0.4012,
+          "rendered_prompt_tokens": 3953.0244,
+          "backend_searches": 0.3589,
+          "internal_retrieval_rounds": 2.8044,
+          "graph_traversals": 0.0,
+          "unique_candidates_exposed": 59.6067,
+          "retrieval_latency_ms": 68.9467
+        },
+        "per_task": {
+          "discovery_gold_recall": 0.8312,
+          "gold_evidence_recall": 0.4835,
+          "claim_level_evidence_support": 0.6009,
+          "complete_evidence_set_recovery": 0.2639,
+          "irrelevant_evidence_density": 0.3914,
+          "rendered_prompt_tokens": 3954.5972,
+          "backend_searches": 0.375,
+          "internal_retrieval_rounds": 2.8194,
+          "graph_traversals": 0.0,
+          "unique_candidates_exposed": 60.1806,
+          "retrieval_latency_ms": 70.3475
+        }
+      },
+      "best_first_discovery": {
+        "root_grouped": {
+          "n_roots": 15,
+          "n_tasks": 72,
+          "discovery_gold_recall": 0.8577,
+          "gold_evidence_recall": 0.4988,
+          "claim_level_evidence_support": 0.5986,
+          "complete_evidence_set_recovery": 0.2856,
+          "irrelevant_evidence_density": 0.3083,
+          "rendered_prompt_tokens": 3950.7789,
+          "backend_searches": 0.0,
+          "internal_retrieval_rounds": 3.1867,
+          "graph_traversals": 0.06,
+          "unique_candidates_exposed": 46.95,
+          "retrieval_latency_ms": 28.8413
+        },
+        "per_task": {
+          "discovery_gold_recall": 0.8503,
+          "gold_evidence_recall": 0.5043,
+          "claim_level_evidence_support": 0.6046,
+          "complete_evidence_set_recovery": 0.2917,
+          "irrelevant_evidence_density": 0.3051,
+          "rendered_prompt_tokens": 3954.1111,
+          "backend_searches": 0.0,
+          "internal_retrieval_rounds": 3.2083,
+          "graph_traversals": 0.0556,
+          "unique_candidates_exposed": 47.3333,
+          "retrieval_latency_ms": 28.9942
+        }
+      },
+      "beam_search_w2": {
+        "root_grouped": {
+          "n_roots": 15,
+          "n_tasks": 72,
+          "discovery_gold_recall": 0.8849,
+          "gold_evidence_recall": 0.4868,
+          "claim_level_evidence_support": 0.5843,
+          "complete_evidence_set_recovery": 0.2856,
+          "irrelevant_evidence_density": 0.3432,
+          "rendered_prompt_tokens": 3952.4444,
+          "backend_searches": 0.0,
+          "internal_retrieval_rounds": 3.5878,
+          "graph_traversals": 0.6456,
+          "unique_candidates_exposed": 59.8533,
+          "retrieval_latency_ms": 25.0604
+        },
+        "per_task": {
+          "discovery_gold_recall": 0.8754,
+          "gold_evidence_recall": 0.4896,
+          "claim_level_evidence_support": 0.5879,
+          "complete_evidence_set_recovery": 0.2917,
+          "irrelevant_evidence_density": 0.3394,
+          "rendered_prompt_tokens": 3957.3333,
+          "backend_searches": 0.0,
+          "internal_retrieval_rounds": 3.5972,
+          "graph_traversals": 0.625,
+          "unique_candidates_exposed": 60.1667,
+          "retrieval_latency_ms": 25.0608
+        }
+      },
+      "beam_search_w4": {
+        "root_grouped": {
+          "n_roots": 15,
+          "n_tasks": 72,
+          "discovery_gold_recall": 0.8755,
+          "gold_evidence_recall": 0.5045,
+          "claim_level_evidence_support": 0.6104,
+          "complete_evidence_set_recovery": 0.2856,
+          "irrelevant_evidence_density": 0.3011,
+          "rendered_prompt_tokens": 3926.7411,
+          "backend_searches": 0.0,
+          "internal_retrieval_rounds": 3.5878,
+          "graph_traversals": 0.6456,
+          "unique_candidates_exposed": 45.24,
+          "retrieval_latency_ms": 17.7812
+        },
+        "per_task": {
+          "discovery_gold_recall": 0.8659,
+          "gold_evidence_recall": 0.5078,
+          "claim_level_evidence_support": 0.6146,
+          "complete_evidence_set_recovery": 0.2917,
+          "irrelevant_evidence_density": 0.2993,
+          "rendered_prompt_tokens": 3931.5417,
+          "backend_searches": 0.0,
+          "internal_retrieval_rounds": 3.5972,
+          "graph_traversals": 0.625,
+          "unique_candidates_exposed": 45.5417,
+          "retrieval_latency_ms": 17.9522
+        }
+      },
+      "beam_search_w8": {
+        "root_grouped": {
+          "n_roots": 15,
+          "n_tasks": 72,
+          "discovery_gold_recall": 0.8741,
+          "gold_evidence_recall": 0.4936,
+          "claim_level_evidence_support": 0.6019,
+          "complete_evidence_set_recovery": 0.2856,
+          "irrelevant_evidence_density": 0.2934,
+          "rendered_prompt_tokens": 3928.0744,
+          "backend_searches": 0.0,
+          "internal_retrieval_rounds": 3.5878,
+          "graph_traversals": 0.6456,
+          "unique_candidates_exposed": 41.06,
+          "retrieval_latency_ms": 21.1335
+        },
+        "per_task": {
+          "discovery_gold_recall": 0.8642,
+          "gold_evidence_recall": 0.4957,
+          "claim_level_evidence_support": 0.6075,
+          "complete_evidence_set_recovery": 0.2917,
+          "irrelevant_evidence_density": 0.2954,
+          "rendered_prompt_tokens": 3933.1389,
+          "backend_searches": 0.0,
+          "internal_retrieval_rounds": 3.5972,
+          "graph_traversals": 0.625,
+          "unique_candidates_exposed": 41.2361,
+          "retrieval_latency_ms": 21.0371
+        }
+      },
+      "diversity_chunk_selection": {
+        "root_grouped": {
+          "n_roots": 15,
+          "n_tasks": 72,
+          "discovery_gold_recall": 0.8791,
+          "gold_evidence_recall": 0.4628,
+          "claim_level_evidence_support": 0.5768,
+          "complete_evidence_set_recovery": 0.2878,
+          "irrelevant_evidence_density": 0.3869,
+          "rendered_prompt_tokens": 3930.2544,
+          "backend_searches": 0.0,
+          "internal_retrieval_rounds": 3.0,
+          "graph_traversals": 0.6456,
+          "unique_candidates_exposed": 46.5956,
+          "retrieval_latency_ms": 26.3105
+        },
+        "per_task": {
+          "discovery_gold_recall": 0.8685,
+          "gold_evidence_recall": 0.4644,
+          "claim_level_evidence_support": 0.5799,
+          "complete_evidence_set_recovery": 0.2917,
+          "irrelevant_evidence_density": 0.3872,
+          "rendered_prompt_tokens": 3934.8194,
+          "backend_searches": 0.0,
+          "internal_retrieval_rounds": 3.0,
+          "graph_traversals": 0.625,
+          "unique_candidates_exposed": 46.75,
+          "retrieval_latency_ms": 26.1044
+        }
+      },
+      "query_conditioned_dependency": {
+        "root_grouped": {
+          "n_roots": 15,
+          "n_tasks": 72,
+          "discovery_gold_recall": 0.8622,
+          "gold_evidence_recall": 0.4801,
+          "claim_level_evidence_support": 0.5902,
+          "complete_evidence_set_recovery": 0.2589,
+          "irrelevant_evidence_density": 0.2983,
+          "rendered_prompt_tokens": 3919.5822,
+          "backend_searches": 0.0,
+          "internal_retrieval_rounds": 3.1978,
+          "graph_traversals": 1.0,
+          "unique_candidates_exposed": 42.2778,
+          "retrieval_latency_ms": 16.9657
+        },
+        "per_task": {
+          "discovery_gold_recall": 0.8511,
+          "gold_evidence_recall": 0.4835,
+          "claim_level_evidence_support": 0.5951,
+          "complete_evidence_set_recovery": 0.2639,
+          "irrelevant_evidence_density": 0.2981,
+          "rendered_prompt_tokens": 3925.0417,
+          "backend_searches": 0.0,
+          "internal_retrieval_rounds": 3.2222,
+          "graph_traversals": 1.0,
+          "unique_candidates_exposed": 42.5139,
+          "retrieval_latency_ms": 17.2712
+        }
+      },
+      "hierarchical_chunk_mu": {
+        "root_grouped": {
+          "n_roots": 15,
+          "n_tasks": 72,
+          "discovery_gold_recall": 0.8729,
+          "gold_evidence_recall": 0.4881,
+          "claim_level_evidence_support": 0.5853,
+          "complete_evidence_set_recovery": 0.2722,
+          "irrelevant_evidence_density": 0.3083,
+          "rendered_prompt_tokens": 3941.7244,
+          "backend_searches": 0.0,
+          "internal_retrieval_rounds": 3.1289,
+          "graph_traversals": 0.4356,
+          "unique_candidates_exposed": 49.6522,
+          "retrieval_latency_ms": 26.7818
+        },
+        "per_task": {
+          "discovery_gold_recall": 0.865,
+          "gold_evidence_recall": 0.4913,
+          "claim_level_evidence_support": 0.5881,
+          "complete_evidence_set_recovery": 0.2778,
+          "irrelevant_evidence_density": 0.3052,
+          "rendered_prompt_tokens": 3945.8889,
+          "backend_searches": 0.0,
+          "internal_retrieval_rounds": 3.1528,
+          "graph_traversals": 0.4583,
+          "unique_candidates_exposed": 50.1667,
+          "retrieval_latency_ms": 27.6439
+        }
+      }
+    },
+    "8192": {
+      "multipass_fixed_replacement": {
+        "root_grouped": {
+          "n_roots": 15,
+          "n_tasks": 72,
+          "discovery_gold_recall": 0.8653,
+          "gold_evidence_recall": 0.6111,
+          "claim_level_evidence_support": 0.7308,
+          "complete_evidence_set_recovery": 0.3322,
+          "irrelevant_evidence_density": 0.5213,
+          "rendered_prompt_tokens": 7999.0389,
+          "backend_searches": 1.32,
+          "internal_retrieval_rounds": 2.6656,
+          "graph_traversals": 0.0,
+          "unique_candidates_exposed": 64.2189,
+          "retrieval_latency_ms": 274.047
+        },
+        "per_task": {
+          "discovery_gold_recall": 0.8559,
+          "gold_evidence_recall": 0.6189,
+          "claim_level_evidence_support": 0.7411,
+          "complete_evidence_set_recovery": 0.3472,
+          "irrelevant_evidence_density": 0.5243,
+          "rendered_prompt_tokens": 8000.6389,
+          "backend_searches": 1.3194,
+          "internal_retrieval_rounds": 2.6806,
+          "graph_traversals": 0.0,
+          "unique_candidates_exposed": 64.5556,
+          "retrieval_latency_ms": 279.5729
+        }
+      },
+      "best_first_discovery": {
+        "root_grouped": {
+          "n_roots": 15,
+          "n_tasks": 72,
+          "discovery_gold_recall": 0.8577,
+          "gold_evidence_recall": 0.6285,
+          "claim_level_evidence_support": 0.7445,
+          "complete_evidence_set_recovery": 0.3644,
+          "irrelevant_evidence_density": 0.4815,
+          "rendered_prompt_tokens": 7992.6878,
+          "backend_searches": 0.0,
+          "internal_retrieval_rounds": 3.1867,
+          "graph_traversals": 0.06,
+          "unique_candidates_exposed": 46.95,
+          "retrieval_latency_ms": 65.1919
+        },
+        "per_task": {
+          "discovery_gold_recall": 0.8503,
+          "gold_evidence_recall": 0.6319,
+          "claim_level_evidence_support": 0.7499,
+          "complete_evidence_set_recovery": 0.375,
+          "irrelevant_evidence_density": 0.4863,
+          "rendered_prompt_tokens": 7994.0,
+          "backend_searches": 0.0,
+          "internal_retrieval_rounds": 3.2083,
+          "graph_traversals": 0.0556,
+          "unique_candidates_exposed": 47.3333,
+          "retrieval_latency_ms": 65.8726
+        }
+      },
+      "beam_search_w2": {
+        "root_grouped": {
+          "n_roots": 15,
+          "n_tasks": 72,
+          "discovery_gold_recall": 0.8849,
+          "gold_evidence_recall": 0.6112,
+          "claim_level_evidence_support": 0.7314,
+          "complete_evidence_set_recovery": 0.3533,
+          "irrelevant_evidence_density": 0.5179,
+          "rendered_prompt_tokens": 8016.9756,
+          "backend_searches": 0.0,
+          "internal_retrieval_rounds": 3.5878,
+          "graph_traversals": 0.6456,
+          "unique_candidates_exposed": 59.8533,
+          "retrieval_latency_ms": 60.4417
+        },
+        "per_task": {
+          "discovery_gold_recall": 0.8754,
+          "gold_evidence_recall": 0.6128,
+          "claim_level_evidence_support": 0.7359,
+          "complete_evidence_set_recovery": 0.3611,
+          "irrelevant_evidence_density": 0.5214,
+          "rendered_prompt_tokens": 8021.9861,
+          "backend_searches": 0.0,
+          "internal_retrieval_rounds": 3.5972,
+          "graph_traversals": 0.625,
+          "unique_candidates_exposed": 60.1667,
+          "retrieval_latency_ms": 60.3524
+        }
+      },
+      "beam_search_w4": {
+        "root_grouped": {
+          "n_roots": 15,
+          "n_tasks": 72,
+          "discovery_gold_recall": 0.8755,
+          "gold_evidence_recall": 0.6112,
+          "claim_level_evidence_support": 0.7311,
+          "complete_evidence_set_recovery": 0.3533,
+          "irrelevant_evidence_density": 0.5079,
+          "rendered_prompt_tokens": 7990.9667,
+          "backend_searches": 0.0,
+          "internal_retrieval_rounds": 3.5878,
+          "graph_traversals": 0.6456,
+          "unique_candidates_exposed": 45.24,
+          "retrieval_latency_ms": 43.1412
+        },
+        "per_task": {
+          "discovery_gold_recall": 0.8659,
+          "gold_evidence_recall": 0.6133,
+          "claim_level_evidence_support": 0.7358,
+          "complete_evidence_set_recovery": 0.3611,
+          "irrelevant_evidence_density": 0.5128,
+          "rendered_prompt_tokens": 7990.6528,
+          "backend_searches": 0.0,
+          "internal_retrieval_rounds": 3.5972,
+          "graph_traversals": 0.625,
+          "unique_candidates_exposed": 45.5417,
+          "retrieval_latency_ms": 44.4664
+        }
+      },
+      "beam_search_w8": {
+        "root_grouped": {
+          "n_roots": 15,
+          "n_tasks": 72,
+          "discovery_gold_recall": 0.8741,
+          "gold_evidence_recall": 0.6133,
+          "claim_level_evidence_support": 0.7332,
+          "complete_evidence_set_recovery": 0.3644,
+          "irrelevant_evidence_density": 0.4721,
+          "rendered_prompt_tokens": 7963.3633,
+          "backend_searches": 0.0,
+          "internal_retrieval_rounds": 3.5878,
+          "graph_traversals": 0.6456,
+          "unique_candidates_exposed": 41.06,
+          "retrieval_latency_ms": 46.2423
+        },
+        "per_task": {
+          "discovery_gold_recall": 0.8642,
+          "gold_evidence_recall": 0.6141,
+          "claim_level_evidence_support": 0.7378,
+          "complete_evidence_set_recovery": 0.375,
+          "irrelevant_evidence_density": 0.4782,
+          "rendered_prompt_tokens": 7965.6528,
+          "backend_searches": 0.0,
+          "internal_retrieval_rounds": 3.5972,
+          "graph_traversals": 0.625,
+          "unique_candidates_exposed": 41.2361,
+          "retrieval_latency_ms": 46.2128
+        }
+      },
+      "diversity_chunk_selection": {
+        "root_grouped": {
+          "n_roots": 15,
+          "n_tasks": 72,
+          "discovery_gold_recall": 0.8791,
+          "gold_evidence_recall": 0.5693,
+          "claim_level_evidence_support": 0.704,
+          "complete_evidence_set_recovery": 0.3533,
+          "irrelevant_evidence_density": 0.5697,
+          "rendered_prompt_tokens": 7957.7689,
+          "backend_searches": 0.0,
+          "internal_retrieval_rounds": 3.0,
+          "graph_traversals": 0.6456,
+          "unique_candidates_exposed": 46.5956,
+          "retrieval_latency_ms": 53.2917
+        },
+        "per_task": {
+          "discovery_gold_recall": 0.8685,
+          "gold_evidence_recall": 0.5712,
+          "claim_level_evidence_support": 0.7079,
+          "complete_evidence_set_recovery": 0.3611,
+          "irrelevant_evidence_density": 0.5749,
+          "rendered_prompt_tokens": 7957.2639,
+          "backend_searches": 0.0,
+          "internal_retrieval_rounds": 3.0,
+          "graph_traversals": 0.625,
+          "unique_candidates_exposed": 46.75,
+          "retrieval_latency_ms": 54.1094
+        }
+      },
+      "query_conditioned_dependency": {
+        "root_grouped": {
+          "n_roots": 15,
+          "n_tasks": 72,
+          "discovery_gold_recall": 0.8622,
+          "gold_evidence_recall": 0.6112,
+          "claim_level_evidence_support": 0.7259,
+          "complete_evidence_set_recovery": 0.34,
+          "irrelevant_evidence_density": 0.4851,
+          "rendered_prompt_tokens": 7940.6589,
+          "backend_searches": 0.0,
+          "internal_retrieval_rounds": 3.1978,
+          "graph_traversals": 1.0,
+          "unique_candidates_exposed": 42.2778,
+          "retrieval_latency_ms": 47.9229
+        },
+        "per_task": {
+          "discovery_gold_recall": 0.8511,
+          "gold_evidence_recall": 0.6124,
+          "claim_level_evidence_support": 0.7298,
+          "complete_evidence_set_recovery": 0.3472,
+          "irrelevant_evidence_density": 0.4907,
+          "rendered_prompt_tokens": 7941.9444,
+          "backend_searches": 0.0,
+          "internal_retrieval_rounds": 3.2222,
+          "graph_traversals": 1.0,
+          "unique_candidates_exposed": 42.5139,
+          "retrieval_latency_ms": 49.4811
+        }
+      },
+      "hierarchical_chunk_mu": {
+        "root_grouped": {
+          "n_roots": 15,
+          "n_tasks": 72,
+          "discovery_gold_recall": 0.8729,
+          "gold_evidence_recall": 0.6265,
+          "claim_level_evidence_support": 0.7304,
+          "complete_evidence_set_recovery": 0.3678,
+          "irrelevant_evidence_density": 0.4935,
+          "rendered_prompt_tokens": 7986.2567,
+          "backend_searches": 0.0,
+          "internal_retrieval_rounds": 3.1289,
+          "graph_traversals": 0.4356,
+          "unique_candidates_exposed": 49.6522,
+          "retrieval_latency_ms": 58.6546
+        },
+        "per_task": {
+          "discovery_gold_recall": 0.865,
+          "gold_evidence_recall": 0.6285,
+          "claim_level_evidence_support": 0.7322,
+          "complete_evidence_set_recovery": 0.375,
+          "irrelevant_evidence_density": 0.4981,
+          "rendered_prompt_tokens": 7983.5417,
+          "backend_searches": 0.0,
+          "internal_retrieval_rounds": 3.1528,
+          "graph_traversals": 0.4583,
+          "unique_candidates_exposed": 50.1667,
+          "retrieval_latency_ms": 59.2104
+        }
+      }
+    }
+  },
+  "synthesis_by_k_artifacts": {
+    "2": {
+      "n_tasks": 30,
+      "4k_fixed_support": 0.7567,
+      "4k_fixed_discovery": 0.9333,
+      "4k_best_first_support": 0.7833,
+      "4k_hierarchical_support": 0.7667,
+      "4k_hierarchical_discovery": 0.9667,
+      "4k_unrestricted_oracle_ceiling": 0.9892,
+      "32k_unrestricted_oracle_ceiling": 0.9892,
+      "32k_fixed_support": null,
+      "32k_hierarchical_support": null
+    },
+    "4": {
+      "n_tasks": 15,
+      "4k_fixed_support": 0.6433,
+      "4k_fixed_discovery": 0.8833,
+      "4k_best_first_support": 0.6467,
+      "4k_hierarchical_support": 0.6267,
+      "4k_hierarchical_discovery": 0.95,
+      "4k_unrestricted_oracle_ceiling": 0.9725,
+      "32k_unrestricted_oracle_ceiling": 0.9892,
+      "32k_fixed_support": null,
+      "32k_hierarchical_support": null
+    },
+    "8": {
+      "n_tasks": 15,
+      "4k_fixed_support": 0.425,
+      "4k_fixed_discovery": 0.8667,
+      "4k_best_first_support": 0.48,
+      "4k_hierarchical_support": 0.4367,
+      "4k_hierarchical_discovery": 0.8833,
+      "4k_unrestricted_oracle_ceiling": 0.9696,
+      "32k_unrestricted_oracle_ceiling": 0.9892,
+      "32k_fixed_support": 0.895,
+      "32k_hierarchical_support": 0.9017
+    },
+    "16": {
+      "n_tasks": 8,
+      "4k_fixed_support": 0.4578,
+      "4k_fixed_discovery": 0.5781,
+      "4k_best_first_support": 0.3187,
+      "4k_hierarchical_support": 0.3109,
+      "4k_hierarchical_discovery": 0.5781,
+      "4k_unrestricted_oracle_ceiling": 0.8996,
+      "32k_unrestricted_oracle_ceiling": 1.0,
+      "32k_fixed_support": 0.7844,
+      "32k_hierarchical_support": 0.775
+    },
+    "32": {
+      "n_tasks": 4,
+      "4k_fixed_support": 0.2188,
+      "4k_fixed_discovery": 0.2422,
+      "4k_best_first_support": 0.1453,
+      "4k_hierarchical_support": 0.2266,
+      "4k_hierarchical_discovery": 0.2891,
+      "4k_unrestricted_oracle_ceiling": 0.6308,
+      "32k_unrestricted_oracle_ceiling": 1.0,
+      "32k_fixed_support": 0.5609,
+      "32k_hierarchical_support": 0.5578
+    }
+  },
+  "best_deterministic_planner_4k": "beam_search_w4",
+  "ci_hierarchical_vs_fixed_support_4k": {
+    "metric": "claim_level_evidence_support",
+    "n_roots": 15,
+    "n_paired_tasks": 72,
+    "mean_a": 0.5853,
+    "mean_b": 0.5905,
+    "point_delta": -0.0052,
+    "ci95_low": -0.0593,
+    "ci95_high": 0.0481,
+    "roots_win_a": 6,
+    "roots_win_b": 7,
+    "roots_tie": 2,
+    "significant_positive": false,
+    "significant_negative": false
+  },
+  "ci_hierarchical_vs_fixed_discovery_4k": {
+    "metric": "discovery_gold_recall",
+    "n_roots": 15,
+    "n_paired_tasks": 72,
+    "mean_a": 0.8728,
+    "mean_b": 0.8399,
+    "point_delta": 0.0329,
+    "ci95_low": -0.0515,
+    "ci95_high": 0.094,
+    "roots_win_a": 10,
+    "roots_win_b": 4,
+    "roots_tie": 1,
+    "significant_positive": false,
+    "significant_negative": false
+  },
+  "ci_best_planner_vs_fixed_support_4k": {
+    "metric": "claim_level_evidence_support",
+    "n_roots": 15,
+    "n_paired_tasks": 72,
+    "mean_a": 0.6104,
+    "mean_b": 0.5905,
+    "point_delta": 0.0199,
+    "ci95_low": -0.0241,
+    "ci95_high": 0.0632,
+    "roots_win_a": 7,
+    "roots_win_b": 7,
+    "roots_tie": 1,
+    "significant_positive": false,
+    "significant_negative": false
+  }
+}

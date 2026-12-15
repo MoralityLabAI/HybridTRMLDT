@@ -1,0 +1,131 @@
+{
+  "schema": "pockettl0n.ptl05_dual_loop_reproduction_bundle.v1",
+  "pinned_starting_commit": "2a36a6876d93f68c5858257f9fc761caaa221f51",
+  "branch": "research/pockettl0n-02-neon",
+  "draft_pr": 67,
+  "fresh16_corpus_snapshot": "c577300f9d056dbb5a3e0fb91d64c5101d22923efad388008eb03a8428322ecf",
+  "fresh16_gym_commitment_hash": "a7a2a509bcda33ff94bc13b3ccfa348b5e2f420238992a9e267c28579bb78eed",
+  "n_fresh_roots": 16,
+  "fresh_total_tasks": 176,
+  "exact_dedup_authorized_unique_bonsai_tokens": 191037474,
+  "verdicts": {
+    "discovery_verdict": "DISCOVERY_LIMITED",
+    "selection_verdict": "DISCOVERY_LIMITED",
+    "dual_loop_synergy_flag": null,
+    "bounded_gpu_pilot_justified": false,
+    "recommended_default_policy": "fixed_budget_replacement"
+  },
+  "external_checkpoints": {
+    "weights_committed_to_git": false,
+    "ptl05_dual_loop_hf_tree_uri": "https://huggingface.co/AlephFunk/pockettl0n-ptl04b-selectors/tree/a0abf53cad181aa45db1bf40c51f7000d5769c5b/ptl05_dual_loop",
+    "ptl04a_inner_hf_tree_uri": "https://huggingface.co/AlephFunk/pockettl0n-ptl04b-selectors/tree/a6568ace6cc129018c283a2b461517c17cd7fc8e/ptl04a",
+    "files": [
+      {
+        "filename": "mlp_unit_selector_matched_148k.pt",
+        "param_count": 144301,
+        "bytes": 582429,
+        "sha256": "42e6d2266412d3089332e7c384ce6cc51b0e6673a825a8a9b22cfc0418f92525"
+      },
+      {
+        "filename": "stateless_discovery_mlp_148k.pt",
+        "param_count": 147575,
+        "bytes": 595705,
+        "sha256": "22ef279341c1862b80a0336bae0e2ada7efd0fa67ac2f105043149f9af6f6c09"
+      },
+      {
+        "filename": "recurrent_discovery_gru_148k.pt",
+        "param_count": 245862,
+        "bytes": 988857,
+        "sha256": "f4da304d79f965f984171ea1361a1d62d27156df17f16ec38135c56b9032c9a8"
+      }
+    ]
+  },
+  "reproduction_commands": {
+    "cpu_stdlib_unittest": "python -m unittest discover -s MCP/PocketTl0n -p \"test_*.py\"",
+    "cpu_pytest": "python -m pytest -q MCP/PocketTl0n",
+    "rust_gdk_test": "cargo test --manifest-path MCP/goose_gdk_app/Cargo.toml",
+    "ptl05_campaign_runner": "python -m MCP.PocketTl0n.run_ptl05_dual_loop --worktree REPO_ROOT --cache-dir LOCAL_CACHE_DIR --reuse-checkpoints"
+  },
+  "files": {
+    "MCP/PocketTl0n/exact_id_index.py": {
+      "bytes": 27000,
+      "sha256": "f43b7aefaeeac31fadc723a42269108266eb9c3c94c9de60a51e3472203c0c21"
+    },
+    "MCP/PocketTl0n/fresh_roots_gym.py": {
+      "bytes": 30503,
+      "sha256": "674fd74a42743579e18bf9c84c93ce6cce705a4178c85ff7b33e819beea53ca3"
+    },
+    "MCP/PocketTl0n/dual_loop.py": {
+      "bytes": 40617,
+      "sha256": "2d01372c20066c971cb08dae212489f4967ba7dc4cf55a90324ac3fff9165eb8"
+    },
+    "MCP/PocketTl0n/dual_loop_mechinterp.py": {
+      "bytes": 27643,
+      "sha256": "e22a96bf38b3519bb4e1ed9b861613fca3e274a2d42f78ff0e567a6041cee64b"
+    },
+    "MCP/PocketTl0n/dual_loop_sessions.py": {
+      "bytes": 18227,
+      "sha256": "032c6b0a1c05776f0fd3aa6234ab648a12dd09bf49ad5258c213ee073621e7a4"
+    },
+    "MCP/PocketTl0n/run_ptl05_dual_loop.py": {
+      "bytes": 47912,
+      "sha256": "60ac8905982dcdf78b674298d42397dc51f977ecefed5b9bd161f8721679e347"
+    },
+    "MCP/PocketTl0n/test_ptl05_dual_loop.py": {
+      "bytes": 14587,
+      "sha256": "330653e157f0454efff009a6ae3268b9252334b09c9c73b789a1f164232078a7"
+    },
+    "MCP/PocketTl0n/evidence_units.py": {
+      "bytes": 23658,
+      "sha256": "ab4971fc7443053775079a77b9a45f84b5bccb4348b83264bd6be6f105a83115"
+    },
+    "MCP/PocketTl0n/server.py": {
+      "bytes": 33495,
+      "sha256": "d08a85b568705081e7f9a08912e38ef101ddd3b29c316e941a558dc4121d6daa"
+    },
+    "MCP/PocketTl0n/dashboard.py": {
+      "bytes": 52502,
+      "sha256": "583afecf181c7be5806a980ceb205724b35792fdcef36364b3f2dbebc22bf770"
+    },
+    "MCP/goose_gdk_app/src/bin/pockettl0n_gdk.rs": {
+      "bytes": 35538,
+      "sha256": "593b9b1b429b1337d6b3953fa335819e2e92c41caf92ad756e87565b8707d804"
+    },
+    "MCP/PocketTl0n/PTL05_DUAL_LOOP_REPORT.md": {
+      "bytes": 20681,
+      "sha256": "2dbd867ddda1ce6fac3e0469f6574d3680cd21ebd104df0b17532056c8379675"
+    },
+    "MCP/PocketTl0n/results/ptl05_dual_loop/corpus_and_exact_id_audit.json": {
+      "bytes": 7891,
+      "sha256": "caf494d30b1bd2334a84e7dfb1f8fb8896b98f34859b9c9565c574228b0cc158"
+    },
+    "MCP/PocketTl0n/results/ptl05_dual_loop/ptl04_reconciliation.json": {
+      "bytes": 1738,
+      "sha256": "797d2dc1c85fea80478285e8bc1300842ea093861fcb3ded14fdb4cbcf88eab5"
+    },
+    "MCP/PocketTl0n/results/ptl05_dual_loop/factorial_comparison_fresh16.json": {
+      "bytes": 65172,
+      "sha256": "70b68bfd3de47ae1120dafb881f69603c0e4c325bd843bf7c10d4f238fb4112f"
+    },
+    "MCP/PocketTl0n/results/ptl05_dual_loop/bpd_dual_loop_mechinterp.json": {
+      "bytes": 3069,
+      "sha256": "2e7b4fc0420f19432bcd2eab1900b27b8ffab497b0096ad8fe9a13f958a1d29a"
+    },
+    "MCP/PocketTl0n/results/ptl05_dual_loop/persistent_sessions_eval.json": {
+      "bytes": 351,
+      "sha256": "dceb8750c7ffb79fdaba3175ce1704ca8aa8131f91df43df1a094e7d8aa92940"
+    },
+    "MCP/PocketTl0n/results/ptl05_dual_loop/datagoblin_dual_loop_handoff_v1.json": {
+      "bytes": 2808,
+      "sha256": "0576be4cc3af8730a5d489fa9fc3a04f704560a50b58a35c923ffa983ccf2371"
+    },
+    "MCP/PocketTl0n/results/ptl05_dual_loop/datagoblin_discovery_dev_trajectories.jsonl": {
+      "bytes": 33019,
+      "sha256": "81e9253fd9dca47a199c53dc80e7bc0cd962933c6cb41fc0d01466c89c1f6ada"
+    },
+    "MCP/PocketTl0n/results/ptl05_dual_loop/ptl05_dual_loop_summary.json": {
+      "bytes": 10360,
+      "sha256": "162e554e124f328fb768904e72a6a5f8d74dcb5bd407991351346e139b68de57"
+    }
+  }
+}

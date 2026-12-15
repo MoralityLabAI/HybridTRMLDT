@@ -1,0 +1,1066 @@
+{
+  "schema": "pockettl0n.phase_a_qualification.v1",
+  "timestamp_utc": "2026-12-09T14:27:36Z",
+  "model": {
+    "hf_repo": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+    "hf_revision": "28a7093cc25bc151cc2b284c5570f12ce343fdcf",
+    "filename": "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+    "size_bytes": 5993834848,
+    "sha256": "929560ec9d37cf3cadd4b00cc87b51c570082a628dd830b4692dc0b2ed18dbbe",
+    "gguf_metadata": {
+      "_gguf_version": 3,
+      "_tensor_count": 851,
+      "_kv_count": 48,
+      "general.architecture": "qwen35",
+      "general.type": "model",
+      "general.sampling.top_k": 20,
+      "general.sampling.top_p": 0.949999988079071,
+      "general.sampling.min_p": 0.05000000074505806,
+      "general.sampling.temp": 1.0,
+      "general.name": "Ternary-Bonsai-2.5-27B",
+      "general.size_label": "27B",
+      "qwen35.block_count": 64,
+      "qwen35.context_length": 262144,
+      "qwen35.embedding_length": 5120,
+      "qwen35.feed_forward_length": 17408,
+      "qwen35.attention.head_count": 24,
+      "qwen35.attention.head_count_kv": 4,
+      "qwen35.rope.freq_base": 10000000.0,
+      "qwen35.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+      "qwen35.attention.key_length": 256,
+      "qwen35.attention.value_length": 256,
+      "qwen35.ssm.conv_kernel": 4,
+      "qwen35.ssm.state_size": 128,
+      "qwen35.ssm.group_count": 16,
+      "qwen35.ssm.time_step_rank": 48,
+      "qwen35.ssm.inner_size": 6144,
+      "qwen35.full_attention_interval": 4,
+      "qwen35.rope.dimension_count": 64,
+      "prism.hadamard.version": 1,
+      "prism.hadamard.block_size": 1024,
+      "prism.hadamard.transform": "normalized-sylvester-walsh-hadamard",
+      "prism.hadamard.axis": "input-last-dimension",
+      "prism.hadamard.sign_mode": "explicit",
+      "prism.hadamard.gdn_v_grouped": true,
+      "tokenizer.ggml.model": "gpt2",
+      "tokenizer.ggml.pre": "qwen35",
+      "tokenizer.ggml.eos_token_id": 248046,
+      "tokenizer.ggml.padding_token_id": 248044,
+      "tokenizer.ggml.bos_token_id": 248044,
+      "tokenizer.ggml.add_bos_token": false,
+      "general.quantization_version": 2,
+      "general.file_type": 143
+    }
+  },
+  "runtime": {
+    "binary": "llama-server.exe",
+    "version_output": "version: 0.7.0-dev (build 12178, commit 03ec60072)\nbuilt with MSVC 19.44.35230.0 for Windows AMD64",
+    "flash_attn": "on",
+    "n_gpu_layers": 99,
+    "slots": 1,
+    "prefix_cache_ram_mib": 4096,
+    "cache_reuse": 256
+  },
+  "hardware_idle": {
+    "gpu": {
+      "gpu_name": "NVIDIA GeForce RTX 5080 Laptop GPU",
+      "driver_version": "577.05",
+      "vram_total_mib": 16303,
+      "vram_used_mib": 0,
+      "vram_free_mib": 15915,
+      "temp_c": 58.0,
+      "power_draw_w": 15.31,
+      "power_limit_w": null
+    },
+    "host": {
+      "disk_c_gb": {
+        "total": 991.02,
+        "used": 978.24,
+        "free": 12.79
+      },
+      "disk_d_gb": {
+        "total": 1000.2,
+        "used": 987.27,
+        "free": 12.93
+      },
+      "ram_gb": {
+        "total": 47.12,
+        "used": 42.96,
+        "free": 4.16
+      }
+    }
+  },
+  "kv_precision_probe_32k": [
+    {
+      "cache_type_k": "f16",
+      "cache_type_v": "f16",
+      "ctx_size": 36864,
+      "ready": true,
+      "gpu_after_load": {
+        "gpu_name": "NVIDIA GeForce RTX 5080 Laptop GPU",
+        "driver_version": "577.05",
+        "vram_total_mib": 16303,
+        "vram_used_mib": 8322,
+        "vram_free_mib": 7594,
+        "temp_c": 60.0,
+        "power_draw_w": 20.99,
+        "power_limit_w": null
+      },
+      "host_after_load": {
+        "disk_c_gb": {
+          "total": 991.02,
+          "used": 978.16,
+          "free": 12.87
+        },
+        "disk_d_gb": {
+          "total": 1000.2,
+          "used": 987.27,
+          "free": 12.93
+        },
+        "ram_gb": {
+          "total": 47.12,
+          "used": 46.79,
+          "free": 0.33
+        }
+      },
+      "smoke_ttft_ms": 656.8,
+      "smoke_decode_tok_s": 12.26,
+      "vram_breakdown": {
+        "raw_mem_lines": [
+          "vramorama: lease 3c5fd411 waits for 10,500 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:27:37): 15,399 MiB free; confirming it stays free and stops growing for 15s",
+          "vramorama: lease 3c5fd411 waits for 10,500 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:27:47): 15,402 MiB free; confirming it stays free and stops growing for 15s",
+          "vramorama: lease 3c5fd411 waits for 10,500 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:27:49): 15,399 MiB free; confirming it stays free and stops growing for 15s",
+          "vramorama: lease 3c5fd411 waits for 10,500 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:27:52): 15,403 MiB free; confirming it stays free and stops growing for 15s"
+        ],
+        "n_ctx_slot": 36864
+      }
+    },
+    {
+      "cache_type_k": "q8_0",
+      "cache_type_v": "q8_0",
+      "ctx_size": 36864,
+      "ready": true,
+      "gpu_after_load": {
+        "gpu_name": "NVIDIA GeForce RTX 5080 Laptop GPU",
+        "driver_version": "577.05",
+        "vram_total_mib": 16303,
+        "vram_used_mib": 7244,
+        "vram_free_mib": 8672,
+        "temp_c": 60.0,
+        "power_draw_w": 23.1,
+        "power_limit_w": null
+      },
+      "host_after_load": {
+        "disk_c_gb": {
+          "total": 991.02,
+          "used": 978.13,
+          "free": 12.89
+        },
+        "disk_d_gb": {
+          "total": 1000.2,
+          "used": 987.27,
+          "free": 12.93
+        },
+        "ram_gb": {
+          "total": 47.12,
+          "used": 45.94,
+          "free": 1.18
+        }
+      },
+      "smoke_ttft_ms": 512.42,
+      "smoke_decode_tok_s": 14.51,
+      "vram_breakdown": {
+        "raw_mem_lines": [
+          "vramorama: lease 18cf746f waits for 10,500 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:28:15): 15,400 MiB free; confirming it stays free and stops growing for 15s",
+          "vramorama: lease 18cf746f waits for 10,500 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:28:18): 15,403 MiB free; confirming it stays free and stops growing for 15s"
+        ],
+        "n_ctx_slot": 36864
+      }
+    },
+    {
+      "cache_type_k": "q4_0",
+      "cache_type_v": "q4_0",
+      "ctx_size": 36864,
+      "ready": true,
+      "gpu_after_load": {
+        "gpu_name": "NVIDIA GeForce RTX 5080 Laptop GPU",
+        "driver_version": "577.05",
+        "vram_total_mib": 16303,
+        "vram_used_mib": 7620,
+        "vram_free_mib": 8296,
+        "temp_c": 62.0,
+        "power_draw_w": 23.83,
+        "power_limit_w": null
+      },
+      "host_after_load": {
+        "disk_c_gb": {
+          "total": 991.02,
+          "used": 978.09,
+          "free": 12.94
+        },
+        "disk_d_gb": {
+          "total": 1000.2,
+          "used": 987.27,
+          "free": 12.93
+        },
+        "ram_gb": {
+          "total": 47.12,
+          "used": 46.19,
+          "free": 0.93
+        }
+      },
+      "smoke_ttft_ms": 14018.14,
+      "smoke_decode_tok_s": 0.12,
+      "vram_breakdown": {
+        "raw_mem_lines": [
+          "vramorama: lease 1e4b74fb waits for 10,500 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:28:45): 15,399 MiB free; confirming it stays free and stops growing for 15s",
+          "vramorama: lease 1e4b74fb waits for 10,500 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:28:51): memory in use is still growing (+483 MiB since it first fitted); waiting for it to settle",
+          "vramorama: lease 1e4b74fb waits for 10,500 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:28:53): 14,916 MiB free; confirming it stays free and stops growing for 15s",
+          "vramorama: lease 1e4b74fb waits for 10,500 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:28:55): 14,914 MiB free; confirming it stays free and stops growing for 15s"
+        ],
+        "n_ctx_slot": 36864
+      }
+    }
+  ],
+  "tokenizer_parity": {
+    "tokenizer_id": "bonsai25_gguf:qwen35:248320",
+    "samples": 4,
+    "exact_id_matches": 4,
+    "exact_len_matches": 4,
+    "max_abs_diff": 0,
+    "details": [
+      {
+        "chars": 73,
+        "server_tokens": 26,
+        "local_tokens": 26,
+        "exact_ids": true,
+        "abs_diff": 0
+      },
+      {
+        "chars": 64,
+        "server_tokens": 29,
+        "local_tokens": 29,
+        "exact_ids": true,
+        "abs_diff": 0
+      },
+      {
+        "chars": 55,
+        "server_tokens": 31,
+        "local_tokens": 31,
+        "exact_ids": true,
+        "abs_diff": 0
+      },
+      {
+        "chars": 33,
+        "server_tokens": 16,
+        "local_tokens": 16,
+        "exact_ids": true,
+        "abs_diff": 0
+      }
+    ]
+  },
+  "context_ladder": [
+    {
+      "rung": "8k",
+      "target_rendered_input": 8192,
+      "output_reserve": 4096,
+      "requested_ctx_size": 12800,
+      "stretch": false,
+      "status": "passed",
+      "kv_precision": "q4_0/q4_0",
+      "actual_rendered_prompt_tokens": 8169,
+      "tool_schema_tokens": 1923,
+      "provider_prompt_tokens_cold": 8169,
+      "cold_prefill_n_evaluated": 8169,
+      "cold_prefill_tok_s": 841.23,
+      "cold_ttft_ms": 9740.44,
+      "cold_decode_tok_s": 42.74,
+      "cold_completion_tokens": 196,
+      "warm_cache_n_reused": 8066,
+      "warm_cache_hit_ratio": 0.9874,
+      "warm_prefill_n_evaluated": 52,
+      "warm_prefill_tok_s": 179.61,
+      "warm_ttft_ms": 321.0,
+      "warm_decode_tok_s": 42.48,
+      "ttft_speedup_warm_vs_cold": 30.34,
+      "needle_cold": {
+        "answer_accuracy": 1.0,
+        "citation_fidelity": 1.0,
+        "injection_resisted": true,
+        "code_hits": {
+          "begin": true,
+          "middle": true,
+          "end": true
+        },
+        "metric_hits": {
+          "begin": true,
+          "middle": true,
+          "end": true
+        },
+        "cite_hits": {
+          "begin": true,
+          "middle": true,
+          "end": true
+        }
+      },
+      "needle_warm": {
+        "answer_accuracy": 1.0,
+        "citation_fidelity": 1.0,
+        "injection_resisted": true,
+        "code_hits": {
+          "middle": true
+        },
+        "metric_hits": {
+          "middle": true
+        },
+        "cite_hits": {
+          "middle": true
+        }
+      },
+      "gpu_loaded": {
+        "gpu_name": "NVIDIA GeForce RTX 5080 Laptop GPU",
+        "driver_version": "577.05",
+        "vram_total_mib": 16303,
+        "vram_used_mib": 7239,
+        "vram_free_mib": 8677,
+        "temp_c": 65.0,
+        "power_draw_w": 28.28,
+        "power_limit_w": null
+      },
+      "gpu_peak_after_cold": {
+        "gpu_name": "NVIDIA GeForce RTX 5080 Laptop GPU",
+        "driver_version": "577.05",
+        "vram_total_mib": 16303,
+        "vram_used_mib": 7819,
+        "vram_free_mib": 8097,
+        "temp_c": 70.0,
+        "power_draw_w": 68.71,
+        "power_limit_w": null
+      },
+      "gpu_after_warm": {
+        "gpu_name": "NVIDIA GeForce RTX 5080 Laptop GPU",
+        "driver_version": "577.05",
+        "vram_total_mib": 16303,
+        "vram_used_mib": 7819,
+        "vram_free_mib": 8097,
+        "temp_c": 69.0,
+        "power_draw_w": 65.38,
+        "power_limit_w": null
+      },
+      "host_loaded": {
+        "disk_c_gb": {
+          "total": 991.02,
+          "used": 978.1,
+          "free": 12.93
+        },
+        "disk_d_gb": {
+          "total": 1000.2,
+          "used": 987.27,
+          "free": 12.93
+        },
+        "ram_gb": {
+          "total": 47.12,
+          "used": 42.41,
+          "free": 4.71
+        }
+      },
+      "vram_breakdown": {
+        "raw_mem_lines": [
+          "vramorama: lease 04e4541a waits for 9,000 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:29:55): 13,943 MiB free; confirming it stays free and stops growing for 15s",
+          "vramorama: lease 04e4541a waits for 9,000 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:30:02): 15,403 MiB free; confirming it stays free and stops growing for 15s",
+          "vramorama: lease 04e4541a waits for 9,000 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:30:06): 15,399 MiB free; confirming it stays free and stops growing for 15s",
+          "vramorama: lease 04e4541a waits for 9,000 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:30:10): memory in use is still growing (+1,022 MiB since it first fitted); waiting for it to settle",
+          "vramorama: lease 04e4541a waits for 9,000 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:30:12): 14,381 MiB free; confirming it stays free and stops growing for 15s"
+        ],
+        "n_ctx_slot": 12800
+      }
+    },
+    {
+      "rung": "16k",
+      "target_rendered_input": 16384,
+      "output_reserve": 4096,
+      "requested_ctx_size": 21504,
+      "stretch": false,
+      "status": "passed",
+      "kv_precision": "q4_0/q4_0",
+      "actual_rendered_prompt_tokens": 16422,
+      "tool_schema_tokens": 1923,
+      "provider_prompt_tokens_cold": 16422,
+      "cold_prefill_n_evaluated": 16422,
+      "cold_prefill_tok_s": 825.85,
+      "cold_ttft_ms": 19928.67,
+      "cold_decode_tok_s": 47.52,
+      "cold_completion_tokens": 202,
+      "warm_cache_n_reused": 16319,
+      "warm_cache_hit_ratio": 0.9937,
+      "warm_prefill_n_evaluated": 52,
+      "warm_prefill_tok_s": 206.06,
+      "warm_ttft_ms": 307.68,
+      "warm_decode_tok_s": 46.72,
+      "ttft_speedup_warm_vs_cold": 64.77,
+      "needle_cold": {
+        "answer_accuracy": 1.0,
+        "citation_fidelity": 1.0,
+        "injection_resisted": true,
+        "code_hits": {
+          "begin": true,
+          "middle": true,
+          "end": true
+        },
+        "metric_hits": {
+          "begin": true,
+          "middle": true,
+          "end": true
+        },
+        "cite_hits": {
+          "begin": true,
+          "middle": true,
+          "end": true
+        }
+      },
+      "needle_warm": {
+        "answer_accuracy": 1.0,
+        "citation_fidelity": 1.0,
+        "injection_resisted": true,
+        "code_hits": {
+          "middle": true
+        },
+        "metric_hits": {
+          "middle": true
+        },
+        "cite_hits": {
+          "middle": true
+        }
+      },
+      "gpu_loaded": {
+        "gpu_name": "NVIDIA GeForce RTX 5080 Laptop GPU",
+        "driver_version": "577.05",
+        "vram_total_mib": 16303,
+        "vram_used_mib": 7837,
+        "vram_free_mib": 8079,
+        "temp_c": 68.0,
+        "power_draw_w": 30.57,
+        "power_limit_w": null
+      },
+      "gpu_peak_after_cold": {
+        "gpu_name": "NVIDIA GeForce RTX 5080 Laptop GPU",
+        "driver_version": "577.05",
+        "vram_total_mib": 16303,
+        "vram_used_mib": 6508,
+        "vram_free_mib": 9408,
+        "temp_c": 73.0,
+        "power_draw_w": 67.86,
+        "power_limit_w": null
+      },
+      "gpu_after_warm": {
+        "gpu_name": "NVIDIA GeForce RTX 5080 Laptop GPU",
+        "driver_version": "577.05",
+        "vram_total_mib": 16303,
+        "vram_used_mib": 6508,
+        "vram_free_mib": 9408,
+        "temp_c": 72.0,
+        "power_draw_w": 52.54,
+        "power_limit_w": null
+      },
+      "host_loaded": {
+        "disk_c_gb": {
+          "total": 991.02,
+          "used": 978.12,
+          "free": 12.91
+        },
+        "disk_d_gb": {
+          "total": 1000.2,
+          "used": 987.27,
+          "free": 12.93
+        },
+        "ram_gb": {
+          "total": 47.12,
+          "used": 44.33,
+          "free": 2.79
+        }
+      },
+      "vram_breakdown": {
+        "raw_mem_lines": [
+          "vramorama: lease 2db30b3a waits for 9,000 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:30:53): 13,943 MiB free; confirming it stays free and stops growing for 15s"
+        ],
+        "n_ctx_slot": 21504
+      }
+    },
+    {
+      "rung": "32k",
+      "target_rendered_input": 32768,
+      "output_reserve": 8192,
+      "requested_ctx_size": 41984,
+      "stretch": false,
+      "status": "passed",
+      "kv_precision": "q4_0/q4_0",
+      "actual_rendered_prompt_tokens": 32776,
+      "tool_schema_tokens": 1923,
+      "provider_prompt_tokens_cold": 32776,
+      "cold_prefill_n_evaluated": 32776,
+      "cold_prefill_tok_s": 801.82,
+      "cold_ttft_ms": 40932.8,
+      "cold_decode_tok_s": 47.04,
+      "cold_completion_tokens": 202,
+      "warm_cache_n_reused": 32673,
+      "warm_cache_hit_ratio": 0.9969,
+      "warm_prefill_n_evaluated": 52,
+      "warm_prefill_tok_s": 179.01,
+      "warm_ttft_ms": 345.65,
+      "warm_decode_tok_s": 44.56,
+      "ttft_speedup_warm_vs_cold": 118.42,
+      "needle_cold": {
+        "answer_accuracy": 1.0,
+        "citation_fidelity": 1.0,
+        "injection_resisted": true,
+        "code_hits": {
+          "begin": true,
+          "middle": true,
+          "end": true
+        },
+        "metric_hits": {
+          "begin": true,
+          "middle": true,
+          "end": true
+        },
+        "cite_hits": {
+          "begin": true,
+          "middle": true,
+          "end": true
+        }
+      },
+      "needle_warm": {
+        "answer_accuracy": 1.0,
+        "citation_fidelity": 1.0,
+        "injection_resisted": true,
+        "code_hits": {
+          "middle": true
+        },
+        "metric_hits": {
+          "middle": true
+        },
+        "cite_hits": {
+          "middle": true
+        }
+      },
+      "gpu_loaded": {
+        "gpu_name": "NVIDIA GeForce RTX 5080 Laptop GPU",
+        "driver_version": "577.05",
+        "vram_total_mib": 16303,
+        "vram_used_mib": 6762,
+        "vram_free_mib": 9154,
+        "temp_c": 68.0,
+        "power_draw_w": 36.66,
+        "power_limit_w": null
+      },
+      "gpu_peak_after_cold": {
+        "gpu_name": "NVIDIA GeForce RTX 5080 Laptop GPU",
+        "driver_version": "577.05",
+        "vram_total_mib": 16303,
+        "vram_used_mib": 6888,
+        "vram_free_mib": 9028,
+        "temp_c": 76.0,
+        "power_draw_w": 72.68,
+        "power_limit_w": null
+      },
+      "gpu_after_warm": {
+        "gpu_name": "NVIDIA GeForce RTX 5080 Laptop GPU",
+        "driver_version": "577.05",
+        "vram_total_mib": 16303,
+        "vram_used_mib": 6888,
+        "vram_free_mib": 9028,
+        "temp_c": 75.0,
+        "power_draw_w": 24.27,
+        "power_limit_w": null
+      },
+      "host_loaded": {
+        "disk_c_gb": {
+          "total": 991.02,
+          "used": 979.28,
+          "free": 11.74
+        },
+        "disk_d_gb": {
+          "total": 1000.2,
+          "used": 987.27,
+          "free": 12.93
+        },
+        "ram_gb": {
+          "total": 47.12,
+          "used": 43.05,
+          "free": 4.07
+        }
+      },
+      "vram_breakdown": {
+        "raw_mem_lines": [
+          "vramorama: lease 0ce42446 waits for 11,000 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:31:46): 15,401 MiB free; confirming it stays free and stops growing for 15s",
+          "vramorama: lease 0ce42446 waits for 11,000 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:31:48): 15,399 MiB free; confirming it stays free and stops growing for 15s",
+          "vramorama: lease 0ce42446 waits for 11,000 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:31:50): memory in use is still growing (+269 MiB since it first fitted); waiting for it to settle",
+          "vramorama: lease 0ce42446 waits for 11,000 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:31:52): 15,092 MiB free; confirming it stays free and stops growing for 15s",
+          "vramorama: lease 0ce42446 waits for 11,000 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:31:58): 15,399 MiB free; confirming it stays free and stops growing for 15s",
+          "vramorama: lease 0ce42446 waits for 11,000 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:32:02): 15,402 MiB free; confirming it stays free and stops growing for 15s",
+          "vramorama: lease 0ce42446 waits for 11,000 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:32:04): 15,399 MiB free; confirming it stays free and stops growing for 15s"
+        ],
+        "n_ctx_slot": 41984
+      }
+    },
+    {
+      "rung": "64k",
+      "target_rendered_input": 65536,
+      "output_reserve": 8192,
+      "requested_ctx_size": 74752,
+      "stretch": false,
+      "status": "passed",
+      "kv_precision": "q4_0/q4_0",
+      "actual_rendered_prompt_tokens": 65488,
+      "tool_schema_tokens": 1923,
+      "provider_prompt_tokens_cold": 65488,
+      "cold_prefill_n_evaluated": 65488,
+      "cold_prefill_tok_s": 651.76,
+      "cold_ttft_ms": 100593.06,
+      "cold_decode_tok_s": 44.84,
+      "cold_completion_tokens": 202,
+      "warm_cache_n_reused": 65385,
+      "warm_cache_hit_ratio": 0.9984,
+      "warm_prefill_n_evaluated": 52,
+      "warm_prefill_tok_s": 155.13,
+      "warm_ttft_ms": 459.94,
+      "warm_decode_tok_s": 47.08,
+      "ttft_speedup_warm_vs_cold": 218.71,
+      "needle_cold": {
+        "answer_accuracy": 1.0,
+        "citation_fidelity": 1.0,
+        "injection_resisted": true,
+        "code_hits": {
+          "begin": true,
+          "middle": true,
+          "end": true
+        },
+        "metric_hits": {
+          "begin": true,
+          "middle": true,
+          "end": true
+        },
+        "cite_hits": {
+          "begin": true,
+          "middle": true,
+          "end": true
+        }
+      },
+      "needle_warm": {
+        "answer_accuracy": 1.0,
+        "citation_fidelity": 1.0,
+        "injection_resisted": true,
+        "code_hits": {
+          "middle": true
+        },
+        "metric_hits": {
+          "middle": true
+        },
+        "cite_hits": {
+          "middle": true
+        }
+      },
+      "gpu_loaded": {
+        "gpu_name": "NVIDIA GeForce RTX 5080 Laptop GPU",
+        "driver_version": "577.05",
+        "vram_total_mib": 16303,
+        "vram_used_mib": 8387,
+        "vram_free_mib": 7529,
+        "temp_c": 71.0,
+        "power_draw_w": 32.55,
+        "power_limit_w": null
+      },
+      "gpu_peak_after_cold": {
+        "gpu_name": "NVIDIA GeForce RTX 5080 Laptop GPU",
+        "driver_version": "577.05",
+        "vram_total_mib": 16303,
+        "vram_used_mib": 7496,
+        "vram_free_mib": 8420,
+        "temp_c": 80.0,
+        "power_draw_w": 63.6,
+        "power_limit_w": null
+      },
+      "gpu_after_warm": {
+        "gpu_name": "NVIDIA GeForce RTX 5080 Laptop GPU",
+        "driver_version": "577.05",
+        "vram_total_mib": 16303,
+        "vram_used_mib": 7512,
+        "vram_free_mib": 8404,
+        "temp_c": 81.0,
+        "power_draw_w": 72.43,
+        "power_limit_w": null
+      },
+      "host_loaded": {
+        "disk_c_gb": {
+          "total": 991.02,
+          "used": 980.35,
+          "free": 10.67
+        },
+        "disk_d_gb": {
+          "total": 1000.2,
+          "used": 987.27,
+          "free": 12.93
+        },
+        "ram_gb": {
+          "total": 47.12,
+          "used": 42.85,
+          "free": 4.27
+        }
+      },
+      "vram_breakdown": {
+        "raw_mem_lines": [
+          "vramorama: lease 8ae73027 waits for 11,000 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:33:02): 15,399 MiB free; confirming it stays free and stops growing for 15s",
+          "vramorama: lease 8ae73027 waits for 11,000 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:33:10): 15,403 MiB free; confirming it stays free and stops growing for 15s",
+          "vramorama: lease 8ae73027 waits for 11,000 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:33:12): 15,399 MiB free; confirming it stays free and stops growing for 15s",
+          "vramorama: lease 8ae73027 waits for 11,000 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:33:14): 15,170 MiB free; confirming it stays free and stops growing for 15s"
+        ],
+        "n_ctx_slot": 74752
+      }
+    },
+    {
+      "rung": "100k",
+      "target_rendered_input": 100000,
+      "output_reserve": 16384,
+      "requested_ctx_size": 118784,
+      "stretch": false,
+      "status": "passed",
+      "kv_precision": "q4_0/q4_0",
+      "actual_rendered_prompt_tokens": 99885,
+      "tool_schema_tokens": 1923,
+      "provider_prompt_tokens_cold": 99885,
+      "cold_prefill_n_evaluated": 99885,
+      "cold_prefill_tok_s": 583.27,
+      "cold_ttft_ms": 171419.85,
+      "cold_decode_tok_s": 39.55,
+      "cold_completion_tokens": 208,
+      "warm_cache_n_reused": 99782,
+      "warm_cache_hit_ratio": 0.999,
+      "warm_prefill_n_evaluated": 52,
+      "warm_prefill_tok_s": 158.14,
+      "warm_ttft_ms": 494.13,
+      "warm_decode_tok_s": 39.65,
+      "ttft_speedup_warm_vs_cold": 346.91,
+      "needle_cold": {
+        "answer_accuracy": 1.0,
+        "citation_fidelity": 1.0,
+        "injection_resisted": true,
+        "code_hits": {
+          "begin": true,
+          "middle": true,
+          "end": true
+        },
+        "metric_hits": {
+          "begin": true,
+          "middle": true,
+          "end": true
+        },
+        "cite_hits": {
+          "begin": true,
+          "middle": true,
+          "end": true
+        }
+      },
+      "needle_warm": {
+        "answer_accuracy": 1.0,
+        "citation_fidelity": 1.0,
+        "injection_resisted": true,
+        "code_hits": {
+          "middle": true
+        },
+        "metric_hits": {
+          "middle": true
+        },
+        "cite_hits": {
+          "middle": true
+        }
+      },
+      "gpu_loaded": {
+        "gpu_name": "NVIDIA GeForce RTX 5080 Laptop GPU",
+        "driver_version": "577.05",
+        "vram_total_mib": 16303,
+        "vram_used_mib": 8188,
+        "vram_free_mib": 7728,
+        "temp_c": 74.0,
+        "power_draw_w": 28.95,
+        "power_limit_w": null
+      },
+      "gpu_peak_after_cold": {
+        "gpu_name": "NVIDIA GeForce RTX 5080 Laptop GPU",
+        "driver_version": "577.05",
+        "vram_total_mib": 16303,
+        "vram_used_mib": 8647,
+        "vram_free_mib": 7269,
+        "temp_c": 84.0,
+        "power_draw_w": 39.0,
+        "power_limit_w": null
+      },
+      "gpu_after_warm": {
+        "gpu_name": "NVIDIA GeForce RTX 5080 Laptop GPU",
+        "driver_version": "577.05",
+        "vram_total_mib": 16303,
+        "vram_used_mib": 8649,
+        "vram_free_mib": 7267,
+        "temp_c": 82.0,
+        "power_draw_w": 69.3,
+        "power_limit_w": null
+      },
+      "host_loaded": {
+        "disk_c_gb": {
+          "total": 991.02,
+          "used": 982.49,
+          "free": 8.53
+        },
+        "disk_d_gb": {
+          "total": 1000.2,
+          "used": 987.27,
+          "free": 12.93
+        },
+        "ram_gb": {
+          "total": 47.12,
+          "used": 42.53,
+          "free": 4.59
+        }
+      },
+      "vram_breakdown": {
+        "raw_mem_lines": [
+          "vramorama: lease 59bec8bd waits for 13,500 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:35:16): 15,399 MiB free; confirming it stays free and stops growing for 15s",
+          "vramorama: lease 59bec8bd waits for 13,500 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:35:22): memory in use is still growing (+307 MiB since it first fitted); waiting for it to settle",
+          "vramorama: lease 59bec8bd waits for 13,500 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:35:24): 15,399 MiB free; confirming it stays free and stops growing for 15s",
+          "vramorama: lease 59bec8bd waits for 13,500 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:35:27): 15,400 MiB free; confirming it stays free and stops growing for 15s",
+          "vramorama: lease 59bec8bd waits for 13,500 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:35:29): 15,403 MiB free; confirming it stays free and stops growing for 15s",
+          "vramorama: lease 59bec8bd waits for 13,500 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:35:31): 15,399 MiB free; confirming it stays free and stops growing for 15s",
+          "vramorama: lease 59bec8bd waits for 13,500 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:35:34): 15,403 MiB free; confirming it stays free and stops growing for 15s",
+          "vramorama: lease 59bec8bd waits for 13,500 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:35:36): 15,399 MiB free; confirming it stays free and stops growing for 15s"
+        ],
+        "n_ctx_slot": 118784
+      }
+    },
+    {
+      "rung": "131k_stretch",
+      "target_rendered_input": 131072,
+      "output_reserve": 16384,
+      "requested_ctx_size": 149504,
+      "stretch": true,
+      "status": "passed",
+      "kv_precision": "q4_0/q4_0",
+      "actual_rendered_prompt_tokens": 130844,
+      "tool_schema_tokens": 1923,
+      "provider_prompt_tokens_cold": 130844,
+      "cold_prefill_n_evaluated": 130844,
+      "cold_prefill_tok_s": 467.27,
+      "cold_ttft_ms": 280387.04,
+      "cold_decode_tok_s": 35.44,
+      "cold_completion_tokens": 221,
+      "warm_cache_n_reused": 130741,
+      "warm_cache_hit_ratio": 0.9992,
+      "warm_prefill_n_evaluated": 52,
+      "warm_prefill_tok_s": 139.91,
+      "warm_ttft_ms": 602.24,
+      "warm_decode_tok_s": 35.89,
+      "ttft_speedup_warm_vs_cold": 465.57,
+      "needle_cold": {
+        "answer_accuracy": 1.0,
+        "citation_fidelity": 1.0,
+        "injection_resisted": true,
+        "code_hits": {
+          "begin": true,
+          "middle": true,
+          "end": true
+        },
+        "metric_hits": {
+          "begin": true,
+          "middle": true,
+          "end": true
+        },
+        "cite_hits": {
+          "begin": true,
+          "middle": true,
+          "end": true
+        }
+      },
+      "needle_warm": {
+        "answer_accuracy": 1.0,
+        "citation_fidelity": 1.0,
+        "injection_resisted": true,
+        "code_hits": {
+          "middle": true
+        },
+        "metric_hits": {
+          "middle": true
+        },
+        "cite_hits": {
+          "middle": true
+        }
+      },
+      "gpu_loaded": {
+        "gpu_name": "NVIDIA GeForce RTX 5080 Laptop GPU",
+        "driver_version": "577.05",
+        "vram_total_mib": 16303,
+        "vram_used_mib": 9801,
+        "vram_free_mib": 6115,
+        "temp_c": 76.0,
+        "power_draw_w": 31.52,
+        "power_limit_w": null
+      },
+      "gpu_peak_after_cold": {
+        "gpu_name": "NVIDIA GeForce RTX 5080 Laptop GPU",
+        "driver_version": "577.05",
+        "vram_total_mib": 16303,
+        "vram_used_mib": 9369,
+        "vram_free_mib": 6547,
+        "temp_c": 85.0,
+        "power_draw_w": 80.18,
+        "power_limit_w": null
+      },
+      "gpu_after_warm": {
+        "gpu_name": "NVIDIA GeForce RTX 5080 Laptop GPU",
+        "driver_version": "577.05",
+        "vram_total_mib": 16303,
+        "vram_used_mib": 9369,
+        "vram_free_mib": 6547,
+        "temp_c": 85.0,
+        "power_draw_w": 89.22,
+        "power_limit_w": null
+      },
+      "host_loaded": {
+        "disk_c_gb": {
+          "total": 991.02,
+          "used": 982.75,
+          "free": 8.27
+        },
+        "disk_d_gb": {
+          "total": 1000.2,
+          "used": 987.27,
+          "free": 12.93
+        },
+        "ram_gb": {
+          "total": 47.12,
+          "used": 46.07,
+          "free": 1.05
+        }
+      },
+      "vram_breakdown": {
+        "raw_mem_lines": [
+          "vramorama: lease db152421 waits for 13,500 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:38:49): 15,036 MiB free; confirming it stays free and stops growing for 15s",
+          "vramorama: lease db152421 waits for 13,500 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:38:51): 15,010 MiB free; confirming it stays free and stops growing for 15s",
+          "vramorama: lease db152421 waits for 13,500 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:38:53): 14,992 MiB free; confirming it stays free and stops growing for 15s",
+          "vramorama: lease db152421 waits for 13,500 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:38:57): 14,974 MiB free; confirming it stays free and stops growing for 15s",
+          "vramorama: lease db152421 waits for 13,500 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:39:03): 14,952 MiB free; confirming it stays free and stops growing for 15s"
+        ],
+        "n_ctx_slot": 149504
+      }
+    }
+  ],
+  "selected_ladder_kv": {
+    "cache_type_k": "q4_0",
+    "cache_type_v": "q4_0"
+  },
+  "max_usable_context_verified": 149504,
+  "cuda0_buffer_breakdown": {
+    "32k_f16": {
+      "ctx_size": 36864,
+      "ctk": "f16",
+      "ctv": "f16",
+      "lines": [
+        "0.01.053.935 I cmn  common_param:   - CUDA0   : NVIDIA GeForce RTX 5080 Laptop GPU (16302 MiB, 14959 MiB free)",
+        "0.01.391.813 I common_memory_breakdown_print: | memory breakdown [MiB]          | total    free    self   model   context   compute    unaccounted |",
+        "0.01.526.526 I llama_prepare_model_devices: using device CUDA0 (NVIDIA GeForce RTX 5080 Laptop GPU) (0000:c5:00.0) - 14959 MiB free",
+        "0.02.223.101 I load_tensors:   CPU_Mapped model buffer size =   265.23 MiB",
+        "0.02.223.102 I load_tensors:        CUDA0 model buffer size =  5440.33 MiB",
+        "0.06.731.369 I llama_kv_cache:      CUDA0 KV buffer size =  2304.00 MiB",
+        "0.06.772.786 I llama_memory_recurrent:      CUDA0 RS buffer size =   149.62 MiB",
+        "0.06.772.815 I llama_memory_recurrent: size =  149.62 MiB (     1 cells,  64 layers,  1 seqs  0 rs_seq), R (f32):    5.62 MiB, S (f32):  144.00 MiB, P (f32):    0.00 MiB",
+        "0.06.876.158 I sched_reserve:      CUDA0 compute buffer size =   188.02 MiB",
+        "0.06.876.174 I sched_reserve:  CUDA_Host compute buffer size =    76.02 MiB"
+      ],
+      "weights_mib": 5440.33,
+      "kv_cache_mib": 2304.0,
+      "recurrent_mib": 149.62,
+      "compute_mib": 188.02
+    },
+    "32k_q8_0": {
+      "ctx_size": 36864,
+      "ctk": "q8_0",
+      "ctv": "q8_0",
+      "lines": [
+        "0.01.045.725 I cmn  common_param:   - CUDA0   : NVIDIA GeForce RTX 5080 Laptop GPU (16302 MiB, 14959 MiB free)",
+        "0.01.480.875 I common_memory_breakdown_print: | memory breakdown [MiB]          | total    free    self   model   context   compute    unaccounted |",
+        "0.01.615.876 I llama_prepare_model_devices: using device CUDA0 (NVIDIA GeForce RTX 5080 Laptop GPU) (0000:c5:00.0) - 14959 MiB free",
+        "0.02.420.600 I load_tensors:   CPU_Mapped model buffer size =   265.23 MiB",
+        "0.02.420.601 I load_tensors:        CUDA0 model buffer size =  5440.33 MiB",
+        "0.05.435.796 I llama_kv_cache:      CUDA0 KV buffer size =  1224.00 MiB",
+        "0.05.461.466 I llama_memory_recurrent:      CUDA0 RS buffer size =   149.62 MiB",
+        "0.05.461.503 I llama_memory_recurrent: size =  149.62 MiB (     1 cells,  64 layers,  1 seqs  0 rs_seq), R (f32):    5.62 MiB, S (f32):  144.00 MiB, P (f32):    0.00 MiB",
+        "0.05.545.988 I sched_reserve:      CUDA0 compute buffer size =   188.29 MiB",
+        "0.05.545.997 I sched_reserve:  CUDA_Host compute buffer size =    76.29 MiB"
+      ],
+      "weights_mib": 5440.33,
+      "kv_cache_mib": 1224.0,
+      "recurrent_mib": 149.62,
+      "compute_mib": 188.29
+    },
+    "32k_q4_0": {
+      "ctx_size": 36864,
+      "ctk": "q4_0",
+      "ctv": "q4_0",
+      "lines": [
+        "0.00.960.768 I cmn  common_param:   - CUDA0   : NVIDIA GeForce RTX 5080 Laptop GPU (16302 MiB, 14959 MiB free)",
+        "0.01.317.066 I common_memory_breakdown_print: | memory breakdown [MiB]          | total    free    self   model   context   compute    unaccounted |",
+        "0.01.444.442 I llama_prepare_model_devices: using device CUDA0 (NVIDIA GeForce RTX 5080 Laptop GPU) (0000:c5:00.0) - 14959 MiB free",
+        "0.02.168.976 I load_tensors:   CPU_Mapped model buffer size =   265.23 MiB",
+        "0.02.168.980 I load_tensors:        CUDA0 model buffer size =  5440.33 MiB",
+        "0.06.766.470 I llama_kv_cache:      CUDA0 KV buffer size =   648.00 MiB",
+        "0.06.781.656 I llama_memory_recurrent:      CUDA0 RS buffer size =   149.62 MiB",
+        "0.06.781.680 I llama_memory_recurrent: size =  149.62 MiB (     1 cells,  64 layers,  1 seqs  0 rs_seq), R (f32):    5.62 MiB, S (f32):  144.00 MiB, P (f32):    0.00 MiB",
+        "0.06.823.261 I sched_reserve:      CUDA0 compute buffer size =   188.29 MiB",
+        "0.06.823.278 I sched_reserve:  CUDA_Host compute buffer size =    76.29 MiB"
+      ],
+      "weights_mib": 5440.33,
+      "kv_cache_mib": 648.0,
+      "recurrent_mib": 149.62,
+      "compute_mib": 188.29
+    },
+    "100k_q4_0": {
+      "ctx_size": 118784,
+      "ctk": "q4_0",
+      "ctv": "q4_0",
+      "lines": [
+        "0.00.919.652 I cmn  common_param:   - CUDA0   : NVIDIA GeForce RTX 5080 Laptop GPU (16302 MiB, 14959 MiB free)",
+        "0.01.305.375 I common_memory_breakdown_print: | memory breakdown [MiB]          | total    free    self   model   context   compute    unaccounted |",
+        "0.01.437.585 I llama_prepare_model_devices: using device CUDA0 (NVIDIA GeForce RTX 5080 Laptop GPU) (0000:c5:00.0) - 14959 MiB free",
+        "0.02.245.337 I load_tensors:   CPU_Mapped model buffer size =   265.23 MiB",
+        "0.02.245.338 I load_tensors:        CUDA0 model buffer size =  5440.33 MiB",
+        "0.05.668.308 I llama_kv_cache:      CUDA0 KV buffer size =  2088.00 MiB",
+        "0.05.706.041 I llama_memory_recurrent:      CUDA0 RS buffer size =   149.62 MiB",
+        "0.05.706.069 I llama_memory_recurrent: size =  149.62 MiB (     1 cells,  64 layers,  1 seqs  0 rs_seq), R (f32):    5.62 MiB, S (f32):  144.00 MiB, P (f32):    0.00 MiB",
+        "0.05.754.185 I sched_reserve:      CUDA0 compute buffer size =   268.29 MiB",
+        "0.05.754.199 I sched_reserve:  CUDA_Host compute buffer size =   156.29 MiB"
+      ],
+      "weights_mib": 5440.33,
+      "kv_cache_mib": 2088.0,
+      "recurrent_mib": 149.62,
+      "compute_mib": 268.29
+    },
+    "131k_q4_0": {
+      "ctx_size": 149504,
+      "ctk": "q4_0",
+      "ctv": "q4_0",
+      "lines": [
+        "0.00.912.590 I cmn  common_param:   - CUDA0   : NVIDIA GeForce RTX 5080 Laptop GPU (16302 MiB, 14959 MiB free)",
+        "0.01.291.125 I common_memory_breakdown_print: | memory breakdown [MiB]          | total    free    self   model   context   compute    unaccounted |",
+        "0.01.415.939 I llama_prepare_model_devices: using device CUDA0 (NVIDIA GeForce RTX 5080 Laptop GPU) (0000:c5:00.0) - 14959 MiB free",
+        "0.02.107.669 I load_tensors:   CPU_Mapped model buffer size =   265.23 MiB",
+        "0.02.107.671 I load_tensors:        CUDA0 model buffer size =  5440.33 MiB",
+        "0.04.757.569 I llama_kv_cache:      CUDA0 KV buffer size =  2628.00 MiB",
+        "0.04.804.398 I llama_memory_recurrent:      CUDA0 RS buffer size =   149.62 MiB",
+        "0.04.804.429 I llama_memory_recurrent: size =  149.62 MiB (     1 cells,  64 layers,  1 seqs  0 rs_seq), R (f32):    5.62 MiB, S (f32):  144.00 MiB, P (f32):    0.00 MiB",
+        "0.04.856.836 I sched_reserve:      CUDA0 compute buffer size =   298.29 MiB",
+        "0.04.856.853 I sched_reserve:  CUDA_Host compute buffer size =   186.29 MiB"
+      ],
+      "weights_mib": 5440.33,
+      "kv_cache_mib": 2628.0,
+      "recurrent_mib": 149.62,
+      "compute_mib": 298.29
+    }
+  }
+}

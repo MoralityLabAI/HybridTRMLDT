@@ -1,0 +1,77 @@
+{
+  "schema": "pockettl0n.audit_reproduction_bundle.v1",
+  "audit_baseline_commit": "cfa3f1d605830302fdf6e256d0d56cb70c71e72d",
+  "scorer_version": "ptl_audit_scorer_v1",
+  "corpus_snapshot": "62231f229fecec86d78cff3795a69435ff00eb037458c2dcd1fd69894fea622d",
+  "frozen_tasks_commitment_hash": "f315d16852acdc6326ead242d1289d852617c13383026bdfa17d18eeeb98adc2",
+  "tracked_code_hashes": {
+    "MCP/PocketTl0n/audit_scorer.py": "9ed29740178b90bd046a5ea077ff3218cccda52fb9ff7101ec940988a33fd08c",
+    "MCP/PocketTl0n/regrade_audit.py": "e032a9565ddf49f892abf0cae6540ba713338212dbc8f9970ffa3b9b16048515",
+    "MCP/PocketTl0n/test_audit_scorer.py": "49c921d208f7f44040368c6dcee912cf90d6e78769713419e5b32a229707d159",
+    "MCP/PocketTl0n/results/audit/audit_regrade_summary.json": "1b5caacc812331beefb7e1941c0647b7a49b663ace193417747466a0c2d78376",
+    "MCP/PocketTl0n/PTL02_AUDIT_REPORT.md": "3862a45af759107d7d1818f803d88fd239eb05a99609c6ba7572e97d6fa23c48"
+  },
+  "recovered_input_artifact_hashes": {
+    "live_bonsai_trajectories.jsonl": {
+      "bytes": 155611,
+      "sha256": "cf76e5ca1d595a933324a6937e8329d9236be5150cae8d7748930a42b045d535",
+      "location": "local_run_out_dir_outside_git"
+    },
+    "gym_tasks_frozen.json": {
+      "bytes": 117971,
+      "sha256": "a224ac17339c88c621c893cbf337e4fd7c7ab07b897de182fcd7b18a5d8aa592",
+      "commitment_hash": "f315d16852acdc6326ead242d1289d852617c13383026bdfa17d18eeeb98adc2"
+    },
+    "ptl_10m.db": {
+      "bytes": 163905536,
+      "sha256": "78fc38f81c0906246511d604542fdc14298b867a0141bd61ee88fb06c439b164",
+      "corpus_snapshot": "62231f229fecec86d78cff3795a69435ff00eb037458c2dcd1fd69894fea622d",
+      "location": "local_corpus_outside_git"
+    },
+    "live_bonsai_results.json": {
+      "bytes": 14035,
+      "sha256": "d79574b546fc20b697ee1bb37142539727a3e685bd17fd518ff678a0c834414e",
+      "location": "MCP/PocketTl0n/results/live_bonsai_results.json"
+    },
+    "live_e2e_bonsai.log": {
+      "bytes": 205826,
+      "sha256": "62690762fb82c6a5fffa4373970977872b7c3565253346aacc5746ebcfbf57ae",
+      "location": "local_cache_outside_git"
+    },
+    "live_gdk_bonsai_receipt.json": {
+      "bytes": 5303,
+      "sha256": "898418e45a5077e90fc5b316219b93e940feb13c65eb4d5233f07493e3c50944",
+      "location": "MCP/PocketTl0n/results/live_gdk_bonsai_receipt.json"
+    },
+    "dense_10m/blobs.f16.npy": {
+      "bytes": 18663296,
+      "sha256": "9cef6670999e1aa05f3550786219af81d434d1441edb6a9e66d4bc8e7af8ffa4",
+      "location": "local_cache_outside_git"
+    },
+    "dense_10m/dense_meta.json": {
+      "bytes": 249,
+      "sha256": "2cc235c0710a06be38a3a3ff3ba6f3837ca4fee6df2953efc2b0b94e8154153e",
+      "location": "local_cache_outside_git"
+    }
+  },
+  "blinded_review_commitments": {
+    "exported_locally_outside_git": true,
+    "item_count": 63,
+    "seed": 20261210,
+    "packet_sha256": "f9c81f8aaf30e8221261aecd90a48695d1c83be9d4cf7cf7daf625c964465550",
+    "key_commitment_sha256": "679fb7108a15aba6375f815552222e6de143d14e610ce30c67e71ab90018dbbc"
+  },
+  "reproduction_commands": {
+    "unit_tests_standard": "python -m unittest MCP/PocketTl0n/test_audit_scorer.py -v",
+    "unit_tests_all_pockettl0n": "python -m pytest -q MCP/PocketTl0n",
+    "unit_tests_stdlib_only_ci_parity": "python -c \"import sys, unittest; sys.modules['numpy']=None; sys.modules['torch']=None; suite=unittest.defaultTestLoader.discover('MCP/PocketTl0n', pattern='test_*.py'); res=unittest.TextTestRunner(verbosity=2).run(suite); assert res.wasSuccessful()\"",
+    "cpu_regrade_command": "python -m MCP.PocketTl0n.regrade_audit --db <LOCAL_CACHE>/ptl_10m.db --trajectories <LOCAL_CACHE>/gym_run/live_bonsai_trajectories.jsonl --tasks <LOCAL_CACHE>/gym_run/gym_tasks_frozen.json --recon-index <LOCAL_CACHE>/gym_run/reconstructed_prompts_index.json --live-results-public MCP/PocketTl0n/results/live_bonsai_results.json --gym-results-8k MCP/PocketTl0n/results/gym_results.json --gym-results-16k MCP/PocketTl0n/results/gym_results_16k_and_pg.json --server-log <LOCAL_CACHE>/live_e2e_bonsai.log --gdk-receipt MCP/PocketTl0n/results/live_gdk_bonsai_receipt.json --dense-dir <LOCAL_CACHE>/dense_10m --tokenizer-cache <LOCAL_CACHE>/bonsai25_tokenizer.json --out-dir MCP/PocketTl0n/results/audit --private-blinded-dir <LOCAL_CACHE>/gym_run/blinded_review --compute-cpu-matched-proxy"
+  },
+  "privacy_and_sanitization_guarantees": [
+    "Zero raw private prompts committed to Git.",
+    "Zero raw corpus text committed to Git.",
+    "Zero raw live model outputs committed to Git.",
+    "Zero absolute user filesystem paths or credentials in tracked artifacts.",
+    "Blinded review packet & key map stored strictly outside Git; only SHA-256 commitments recorded."
+  ]
+}

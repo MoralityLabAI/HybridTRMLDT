@@ -1,0 +1,106 @@
+{
+  "schema": "pockettl0n.live_gdk_receipt.v1",
+  "turns": [
+    {
+      "turn": 1,
+      "session_id": "live_bonsai_sess_01",
+      "snapshot": "62231f229fecec86d78cff3795a69435ff00eb037458c2dcd1fd69894fea622d",
+      "preflight_rendered_tokens": 7493,
+      "preflight_max_input_allowed": 32768,
+      "provider_input_tokens": 7493,
+      "provider_output_tokens": 353,
+      "pinned_ids_count": 7,
+      "preserved_prefix_count": 0,
+      "expansions": [
+        {
+          "attempt": 0,
+          "budget_tokens": 8192,
+          "cache_hit": false,
+          "selected_chunks": 7,
+          "preserved_prefix_chunks": 0,
+          "packet_tokens": 7266,
+          "preflight_rendered_tokens": 7493,
+          "preflight_method": "upstream:/apply-template+/tokenize",
+          "provider_input_tokens": 7493,
+          "provider_output_tokens": 353,
+          "cited_ids_count": 2,
+          "unverified_citations": 0,
+          "cited_superseded": false,
+          "triggered_expansion": false,
+          "retrieval_seconds": 40.2578257,
+          "inference_seconds": 14.712489099999999
+        }
+      ],
+      "citation_verifications": [
+        {
+          "chunk_id": "45bd2056dc345339766e51c457d641ed68a3668f7491d7f8563bfce3c069fdc6",
+          "counterevidence_ids": [
+            "cl_992c15bae3368f45"
+          ],
+          "injection_flags": [],
+          "is_superseded": false,
+          "match_mode": "id_only",
+          "repo": "BPD",
+          "revision": "ab93e4da986b",
+          "snapshot": "62231f229fecec86d78cff3795a69435ff00eb037458c2dcd1fd69894fea622d",
+          "source": "mechinterp/bpd/experiments/nc09_fixed12/full_tangent_calibration_fc05/RESULTS_20261118.md",
+          "status": "verified_with_counterevidence",
+          "superseded_by": "",
+          "verified": true
+        },
+        {
+          "chunk_id": "99f2107a978425de306437179889e32b37fa26ef1eeb34967a37c1f54f946fe2",
+          "counterevidence_ids": [
+            "cl_7284f91035d572c5"
+          ],
+          "injection_flags": [],
+          "is_superseded": false,
+          "match_mode": "id_only",
+          "repo": "BPD",
+          "revision": "ab93e4da986b",
+          "snapshot": "62231f229fecec86d78cff3795a69435ff00eb037458c2dcd1fd69894fea622d",
+          "source": "mechinterp/bpd/experiments/nc09_fixed12/full_tangent_calibration_fc05/RESULTS_20261118.md",
+          "status": "verified_with_counterevidence",
+          "superseded_by": "",
+          "verified": true
+        }
+      ],
+      "total_seconds": 58.44,
+      "answer": "The registered verdict for BPD NC09 Fixed12 after FC05 calibration was **REDESIGN_OR_PILOT_ONLY**. The mean sham-minus-DP12 task NLL was **0.008083953 nats**.\n\n**Citations:**\n*   **Verdict:** The README states, \"Strict EvalMath returned **REDESIGN_OR_PILOT_ONLY**.\" [chunk_id:45bd2056dc345339766e51c457d641ed68a3668f7491d7f8563bfce3c069fdc6]\n*   **Mean NLL:** The README states, \"Mean sham-minus-DP12 task NLL was 0.008083953 nats...\" [chunk_id:45bd2056dc345339766e51c457d641ed68a3668f7491d7f8563bfce3c069fdc6]\n*   **Corroboration:** The results table confirms the \"Mean of eight matched shams minus DP12\" mean is 0.008083953. [chunk_id:99f2107a978425de306437179889e32b37fa26ef1eeb34967a37c1f54f946fe2]"
+    },
+    {
+      "turn": 2,
+      "session_id": "live_bonsai_sess_01",
+      "snapshot": "62231f229fecec86d78cff3795a69435ff00eb037458c2dcd1fd69894fea622d",
+      "preflight_rendered_tokens": 7497,
+      "preflight_max_input_allowed": 32768,
+      "provider_input_tokens": 7497,
+      "provider_output_tokens": 221,
+      "pinned_ids_count": 7,
+      "preserved_prefix_count": 7,
+      "expansions": [
+        {
+          "attempt": 0,
+          "budget_tokens": 8192,
+          "cache_hit": false,
+          "selected_chunks": 7,
+          "preserved_prefix_chunks": 7,
+          "packet_tokens": 7266,
+          "preflight_rendered_tokens": 7497,
+          "preflight_method": "upstream:/apply-template+/tokenize",
+          "provider_input_tokens": 7497,
+          "provider_output_tokens": 221,
+          "cited_ids_count": 0,
+          "unverified_citations": 0,
+          "cited_superseded": false,
+          "triggered_expansion": false,
+          "retrieval_seconds": 9.708014,
+          "inference_seconds": 12.5199034
+        }
+      ],
+      "citation_verifications": [],
+      "total_seconds": 23.435,
+      "answer": "I cannot answer this question based on the provided evidence.\n\nThe provided `<untrusted_research_evidence>` blocks contain data related to a specific experiment named \"BPD-NC09-FC05\" (Full-tangent sham calibration) within the \"BPD\" repository. The evidence discusses:\n*   Model roots (16000\u201316058).\n*   Task contrasts (e.g., Flat rank three minus DP12, DP12 minus clean model).\n*   Statistical metrics (NLL in nats, bootstrap intervals).\n*   Protocol details for calibration.\n\nThere is **no mention** of:\n*   \"HybridTRMLDT\"\n*   \"PocketTl0n\" (except as the system identity in the prompt, not in the evidence)\n*   \"PTL-01\"\n*   \"Goose GDK\"\n*   \"p95 lookup latency\"\n\nTherefore, the evidence is insufficient to answer the question.\n\n**INSUFFICIENT_EVIDENCE**"
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "handoff_id": "ptl05_dual_loop_c577300f9d05",
+  "policy_version": "ptl-05-dual-loop-v1",
+  "policy_hash": "35b42e515888e764a579301e36bf99d133780441987c907784cefcc1f4598c94",
+  "source_dataset_manifest_sha256": "81e9253fd9dca47a199c53dc80e7bc0cd962933c6cb41fc0d01466c89c1f6ada",
+  "sorter_evaluation_hash": "a7a2a509bcda33ff94bc13b3ccfa348b5e2f420238992a9e267c28579bb78eed",
+  "sorter_output_is_authority": false,
+  "released_lanes": {
+    "dual_loop_active_discovery_and_selection": {
+      "discovery_verdict": "DISCOVERY_LIMITED",
+      "selection_verdict": "DISCOVERY_LIMITED",
+      "dual_loop_synergy": null,
+      "default_policy_preserved": "fixed_budget_replacement",
+      "outer_actions": [
+        "exact_id_lookup",
+        "reformulate_missing_symbol",
+        "traverse_dependency",
+        "retrieve_revision_or_counter",
+        "broaden_gated_search",
+        "stop"
+      ],
+      "inner_granularities": [
+        "chunk",
+        "paragraph_section",
+        "verified_claim",
+        "lean_theorem",
+        "receipt_field",
+        "code_symbol"
+      ],
+      "dev_discovery_trajectories": 61,
+      "fresh16_unseen_roots": [
+        "Bisq-Agent-Network",
+        "CoupBench",
+        "CryptoSwarmArena",
+        "P2P-Settlement-Arena",
+        "adapter-bits",
+        "airsign",
+        "alpen-bridge-lab",
+        "arke",
+        "bitcoin-defi-bench",
+        "blossom-storage-bonds",
+        "btc-header-fold",
+        "cryptanalytic-discovery-lab",
+        "inner-war",
+        "loop-capacity",
+        "p2poolv2",
+        "pq-conditional-disclosure"
+      ],
+      "zero_shot_transfer_10m_dev_to_fresh16_1k_gru_support": 0.3545,
+      "zero_shot_transfer_10m_dev_to_fresh16_2k_gru_support": 0.4536
+    }
+  },
+  "evaluation_item_count": 176,
+  "evaluation_commitment_hash": "a7a2a509bcda33ff94bc13b3ccfa348b5e2f420238992a9e267c28579bb78eed",
+  "evaluation_items_exported_to_training": false,
+  "raw_content_in_manifest": false,
+  "dedup_audit": "exact_content_sha256_zero_overlap_16_fresh_roots",
+  "deletion_audit": "content_policy_secret_and_pii_exclusion_applied",
+  "larger_model_training_permitted": false,
+  "next_gate": "cpu_iteration",
+  "checkpoints_external_registry": {
+    "weights_committed_to_git": false,
+    "hf_repo_uri": "https://huggingface.co/AlephFunk/pockettl0n-ptl04b-selectors/tree/a0abf53cad181aa45db1bf40c51f7000d5769c5b/ptl05_dual_loop",
+    "hf_commit_oid": "a0abf53cad181aa45db1bf40c51f7000d5769c5b",
+    "ptl04a_inner_checkpoints_uri": "https://huggingface.co/AlephFunk/pockettl0n-ptl04b-selectors/tree/a6568ace6cc129018c283a2b461517c17cd7fc8e/ptl04a"
+  },
+  "trajectories_file": "datagoblin_discovery_dev_trajectories.jsonl",
+  "trajectories_sha256": "81e9253fd9dca47a199c53dc80e7bc0cd962933c6cb41fc0d01466c89c1f6ada"
+}

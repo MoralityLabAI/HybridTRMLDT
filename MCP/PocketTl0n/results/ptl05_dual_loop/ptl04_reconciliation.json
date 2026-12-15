@@ -1,0 +1,36 @@
+{
+  "schema": "pockettl0n.ptl04a_ptl04b_reconciliation.v1",
+  "reused_same_six_confirmation_roots": true,
+  "shared_exposed_gym_hash": "e0099927c14e865047640a5b75262c36e887871a7cea583ed9933b8d9a37255a",
+  "shared_exposed_six_roots_now_regression_only": [
+    "BitVMArena",
+    "BlightedGalaxy",
+    "ComplicencyBench",
+    "DexyNPURunners",
+    "GarbledSnarkVerifier+ZkRustoNoBitcoino",
+    "MandrelOSS"
+  ],
+  "fixed_budget_replacement_anchor_parity": {
+    "1k": 0.4741,
+    "2k": 0.5549,
+    "4k": 0.6324
+  },
+  "root_causes_of_divergence": {
+    "candidate_pool_gap": {
+      "fixed_multi_round_discovery_recall": 0.8839,
+      "ptl04a_single_pass_discovery_recall": 0.7393,
+      "delta": -0.1446
+    },
+    "evidence_granularity_and_metric": {
+      "ptl04b_and_prior_ptl05": "whole-chunk packets (16-d candidate features), no sub-chunk fragmentation at 4K (FF 4K = 0.7509 / 0.7792)",
+      "ptl04a": "6-type fine-grained units (24-d unit features) with strict visible-span verification (GRU 1K = 0.5617 vs 0.4741 fixed, +8.76pp; GRU 2K = 0.6395 vs 4K fixed 0.6324)"
+    },
+    "why_ptl04b_static_recurrence_degraded_while_ptl04a_gru_won": "PTL-04B TRM iterated over a static chunk feature tensor without updating selected-packet state, causing hidden-state drift. PTL-04A GRUUnitPolicySelector conditioned each recurrent step on the attention-weighted summary of currently selected units, preventing redundant sibling-span picks at 512-2K.",
+    "corpus_token_estimate_reconciliation": {
+      "ptl04a_ptl_100m_db_unique_tokens": 182068384,
+      "ptl04b_naive_sum_100m_plus_10m_tokens": 192765712,
+      "exact_dedup_prior_33repo_union_tokens": 184734084,
+      "exact_dedup_49repo_authorized_union_tokens": 191037474
+    }
+  }
+}

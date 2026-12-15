@@ -1,0 +1,99 @@
+{
+  "schema": "pockettl0n.ptl05_closed_loop_trajectory.v1",
+  "task_id": "ptl4_synthesi_0280",
+  "family": "synthesis_hypothesis_timeline",
+  "research_root": "BlightedGalaxy",
+  "required_evidence_units": 8,
+  "budget_tokens": 4096,
+  "v1_summary": {
+    "support": 0.225,
+    "recall": 0.125,
+    "discovery": 0.375,
+    "tokens": 3958
+  },
+  "v2_gated_summary": {
+    "support": 0.275,
+    "recall": 0.125,
+    "discovery": 0.5,
+    "tokens": 3859,
+    "actions": [
+      {
+        "round": 1,
+        "action": "fetch_missing_files_exact",
+        "added": 4,
+        "added_distinct_sources": 1,
+        "latency_ms": 4.45
+      },
+      {
+        "round": 2,
+        "action": "fetch_missing_files_exact",
+        "added": 2,
+        "added_distinct_sources": 0,
+        "latency_ms": 3.47
+      },
+      {
+        "round": 3,
+        "action": "fetch_missing_symbols_char",
+        "added": 16,
+        "added_distinct_sources": 9,
+        "latency_ms": 651.36
+      }
+    ]
+  },
+  "iterative_recurrent_summary": {
+    "support": 0.325,
+    "recall": 0.125,
+    "discovery": 0.5,
+    "tokens": 4054,
+    "actions": [
+      {
+        "round": 1,
+        "stop_prob": 0.6662,
+        "action": "fetch_missing_symbols_char",
+        "added": 16,
+        "added_distinct_sources": 12,
+        "latency_ms": 597.93
+      },
+      {
+        "round": 2,
+        "action": "stop_and_pack",
+        "stop_prob": 0.7401,
+        "added": 0
+      }
+    ],
+    "trace_states": [
+      {
+        "round": 1,
+        "action": "fetch_missing_symbols_char",
+        "stop_prob": 0.6662,
+        "pool_size": 32,
+        "distinct_sources_in_pool": 18,
+        "selected_ids": [
+          "b6a9da1b664e",
+          "f07287e9ea10",
+          "69624f05870b",
+          "0cf0ad2645e5",
+          "57fa41fa1329",
+          "737b8212fbc0"
+        ],
+        "slot_norm": 14.8836
+      },
+      {
+        "round": 2,
+        "action": "stop_and_pack",
+        "stop_prob": 0.7401,
+        "pool_size": 48,
+        "distinct_sources_in_pool": 30,
+        "selected_ids": [
+          "b6a9da1b664e",
+          "f07287e9ea10",
+          "69624f05870b",
+          "3f2e174ea488",
+          "737b8212fbc0",
+          "b4735a6449a8"
+        ],
+        "slot_norm": 14.7964
+      }
+    ]
+  }
+}
