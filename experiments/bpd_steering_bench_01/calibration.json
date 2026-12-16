@@ -1,0 +1,477 @@
+{
+  "device": "cuda",
+  "cuda_name": "NVIDIA GeForce RTX 5080 Laptop GPU",
+  "runs": {
+    "sudoku_4x4": {
+      "trm": {
+        "params": 428032,
+        "wall_s": 51.937,
+        "depth_curve": {
+          "1": 0.625,
+          "2": 0.671875,
+          "4": 0.734375,
+          "6": 0.765625,
+          "8": 0.796875,
+          "12": 0.8125
+        },
+        "trajectory": [
+          {
+            "step": 0,
+            "train_loss": null,
+            "exact_train_depth": 0.0,
+            "exact_d8": 0.0,
+            "exact_d12": 0.0,
+            "wall_s": 20.776
+          },
+          {
+            "step": 50,
+            "train_loss": 0.5815454125404358,
+            "exact_train_depth": 0.0,
+            "exact_d8": 0.0,
+            "exact_d12": 0.0,
+            "wall_s": 31.318
+          },
+          {
+            "step": 100,
+            "train_loss": 0.37351736426353455,
+            "exact_train_depth": 0.03125,
+            "exact_d8": 0.015625,
+            "exact_d12": 0.0,
+            "wall_s": 37.448
+          },
+          {
+            "step": 150,
+            "train_loss": 0.061877649277448654,
+            "exact_train_depth": 0.5625,
+            "exact_d8": 0.625,
+            "exact_d12": 0.625,
+            "wall_s": 45.217
+          },
+          {
+            "step": 200,
+            "train_loss": 0.017417728900909424,
+            "exact_train_depth": 0.734375,
+            "exact_d8": 0.796875,
+            "exact_d12": 0.8125,
+            "wall_s": 51.937
+          }
+        ],
+        "z_excess": 0.4982012740025918,
+        "unaffected_corruption": 0.0,
+        "sec_channel": {
+          "channel": "y",
+          "mean_donor_shift": 0.5293015241622925,
+          "mean_sham_shift": 0.010272462076197067,
+          "excess": 0.5190290620860954,
+          "unaffected_kl": 0.23386764526367188,
+          "unaffected_corruption": 0.0024271844660194173,
+          "geometry_admitted": true
+        },
+        "weight_ablation": {
+          "clean_exact": 0.734375,
+          "top4_svd_ablation_exact": 0.0,
+          "top4_svd_ablation_drop": 0.734375,
+          "matched_energy_random_exact": 0.3125,
+          "matched_energy_random_drop": 0.421875,
+          "svd_vs_random_necessity_gap": 0.3125
+        },
+        "lattice_diag": {}
+      },
+      "ldt": {
+        "params": 444611,
+        "wall_s": 39.565,
+        "depth_curve": {
+          "1": 0.46875,
+          "2": 0.46875,
+          "4": 0.484375,
+          "6": 0.453125,
+          "8": 0.453125,
+          "12": 0.453125
+        },
+        "trajectory": [
+          {
+            "step": 0,
+            "train_loss": null,
+            "exact_train_depth": 0.265625,
+            "exact_d8": 0.265625,
+            "exact_d12": 0.265625,
+            "wall_s": 1.013
+          },
+          {
+            "step": 50,
+            "train_loss": 0.08150921016931534,
+            "exact_train_depth": 0.53125,
+            "exact_d8": 0.546875,
+            "exact_d12": 0.53125,
+            "wall_s": 9.078
+          },
+          {
+            "step": 100,
+            "train_loss": 0.06818685680627823,
+            "exact_train_depth": 0.546875,
+            "exact_d8": 0.546875,
+            "exact_d12": 0.546875,
+            "wall_s": 17.647
+          },
+          {
+            "step": 150,
+            "train_loss": 0.02074379101395607,
+            "exact_train_depth": 0.46875,
+            "exact_d8": 0.46875,
+            "exact_d12": 0.484375,
+            "wall_s": 28.485
+          },
+          {
+            "step": 200,
+            "train_loss": 0.0149228535592556,
+            "exact_train_depth": 0.484375,
+            "exact_d8": 0.453125,
+            "exact_d12": 0.453125,
+            "wall_s": 39.565
+          }
+        ],
+        "z_excess": 0.0021581068673791988,
+        "unaffected_corruption": 0.030303030303030304,
+        "sec_channel": {
+          "channel": "a_lattice",
+          "mean_donor_shift": 0.018141483888030052,
+          "mean_sham_shift": -0.00040226276420677703,
+          "excess": 0.01854374665223683,
+          "unaffected_kl": 0.09274715930223465,
+          "unaffected_corruption": 0.0,
+          "geometry_admitted": true
+        },
+        "weight_ablation": {
+          "clean_exact": 0.484375,
+          "top4_svd_ablation_exact": 0.375,
+          "top4_svd_ablation_drop": 0.109375,
+          "matched_energy_random_exact": 0.46875,
+          "matched_energy_random_drop": 0.015625,
+          "svd_vs_random_necessity_gap": 0.09375
+        },
+        "lattice_diag": {
+          "entropy_step_0": 0.08205756545066833,
+          "entropy_step_train": 0.03153526410460472,
+          "entropy_step_max": 0.017847463488578796,
+          "entropy_drop_train": 0.050522301346063614,
+          "gold_mass_step_train": 0.932685136795044,
+          "gold_mass_step_max": 0.931093156337738
+        }
+      }
+    },
+    "horn_lattice": {
+      "trm": {
+        "params": 428032,
+        "wall_s": 31.892,
+        "depth_curve": {
+          "1": 0.03125,
+          "2": 0.03125,
+          "4": 0.03125,
+          "6": 0.03125,
+          "8": 0.03125,
+          "12": 0.03125
+        },
+        "trajectory": [
+          {
+            "step": 0,
+            "train_loss": null,
+            "exact_train_depth": 0.0,
+            "exact_d8": 0.0,
+            "exact_d12": 0.0,
+            "wall_s": 0.163
+          },
+          {
+            "step": 50,
+            "train_loss": 0.6652281284332275,
+            "exact_train_depth": 0.03125,
+            "exact_d8": 0.03125,
+            "exact_d12": 0.03125,
+            "wall_s": 6.962
+          },
+          {
+            "step": 100,
+            "train_loss": 0.6549659967422485,
+            "exact_train_depth": 0.03125,
+            "exact_d8": 0.03125,
+            "exact_d12": 0.03125,
+            "wall_s": 13.992
+          },
+          {
+            "step": 150,
+            "train_loss": 0.6613849401473999,
+            "exact_train_depth": 0.03125,
+            "exact_d8": 0.03125,
+            "exact_d12": 0.03125,
+            "wall_s": 22.218
+          },
+          {
+            "step": 200,
+            "train_loss": 0.6414212584495544,
+            "exact_train_depth": 0.03125,
+            "exact_d8": 0.03125,
+            "exact_d12": 0.03125,
+            "wall_s": 31.892
+          }
+        ],
+        "z_excess": 4.977396272920487e-09,
+        "unaffected_corruption": 0.0,
+        "sec_channel": {
+          "channel": "y",
+          "mean_donor_shift": 8.31205326790041e-09,
+          "mean_sham_shift": 1.2878119903803054e-08,
+          "excess": -4.566066635902644e-09,
+          "unaffected_kl": -3.2009377370911807e-09,
+          "unaffected_corruption": 0.0,
+          "geometry_admitted": true
+        },
+        "weight_ablation": {
+          "clean_exact": 0.03125,
+          "top4_svd_ablation_exact": 0.03125,
+          "top4_svd_ablation_drop": 0.0,
+          "matched_energy_random_exact": 0.03125,
+          "matched_energy_random_drop": 0.0,
+          "svd_vs_random_necessity_gap": 0.0
+        },
+        "lattice_diag": {}
+      },
+      "ldt": {
+        "params": 444611,
+        "wall_s": 41.546,
+        "depth_curve": {
+          "1": 0.25,
+          "2": 0.25,
+          "4": 0.25,
+          "6": 0.234375,
+          "8": 0.234375,
+          "12": 0.25
+        },
+        "trajectory": [
+          {
+            "step": 0,
+            "train_loss": null,
+            "exact_train_depth": 0.0,
+            "exact_d8": 0.0,
+            "exact_d12": 0.0,
+            "wall_s": 0.567
+          },
+          {
+            "step": 50,
+            "train_loss": 0.6345791816711426,
+            "exact_train_depth": 0.03125,
+            "exact_d8": 0.03125,
+            "exact_d12": 0.03125,
+            "wall_s": 11.401
+          },
+          {
+            "step": 100,
+            "train_loss": 0.616413950920105,
+            "exact_train_depth": 0.078125,
+            "exact_d8": 0.078125,
+            "exact_d12": 0.078125,
+            "wall_s": 21.885
+          },
+          {
+            "step": 150,
+            "train_loss": 0.4332439601421356,
+            "exact_train_depth": 0.203125,
+            "exact_d8": 0.1875,
+            "exact_d12": 0.171875,
+            "wall_s": 32.123
+          },
+          {
+            "step": 200,
+            "train_loss": 0.34350165724754333,
+            "exact_train_depth": 0.25,
+            "exact_d8": 0.234375,
+            "exact_d12": 0.25,
+            "wall_s": 41.546
+          }
+        ],
+        "z_excess": 0.10089324911435445,
+        "unaffected_corruption": 0.12033195020746888,
+        "sec_channel": {
+          "channel": "a_lattice",
+          "mean_donor_shift": 0.10340860486030579,
+          "mean_sham_shift": 0.0004219930269755423,
+          "excess": 0.10298661183333024,
+          "unaffected_kl": 0.15394137799739838,
+          "unaffected_corruption": 0.0,
+          "geometry_admitted": true
+        },
+        "weight_ablation": {
+          "clean_exact": 0.25,
+          "top4_svd_ablation_exact": 0.015625,
+          "top4_svd_ablation_drop": 0.234375,
+          "matched_energy_random_exact": 0.234375,
+          "matched_energy_random_drop": 0.015625,
+          "svd_vs_random_necessity_gap": 0.21875
+        },
+        "lattice_diag": {
+          "entropy_step_0": 0.394389271736145,
+          "entropy_step_train": 0.3221725523471832,
+          "entropy_step_max": 0.28321653604507446,
+          "entropy_drop_train": 0.07221671938896179,
+          "gold_mass_step_train": 0.7739970684051514,
+          "gold_mass_step_max": 0.7878919243812561
+        }
+      }
+    },
+    "boolean_world_repair": {
+      "trm": {
+        "params": 428032,
+        "wall_s": 25.926,
+        "depth_curve": {
+          "1": 0.0,
+          "2": 0.0,
+          "4": 0.0,
+          "6": 0.0,
+          "8": 0.0,
+          "12": 0.0
+        },
+        "trajectory": [
+          {
+            "step": 0,
+            "train_loss": null,
+            "exact_train_depth": 0.0,
+            "exact_d8": 0.0,
+            "exact_d12": 0.0,
+            "wall_s": 0.19
+          },
+          {
+            "step": 50,
+            "train_loss": 0.6954196691513062,
+            "exact_train_depth": 0.0,
+            "exact_d8": 0.0,
+            "exact_d12": 0.0,
+            "wall_s": 7.244
+          },
+          {
+            "step": 100,
+            "train_loss": 0.6999327540397644,
+            "exact_train_depth": 0.0625,
+            "exact_d8": 0.0625,
+            "exact_d12": 0.0625,
+            "wall_s": 14.76
+          },
+          {
+            "step": 150,
+            "train_loss": 0.6990642547607422,
+            "exact_train_depth": 0.0,
+            "exact_d8": 0.0,
+            "exact_d12": 0.0,
+            "wall_s": 20.29
+          },
+          {
+            "step": 200,
+            "train_loss": 0.6957475543022156,
+            "exact_train_depth": 0.0,
+            "exact_d8": 0.0,
+            "exact_d12": 0.0,
+            "wall_s": 25.926
+          }
+        ],
+        "z_excess": 3.40087940623827e-07,
+        "unaffected_corruption": 0.0,
+        "sec_channel": {
+          "channel": "y",
+          "mean_donor_shift": 1.9914782001251297e-07,
+          "mean_sham_shift": -3.099234676303316e-08,
+          "excess": 2.3014016677554613e-07,
+          "unaffected_kl": 8.05698174843883e-09,
+          "unaffected_corruption": 0.0,
+          "geometry_admitted": true
+        },
+        "weight_ablation": {
+          "clean_exact": 0.0,
+          "top4_svd_ablation_exact": 0.046875,
+          "top4_svd_ablation_drop": -0.046875,
+          "matched_energy_random_exact": 0.0,
+          "matched_energy_random_drop": 0.0,
+          "svd_vs_random_necessity_gap": -0.046875
+        },
+        "lattice_diag": {}
+      },
+      "ldt": {
+        "params": 444611,
+        "wall_s": 33.678,
+        "depth_curve": {
+          "1": 0.078125,
+          "2": 0.0625,
+          "4": 0.0625,
+          "6": 0.046875,
+          "8": 0.0625,
+          "12": 0.0625
+        },
+        "trajectory": [
+          {
+            "step": 0,
+            "train_loss": null,
+            "exact_train_depth": 0.015625,
+            "exact_d8": 0.015625,
+            "exact_d12": 0.015625,
+            "wall_s": 0.172
+          },
+          {
+            "step": 50,
+            "train_loss": 0.6000171899795532,
+            "exact_train_depth": 0.09375,
+            "exact_d8": 0.078125,
+            "exact_d12": 0.078125,
+            "wall_s": 9.457
+          },
+          {
+            "step": 100,
+            "train_loss": 0.5753997564315796,
+            "exact_train_depth": 0.0625,
+            "exact_d8": 0.0625,
+            "exact_d12": 0.0625,
+            "wall_s": 18.079
+          },
+          {
+            "step": 150,
+            "train_loss": 0.47629499435424805,
+            "exact_train_depth": 0.046875,
+            "exact_d8": 0.0625,
+            "exact_d12": 0.0625,
+            "wall_s": 26.479
+          },
+          {
+            "step": 200,
+            "train_loss": 0.4429345726966858,
+            "exact_train_depth": 0.0625,
+            "exact_d8": 0.0625,
+            "exact_d12": 0.0625,
+            "wall_s": 33.678
+          }
+        ],
+        "z_excess": 0.05708959450324377,
+        "unaffected_corruption": 0.08695652173913043,
+        "sec_channel": {
+          "channel": "a_lattice",
+          "mean_donor_shift": 0.11839284002780914,
+          "mean_sham_shift": 0.00029974985712518293,
+          "excess": 0.11809309017068396,
+          "unaffected_kl": 0.12708967924118042,
+          "unaffected_corruption": 0.021739130434782608,
+          "geometry_admitted": true
+        },
+        "weight_ablation": {
+          "clean_exact": 0.0625,
+          "top4_svd_ablation_exact": 0.03125,
+          "top4_svd_ablation_drop": 0.03125,
+          "matched_energy_random_exact": 0.046875,
+          "matched_energy_random_drop": 0.015625,
+          "svd_vs_random_necessity_gap": 0.015625
+        },
+        "lattice_diag": {
+          "entropy_step_0": 0.5195556282997131,
+          "entropy_step_train": 0.39249077439308167,
+          "entropy_step_max": 0.27693989872932434,
+          "entropy_drop_train": 0.12706485390663147,
+          "gold_mass_step_train": 0.6913264393806458,
+          "gold_mass_step_max": 0.7000141143798828
+        }
+      }
+    }
+  }
+}
