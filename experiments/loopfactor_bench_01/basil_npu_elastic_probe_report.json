@@ -1,0 +1,165 @@
+{
+  "by_cell_and_loop": {
+    "fixed_deep": {
+      "1": {
+        "final_hop_exact": 0.0625,
+        "format_valid": 0.5,
+        "n": 16
+      },
+      "2": {
+        "final_hop_exact": 0.125,
+        "format_valid": 1.0,
+        "n": 16
+      },
+      "4": {
+        "final_hop_exact": 0.1875,
+        "format_valid": 1.0,
+        "n": 16
+      },
+      "8": {
+        "final_hop_exact": 0.3125,
+        "format_valid": 0.9375,
+        "n": 16
+      }
+    },
+    "fixed_shallow": {
+      "1": {
+        "final_hop_exact": 0.3125,
+        "format_valid": 0.8125,
+        "n": 16
+      },
+      "2": {
+        "final_hop_exact": 0.125,
+        "format_valid": 1.0,
+        "n": 16
+      },
+      "4": {
+        "final_hop_exact": 0.125,
+        "format_valid": 1.0,
+        "n": 16
+      },
+      "8": {
+        "final_hop_exact": 0.3125,
+        "format_valid": 1.0,
+        "n": 16
+      }
+    },
+    "novel_deep": {
+      "1": {
+        "final_hop_exact": 0.25,
+        "format_valid": 0.875,
+        "n": 16
+      },
+      "2": {
+        "final_hop_exact": 0.375,
+        "format_valid": 1.0,
+        "n": 16
+      },
+      "4": {
+        "final_hop_exact": 0.25,
+        "format_valid": 1.0,
+        "n": 16
+      },
+      "8": {
+        "final_hop_exact": 0.25,
+        "format_valid": 1.0,
+        "n": 16
+      }
+    },
+    "novel_shallow": {
+      "1": {
+        "final_hop_exact": 0.1875,
+        "format_valid": 1.0,
+        "n": 16
+      },
+      "2": {
+        "final_hop_exact": 0.25,
+        "format_valid": 1.0,
+        "n": 16
+      },
+      "4": {
+        "final_hop_exact": 0.3125,
+        "format_valid": 1.0,
+        "n": 16
+      },
+      "8": {
+        "final_hop_exact": 0.3125,
+        "format_valid": 1.0,
+        "n": 16
+      }
+    }
+  },
+  "factors": {
+    "cells_at_s_max": {
+      "fixed_deep": 0.3125,
+      "fixed_shallow": 0.3125,
+      "novel_deep": 0.25,
+      "novel_shallow": 0.3125
+    },
+    "coupling": {
+      "I_UxM": -0.0625,
+      "expected_independent_novel_deep": 0.3125
+    },
+    "meta_learning": {
+      "M_icl": 0.0625,
+      "novel_shallow_k0": 0.25
+    },
+    "metric": "final_hop_exact",
+    "s_max": 8,
+    "s_min": 1,
+    "utilization": {
+      "U_loop_fixed": 0.25,
+      "U_loop_novel": 0.0,
+      "U_slope_fixed": 0.0813,
+      "U_slope_novel": -0.0125,
+      "fixed_deep_k0": 0.25,
+      "fixed_weight_mem_ratio": 0.8,
+      "rho_U_transfer": 0.0
+    }
+  },
+  "gpu_vram_mib_after": 0,
+  "gpu_vram_mib_before": 0,
+  "hardware": "AMD Ryzen AI XDNA2 (aie2p, 0 MiB discrete GPU VRAM)",
+  "load_seconds": 2.664,
+  "loops_swept": [
+    1,
+    2,
+    4,
+    8
+  ],
+  "max_new_tokens": 16,
+  "model_dir_name": "basil-1b-npu",
+  "per_cell": 16,
+  "schema": "htl.loopfactor_bench.basil_npu_elastic_probe.v1",
+  "think": false,
+  "throughput_by_loop": {
+    "1": {
+      "forward_passes": 164,
+      "steady_sys_tps": 5.541,
+      "sys_tps": 0.86,
+      "total_tokens": 162,
+      "wall_s": 189.451
+    },
+    "2": {
+      "forward_passes": 130,
+      "steady_sys_tps": 3.199,
+      "sys_tps": 0.774,
+      "total_tokens": 253,
+      "wall_s": 327.11
+    },
+    "4": {
+      "forward_passes": 151,
+      "steady_sys_tps": 1.668,
+      "sys_tps": 0.391,
+      "total_tokens": 244,
+      "wall_s": 623.688
+    },
+    "8": {
+      "forward_passes": 157,
+      "steady_sys_tps": 1.38,
+      "sys_tps": 0.151,
+      "total_tokens": 115,
+      "wall_s": 760.476
+    }
+  }
+}
