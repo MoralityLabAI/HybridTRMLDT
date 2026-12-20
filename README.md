@@ -24,6 +24,11 @@ python -m research_gym.loop_gym --out runs/loop01 --seeds 17 --train 128 --roots
 at a single RLT visit help select proof examples. Explore the [Theta analogy](experiments/loop_gym_02/DESIGN.md),
 [controlled CPU results](experiments/loop_gym_02/RESULTS.md) and [opt-in branch-ranking skill](experiments/loop_gym_02/SKILL.md).
 
+[Loop gym 03](experiments/loop_gym_03/README.md) extends skill infusion with four-signal correctability curation,
+float64 BPD null-space projection (`keep_leak <= 1e-12`), and visit-decoupled `late_only` reversible adapters on
+fresh disjoint roots ([design](experiments/loop_gym_03/DESIGN.md), [4-seed × 7-arm results](experiments/loop_gym_03/RESULTS.md),
+[skill contract](experiments/loop_gym_03/SKILL.md)).
+
 ## Core thesis
 
 Use two states:
