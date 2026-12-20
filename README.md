@@ -8,6 +8,16 @@ Starter repo for testing a hybrid Lattice Deduction Transformer / Tiny Recursive
 
 The gym is designed for small-agent operation. A GPT-5.4-mini-class agent should be able to run the toy tasks, generate frames, write checkpoint docs, and leave clean artifacts without needing the full Research_Engine stack.
 
+## Loop combination gym
+
+[Train and compare CGRT, Mixture of Loops, LDT and RLT](research_gym/loop_gym/README.md)
+on generated proof graphs with optional Lean kernel replay. The [CPU study](experiments/loop_gym_01/RESULTS.md)
+covers all six pairs, all four triples, single-module controls and a pruning-depth follow-up.
+
+```sh
+python -m research_gym.loop_gym --out runs/loop01 --seeds 17 --train 128 --roots 16 --steps 32
+```
+
 ## Core thesis
 
 Use two states:

@@ -1,0 +1,47 @@
+{
+  "config": {
+    "seeds": [
+      17,
+      29,
+      43,
+      71
+    ],
+    "train": 1536,
+    "roots": 512,
+    "steps": 192,
+    "batch": 32,
+    "width": 24,
+    "loops": 6,
+    "budgets": [
+      4,
+      6,
+      8,
+      12
+    ],
+    "rounds": 6,
+    "lr": 0.003,
+    "arms": [
+      "molt",
+      "molt+ldt",
+      "cgrt+molt",
+      "cgrt+molt+ldt",
+      "molt+rlt",
+      "molt+ldt+rlt"
+    ],
+    "namespace": "loop01"
+  },
+  "code_sha256": {
+    "__init__.py": "c9f1989cec8ae49c662cbb88bd5497d9abfa66ee993c9a3455ed9f3b270f2d39",
+    "__main__.py": "f51ce372052d8ca072556b481340e8647f3e5fe6e878b57ea39e4628999a5d6b",
+    "horn.py": "58b3204920f4be26a46d0483b25ca8c7b5076c5f0beb15d3242b5fd9f1dd7fb8",
+    "model.py": "6328c13c956d82bfd347e5bf2bcd34e7597cea7aa900e7c50726040025f113da",
+    "report.py": "592990fe04190d03713a24374fdbc9759cd32eabad51ae88ce269eb632f668da",
+    "study.py": "f14c315d1faf953e999009fa7a4ecbf12717914bf3f1b99c3becd3f5b2ce2623"
+  },
+  "workers": 4,
+  "threads_per_worker": 1,
+  "torch": "2.16.0+cpu",
+  "python": "3.12.14",
+  "device": "cpu",
+  "dtype": "float32"
+}
