@@ -18,6 +18,12 @@ covers all six pairs, all four triples, single-module controls and a pruning-dep
 python -m research_gym.loop_gym --out runs/loop01 --seeds 17 --train 128 --roots 16 --steps 32
 ```
 
+## Proof-curated skill infusion
+
+[Loop gym 02](experiments/loop_gym_02/README.md) tests whether changes to a shared weight
+at a single RLT visit help select proof examples. Explore the [Theta analogy](experiments/loop_gym_02/DESIGN.md),
+[controlled CPU results](experiments/loop_gym_02/RESULTS.md) and [opt-in branch-ranking skill](experiments/loop_gym_02/SKILL.md).
+
 ## Core thesis
 
 Use two states:
