@@ -16,7 +16,7 @@ PARAM_MAX = 250_000
 
 # field -> (kind, spec, default)
 SCHEMA: Dict[str, Tuple[str, Any, Any]] = {
-    "core": ("enum", ["trm", "gru", "ff"], "trm"),
+    "core": ("enum", ["trm", "trm_stab", "gru", "ff"], "trm"),
     "hidden": ("int", (16, 160), 32),
     "latent_steps": ("int", (1, 6), 2),          # n: latent updates per answer update
     "cycles": ("int", (1, 4), 1),                # T: answer updates per visit
@@ -109,7 +109,12 @@ def schema_doc() -> str:
 
 def implementation_label(cfg: Dict[str, Any]) -> str:
     """Every report distinguishes native TRM recursion from simplified proxies."""
-    return {"trm": "native_trm_update", "gru": "recurrent_proxy_gru", "ff": "feedforward"}[cfg["core"]]
+    return {
+        "trm": "native_trm_update",
+        "trm_stab": "stabilized_trm_update",
+        "gru": "recurrent_proxy_gru",
+        "ff": "feedforward",
+    }[cfg["core"]]
 
 
 def mutate(cfg: Dict[str, Any], rng, n_fields: int = 2) -> Dict[str, Any]:

@@ -14,6 +14,15 @@ except ImportError as exc:  # pragma: no cover - exercised on installs without t
     ) from exc
 
 from research_gym.core.hybrid import CandidateState, HybridMode, LatticeProposal
+from research_gym.core.recurrence_stability import (
+    DEFAULT_EXEC_DEPTH,
+    DEFAULT_MAX_WS_SIGMA,
+    ContractiveAdapter,
+    RMSNorm,
+    audit_module_stability,
+    enforce_module_stability,
+    takase_out_scale,
+)
 from research_gym.core.typed_soundness import SoundnessType
 from research_gym.envs.coupled_storyworld import StoryState
 
@@ -47,22 +56,67 @@ class TRMProposer(nn.Module):
         action_vocab: Sequence[str] = DEFAULT_ACTIONS,
         latent_dim: int = 256,
         recurrence_steps: int = 6,
+        stabilized: bool = False,
+        max_ws_sigma: float = DEFAULT_MAX_WS_SIGMA,
+        exec_depth: int = DEFAULT_EXEC_DEPTH,
     ) -> None:
         super().__init__()
         self.action_vocab = tuple(action_vocab)
         self.latent_dim = int(latent_dim)
         self.recurrence_steps = int(recurrence_steps)
+        self.stabilized = bool(stabilized)
+        self.max_ws_sigma = float(max_ws_sigma)
+        self.exec_depth = int(exec_depth)
         self.claim_threshold = 0.5
         input_dim = len(TARGETS) + 4 + len(self.action_vocab)
         self.encoder = nn.Sequential(
             nn.Linear(input_dim, self.latent_dim),
             nn.Tanh(),
         )
-        self.recurrent = nn.GRUCell(self.latent_dim, self.latent_dim)
+        if self.stabilized:
+            d = self.latent_dim
+            out_scale = takase_out_scale(self.exec_depth)
+            ff_h = max(2, int(round(1.5 * d)))
+            self.x_norm = RMSNorm(d)
+            self.adapter = ContractiveAdapter(
+                d,
+                ws_init_scale=0.75,
+                we_init_scale=0.50,
+                init_mode="identity",
+                max_sigma=self.max_ws_sigma,
+            )
+            self.norm1 = RMSNorm(d)
+            self.sub1 = nn.Linear(d, d)
+            self.norm2 = RMSNorm(d)
+            self.norm3 = RMSNorm(d)
+            self.ff = nn.Sequential(nn.Linear(d, ff_h), nn.GELU(), nn.Linear(ff_h, d))
+            self.norm4 = RMSNorm(d)
+            self.out_norm = RMSNorm(d)
+            with torch.no_grad():
+                self.sub1.weight.mul_(out_scale)
+                self.sub1.bias.mul_(out_scale)
+                self.ff[2].weight.mul_(out_scale)
+                self.ff[2].bias.mul_(out_scale)
+        else:
+            self.recurrent = nn.GRUCell(self.latent_dim, self.latent_dim)
         self.action_head = nn.Linear(self.latent_dim, len(self.action_vocab))
         self.mode_head = nn.Linear(self.latent_dim, len(MODES))
         self.conflict_head = nn.Linear(self.latent_dim, 2)
         self.provenance_head = nn.Linear(self.latent_dim, len(SOUNDNESS_TYPES))
+
+    def count_params(self) -> int:
+        return sum(p.numel() for p in self.parameters())
+
+    @torch.no_grad()
+    def enforce_stability(self, max_sigma: float | None = None) -> dict[str, float]:
+        if not self.stabilized:
+            return {}
+        cap = self.max_ws_sigma if max_sigma is None else float(max_sigma)
+        return enforce_module_stability(self, max_sigma=cap)
+
+    @torch.no_grad()
+    def spectral_audit(self) -> dict[str, object]:
+        return audit_module_stability(self)
 
     @property
     def feature_dim(self) -> int:
@@ -89,24 +143,46 @@ class TRMProposer(nn.Module):
         candidates = [float(action in domain) for action in self.action_vocab]
         return torch.tensor(target + story + candidates, dtype=torch.float32)
 
-    def forward(self, features: Tensor, *, latent_noise: Tensor | None = None) -> TRMOutput:
+    def forward(
+        self,
+        features: Tensor,
+        *,
+        latent_noise: Tensor | None = None,
+        recurrence_steps: int | None = None,
+    ) -> TRMOutput:
         if features.ndim == 1:
             features = features.unsqueeze(0)
+        steps = self.recurrence_steps if recurrence_steps is None else int(recurrence_steps)
+        if steps < 1:
+            raise ValueError("recurrence_steps must be >= 1")
         encoded = self.encoder(features)
         hidden = torch.zeros_like(encoded)
         latents = []
-        for _ in range(self.recurrence_steps):
-            hidden = self.recurrent(encoded, hidden)
-            latents.append(hidden)
-        if latent_noise is not None:
-            hidden = hidden + latent_noise
-            latents[-1] = hidden
+        if self.stabilized:
+            anchor = self.x_norm(encoded)
+            for _ in range(steps):
+                x = self.adapter(hidden, anchor)
+                h = self.norm2(x + self.sub1(self.norm1(x)))
+                hidden = self.norm4(h + self.ff(self.norm3(h)))
+                latents.append(hidden)
+            if latent_noise is not None:
+                hidden = hidden + latent_noise
+                latents[-1] = hidden
+            readout = self.out_norm(hidden)
+        else:
+            for _ in range(steps):
+                hidden = self.recurrent(encoded, hidden)
+                latents.append(hidden)
+            if latent_noise is not None:
+                hidden = hidden + latent_noise
+                latents[-1] = hidden
+            readout = hidden
         stacked = torch.stack(latents, dim=1)
         return TRMOutput(
-            action_logits=self.action_head(hidden),
-            mode_logits=self.mode_head(hidden),
-            conflict_logits=self.conflict_head(hidden),
-            provenance_logits=self.provenance_head(hidden),
+            action_logits=self.action_head(readout),
+            mode_logits=self.mode_head(readout),
+            conflict_logits=self.conflict_head(readout),
+            provenance_logits=self.provenance_head(readout),
             latents=stacked,
         )
 

@@ -97,7 +97,11 @@ def train_module(skill: str, cfg: Dict, steps: int, seed: int, train_pool: Dict[
         model.load_state_dict(own)
     params = list(model.parameters())
     if freeze_core:
-        frozen = {n for n, _ in model.named_parameters() if n.startswith(("net_z", "net_y", "cell", "z0", "y0", "h0", "gate"))}
+        frozen = {
+            n
+            for n, _ in model.named_parameters()
+            if n.startswith(("net_z", "net_y", "cell", "z0", "y0", "h0", "gate", "adapter_z", "adapter_y", "x_norm", "out_norm"))
+        }
         for n, p in model.named_parameters():
             p.requires_grad_(n not in frozen)
         params = [p for p in model.parameters() if p.requires_grad]
@@ -134,6 +138,8 @@ def train_module(skill: str, cfg: Dict, steps: int, seed: int, train_pool: Dict[
             loss.backward()
             torch.nn.utils.clip_grad_norm_(params, 1.0)
             opt.step()
+            if hasattr(model, "enforce_stability"):
+                model.enforce_stability()
             sched.step()
             losses.append(float(loss.detach()))
             guard.check()
@@ -149,6 +155,8 @@ def train_module(skill: str, cfg: Dict, steps: int, seed: int, train_pool: Dict[
         "peak_rss_delta_bytes": int(peak),
         "stopped": stopped,
     }
+    if cfg.get("core") == "trm_stab":
+        info["spectral_audit"] = model.spectral_audit()
     return model, info
 
 

@@ -261,6 +261,8 @@ def train_proposer(
         )
         loss.backward()
         optimizer.step()
+        if hasattr(model, "enforce_stability"):
+            model.enforce_stability()
         losses.append(float(loss.detach().item()))
     model.eval()
     return losses
