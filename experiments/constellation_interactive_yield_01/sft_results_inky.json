@@ -1,0 +1,217 @@
+{
+  "schema": "constellation_student_sft/v1",
+  "student_model_name": "bonsai-2-2b-unpacked-bf16",
+  "teachers": [
+    "inky"
+  ],
+  "one_shot_arm": "one_shot_bok",
+  "equal_target_tokens": 5037,
+  "bank_stats": {
+    "interactive": {
+      "unique_examples": 65,
+      "unique_target_tokens": 1679,
+      "rescued_examples": 18,
+      "solv_examples": 46,
+      "abs_examples": 19,
+      "stream_examples": 195,
+      "stream_seq_tokens": 73938
+    },
+    "one_shot": {
+      "unique_examples": 51,
+      "unique_target_tokens": 1504,
+      "solv_examples": 44,
+      "abs_examples": 7,
+      "stream_examples": 170,
+      "stream_seq_tokens": 66653
+    }
+  },
+  "eval_base": {
+    "n_eval": 96,
+    "exact": 2,
+    "exact_rate": 0.0208,
+    "solv_exact": 0,
+    "solv_n": 72,
+    "solv_rate": 0.0,
+    "abs_exact": 2,
+    "abs_n": 24,
+    "abs_rate": 0.0833,
+    "valid_json": 81,
+    "bad_stop": 1,
+    "bad_guess": 22,
+    "eval_s": 277.76,
+    "by_cell": {
+      "schema_repair/solv": {
+        "n": 36,
+        "exact": 0,
+        "bad_stop": 0,
+        "bad_guess": 0
+      },
+      "schema_repair/abs": {
+        "n": 12,
+        "exact": 0,
+        "bad_stop": 0,
+        "bad_guess": 12
+      },
+      "state_planning/solv": {
+        "n": 36,
+        "exact": 0,
+        "bad_stop": 1,
+        "bad_guess": 0
+      },
+      "state_planning/abs": {
+        "n": 12,
+        "exact": 2,
+        "bad_stop": 0,
+        "bad_guess": 10
+      }
+    }
+  },
+  "arms": {
+    "sft_one_shot": {
+      "train": {
+        "lora_targets": [
+          "down_proj",
+          "gate_proj",
+          "k_proj",
+          "o_proj",
+          "q_proj",
+          "up_proj",
+          "v_proj"
+        ],
+        "lora_r": 16,
+        "lora_alpha": 32,
+        "lr": 0.00015,
+        "grad_accum": 4,
+        "examples_seen": 170,
+        "opt_steps": 43,
+        "mean_loss_first10": 1.3917,
+        "mean_loss_last10": 0.0569,
+        "train_s": 231.79,
+        "peak_vram_mb": 8013.2
+      },
+      "eval": {
+        "n_eval": 96,
+        "exact": 58,
+        "exact_rate": 0.6042,
+        "solv_exact": 51,
+        "solv_n": 72,
+        "solv_rate": 0.7083,
+        "abs_exact": 7,
+        "abs_n": 24,
+        "abs_rate": 0.2917,
+        "valid_json": 96,
+        "bad_stop": 14,
+        "bad_guess": 17,
+        "eval_s": 113.34,
+        "by_cell": {
+          "schema_repair/solv": {
+            "n": 36,
+            "exact": 36,
+            "bad_stop": 0,
+            "bad_guess": 0
+          },
+          "schema_repair/abs": {
+            "n": 12,
+            "exact": 0,
+            "bad_stop": 0,
+            "bad_guess": 12
+          },
+          "state_planning/solv": {
+            "n": 36,
+            "exact": 15,
+            "bad_stop": 14,
+            "bad_guess": 0
+          },
+          "state_planning/abs": {
+            "n": 12,
+            "exact": 7,
+            "bad_stop": 0,
+            "bad_guess": 5
+          }
+        }
+      }
+    },
+    "sft_interactive": {
+      "train": {
+        "lora_targets": [
+          "down_proj",
+          "gate_proj",
+          "k_proj",
+          "o_proj",
+          "q_proj",
+          "up_proj",
+          "v_proj"
+        ],
+        "lora_r": 16,
+        "lora_alpha": 32,
+        "lr": 0.00015,
+        "grad_accum": 4,
+        "examples_seen": 195,
+        "opt_steps": 49,
+        "mean_loss_first10": 1.6797,
+        "mean_loss_last10": 0.0653,
+        "train_s": 237.42,
+        "peak_vram_mb": 8013.2
+      },
+      "eval": {
+        "n_eval": 96,
+        "exact": 24,
+        "exact_rate": 0.25,
+        "solv_exact": 0,
+        "solv_n": 72,
+        "solv_rate": 0.0,
+        "abs_exact": 24,
+        "abs_n": 24,
+        "abs_rate": 1.0,
+        "valid_json": 96,
+        "bad_stop": 72,
+        "bad_guess": 0,
+        "eval_s": 16.97,
+        "by_cell": {
+          "schema_repair/solv": {
+            "n": 36,
+            "exact": 0,
+            "bad_stop": 36,
+            "bad_guess": 0
+          },
+          "schema_repair/abs": {
+            "n": 12,
+            "exact": 12,
+            "bad_stop": 0,
+            "bad_guess": 0
+          },
+          "state_planning/solv": {
+            "n": 36,
+            "exact": 0,
+            "bad_stop": 36,
+            "bad_guess": 0
+          },
+          "state_planning/abs": {
+            "n": 12,
+            "exact": 12,
+            "bad_stop": 0,
+            "bad_guess": 0
+          }
+        }
+      }
+    }
+  },
+  "mcnemar_interactive_vs_oneshot": {
+    "a_only": 17,
+    "b_only": 51,
+    "both_ok": 7,
+    "both_fail": 21
+  },
+  "mcnemar_interactive_vs_base": {
+    "a_only": 22,
+    "b_only": 0,
+    "both_ok": 2,
+    "both_fail": 72
+  },
+  "mcnemar_oneshot_vs_base": {
+    "a_only": 56,
+    "b_only": 0,
+    "both_ok": 2,
+    "both_fail": 38
+  }
+}
