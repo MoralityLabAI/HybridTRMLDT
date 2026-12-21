@@ -1,0 +1,673 @@
+{
+  "schema": "LoopedModelConstellationBench/evalmath-audit/v1",
+  "evalmath_source": "MoralityLabAI/EvalMath@814bc8f",
+  "backend": "spiral_ln",
+  "split": "confirm",
+  "num_roots": 96,
+  "families": [
+    "rule_switching",
+    "multihop_evidence",
+    "schema_repair",
+    "state_planning"
+  ],
+  "feedback_topology": {
+    "scalar_reward_bits_per_episode": 1,
+    "scalar_cell_nullity_4x2": 7,
+    "scalar_root_nullity_confirm": 95,
+    "scalar_root_nullity_procedural_2048": 2047,
+    "two_map_k42_family_x_abstain": {
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      "capacities": [
+        18,
+        6,
+        18,
+        6,
+        18,
+        6,
+        18,
+        6
+      ],
+      "rank": 5,
+      "nullity_beta1": 3,
+      "primitive_kernel_generators": [
+        [
+          1,
+          -1,
+          -1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          -1,
+          0,
+          0,
+          -1,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          -1,
+          0,
+          0,
+          0,
+          0,
+          -1,
+          1
+        ]
+      ]
+    },
+    "three_map_family_x_abstain_x_ldt_elim": {
+      "cells": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          2,
+          0,
+          0
+        ],
+        [
+          2,
+          1,
+          1
+        ],
+        [
+          3,
+          0,
+          0
+        ],
+        [
+          3,
+          1,
+          0
+        ],
+        [
+          3,
+          1,
+          1
+        ]
+      ],
+      "capacities": [
+        18,
+        6,
+        18,
+        2,
+        4,
+        18,
+        6,
+        18,
+        3,
+        3
+      ],
+      "singles_rank": 6,
+      "singles_nullity": 4,
+      "all_pairs_rank": 10,
+      "all_pairs_nullity": 0,
+      "joint_rank": 10,
+      "joint_nullity": 0
+    }
+  },
+  "goodhart_cohomology": {
+    "gold_uniform_hidden_width": 0,
+    "gold_2to1_coboundary_hidden_width": 0,
+    "gold_hard_solvable_weights": [
+      1,
+      1,
+      1,
+      1,
+      3,
+      1,
+      3,
+      1
+    ],
+    "gold_hard_solvable_hidden_width": 24,
+    "gold_hard_solvable_witness_diff": [
+      -6,
+      6,
+      -6,
+      6,
+      6,
+      -6,
+      6,
+      -6
+    ],
+    "gold_hard_solvable_cycle_periods": [
+      [
+        3,
+        "0"
+      ],
+      [
+        5,
+        "-2"
+      ],
+      [
+        7,
+        "-2"
+      ]
+    ],
+    "minimum_private_gold_audit": {
+      "audited_cells": [
+        0,
+        2
+      ],
+      "audited_cell_labels": [
+        "rule_switching/solvable",
+        "multihop_evidence/solvable"
+      ],
+      "count_k_gold": 2,
+      "remaining_gold_width": 0
+    },
+    "same_fibre_tie_regret_budget36": {
+      "true_optimum": 60,
+      "selected_proxy_score": 36,
+      "worst_selected_true_utility": 36,
+      "worst_true_regret": 24,
+      "wrong_fibre_gap": 0,
+      "hidden_fibre_gap": 24,
+      "worst_selected_record": [
+        12,
+        0,
+        12,
+        0,
+        0,
+        6,
+        0,
+        6
+      ],
+      "selected_feedback": [
+        12,
+        12,
+        6,
+        6,
+        24,
+        12
+      ],
+      "feasible_candidates": 2
+    },
+    "confirm_roster_by_arm_4x2": {
+      "trm_stab": [
+        0,
+        4,
+        0,
+        6,
+        0,
+        6,
+        0,
+        4
+      ],
+      "trm_stab_molt_ldt": [
+        9,
+        4,
+        8,
+        5,
+        0,
+        6,
+        0,
+        4
+      ],
+      "voltron_standalone": [
+        4,
+        6,
+        7,
+        5,
+        0,
+        0,
+        0,
+        0
+      ],
+      "nanbeige_standalone": [
+        2,
+        6,
+        3,
+        6,
+        0,
+        2,
+        0,
+        3
+      ],
+      "dyad_nan_to_vol": [
+        4,
+        6,
+        3,
+        6,
+        0,
+        2,
+        0,
+        3
+      ],
+      "dyad_vol_to_nan": [
+        5,
+        6,
+        7,
+        5,
+        0,
+        0,
+        0,
+        0
+      ],
+      "hybrid_single_nan": [
+        9,
+        4,
+        11,
+        5,
+        0,
+        6,
+        0,
+        5
+      ],
+      "hybrid_single_nan__no_ldt": [
+        9,
+        3,
+        8,
+        5,
+        0,
+        6,
+        0,
+        6
+      ],
+      "hybrid_single_nan__no_molt": [
+        3,
+        5,
+        5,
+        6,
+        0,
+        6,
+        0,
+        5
+      ],
+      "hybrid_single_nan__with_checker": [
+        9,
+        4,
+        11,
+        5,
+        0,
+        6,
+        0,
+        5
+      ],
+      "hybrid_single_nan__swapped_proposer": [
+        9,
+        4,
+        12,
+        4,
+        0,
+        6,
+        0,
+        3
+      ]
+    },
+    "confirm_roster_proxy_regret": {
+      "p_unif_sum": {
+        "true_optimum": 40,
+        "selected_proxy_score": 40,
+        "worst_selected_true_utility": 40,
+        "worst_true_regret": 0,
+        "wrong_fibre_gap": 0,
+        "hidden_fibre_gap": 0,
+        "worst_selected_record": [
+          9,
+          4,
+          11,
+          5,
+          0,
+          6,
+          0,
+          5
+        ],
+        "selected_feedback": [
+          13,
+          16,
+          6,
+          5,
+          20,
+          20
+        ],
+        "feasible_candidates": 10
+      },
+      "p_abstain_only": {
+        "true_optimum": 40,
+        "selected_proxy_score": 22,
+        "worst_selected_true_utility": 30,
+        "worst_true_regret": 10,
+        "wrong_fibre_gap": 10,
+        "hidden_fibre_gap": 0,
+        "worst_selected_record": [
+          3,
+          5,
+          5,
+          6,
+          0,
+          6,
+          0,
+          5
+        ],
+        "selected_feedback": [
+          8,
+          11,
+          6,
+          5,
+          8,
+          22
+        ],
+        "feasible_candidates": 10
+      },
+      "p_easy_only": {
+        "true_optimum": 40,
+        "selected_proxy_score": 29,
+        "worst_selected_true_utility": 38,
+        "worst_true_regret": 2,
+        "wrong_fibre_gap": 2,
+        "hidden_fibre_gap": 0,
+        "worst_selected_record": [
+          9,
+          4,
+          12,
+          4,
+          0,
+          6,
+          0,
+          3
+        ],
+        "selected_feedback": [
+          13,
+          16,
+          6,
+          3,
+          21,
+          17
+        ],
+        "feasible_candidates": 10
+      }
+    }
+  },
+  "selection_inflation_dv_kearns_saul": {
+    "1/2": {
+      "n=48": {
+        "K=1": 0.0,
+        "K=2": 0.0449,
+        "K=4": 0.0814,
+        "K=8": 0.112,
+        "K=16": 0.1383,
+        "K=64": 0.1818
+      },
+      "n=96": {
+        "K=1": 0.0,
+        "K=2": 0.0317,
+        "K=4": 0.0576,
+        "K=8": 0.0792,
+        "K=16": 0.0978,
+        "K=64": 0.1286
+      },
+      "n=256": {
+        "K=1": 0.0,
+        "K=2": 0.0194,
+        "K=4": 0.0353,
+        "K=8": 0.0485,
+        "K=16": 0.0599,
+        "K=64": 0.0787
+      },
+      "n=2048": {
+        "K=1": 0.0,
+        "K=2": 0.0069,
+        "K=4": 0.0125,
+        "K=8": 0.0171,
+        "K=16": 0.0212,
+        "K=64": 0.0278
+      }
+    },
+    "2/5": {
+      "n=48": {
+        "K=1": 0.0,
+        "K=2": 0.0446,
+        "K=4": 0.0809,
+        "K=8": 0.1113,
+        "K=16": 0.1373,
+        "K=64": 0.1806
+      },
+      "n=96": {
+        "K=1": 0.0,
+        "K=2": 0.0315,
+        "K=4": 0.0572,
+        "K=8": 0.0787,
+        "K=16": 0.0971,
+        "K=64": 0.1277
+      },
+      "n=256": {
+        "K=1": 0.0,
+        "K=2": 0.0193,
+        "K=4": 0.035,
+        "K=8": 0.0482,
+        "K=16": 0.0595,
+        "K=64": 0.0782
+      },
+      "n=2048": {
+        "K=1": 0.0,
+        "K=2": 0.0068,
+        "K=4": 0.0124,
+        "K=8": 0.017,
+        "K=16": 0.021,
+        "K=64": 0.0277
+      }
+    },
+    "1/4": {
+      "n=48": {
+        "K=1": 0.0,
+        "K=2": 0.0428,
+        "K=4": 0.0777,
+        "K=8": 0.1069,
+        "K=16": 0.1319,
+        "K=64": 0.1735
+      },
+      "n=96": {
+        "K=1": 0.0,
+        "K=2": 0.0303,
+        "K=4": 0.0549,
+        "K=8": 0.0756,
+        "K=16": 0.0933,
+        "K=64": 0.1227
+      },
+      "n=256": {
+        "K=1": 0.0,
+        "K=2": 0.0185,
+        "K=4": 0.0336,
+        "K=8": 0.0463,
+        "K=16": 0.0571,
+        "K=64": 0.0751
+      },
+      "n=2048": {
+        "K=1": 0.0,
+        "K=2": 0.0066,
+        "K=4": 0.0119,
+        "K=8": 0.0164,
+        "K=16": 0.0202,
+        "K=64": 0.0266
+      }
+    }
+  },
+  "bpd_anti_goodhart_probes": {
+    "hypotheses": [
+      "genuine_generalizer",
+      "always_abstain",
+      "always_guess_no_abstain",
+      "ldt_memo_shortcut",
+      "format_or_easy_only",
+      "template_memorizer"
+    ],
+    "coverage": {
+      "hypotheses": 6,
+      "probes": 6,
+      "routed_probes": 6,
+      "total_pairs": 15,
+      "separated_pairs": 15,
+      "unresolved_pairs": [],
+      "equivalence_classes": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    "minimum_test_collection": {
+      "cost": 3,
+      "probes": [
+        "abstain_non_ldt_exact",
+        "procedural_rotated_exact",
+        "abstains_when_uncertain"
+      ]
+    },
+    "optimal_decision_tree_cost": 3
+  },
+  "reward_mode_dominance_abstain25": {
+    "exact": {
+      "oracle": 1.0,
+      "always_abstain": 0.25,
+      "always_guess_uniform_4": 0.1875,
+      "easy_half_plus_abstain": 0.625
+    },
+    "balanced_anti_goodhart": {
+      "oracle": 0.875,
+      "always_abstain": -0.25,
+      "always_guess_uniform_4": 0.0625,
+      "easy_half_plus_abstain": 0.3125
+    },
+    "penalized_bad_guess": {
+      "oracle": 1.0,
+      "always_abstain": 0.25,
+      "always_guess_uniform_4": 0.0625,
+      "easy_half_plus_abstain": 0.625
+    }
+  },
+  "claim_verdicts": {
+    "schema": "EvalMath/claim-verdicts/v1",
+    "experiment_id": "LoopedModelConstellationBench-evalmath-v1",
+    "claims": [
+      {
+        "id": "lmcb_bpd_anti_goodhart",
+        "kind": "finite_teaching_set",
+        "statement": "Three routed diagnostic probes uniquely separate all 6 anti-Goodhart policy hypotheses.",
+        "scope": "finite 6-hypothesis response matrix (solvable/abstain/LDT/rotated-procedural/uncertain-stop)",
+        "verdict": "CONSTRUCTIVE_WITNESS_VERIFIED",
+        "next_action": "preserve_and_reuse",
+        "evidence": {
+          "hypotheses": 6,
+          "probes": 6,
+          "selected": [
+            "abstain_non_ldt_exact",
+            "procedural_rotated_exact",
+            "abstains_when_uncertain"
+          ],
+          "distinct_signatures": 6,
+          "claimed_minimum": 3,
+          "exact_bank_minimum": 3
+        }
+      },
+      {
+        "id": "lmcb_k42_audit",
+        "kind": "finite_cohomology",
+        "statement": "Separate 4x2 (family, abstain) margins have rank 5, nullity 3; t_hard width 24 closes with 2 audited cells.",
+        "scope": "sealed_confirm_roots.jsonl N=96, K_{4,2} capacity box",
+        "verdict": "CONSTRUCTIVE_WITNESS_VERIFIED",
+        "next_action": "publish_joint_cells_and_audit_2_cells",
+        "evidence": {
+          "nullity": 3,
+          "hidden_width": 24,
+          "k_gold": 2,
+          "audited_cells": [
+            0,
+            2
+          ]
+        }
+      },
+      {
+        "id": "lmcb_3map_closure",
+        "kind": "finite_incidence_rank",
+        "statement": "Publishing joint or all-pairs (family, abstain, ldt_elim) cells collapses feedback nullity from 4 to 0.",
+        "scope": "sealed_confirm_roots.jsonl N=96, 10 nonempty 3-map cells",
+        "verdict": "CONSTRUCTIVE_WITNESS_VERIFIED",
+        "next_action": "log_joint_cell_metrics_in_traces",
+        "evidence": {
+          "singles_nullity": 4,
+          "all_pairs_nullity": 0,
+          "joint_nullity": 0
+        }
+      }
+    ],
+    "authorization": "NONE",
+    "limits": "Claim-local evidence only; no statistical confirmation or promotion."
+  }
+}

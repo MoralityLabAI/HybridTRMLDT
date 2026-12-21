@@ -660,16 +660,25 @@ def parse_json_payload(text: str) -> Optional[Dict[str, Any]]:
         except Exception:
             pass
     dec = json.JSONDecoder()
-    best: Optional[Dict[str, Any]] = None
-    for i, ch in enumerate(cleaned):
-        if ch == "{":
-            try:
-                obj, _ = dec.raw_decode(cleaned[i:])
-                if isinstance(obj, dict):
-                    best = obj
-            except Exception:
+    candidates: List[Dict[str, Any]] = []
+    i = 0
+    while i < len(cleaned):
+        j = cleaned.find("{", i)
+        if j < 0:
+            break
+        try:
+            obj, end = dec.raw_decode(cleaned, j)
+            if isinstance(obj, dict):
+                candidates.append(obj)
+                i = end
                 continue
-    return best
+        except Exception:
+            pass
+        i = j + 1
+    for obj in reversed(candidates):
+        if "answer" in obj:
+            return obj
+    return candidates[-1] if candidates else None
 
 
 def verify_answer(task: TaskRoot, answer: Any) -> VerifyResult:

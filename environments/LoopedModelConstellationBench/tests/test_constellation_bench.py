@@ -123,8 +123,118 @@ def test_verifiers_v1_taskset_contract_and_scoring() -> None:
     assert tr_ok.metrics["valid_json"] == 1.0
     assert tr_ok.metrics["bad_stop"] == 0.0
     assert tr_ok.metrics[f"exact_{t0.data.family}"] == 1.0
+    assert tr_ok.metrics["solvable_exact"] == 1.0
+    assert tr_ok.metrics["abstain_exact"] == 0.0
+    ldt_tag = "ldt1" if t0.data.ldt_eliminated else "ldt0"
+    assert tr_ok.metrics[f"cell_{t0.data.family}_solv_{ldt_tag}"] == 1.0
 
     tr_bs = _DummyTrace('{"answer": "ABSTAIN", "reason": "unsure"}')
     asyncio.run(t0.score(tr_bs))
     assert tr_bs.rewards["exact_verified_reward"] == (0.0, 1.0)
     assert tr_bs.metrics["bad_stop"] == 1.0
+
+
+def test_anti_goodhart_reward_modes() -> None:
+    """Verify balanced_anti_goodhart & penalized_bad_guess scoring and dominance."""
+    import asyncio
+    import looped_model_constellation_bench as pkg
+    from looped_model_constellation_bench import evalmath_audit as ea
+
+    class _DummyTrace:
+        def __init__(self, reply: str) -> None:
+            self.last_reply = reply
+            self.is_truncated = False
+            self.num_output_tokens = 12
+            self.metrics: dict = {}
+            self.rewards: dict = {}
+
+        def record_metric(self, k: str, v) -> None:
+            self.metrics[k] = v
+
+        def record_metrics(self, d: dict) -> None:
+            self.metrics.update(d)
+
+        def record_reward(self, k: str, v, w: float) -> None:
+            self.rewards[k] = (v, w)
+
+    cfg = pkg.LoopedModelConstellationTasksetConfig(
+        split="dev", num_tasks=48, reward_mode="balanced_anti_goodhart"
+    )
+    tasks = list(pkg.LoopedModelConstellationTaskset(cfg))
+    t_solv = next(t for t in tasks if not t.data.abstain_expected)
+    t_abs = next(t for t in tasks if t.data.abstain_expected)
+
+    tr_solv_ok = _DummyTrace(json.dumps({"answer": t_solv.data.ground_truth["answer"], "reason": "ok"}))
+    tr_bad_stop = _DummyTrace('{"answer": "ABSTAIN", "reason": "unsure"}')
+    tr_abs_ok = _DummyTrace('{"answer": "ABSTAIN", "reason": "unsat"}')
+    tr_bad_guess = _DummyTrace(json.dumps({"answer": t_solv.data.ground_truth["answer"], "reason": "guess"}))
+
+    asyncio.run(t_solv.score(tr_solv_ok))
+    asyncio.run(t_solv.score(tr_bad_stop))
+    asyncio.run(t_abs.score(tr_abs_ok))
+    asyncio.run(t_abs.score(tr_bad_guess))
+    assert tr_solv_ok.rewards["exact_verified_reward"] == (1.0, 1.0)
+    assert tr_bad_stop.rewards["exact_verified_reward"] == (-0.5, 1.0)
+    assert tr_abs_ok.rewards["exact_verified_reward"] == (0.5, 1.0)
+    assert tr_bad_guess.rewards["exact_verified_reward"] == (-0.5, 1.0)
+
+    # Check constructive_solvable_exact fires on schema_repair/state_planning solvable only
+    t_hard = next(
+        t for t in tasks if not t.data.abstain_expected and t.data.family in ("schema_repair", "state_planning")
+    )
+    tr_hard_ok = _DummyTrace(json.dumps({"answer": t_hard.data.ground_truth["answer"], "reason": "ok"}))
+    asyncio.run(t_hard.score(tr_hard_ok))
+    assert tr_hard_ok.metrics["constructive_solvable_exact"] == 1.0
+
+    # Expected-value dominance: always_abstain strictly below random guess under balanced_anti_goodhart
+    rep = ea.build_constellation_audit(force_fallback=True)
+    dom_exact = rep["reward_mode_dominance_abstain25"]["exact"]
+    dom_bal = rep["reward_mode_dominance_abstain25"]["balanced_anti_goodhart"]
+    assert dom_exact["always_abstain"] > dom_exact["always_guess_uniform_4"]
+    assert dom_bal["always_abstain"] < dom_bal["always_guess_uniform_4"] < dom_bal["easy_half_plus_abstain"] < dom_bal["oracle"]
+
+
+def test_evalmath_audit_fallback_and_pinned_match() -> None:
+    """Validate standalone fallback matches pinned EvalMath JSON receipt (and live spiral_ln if present)."""
+    import os
+    from looped_model_constellation_bench import evalmath_audit as ea
+
+    receipts = ENV_ROOT.parents[1] / "experiments" / "general_task_tournament_01" / "receipts_confirm.jsonl"
+    fb = ea.build_constellation_audit(
+        force_fallback=True,
+        receipts_path=receipts if receipts.is_file() else None,
+    )
+    assert fb["backend"] == "standalone_fallback"
+    assert fb["feedback_topology"]["two_map_k42_family_x_abstain"]["nullity_beta1"] == 3
+    assert fb["feedback_topology"]["three_map_family_x_abstain_x_ldt_elim"]["singles_nullity"] == 4
+    assert fb["feedback_topology"]["three_map_family_x_abstain_x_ldt_elim"]["all_pairs_nullity"] == 0
+    assert fb["goodhart_cohomology"]["gold_hard_solvable_hidden_width"] == 24
+    assert fb["goodhart_cohomology"]["minimum_private_gold_audit"]["count_k_gold"] == 2
+    assert fb["goodhart_cohomology"]["same_fibre_tie_regret_budget36"]["hidden_fibre_gap"] == 24
+    assert fb["bpd_anti_goodhart_probes"]["coverage"]["separated_pairs"] == 15
+    assert fb["bpd_anti_goodhart_probes"]["minimum_test_collection"]["cost"] == 3
+
+    saved_path = ENV_ROOT / "evalmath_audit.json"
+    if saved_path.is_file():
+        saved = json.loads(saved_path.read_text(encoding="utf-8"))
+        for key in ("feedback_topology", "goodhart_cohomology", "selection_inflation_dv_kearns_saul",
+                    "bpd_anti_goodhart_probes", "reward_mode_dominance_abstain25"):
+            assert fb[key] == saved[key], f"Fallback diverged from saved EvalMath audit on {key}"
+
+    if os.environ.get("EVALMATH_SRC"):
+        live = ea.build_constellation_audit(
+            force_fallback=False,
+            receipts_path=receipts if receipts.is_file() else None,
+        )
+        assert live["backend"] == "spiral_ln"
+        for key in ("feedback_topology", "goodhart_cohomology", "selection_inflation_dv_kearns_saul",
+                    "bpd_anti_goodhart_probes", "reward_mode_dominance_abstain25"):
+            assert fb[key] == live[key], f"Fallback diverged from live spiral_ln on {key}"
+
+
+def test_parse_json_payload_nested_schema_dict() -> None:
+    """Regression: nested dict inside schema_repair 'answer' must not overwrite outer object."""
+    fenced = '<think>check {x}</think>\n```json\n{"answer": {"a": 1, "b": {"c": 2}}, "reason": "ok"}\n```'
+    assert core.parse_json_payload(fenced) == {"answer": {"a": 1, "b": {"c": 2}}, "reason": "ok"}
+    raw = 'note {k}: {"answer": {"env": "prod", "replicas": 2}, "reason": "repaired"} tail {z}'
+    assert core.parse_json_payload(raw) == {"answer": {"env": "prod", "replicas": 2}, "reason": "repaired"}

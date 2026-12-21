@@ -17,6 +17,7 @@ import verifiers.v1 as vf
 from pydantic import Field
 
 from . import core
+from .evalmath_audit import score_reward
 
 __all__ = ["LoopedModelConstellationTaskset"]
 
@@ -47,6 +48,7 @@ class LoopedModelConstellationData(vf.TaskData):
     ldt_eliminated: list[str] = Field(default_factory=list)
     ldt_hint: str = ""
     include_ldt_hint: bool = False
+    reward_mode: Literal["exact", "balanced_anti_goodhart", "penalized_bad_guess"] = "exact"
 
 
 class LoopedModelConstellationTasksetConfig(vf.TasksetConfig):
@@ -59,6 +61,7 @@ class LoopedModelConstellationTasksetConfig(vf.TasksetConfig):
     family: Literal["rule_switching", "multihop_evidence", "schema_repair", "state_planning"] | None = None
     abstain_frac: float = Field(0.25, ge=0.0, le=1.0)
     include_ldt_hint: bool = False
+    reward_mode: Literal["exact", "balanced_anti_goodhart", "penalized_bad_guess"] = "exact"
 
 
 class LoopedModelConstellationTask(vf.Task[LoopedModelConstellationData]):
@@ -87,9 +90,9 @@ class LoopedModelConstellationTask(vf.Task[LoopedModelConstellationData]):
 
     @vf.reward(weight=1.0)
     async def exact_verified_reward(self, task: LoopedModelConstellationData, trace: vf.Trace) -> float:
-        """Primary RL reward: 1.0 iff exact verified answer (or exact ABSTAIN)."""
+        """Primary RL reward (mode-selectable via config.reward_mode, default 'exact')."""
         _, vr, _ = self._evaluate(trace)
-        return 1.0 if vr.exact else 0.0
+        return score_reward(vr, task.abstain_expected, task.reward_mode)
 
     @vf.metric
     async def valid_json(self, task: LoopedModelConstellationData, trace: vf.Trace) -> float:
@@ -131,6 +134,31 @@ class LoopedModelConstellationTask(vf.Task[LoopedModelConstellationData]):
     async def family_metrics(self, task: LoopedModelConstellationData, trace: vf.Trace) -> dict[str, float]:
         _, vr, _ = self._evaluate(trace)
         return {f"exact_{task.family}": 1.0 if vr.exact else 0.0}
+
+    @vf.metric
+    async def joint_cell_metrics(self, task: LoopedModelConstellationData, trace: vf.Trace) -> dict[str, float]:
+        """Joint (family, abstain_expected, ldt_elim) cell outcome — closes feedback nullity to 0."""
+        _, vr, _ = self._evaluate(trace)
+        abs_tag = "abs" if task.abstain_expected else "solv"
+        ldt_tag = "ldt1" if task.ldt_eliminated else "ldt0"
+        return {f"cell_{task.family}_{abs_tag}_{ldt_tag}": 1.0 if vr.exact else 0.0}
+
+    @vf.metric
+    async def solvable_exact(self, task: LoopedModelConstellationData, trace: vf.Trace) -> float:
+        _, vr, _ = self._evaluate(trace)
+        return 1.0 if (not task.abstain_expected and vr.exact) else 0.0
+
+    @vf.metric
+    async def abstain_exact(self, task: LoopedModelConstellationData, trace: vf.Trace) -> float:
+        _, vr, _ = self._evaluate(trace)
+        return 1.0 if (task.abstain_expected and vr.exact) else 0.0
+
+    @vf.metric
+    async def constructive_solvable_exact(self, task: LoopedModelConstellationData, trace: vf.Trace) -> float:
+        """Exact match on solvable schema_repair / state_planning (private-audit anchor cells)."""
+        _, vr, _ = self._evaluate(trace)
+        hard = not task.abstain_expected and task.family in ("schema_repair", "state_planning")
+        return 1.0 if (hard and vr.exact) else 0.0
 
     @vf.metric
     async def defect_aligned(self, task: LoopedModelConstellationData, trace: vf.Trace) -> float:
@@ -186,5 +214,6 @@ class LoopedModelConstellationTaskset(
                 ldt_eliminated=ldt["eliminated"],
                 ldt_hint=ldt["hint"],
                 include_ldt_hint=cfg.include_ldt_hint,
+                reward_mode=cfg.reward_mode,
             )
             yield LoopedModelConstellationTask(data)
