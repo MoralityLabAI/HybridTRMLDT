@@ -1,0 +1,14 @@
+# LoopedModelConstellationBench — Intellect 4 sealed confirm A/B (96 disjoint roots, WITH local LDT hint)
+num_examples = 96
+rollouts_per_example = 1
+
+[env.taskset]
+id = "looped-model-constellation-bench"
+split = "confirm"
+num_tasks = 96
+include_ldt_hint = true
+
+[env.agent]
+model = "prime-intellect/intellect-4"
+temperature = 0.0
+max_output_tokens = 1024

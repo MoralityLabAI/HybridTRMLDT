@@ -1,0 +1,14 @@
+# LoopedModelConstellationBench — Intellect 4 dev eval (48 pinned roots, no LDT hint)
+num_examples = 48
+rollouts_per_example = 1
+
+[env.taskset]
+id = "looped-model-constellation-bench"
+split = "dev"
+num_tasks = 48
+include_ldt_hint = false
+
+[env.agent]
+model = "prime-intellect/intellect-4"
+temperature = 0.0
+max_output_tokens = 1024

@@ -1,0 +1,16 @@
+# LoopedModelConstellationBench — Intellect 4 procedural RL training split (disjoint vocab, safe to spam)
+num_examples = 2048
+rollouts_per_example = 4
+
+[env.taskset]
+id = "looped-model-constellation-bench"
+split = "procedural"
+num_tasks = 2048
+seed = 2026
+abstain_frac = 0.25
+include_ldt_hint = false
+
+[env.agent]
+model = "prime-intellect/intellect-4"
+temperature = 0.7
+max_output_tokens = 1024
