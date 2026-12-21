@@ -1,0 +1,94 @@
+{
+  "experiment": "general_task_tournament_01",
+  "base_commit_hard_evals": "5ccf479fb84d6c0c8cd58ab6572a554040db279e",
+  "reference_commit_loop_gym_03": "e2f670058d6b944d65e2b57f4a62af40181d23f3",
+  "current_branch": "research/general-task-tournament-01",
+  "current_head": "5ccf479fb84d6c0c8cd58ab6572a554040db279e",
+  "runtime": {
+    "python": "3.12.10",
+    "torch": "2.11.0+cu128",
+    "os": "Windows-11-10.0.26300-SP0",
+    "device": "CPU (-ngl 0 -t 8, 0 MiB own GPU VRAM)",
+    "llama_server_version": "version: 1.0.0-dev (build 12686, commit 82dd97047)",
+    "llama_server_endpoint_mode": "completion (cache_prompt=False, temp=0, --no-jinja --no-warmup)"
+  },
+  "shared_budgets": {
+    "max_total_tokens": 1024,
+    "first_call_tokens": 180,
+    "check_call_tokens": 80,
+    "repair_call_tokens": 180,
+    "max_loop_visits": 12,
+    "max_tool_calls": 2,
+    "escalate_margin_tau": 0.25,
+    "json_system_msg": "Output a single JSON object only. Do not include prose, tags, or reasoning. Keep reason under 8 words."
+  },
+  "llm_checkpoints": {
+    "voltron-1.4-mini-Q4_K_M.gguf": {
+      "hf_repo": "Akahsizrr/voltron-1.4-mini-GGUF",
+      "hf_revision": "4b4c07641a69",
+      "bytes": 1247083840,
+      "sha256": "9ef7408c4b362cf51e25c8bec592a5246ad7d7d04f31e08dcd50b25e007b1f37"
+    },
+    "nanbeige4.1-3b-q4_k_m.gguf": {
+      "hf_repo": "Edge-Quant/Nanbeige4.1-3B-Q4_K_M-GGUF",
+      "hf_revision": "e43eda3d0c71",
+      "bytes": 2443112576,
+      "sha256": "043246350c952877b38958a9e35c480419008b6b2d52bedaf2b805ed2447b4df"
+    }
+  },
+  "neural_checkpoints": {
+    "trm_stab_direct_molt_s17.pt": {
+      "bytes": 60497,
+      "sha256": "0989900a333db2d39aeab20bc5c057a5f437ff94595209e088a40d583af9601c"
+    },
+    "trm_stab_direct_nomolt_s17.pt": {
+      "bytes": 59701,
+      "sha256": "4359a5eceae7c91e5688edb82e065c2a75af6fcf2ba0e74f7e237745fb7d92fa"
+    },
+    "trm_stab_rlt_molt_s17.pt": {
+      "bytes": 60267,
+      "sha256": "ce36eed9194ece33a6eb58fb90d649194e79d21abc3ef5e248e9fc4971f388a6"
+    },
+    "trm_stab_rlt_nomolt_s17.pt": {
+      "bytes": 59605,
+      "sha256": "1cc8b3d49b8e6da6dc218bc64b5e23e7f7c35a9e755a43dc22e22abf17b5c1f7"
+    }
+  },
+  "panel_manifest": {
+    "panel_version": "general_task_tournament_01_v1",
+    "dev_count": 48,
+    "dev_sha256": "324a2ffa8502b88afdbf716e5b79c36492b140ded5e6256ae0222015c5c02568",
+    "dev_templates": [
+      "custody_dev_h4",
+      "deploy_spec",
+      "facility_dev_sat",
+      "facility_dev_unsat",
+      "grid_dev_h4",
+      "ledger_tx"
+    ],
+    "confirm_count": 96,
+    "confirm_sha256": "b4f9ee2b643d5a716b715eb7e9e2b179a69adae1dce22dd1217d31758897d001",
+    "confirm_templates": [
+      "harbor_confirm_sat",
+      "harbor_confirm_unsat",
+      "invoice_rec",
+      "pipeline_cfg",
+      "registry_confirm_h5",
+      "schedule_slot",
+      "station_confirm_h5"
+    ],
+    "abstain_per_family_dev": 3,
+    "abstain_per_family_confirm": 6,
+    "sealed": true,
+    "opened": false,
+    "template_disjoint": true,
+    "digest_disjoint": true
+  },
+  "recorded_module_gaps": [
+    "Voltron 1.4 Mini transmute_m85/ memory sidecar requires vLLM + Linux/SM80 Triton kernels (vllm and triton absent on this Windows host); standalone Q4_K_M GGUF tested.",
+    "Nanbeige 4.1 3B is a 32-layer LlamaForCausalLM (incompatible with Dexy-s-NPU-Runners 22-layer looped Nanbeige 4.2/4.3 XDNA2 runner); run via llama-b12686 CPU (-ngl 0 -t 8).",
+    "Black-box llama-server exposes text completion only; MoLT/RLT do not inject into internal LLM transformer weights (applied natively to the SkillModule trm_stab stack).",
+    "SkillModule lacks a native built-in molt flag (RuleLoop has molt=True/False); MoLTDepthHead provides an explicit strict-prefix visit-depth mixing head over SkillModule visit logits.",
+    "hard_evals_01 did not commit .pt weights; trm_stab checkpoints were freshly trained on strictly disjoint synthetic train templates using the exact hard_evals_01 SkillModule code."
+  ]
+}

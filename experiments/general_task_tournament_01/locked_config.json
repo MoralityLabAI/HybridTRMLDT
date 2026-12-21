@@ -1,0 +1,27 @@
+{
+  "locked_arm": "hybrid_single_nan",
+  "selection_basis": "Highest-scoring LLM-delegating hybrid on the 48-root dev panel (45.8% exact, +25.0 pp over nanbeige_standalone, +16.6 pp over voltron_standalone, +0.0 pp gain from adding Voltron checker so checker dropped). Note: the 0-LLM neural+LDT stack (trm_stab_molt_ldt) scored higher on dev (54.2%) and is included explicitly in sealed confirmation as the 0-LLM control alongside leave-one-out ablations.",
+  "neural_key": "direct_molt",
+  "use_molt": true,
+  "use_cgrt": false,
+  "use_ldt": true,
+  "feedback": "direct",
+  "dropped_modules": {
+    "cgrt": "0.0 pp dev gain over trm_stab and trm_stab_molt_ldt; added p95 latency (+127 ms).",
+    "rlt": "Regressed dev exact score from 54.2% to 27.1% (-27.1 pp, rule_switching 83.3% -> 16.7%) under equal 12-visit budget.",
+    "second_llm_checker_voltron": "0.0 pp dev gain over hybrid_single_nan (45.8% vs 45.8%); added +10.1 completion tokens/root."
+  },
+  "proposer": "nanbeige-4.1-3b",
+  "checker": null,
+  "escalate_margin_tau": 0.25,
+  "shared_budgets": {
+    "max_total_tokens": 1024,
+    "first_call_tokens": 180,
+    "check_call_tokens": 80,
+    "repair_call_tokens": 180,
+    "max_loop_visits": 12,
+    "max_tool_calls": 2
+  },
+  "dev_sha256": "324a2ffa8502b88afdbf716e5b79c36492b140ded5e6256ae0222015c5c02568",
+  "confirm_sha256_before_open": "b4f9ee2b643d5a716b715eb7e9e2b179a69adae1dce22dd1217d31758897d001"
+}
