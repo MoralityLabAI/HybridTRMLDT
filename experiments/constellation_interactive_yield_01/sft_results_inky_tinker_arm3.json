@@ -1,0 +1,162 @@
+{
+  "schema": "constellation_inky_class_matched_tinker_sft/v1",
+  "backend": "tinker_free_api",
+  "base_model": "thinkingmachines/Inkling-2-Mini:peft:65536:free",
+  "billed_api_cost_usd": 0.0,
+  "local_gpu_vram_mib": 0,
+  "confirm_sealed": true,
+  "num_steps": 48,
+  "grad_accum": 4,
+  "lr": 0.00015,
+  "lora_r": 16,
+  "seed": 17,
+  "class_weight_targets": {
+    "schema_repair/solv": 0.375,
+    "state_planning/solv": 0.375,
+    "abstain_total": 0.25
+  },
+  "eval_base": {
+    "n_eval": 96,
+    "exact": 52,
+    "solves": 44,
+    "correct_abstains": 8,
+    "false_stops": 4,
+    "bad_guess": 16,
+    "reused": true
+  },
+  "arms": {
+    "one_shot_plus_rescues": {
+      "pool_counts": {
+        "schema_repair/abs": 2,
+        "schema_repair/solv": 24,
+        "state_planning/abs": 9,
+        "state_planning/solv": 23
+      },
+      "schedule": {
+        "total_draws": 192,
+        "total_weight": 48.0,
+        "draws_by_cell": {
+          "schema_repair/abs": 9,
+          "schema_repair/solv": 72,
+          "state_planning/abs": 39,
+          "state_planning/solv": 72
+        },
+        "weight_by_cell": {
+          "schema_repair/abs": 2.25,
+          "schema_repair/solv": 18.0,
+          "state_planning/abs": 9.75,
+          "state_planning/solv": 18.0
+        },
+        "weight_solv_total": 36.0,
+        "weight_abs_total": 12.0,
+        "interactive_rescued_draws": 30,
+        "interactive_rescued_weight": 7.4375
+      },
+      "target_tokens_by_cell": {
+        "schema_repair/abs": 117,
+        "schema_repair/solv": 3780,
+        "state_planning/abs": 507,
+        "state_planning/solv": 4558
+      },
+      "seq_tokens_total": 121196,
+      "train": {
+        "opt_steps": 48,
+        "loss_first6": 0.3623,
+        "loss_last6": 0.0037,
+        "step_losses": [
+          0.8202,
+          0.5505,
+          0.2942,
+          0.2804,
+          0.1442,
+          0.0844,
+          0.05,
+          0.0326,
+          0.0435,
+          0.0268,
+          0.013,
+          0.0201,
+          0.0306,
+          0.0292,
+          0.0075,
+          0.0178,
+          0.0146,
+          0.0166,
+          0.006,
+          0.004,
+          0.0587,
+          0.0084,
+          0.0052,
+          0.0024,
+          0.0411,
+          0.0093,
+          0.0062,
+          0.0112,
+          0.0109,
+          0.0392,
+          0.0112,
+          0.0004,
+          0.0019,
+          0.0112,
+          0.0017,
+          0.0019,
+          0.0004,
+          0.0039,
+          0.0033,
+          0.001,
+          0.0063,
+          0.0081,
+          0.0038,
+          0.0075,
+          0.0027,
+          0.0057,
+          0.0015,
+          0.0008
+        ],
+        "train_s": 699.08
+      },
+      "eval": {
+        "n_eval": 96,
+        "exact": 84,
+        "exact_rate": 0.875,
+        "solves": 65,
+        "solv_n": 72,
+        "solv_rate": 0.9028,
+        "correct_abstains": 19,
+        "abs_n": 24,
+        "abs_rate": 0.7917,
+        "false_stops": 2,
+        "bad_guess": 5,
+        "valid_json": 96,
+        "eval_s": 30.01,
+        "by_cell": {
+          "schema_repair/solv": {
+            "n": 36,
+            "exact": 36,
+            "bad_stop": 0,
+            "bad_guess": 0
+          },
+          "schema_repair/abs": {
+            "n": 12,
+            "exact": 7,
+            "bad_stop": 0,
+            "bad_guess": 5
+          },
+          "state_planning/solv": {
+            "n": 36,
+            "exact": 29,
+            "bad_stop": 2,
+            "bad_guess": 0
+          },
+          "state_planning/abs": {
+            "n": 12,
+            "exact": 12,
+            "bad_stop": 0,
+            "bad_guess": 0
+          }
+        }
+      }
+    }
+  },
+  "mcnemar": {}
+}

@@ -1,0 +1,39 @@
+{
+  "schema": "tinker_offload_manifest/v1",
+  "date": "2026-12-22",
+  "reason": "Free Tinker free-tier storage below 100 GB decimal limit before running 3-arm class-matched Inkling-2-Mini:peft:65536:free LoRA SFT",
+  "tinker_storage_before_gb": 105.990,
+  "tinker_storage_after_gb": 97.281,
+  "tinker_checkpoints_before": 95,
+  "tinker_checkpoints_after": 89,
+  "offloaded": [
+    {
+      "tinker_paths": [
+        "tinker://2e1f168e-c2a1-58c1-834d-8223501b58f2:train:0/sampler_weights/inky-bdb-full-final",
+        "tinker://2e1f168e-c2a1-58c1-834d-8223501b58f2:train:0/weights/inky-bdb-full-step168"
+      ],
+      "freed_gb": 2.903,
+      "hf_backup_uri": "https://huggingface.co/AlephFunk/inkling-2-mini-bdb-lora",
+      "verified_mode": "preexisting_peft_safetensors_and_gguf_plus_run_json"
+    },
+    {
+      "tinker_paths": [
+        "tinker://3b4104b7-1627-5d65-8ba1-2aca6caec365:train:0/sampler_weights/inky-storyworld-v1-final",
+        "tinker://3b4104b7-1627-5d65-8ba1-2aca6caec365:train:0/weights/inky-storyworld-v1-step180"
+      ],
+      "freed_gb": 2.903,
+      "hf_backup_uri": "https://huggingface.co/AlephFunk/inkling-2-mini-storyworld-writer-lora",
+      "verified_mode": "preexisting_peft_safetensors_2093mb"
+    },
+    {
+      "tinker_paths": [
+        "tinker://43d1b86f-91a7-5ca2-96c5-f725a12d0c67:train:0/weights/inky-bdb-preflight-step15",
+        "tinker://43d1b86f-91a7-5ca2-96c5-f725a12d0c67:train:0/sampler_weights/inky-bdb-preflight-final"
+      ],
+      "freed_gb": 2.903,
+      "hf_backup_uri": "https://huggingface.co/AlephFunk/tinker-checkpoint-archive/tree/main/2026-11-25/inky-bdb-preflight-step15",
+      "private": true,
+      "verified_mode": "fresh_download_upload_exact_size_verified_729277058_bytes"
+    }
+  ]
+}

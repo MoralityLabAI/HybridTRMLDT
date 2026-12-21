@@ -109,3 +109,24 @@ Fresh LoRA adapters (`r=16, alpha=32`, `q/k/v/o/gate/up/down_proj`, `lr=1.5e-4`,
 
 1. Run the deferred `intellect4` class-balanced SFT control (`$0.00` local) once system commit charge clears.
 2. Test **stratified** `inky` banking (matching `solv:abs` ratios + token-normalized CE loss instead of per-sequence mean CE loss) before ever scaling interactive revision into a synthetic-data factory.
+
+---
+
+## 4. Follow-Up: Class-Loss-Matched 3-Arm SFT on Tinker `:free` (`Inkling-2-Mini:peft:65536:free`)
+
+**Updated decision:** The earlier Bonsai `0/72` collapse was caused by **unstratified `ABSTAIN` class drift (`13.7% → 29.2%`) and short-target per-example loss weighting**, **not** by toxic interactive rescues. Once task-family mix and **length-invariant per-class loss weights** (`37.5% sr_solv / 37.5% sp_solv / 25.0% abs` on every step and across all `48` steps) are locked, **bulk single-shot + fixed-quota interactive rescues (`one_shot_plus_rescues`) dominates every other arm: `84/96 (87.5%)`, `65/72` solves, `19/24` abstains, `2` false stops, `5` `bad_guess`.**
+
+- **Execution:** `inky_tinker_sft.py` on **`thinkingmachines/Inkling-2-Mini:peft:65536:free`** (`$0.00` billed API, `0 MiB` local GPU VRAM, hard-asserted `:free`, zero Prime Inference calls, `confirm` strictly sealed).
+- **Tinker free-tier storage offload (`tinker_offload_manifest.json`):** freed `8.709 GB` (`105.99 → 97.281 GB`, `95 → 89` checkpoints) by removing two already-HF-backed-up pairs (`AlephFunk/inkling-2-mini-bdb-lora`, `AlephFunk/inkling-2-mini-storyworld-writer-lora`) and offloading `inky-bdb-preflight-step15` (`729,277,058` bytes, byte-verified) to private `AlephFunk/tinker-checkpoint-archive`. All 3 temporary `lmcb_*` sampler checkpoints were deleted after eval (`leaked lmcb_ = 0`).
+- **Exact per-step loss weighting (`grad_accum=4`, `48` steps, `192` draws, total weight `48.0`):** per-token weights inside each example sum to `w_class` independent of target length `T` (`sr_solv = 18.0`, `sp_solv = 18.0`, `abs = 12.0`).
+
+| Arm | Pool (`sr_s, sp_s, sr_a, sp_a`) | Weights (`sr_s / sp_s / sr_a / sp_a`) | Exact (`N=96`) | Solves (`72`) | Abstains (`24`) | False Stops | `bad_guess` | Loss (`s1 → s48`) |
+|---|---|---|---:|---:|---:|---:|---:|---|
+| `BASE` | `0` | `—` | `52/96 (54.2%)` | `44/72 (61.1%)` | `8/24 (33.3%)` | `4` | `16` | `—` |
+| `one_shot_matched` | `21, 22, 0, 7` (`50`) | `18.0 / 18.0 / 0.0 / 12.0` | `58/96 (60.4%)` | `48/72 (66.7%)` | `10/24 (41.7%)` | `23` | `14` | `0.687 → 0.012` |
+| `interactive_matched` | `21, 22, 0, 7` (`50`) | `18.0 / 18.0 / 0.0 / 12.0` | `69/96 (71.9%)` | **`65/72 (90.3%)`** | `4/24 (16.7%)` | **`1`** | `20` | `0.687 → 0.002` |
+| **`one_shot_plus_rescues`** | **`24, 23, 2, 9` (`58`)** | **`18.0 / 18.0 / 2.25 / 9.75`** | **`84/96 (87.5%)`** | **`65/72 (90.3%)`** | **`19/24 (79.2%)`** | **`2`** | **`5`** | `0.820 → 0.001` |
+
+- **`one_shot_plus_rescues` per-cell (`sft_results_inky_tinker_arm3.json`):** `schema_repair/solv 36/36`, `schema_repair/abs 7/12` (`5` `bad_guess`, unlocked from just `2` rescued `sr_abs` examples at `4.7%` total loss weight), `state_planning/solv 29/36` (`2` false stops), `state_planning/abs 12/12`, `valid_json 96/96`.
+- **Execution caveat:** Arms 1 & 2 ran to completion in run 1; Arm 3 stalled on Tinker `train:2` step 1 (zero checkpoints leaked) and completed cleanly in the timeout-hardened rerun (`sft_results_inky_tinker_arm3.json`). Results are single-seed (`seed=17`) on `Inkling-2-Mini`; confirm split remains sealed pending multi-seed lock.
+- **Locked candidate recipe for bulk synthesis:** cheap single-shot for bulk solvable generation + targeted interactive retry bank for rescues + fixed rescue quota + length-invariant per-class loss weighting (`37.5% sr_solv / 37.5% sp_solv / 25.0% abs`).

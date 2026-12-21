@@ -1,0 +1,101 @@
+{
+  "schema": "constellation_inky_class_matched_tinker_sft_combined/v1",
+  "backend": "tinker_free_api",
+  "base_model": "thinkingmachines/Inkling-2-Mini:peft:65536:free",
+  "billed_api_cost_usd": 0.0,
+  "local_gpu_vram_mib": 0,
+  "confirm_sealed": true,
+  "tinker_storage_after_gb": 97.281,
+  "tinker_checkpoints_after": 89,
+  "leaked_lmcb_checkpoints": 0,
+  "class_weight_targets": {
+    "schema_repair/solv": 0.375,
+    "state_planning/solv": 0.375,
+    "abstain_total": 0.25
+  },
+  "eval_split": "data/student_eval_roots.jsonl (procedural, N=96: 36 sr_solv, 12 sr_abs, 36 sp_solv, 12 sp_abs)",
+  "hyperparams": {
+    "num_steps": 48,
+    "grad_accum": 4,
+    "total_draws": 192,
+    "total_weight": 48.0,
+    "lr": 0.00015,
+    "lora_r": 16,
+    "seed": 17,
+    "loss_weighting": "length-invariant per-token weights summing to w_class per example"
+  },
+  "results": {
+    "base": {
+      "n_eval": 96,
+      "exact": 52,
+      "exact_rate": 0.5417,
+      "solves": 44,
+      "solv_n": 72,
+      "correct_abstains": 8,
+      "abs_n": 24,
+      "false_stops": 4,
+      "bad_guess": 16,
+      "eval_s": 21.44
+    },
+    "one_shot_matched": {
+      "source": "run1 (Arms 1-2 finished cleanly; Arm 3 stalled on Tinker train:2 step 1 and was rerun)",
+      "pool_counts": {"schema_repair/solv": 21, "state_planning/solv": 22, "state_planning/abs": 7, "schema_repair/abs": 0},
+      "weight_by_cell": {"schema_repair/solv": 18.0, "state_planning/solv": 18.0, "state_planning/abs": 12.0},
+      "loss_step1_to_step48": [0.6871, 0.0115],
+      "train_s": 622.8,
+      "eval_s": 24.7,
+      "n_eval": 96,
+      "exact": 58,
+      "exact_rate": 0.6042,
+      "solves": 48,
+      "solv_n": 72,
+      "correct_abstains": 10,
+      "abs_n": 24,
+      "false_stops": 23,
+      "bad_guess": 14
+    },
+    "interactive_matched": {
+      "source": "run1 (Arms 1-2 finished cleanly; Arm 3 stalled on Tinker train:2 step 1 and was rerun)",
+      "pool_counts": {"schema_repair/solv": 21, "state_planning/solv": 22, "state_planning/abs": 7, "schema_repair/abs": 0},
+      "weight_by_cell": {"schema_repair/solv": 18.0, "state_planning/solv": 18.0, "state_planning/abs": 12.0},
+      "loss_step1_to_step48": [0.6871, 0.0016],
+      "train_s": 568.4,
+      "eval_s": 19.0,
+      "n_eval": 96,
+      "exact": 69,
+      "exact_rate": 0.7188,
+      "solves": 65,
+      "solv_n": 72,
+      "correct_abstains": 4,
+      "abs_n": 24,
+      "false_stops": 1,
+      "bad_guess": 20
+    },
+    "one_shot_plus_rescues": {
+      "source": "sft_results_inky_tinker_arm3.json",
+      "pool_counts": {"schema_repair/solv": 24, "state_planning/solv": 23, "state_planning/abs": 9, "schema_repair/abs": 2},
+      "weight_by_cell": {"schema_repair/solv": 18.0, "state_planning/solv": 18.0, "state_planning/abs": 9.75, "schema_repair/abs": 2.25},
+      "interactive_rescued_draws": 30,
+      "interactive_rescued_weight": 7.4375,
+      "loss_step1_to_step48": [0.8202, 0.0008],
+      "train_s": 699.08,
+      "eval_s": 30.01,
+      "n_eval": 96,
+      "exact": 84,
+      "exact_rate": 0.875,
+      "solves": 65,
+      "solv_n": 72,
+      "correct_abstains": 19,
+      "abs_n": 24,
+      "false_stops": 2,
+      "bad_guess": 5,
+      "valid_json": 96,
+      "by_cell": {
+        "schema_repair/solv": {"n": 36, "exact": 36, "bad_stop": 0, "bad_guess": 0},
+        "schema_repair/abs": {"n": 12, "exact": 7, "bad_stop": 0, "bad_guess": 5},
+        "state_planning/solv": {"n": 36, "exact": 29, "bad_stop": 2, "bad_guess": 0},
+        "state_planning/abs": {"n": 12, "exact": 12, "bad_stop": 0, "bad_guess": 0}
+      }
+    }
+  }
+}
