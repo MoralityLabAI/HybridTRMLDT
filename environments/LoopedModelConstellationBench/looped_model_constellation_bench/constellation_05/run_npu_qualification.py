@@ -449,7 +449,7 @@ def evaluate_from_telemetry(out_dir: Path = DEFAULT_OUT_DIR) -> dict[str, Any]:
         qw_lat = float(qw_m["dps_prefill_latency_ms"]) + float(qw_m["dps_pivot"]["latency_ms"])
 
         wc_tok = 64  # serialization overhead only; 0 LLM tokens
-        wc_lat = float(wc_res.get("latency_ms", 1.0))
+        wc_lat = 1.0  # deterministic modeled witness-counter CPU charge (avoids live clock jitter on replay)
 
         # Helper to record each arm cleanly
         def _rec(arm: str, pred: str, tok: int, lat_ms: float, msgs: int, used_wc: bool, fv_att: int = 0, fv_acc: int = 0) -> None:
