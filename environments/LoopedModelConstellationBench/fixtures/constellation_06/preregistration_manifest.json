@@ -1,0 +1,50 @@
+{
+  "c05_fresh_quads_sha256": "15454f8c7fffc05264a723f5b0bdc546f1582a18239d493df473df6067ec4146",
+  "c05_summary_sha256": "3bf092db384d2ac0ade25311f0a4bcd6c329a3ed032b31a77ea1f7240694aa1b",
+  "execution_policy": {
+    "accelerator": "AMD Ryzen AI XDNA2 NPU (aie2p)",
+    "blc17_sealed_reserve_evaluated": false,
+    "discrete_gpu_vram_mib": 0,
+    "external_communications": 0,
+    "paid_api_calls": 0,
+    "training_steps": 0,
+    "zero_prompt_tuning_on_c05": true
+  },
+  "experiment_id": "CONSTELLATION-06",
+  "frozen_prompt_sha256": "1ecbb1536ca4bbb7c7766f417f224ef7dd5875eb8e3744d83bb670d6f84afe20",
+  "max_new_tokens": 112,
+  "modeled_review_time_policy_s": {
+    "downstream_error_remediation_s": 2.5,
+    "is_measured_human_time": false,
+    "structured_abstention_triage_s": 0.8,
+    "verified_clean_spot_check_s": 0.25
+  },
+  "models": [
+    {
+      "mode": "batched8",
+      "model_key": "nanbeige_4.2_3b",
+      "n_loops": 2
+    },
+    {
+      "mode": "batched8",
+      "model_key": "dory_1.0_4b",
+      "n_loops": 2
+    },
+    {
+      "mode": "greedy",
+      "model_key": "qwen35_0.8b_q0",
+      "n_loops": 1
+    }
+  ],
+  "pins": {
+    "blc21_commit": "805f235debc3394838014013308c94231489cecf",
+    "blc22_commit": "7aa7e7d60e1a580189b1ce409b761715c1e5711e",
+    "constellation_05_commit": "3e5692b0138d106e25b67ce9c02c4168aa0001cc",
+    "mechanism_03_commit": "04005a4cdcf4b4fd7141b83dd42ffff03e76e64c"
+  },
+  "preregistered_date": "2026-12-25",
+  "preregistration_sha256": "f2dfdb0e42881b3c740735054a40681458ed5189a9ae3d389b534f6b2b57f609",
+  "schema": "ConstellationBench/constellation-06-preregistration/v1",
+  "scientific_question": "Can autonomous verbatim proof-span JSON extraction on frozen AMD XDNA2 NPU models (Nanbeige 4.2-3B DPS, Dory 1.0-4B and Qwen3.5-0.8B Q0 independent Rogues) verified by a strict ZERO-ORACLE deterministic span + self-contradiction checker close the gap between C05's zero-oracle incumbent (42/64, 5/16 quads) and C05's [UB*] verifier-backed span gate (59/64, 11/16 quads)?",
+  "verifier_sha256": "12a1d55922f5b0af5bd04a98b49ab818f81feb06f16c7af2193bddd33db53a42"
+}
