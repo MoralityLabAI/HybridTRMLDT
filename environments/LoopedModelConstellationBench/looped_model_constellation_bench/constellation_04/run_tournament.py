@@ -349,9 +349,24 @@ def _compute_equal_evidence_check(results: Sequence[PartyRunResult]) -> dict[str
     }
 
 
+def _scrub_local_paths(obj: Any) -> Any:
+    """Replace any host-specific EvalMath filesystem path with its commit-pinned URI label."""
+    if isinstance(obj, dict):
+        out: dict[str, Any] = {}
+        for k, v in obj.items():
+            if k == "evalmath_module" and isinstance(v, str):
+                out[k] = f"MoralityLabAI/EvalMath@{PIN_MECHANISM_03_COMMIT}:src/spiral_ln/evaluation_team_utility.py"
+            else:
+                out[k] = _scrub_local_paths(v)
+        return out
+    if isinstance(obj, list):
+        return [_scrub_local_paths(x) for x in obj]
+    return obj
+
+
 def _strip_heavy_audit_fields(ev: dict[str, Any]) -> dict[str, Any]:
     """Keep summary compact and Git-friendly while preserving all statistical results."""
-    return {
+    return _scrub_local_paths({
         "experiment_id": ev["experiment_id"],
         "schema_version": ev["schema_version"],
         "cost_label": ev["cost_label"],
@@ -365,7 +380,7 @@ def _strip_heavy_audit_fields(ev: dict[str, Any]) -> dict[str, Any]:
         "complexity_phase_boundary": ev["complexity_phase_boundary"],
         "evalmath_team_utility_audit": ev["evalmath_team_utility_audit"],
         "report_sha256": ev["report_sha256"],
-    }
+    })
 
 
 def _compute_mech03_quad_metrics(results: Sequence[PartyRunResult], replay_tasks: Sequence[TaskItem]) -> dict[str, Any]:

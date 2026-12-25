@@ -267,11 +267,25 @@ def plot_tournament_pareto_and_domains(
         x_span = (max(all_cs) - min(all_cs)) if all_cs else 1.0
         y_span = (max(all_us) - min(all_us)) if all_us else 1.0
         offsets = _spread_label_offsets(coords_for_labels, x_span, y_span)
+        # Explicit clean offsets for common tournament arm positions to prevent overlap
+        preferred_offsets: dict[str, tuple[float, float, str]] = {
+            "solo": (-10, -24, "left"),
+            "dyad_bard_dps": (10, 14, "left"),
+            "fixed_workflow_plus_counter": (12, 2, "left"),
+            "triad_b_bard_dps_rogue": (12, -2, "left"),
+            "triad_a_bard_dps_tank": (-12, -14, "right"),
+            "quadrad": (12, 12, "left"),
+            "matched_budget_homogeneous": (10, 14, "left"),
+            "ablation_ungrounded_role_veto": (6, -18, "left"),
+        }
         for arm_id, c_val, u_val in coords_for_labels:
             s = arms[arm_id]
             rw_val = float(s.get("R_worst") if s.get("R_worst") is not None else u_val)
-            dx, dy = offsets[arm_id]
-            ha = "left" if dx >= 0 else "right"
+            if arm_id in preferred_offsets:
+                dx, dy, ha = preferred_offsets[arm_id]
+            else:
+                dx, dy = offsets[arm_id]
+                ha = "left" if dx >= 0 else "right"
             short = ARM_LABELS.get(arm_id, arm_id).replace(" (B+D+R+T)", "").replace(" (B+D+T)", "").replace(" (B+D+R)", "").replace(" (B+D)", "").replace(" (Abl.)", "")
             ax_a.annotate(
                 f"{short}\n(R={rw_val:.2f})",
@@ -285,7 +299,7 @@ def plot_tournament_pareto_and_domains(
                 arrowprops={"arrowstyle": "-", "color": "#BBBBBB", "lw": 0.6} if abs(dx) > 8 or abs(dy) > 11 else None,
             )
 
-        pad_x = max(0.15, x_span * 0.16)
+        pad_x = max(0.18, x_span * 0.22)
         ax_a.set_xlim(min(all_cs) - pad_x, max(all_cs) + pad_x)
         ax_a.set_ylim(-0.04, 1.08)
         ax_a.set_xlabel("Mean Composite Cost C (lower is better)")
@@ -442,11 +456,14 @@ def plot_role_removal_and_shapley_mcr(
         ax_du.bar([x - bw / 2 for x in d_xs], du_eq, width=bw * 0.92, color=OKABE_ITO["blue"], label="Equal budget (2400 tok)", zorder=3)
         ax_du.bar([x + bw / 2 for x in d_xs], du_sc, width=bw * 0.92, color=OKABE_ITO["green"], label="Scaled budget (4800 tok)", zorder=3)
         ax_du.axhline(0.0, color="#333333", linewidth=0.9, zorder=2)
+        max_du = max([abs(v) for v in du_eq + du_sc] + [0.05])
+        min_du = min(du_eq + du_sc + [0.0])
+        ax_du.set_ylim(min_du - 0.015 if min_du < 0 else -0.005, max_du * 1.32)
         ax_du.set_ylabel("Δ Verified Utility U")
         ax_du.set_title("B. Step-Up Ladder & Role-Removal Marginal Gains (ΔU and ΔCost C)")
         ax_du.grid(axis="x", visible=False)
         ax_du.tick_params(axis="x", labelbottom=False)
-        ax_du.legend(loc="upper right", fontsize=8.0, ncol=2)
+        ax_du.legend(loc="upper left", fontsize=8.0, ncol=2)
 
         ax_dc.bar([x - bw / 2 for x in d_xs], dc_eq, width=bw * 0.92, color=OKABE_ITO["blue"], alpha=0.80, zorder=3)
         ax_dc.bar([x + bw / 2 for x in d_xs], dc_sc, width=bw * 0.92, color=OKABE_ITO["green"], alpha=0.80, zorder=3)
