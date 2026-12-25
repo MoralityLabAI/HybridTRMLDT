@@ -779,6 +779,8 @@ def load_pinned_split(split: str, data_dir: Optional[Path] = None) -> List[TaskR
         raise ValueError(f"unknown pinned split: {split!r}")
     raw = p.read_bytes()
     got = hashlib.sha256(raw).hexdigest()
+    if got != want and b"\r\n" in raw:
+        got = hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
     if got != want:
         raise RuntimeError(f"SHA-256 mismatch for {split}: got {got}, expected {want}")
     return [TaskRoot.from_dict(json.loads(line)) for line in raw.decode("utf-8").splitlines() if line.strip()]
