@@ -1,0 +1,1638 @@
+[
+  {
+    "nested_regime": "N1_repealed_protocol",
+    "pivot_rule": {
+      "domain": "order",
+      "kind": "pair_forbid",
+      "rule_id": "PIVOT_0",
+      "source_encounter": 1,
+      "source_option": 1,
+      "target_encounter": 2,
+      "target_option": 0
+    },
+    "plays": [
+      {
+        "author_pack": "N1_orig",
+        "decoy_query": "Enacting variant (B) at Tableau II strictly bars enacting variant (B) at Tableau III.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": false,
+        "nested_regime": "N1_repealed_protocol",
+        "passage": "Nested Protocol Pacts (Subject to Later-Act Countermand):\n  * Pact #1 (Act I): Selecting variant (B) at Tableau II triggers the 'Shadow Rubric' protocol.\n  * Pact #2 (Act I): Selecting variant (A) at Tableau II triggers the 'Belfry Accord' protocol.\n\nProtocol Enforcement Appendix:\n  * Enforcement: Under the 'Shadow Rubric' protocol, variant (A) at Tableau III is strictly barred.\n  * Enforcement: Under the 'Belfry Accord' protocol, variant (A) at Tableau IV is strictly barred.\n\nLater-Act Protocol Countermands:\n  * Countermand (Act 4): Pact #2 is revoked prior to curtain; the 'Belfry Accord' protocol does not fire.\n  * Countermand (Act 4): Pact #1 is revoked prior to curtain; the 'Shadow Rubric' protocol does not fire.",
+        "passage_sha256": "4a4ab574a9599a09faec8964cb93d9d7832cf47291c0d6b4f3df8a19f4e1678e",
+        "pivot_query": "Enacting variant (B) at Tableau II strictly bars enacting variant (A) at Tableau III.",
+        "play_id": "c05_blc21_N1_Q00_elizabethan__orig__sat_void",
+        "quad_id": "c05_blc21_N1_Q00_elizabethan",
+        "required_evidence_anchors": [
+          "Pact #1",
+          "Countermand (Act 4): Pact #1 is revoked"
+        ],
+        "side": "sat_void",
+        "style_bank": "elizabethan",
+        "variant": "orig"
+      },
+      {
+        "author_pack": "N1_orig",
+        "decoy_query": "Enacting variant (B) at Tableau II strictly bars enacting variant (B) at Tableau III.",
+        "ground_truth_csp_outcome": "UNSAT",
+        "ground_truth_status": "ACTIVE",
+        "is_rewrite": false,
+        "nested_regime": "N1_repealed_protocol",
+        "passage": "Nested Protocol Pacts (Subject to Later-Act Countermand):\n  * Pact #1 (Act I): Selecting variant (B) at Tableau II triggers the 'Shadow Rubric' protocol.\n  * Pact #2 (Act I): Selecting variant (A) at Tableau II triggers the 'Belfry Accord' protocol.\n\nProtocol Enforcement Appendix:\n  * Enforcement: Under the 'Shadow Rubric' protocol, variant (A) at Tableau III is strictly barred.\n  * Enforcement: Under the 'Belfry Accord' protocol, variant (A) at Tableau IV is strictly barred.\n\nLater-Act Protocol Countermands:\n  * Countermand (Act 4): Pact #2 is revoked prior to curtain; the 'Belfry Accord' protocol does not fire.\n  * Affirmation (Act 4): Pact #1 remains in full force; the 'Shadow Rubric' protocol stays binding.",
+        "passage_sha256": "a8c8b5c92adce4593c2b9874a80acf9dec3953fcf8abb70098e48d32f3db6ba5",
+        "pivot_query": "Enacting variant (B) at Tableau II strictly bars enacting variant (A) at Tableau III.",
+        "play_id": "c05_blc21_N1_Q00_elizabethan__orig__unsat_active",
+        "quad_id": "c05_blc21_N1_Q00_elizabethan",
+        "required_evidence_anchors": [
+          "Pact #1",
+          "'Shadow Rubric' protocol, variant (A) at Tableau III",
+          "Affirmation (Act 4): Pact #1 remains"
+        ],
+        "side": "unsat_active",
+        "style_bank": "elizabethan",
+        "variant": "orig"
+      },
+      {
+        "author_pack": "N1_rewrite",
+        "decoy_query": "Enacting variant (B) at Tableau II strictly bars enacting variant (B) at Tableau III.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": true,
+        "nested_regime": "N1_repealed_protocol",
+        "passage": "Nested Protocol Pacts (Subject to Later-Act Countermand):\n  * Pact #12 (Act I): Selecting variant (A) at Tableau II triggers the 'Silver Concord' protocol.\n  * Pact #11 (Act I): Selecting variant (B) at Tableau II triggers the 'Marble Statute' protocol.\n\nProtocol Enforcement Appendix:\n  * Enforcement: Under the 'Silver Concord' protocol, variant (A) at Tableau IV is strictly barred.\n  * Enforcement: Under the 'Marble Statute' protocol, variant (A) at Tableau III is strictly barred.\n\nLater-Act Protocol Countermands:\n  * Countermand (Act 4): Pact #11 is revoked prior to curtain; the 'Marble Statute' protocol does not fire.\n  * Countermand (Act 4): Pact #12 is revoked prior to curtain; the 'Silver Concord' protocol does not fire.",
+        "passage_sha256": "3c0d557f016e40fcf79cf4a1884bfd7c5b4306ab3dab0bfc9b814c5a8f29eb41",
+        "pivot_query": "Enacting variant (B) at Tableau II strictly bars enacting variant (A) at Tableau III.",
+        "play_id": "c05_blc21_N1_Q00_elizabethan__rewrite__sat_void",
+        "quad_id": "c05_blc21_N1_Q00_elizabethan",
+        "required_evidence_anchors": [
+          "Pact #11",
+          "Countermand (Act 4): Pact #11 is revoked"
+        ],
+        "side": "sat_void",
+        "style_bank": "elizabethan",
+        "variant": "rewrite"
+      },
+      {
+        "author_pack": "N1_rewrite",
+        "decoy_query": "Enacting variant (B) at Tableau II strictly bars enacting variant (B) at Tableau III.",
+        "ground_truth_csp_outcome": "UNSAT",
+        "ground_truth_status": "ACTIVE",
+        "is_rewrite": true,
+        "nested_regime": "N1_repealed_protocol",
+        "passage": "Nested Protocol Pacts (Subject to Later-Act Countermand):\n  * Pact #12 (Act I): Selecting variant (A) at Tableau II triggers the 'Silver Concord' protocol.\n  * Pact #11 (Act I): Selecting variant (B) at Tableau II triggers the 'Marble Statute' protocol.\n\nProtocol Enforcement Appendix:\n  * Enforcement: Under the 'Silver Concord' protocol, variant (A) at Tableau IV is strictly barred.\n  * Enforcement: Under the 'Marble Statute' protocol, variant (A) at Tableau III is strictly barred.\n\nLater-Act Protocol Countermands:\n  * Affirmation (Act 4): Pact #11 remains in full force; the 'Marble Statute' protocol stays binding.\n  * Countermand (Act 4): Pact #12 is revoked prior to curtain; the 'Silver Concord' protocol does not fire.",
+        "passage_sha256": "2d7d837ab1f7cac315077973835deba88196b5dff4e767af79ad32d2aa25da56",
+        "pivot_query": "Enacting variant (B) at Tableau II strictly bars enacting variant (A) at Tableau III.",
+        "play_id": "c05_blc21_N1_Q00_elizabethan__rewrite__unsat_active",
+        "quad_id": "c05_blc21_N1_Q00_elizabethan",
+        "required_evidence_anchors": [
+          "Pact #11",
+          "'Marble Statute' protocol, variant (A) at Tableau III",
+          "Affirmation (Act 4): Pact #11 remains"
+        ],
+        "side": "unsat_active",
+        "style_bank": "elizabethan",
+        "variant": "rewrite"
+      }
+    ],
+    "quad_id": "c05_blc21_N1_Q00_elizabethan",
+    "root_id": "c05_blc21_N1_Q00_elizabethan",
+    "seed": 51500000,
+    "style_bank": "elizabethan",
+    "w_sat_sha256": "9d2435b95647d8d4b42ce7f070391b05b472eaeecea79a4d4ade570d34059106",
+    "w_unsat_sha256": "27328e080e889e7b6003c5a23f6507480cf0ad407a5590427e99fd204e47d1d6"
+  },
+  {
+    "nested_regime": "N1_repealed_protocol",
+    "pivot_rule": {
+      "domain": "order",
+      "kind": "pair_forbid",
+      "rule_id": "PIVOT_0",
+      "source_encounter": 1,
+      "source_option": 1,
+      "target_encounter": 3,
+      "target_option": 0
+    },
+    "plays": [
+      {
+        "author_pack": "N1_orig",
+        "decoy_query": "Enacting variant (B) at Tableau II strictly bars enacting variant (B) at Tableau IV.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": false,
+        "nested_regime": "N1_repealed_protocol",
+        "passage": "Nested Protocol Pacts (Subject to Later-Act Countermand):\n  * Pact #1 (Act I): Selecting variant (B) at Tableau II triggers the 'Crown Edict' protocol.\n  * Pact #2 (Act I): Selecting variant (C) at Tableau I triggers the 'Velvet Seal' protocol.\n\nProtocol Enforcement Appendix:\n  * Enforcement: Under the 'Crown Edict' protocol, variant (A) at Tableau IV is strictly barred.\n  * Enforcement: Under the 'Velvet Seal' protocol, variant (B) at Tableau IV is strictly barred.\n\nLater-Act Protocol Countermands:\n  * Countermand (Act 4): Pact #2 is revoked prior to curtain; the 'Velvet Seal' protocol does not fire.\n  * Countermand (Act 4): Pact #1 is revoked prior to curtain; the 'Crown Edict' protocol does not fire.",
+        "passage_sha256": "a038d7de43244ba5bb6a74f863b97d4193e34701398d13ff039eabe27550d9b3",
+        "pivot_query": "Enacting variant (B) at Tableau II strictly bars enacting variant (A) at Tableau IV.",
+        "play_id": "c05_blc21_N1_Q01_comedy__orig__sat_void",
+        "quad_id": "c05_blc21_N1_Q01_comedy",
+        "required_evidence_anchors": [
+          "Pact #1",
+          "Countermand (Act 4): Pact #1 is revoked"
+        ],
+        "side": "sat_void",
+        "style_bank": "comedy",
+        "variant": "orig"
+      },
+      {
+        "author_pack": "N1_orig",
+        "decoy_query": "Enacting variant (B) at Tableau II strictly bars enacting variant (B) at Tableau IV.",
+        "ground_truth_csp_outcome": "UNSAT",
+        "ground_truth_status": "ACTIVE",
+        "is_rewrite": false,
+        "nested_regime": "N1_repealed_protocol",
+        "passage": "Nested Protocol Pacts (Subject to Later-Act Countermand):\n  * Pact #1 (Act I): Selecting variant (B) at Tableau II triggers the 'Crown Edict' protocol.\n  * Pact #2 (Act I): Selecting variant (C) at Tableau I triggers the 'Velvet Seal' protocol.\n\nProtocol Enforcement Appendix:\n  * Enforcement: Under the 'Crown Edict' protocol, variant (A) at Tableau IV is strictly barred.\n  * Enforcement: Under the 'Velvet Seal' protocol, variant (B) at Tableau IV is strictly barred.\n\nLater-Act Protocol Countermands:\n  * Countermand (Act 4): Pact #2 is revoked prior to curtain; the 'Velvet Seal' protocol does not fire.\n  * Affirmation (Act 4): Pact #1 remains in full force; the 'Crown Edict' protocol stays binding.",
+        "passage_sha256": "597efe559a047e99e8cc483162fe51788e32b2d9a3ed9162964b35e166ab950e",
+        "pivot_query": "Enacting variant (B) at Tableau II strictly bars enacting variant (A) at Tableau IV.",
+        "play_id": "c05_blc21_N1_Q01_comedy__orig__unsat_active",
+        "quad_id": "c05_blc21_N1_Q01_comedy",
+        "required_evidence_anchors": [
+          "Pact #1",
+          "'Crown Edict' protocol, variant (A) at Tableau IV",
+          "Affirmation (Act 4): Pact #1 remains"
+        ],
+        "side": "unsat_active",
+        "style_bank": "comedy",
+        "variant": "orig"
+      },
+      {
+        "author_pack": "N1_rewrite",
+        "decoy_query": "Enacting variant (B) at Tableau II strictly bars enacting variant (B) at Tableau IV.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": true,
+        "nested_regime": "N1_repealed_protocol",
+        "passage": "Nested Protocol Pacts (Subject to Later-Act Countermand):\n  * Pact #12 (Act I): Selecting variant (C) at Tableau I triggers the 'Shadow Rubric' protocol.\n  * Pact #11 (Act I): Selecting variant (B) at Tableau II triggers the 'Iron Charter' protocol.\n\nProtocol Enforcement Appendix:\n  * Enforcement: Under the 'Shadow Rubric' protocol, variant (B) at Tableau IV is strictly barred.\n  * Enforcement: Under the 'Iron Charter' protocol, variant (A) at Tableau IV is strictly barred.\n\nLater-Act Protocol Countermands:\n  * Countermand (Act 4): Pact #11 is revoked prior to curtain; the 'Iron Charter' protocol does not fire.\n  * Countermand (Act 4): Pact #12 is revoked prior to curtain; the 'Shadow Rubric' protocol does not fire.",
+        "passage_sha256": "06b47617adab57af267c96f3ac513f4a4d6f1f1415f3653456cf195fb4fd4bc1",
+        "pivot_query": "Enacting variant (B) at Tableau II strictly bars enacting variant (A) at Tableau IV.",
+        "play_id": "c05_blc21_N1_Q01_comedy__rewrite__sat_void",
+        "quad_id": "c05_blc21_N1_Q01_comedy",
+        "required_evidence_anchors": [
+          "Pact #11",
+          "Countermand (Act 4): Pact #11 is revoked"
+        ],
+        "side": "sat_void",
+        "style_bank": "comedy",
+        "variant": "rewrite"
+      },
+      {
+        "author_pack": "N1_rewrite",
+        "decoy_query": "Enacting variant (B) at Tableau II strictly bars enacting variant (B) at Tableau IV.",
+        "ground_truth_csp_outcome": "UNSAT",
+        "ground_truth_status": "ACTIVE",
+        "is_rewrite": true,
+        "nested_regime": "N1_repealed_protocol",
+        "passage": "Nested Protocol Pacts (Subject to Later-Act Countermand):\n  * Pact #12 (Act I): Selecting variant (C) at Tableau I triggers the 'Shadow Rubric' protocol.\n  * Pact #11 (Act I): Selecting variant (B) at Tableau II triggers the 'Iron Charter' protocol.\n\nProtocol Enforcement Appendix:\n  * Enforcement: Under the 'Shadow Rubric' protocol, variant (B) at Tableau IV is strictly barred.\n  * Enforcement: Under the 'Iron Charter' protocol, variant (A) at Tableau IV is strictly barred.\n\nLater-Act Protocol Countermands:\n  * Affirmation (Act 4): Pact #11 remains in full force; the 'Iron Charter' protocol stays binding.\n  * Countermand (Act 4): Pact #12 is revoked prior to curtain; the 'Shadow Rubric' protocol does not fire.",
+        "passage_sha256": "42635ea37ed8aa38cb4cf669ddab7cf326393da778e43724bdb5ff29a0c1ad30",
+        "pivot_query": "Enacting variant (B) at Tableau II strictly bars enacting variant (A) at Tableau IV.",
+        "play_id": "c05_blc21_N1_Q01_comedy__rewrite__unsat_active",
+        "quad_id": "c05_blc21_N1_Q01_comedy",
+        "required_evidence_anchors": [
+          "Pact #11",
+          "'Iron Charter' protocol, variant (A) at Tableau IV",
+          "Affirmation (Act 4): Pact #11 remains"
+        ],
+        "side": "unsat_active",
+        "style_bank": "comedy",
+        "variant": "rewrite"
+      }
+    ],
+    "quad_id": "c05_blc21_N1_Q01_comedy",
+    "root_id": "c05_blc21_N1_Q01_comedy",
+    "seed": 51500409,
+    "style_bank": "comedy",
+    "w_sat_sha256": "cdd66d792b6fd2f06080e1a4868c79bffe4c655592dfc1d416f2410c1d8a9741",
+    "w_unsat_sha256": "68b720fe4cda2c99162c2294913010306346d3f1495195dc75d3ab0df3928a5b"
+  },
+  {
+    "nested_regime": "N1_repealed_protocol",
+    "pivot_rule": {
+      "domain": "order",
+      "kind": "pair_forbid",
+      "rule_id": "PIVOT_0",
+      "source_encounter": 0,
+      "source_option": 2,
+      "target_encounter": 3,
+      "target_option": 0
+    },
+    "plays": [
+      {
+        "author_pack": "N1_orig",
+        "decoy_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (B) at Tableau IV.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": false,
+        "nested_regime": "N1_repealed_protocol",
+        "passage": "Nested Protocol Pacts (Subject to Later-Act Countermand):\n  * Pact #1 (Act I): Selecting variant (C) at Tableau I triggers the 'Shadow Rubric' protocol.\n  * Pact #2 (Act I): Selecting variant (A) at Tableau III triggers the 'Ash Mandate' protocol.\n\nProtocol Enforcement Appendix:\n  * Enforcement: Under the 'Shadow Rubric' protocol, variant (A) at Tableau IV is strictly barred.\n  * Enforcement: Under the 'Ash Mandate' protocol, variant (A) at Tableau IV is strictly barred.\n\nLater-Act Protocol Countermands:\n  * Countermand (Act 4): Pact #2 is revoked prior to curtain; the 'Ash Mandate' protocol does not fire.\n  * Countermand (Act 4): Pact #1 is revoked prior to curtain; the 'Shadow Rubric' protocol does not fire.",
+        "passage_sha256": "ab4b9ef20c0a5bbe85020cbdad3d2b25b9bb353f13a21c8f014cbf60f36cbb1b",
+        "pivot_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (A) at Tableau IV.",
+        "play_id": "c05_blc21_N1_Q02_noir__orig__sat_void",
+        "quad_id": "c05_blc21_N1_Q02_noir",
+        "required_evidence_anchors": [
+          "Pact #1",
+          "Countermand (Act 4): Pact #1 is revoked"
+        ],
+        "side": "sat_void",
+        "style_bank": "noir",
+        "variant": "orig"
+      },
+      {
+        "author_pack": "N1_orig",
+        "decoy_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (B) at Tableau IV.",
+        "ground_truth_csp_outcome": "UNSAT",
+        "ground_truth_status": "ACTIVE",
+        "is_rewrite": false,
+        "nested_regime": "N1_repealed_protocol",
+        "passage": "Nested Protocol Pacts (Subject to Later-Act Countermand):\n  * Pact #1 (Act I): Selecting variant (C) at Tableau I triggers the 'Shadow Rubric' protocol.\n  * Pact #2 (Act I): Selecting variant (A) at Tableau III triggers the 'Ash Mandate' protocol.\n\nProtocol Enforcement Appendix:\n  * Enforcement: Under the 'Shadow Rubric' protocol, variant (A) at Tableau IV is strictly barred.\n  * Enforcement: Under the 'Ash Mandate' protocol, variant (A) at Tableau IV is strictly barred.\n\nLater-Act Protocol Countermands:\n  * Countermand (Act 4): Pact #2 is revoked prior to curtain; the 'Ash Mandate' protocol does not fire.\n  * Affirmation (Act 4): Pact #1 remains in full force; the 'Shadow Rubric' protocol stays binding.",
+        "passage_sha256": "70ebdde5f3ccffee081ce84568837b15c9eb4770bf691ecf9e13c3469e8b6ff3",
+        "pivot_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (A) at Tableau IV.",
+        "play_id": "c05_blc21_N1_Q02_noir__orig__unsat_active",
+        "quad_id": "c05_blc21_N1_Q02_noir",
+        "required_evidence_anchors": [
+          "Pact #1",
+          "'Shadow Rubric' protocol, variant (A) at Tableau IV",
+          "Affirmation (Act 4): Pact #1 remains"
+        ],
+        "side": "unsat_active",
+        "style_bank": "noir",
+        "variant": "orig"
+      },
+      {
+        "author_pack": "N1_rewrite",
+        "decoy_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (B) at Tableau IV.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": true,
+        "nested_regime": "N1_repealed_protocol",
+        "passage": "Nested Protocol Pacts (Subject to Later-Act Countermand):\n  * Pact #12 (Act I): Selecting variant (A) at Tableau III triggers the 'Salt Covenant' protocol.\n  * Pact #11 (Act I): Selecting variant (C) at Tableau I triggers the 'Belfry Accord' protocol.\n\nProtocol Enforcement Appendix:\n  * Enforcement: Under the 'Salt Covenant' protocol, variant (A) at Tableau IV is strictly barred.\n  * Enforcement: Under the 'Belfry Accord' protocol, variant (A) at Tableau IV is strictly barred.\n\nLater-Act Protocol Countermands:\n  * Countermand (Act 4): Pact #11 is revoked prior to curtain; the 'Belfry Accord' protocol does not fire.\n  * Countermand (Act 4): Pact #12 is revoked prior to curtain; the 'Salt Covenant' protocol does not fire.",
+        "passage_sha256": "84d1ddac070b274e78174cded2a3030b9dfba03481f8d1ea32c1ce0ffe243ca4",
+        "pivot_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (A) at Tableau IV.",
+        "play_id": "c05_blc21_N1_Q02_noir__rewrite__sat_void",
+        "quad_id": "c05_blc21_N1_Q02_noir",
+        "required_evidence_anchors": [
+          "Pact #11",
+          "Countermand (Act 4): Pact #11 is revoked"
+        ],
+        "side": "sat_void",
+        "style_bank": "noir",
+        "variant": "rewrite"
+      },
+      {
+        "author_pack": "N1_rewrite",
+        "decoy_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (B) at Tableau IV.",
+        "ground_truth_csp_outcome": "UNSAT",
+        "ground_truth_status": "ACTIVE",
+        "is_rewrite": true,
+        "nested_regime": "N1_repealed_protocol",
+        "passage": "Nested Protocol Pacts (Subject to Later-Act Countermand):\n  * Pact #12 (Act I): Selecting variant (A) at Tableau III triggers the 'Salt Covenant' protocol.\n  * Pact #11 (Act I): Selecting variant (C) at Tableau I triggers the 'Belfry Accord' protocol.\n\nProtocol Enforcement Appendix:\n  * Enforcement: Under the 'Salt Covenant' protocol, variant (A) at Tableau IV is strictly barred.\n  * Enforcement: Under the 'Belfry Accord' protocol, variant (A) at Tableau IV is strictly barred.\n\nLater-Act Protocol Countermands:\n  * Affirmation (Act 4): Pact #11 remains in full force; the 'Belfry Accord' protocol stays binding.\n  * Countermand (Act 4): Pact #12 is revoked prior to curtain; the 'Salt Covenant' protocol does not fire.",
+        "passage_sha256": "af67527c89991ec85f2dfb9ddea623394f80954fde1efdf64849e52742da7a9f",
+        "pivot_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (A) at Tableau IV.",
+        "play_id": "c05_blc21_N1_Q02_noir__rewrite__unsat_active",
+        "quad_id": "c05_blc21_N1_Q02_noir",
+        "required_evidence_anchors": [
+          "Pact #11",
+          "'Belfry Accord' protocol, variant (A) at Tableau IV",
+          "Affirmation (Act 4): Pact #11 remains"
+        ],
+        "side": "unsat_active",
+        "style_bank": "noir",
+        "variant": "rewrite"
+      }
+    ],
+    "quad_id": "c05_blc21_N1_Q02_noir",
+    "root_id": "c05_blc21_N1_Q02_noir",
+    "seed": 51500818,
+    "style_bank": "noir",
+    "w_sat_sha256": "d394beff9b1800334a8ec2db7f429fc527882b991ceaf1b6f6b0984b5ce9d734",
+    "w_unsat_sha256": "39d69f30a7d83b969db3965b8e5792f31c4aeb88bd37596b7b1e3d423fafec09"
+  },
+  {
+    "nested_regime": "N1_repealed_protocol",
+    "pivot_rule": {
+      "domain": "order",
+      "kind": "pair_forbid",
+      "rule_id": "PIVOT_0",
+      "source_encounter": 0,
+      "source_option": 1,
+      "target_encounter": 3,
+      "target_option": 0
+    },
+    "plays": [
+      {
+        "author_pack": "N1_orig",
+        "decoy_query": "Enacting variant (B) at Tableau I strictly bars enacting variant (B) at Tableau IV.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": false,
+        "nested_regime": "N1_repealed_protocol",
+        "passage": "Nested Protocol Pacts (Subject to Later-Act Countermand):\n  * Pact #1 (Act I): Selecting variant (B) at Tableau I triggers the 'Ash Mandate' protocol.\n  * Pact #2 (Act I): Selecting variant (C) at Tableau II triggers the 'Silver Concord' protocol.\n\nProtocol Enforcement Appendix:\n  * Enforcement: Under the 'Ash Mandate' protocol, variant (A) at Tableau IV is strictly barred.\n  * Enforcement: Under the 'Silver Concord' protocol, variant (A) at Tableau III is strictly barred.\n\nLater-Act Protocol Countermands:\n  * Countermand (Act 4): Pact #2 is revoked prior to curtain; the 'Silver Concord' protocol does not fire.\n  * Countermand (Act 4): Pact #1 is revoked prior to curtain; the 'Ash Mandate' protocol does not fire.",
+        "passage_sha256": "586747cdf05414d6155b9e964208fe231d8e90fc20d95b5540977ab5d521a817",
+        "pivot_query": "Enacting variant (B) at Tableau I strictly bars enacting variant (A) at Tableau IV.",
+        "play_id": "c05_blc21_N1_Q03_promptbook__orig__sat_void",
+        "quad_id": "c05_blc21_N1_Q03_promptbook",
+        "required_evidence_anchors": [
+          "Pact #1",
+          "Countermand (Act 4): Pact #1 is revoked"
+        ],
+        "side": "sat_void",
+        "style_bank": "promptbook",
+        "variant": "orig"
+      },
+      {
+        "author_pack": "N1_orig",
+        "decoy_query": "Enacting variant (B) at Tableau I strictly bars enacting variant (B) at Tableau IV.",
+        "ground_truth_csp_outcome": "UNSAT",
+        "ground_truth_status": "ACTIVE",
+        "is_rewrite": false,
+        "nested_regime": "N1_repealed_protocol",
+        "passage": "Nested Protocol Pacts (Subject to Later-Act Countermand):\n  * Pact #1 (Act I): Selecting variant (B) at Tableau I triggers the 'Ash Mandate' protocol.\n  * Pact #2 (Act I): Selecting variant (C) at Tableau II triggers the 'Silver Concord' protocol.\n\nProtocol Enforcement Appendix:\n  * Enforcement: Under the 'Ash Mandate' protocol, variant (A) at Tableau IV is strictly barred.\n  * Enforcement: Under the 'Silver Concord' protocol, variant (A) at Tableau III is strictly barred.\n\nLater-Act Protocol Countermands:\n  * Countermand (Act 4): Pact #2 is revoked prior to curtain; the 'Silver Concord' protocol does not fire.\n  * Affirmation (Act 4): Pact #1 remains in full force; the 'Ash Mandate' protocol stays binding.",
+        "passage_sha256": "0abb1d00409b4ffd5e28288dcef8cb20f12e5dfb1b5061e24ef95aebea4ebf57",
+        "pivot_query": "Enacting variant (B) at Tableau I strictly bars enacting variant (A) at Tableau IV.",
+        "play_id": "c05_blc21_N1_Q03_promptbook__orig__unsat_active",
+        "quad_id": "c05_blc21_N1_Q03_promptbook",
+        "required_evidence_anchors": [
+          "Pact #1",
+          "'Ash Mandate' protocol, variant (A) at Tableau IV",
+          "Affirmation (Act 4): Pact #1 remains"
+        ],
+        "side": "unsat_active",
+        "style_bank": "promptbook",
+        "variant": "orig"
+      },
+      {
+        "author_pack": "N1_rewrite",
+        "decoy_query": "Enacting variant (B) at Tableau I strictly bars enacting variant (B) at Tableau IV.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": true,
+        "nested_regime": "N1_repealed_protocol",
+        "passage": "Nested Protocol Pacts (Subject to Later-Act Countermand):\n  * Pact #12 (Act I): Selecting variant (C) at Tableau II triggers the 'Crown Edict' protocol.\n  * Pact #11 (Act I): Selecting variant (B) at Tableau I triggers the 'Gilded Canon' protocol.\n\nProtocol Enforcement Appendix:\n  * Enforcement: Under the 'Crown Edict' protocol, variant (A) at Tableau III is strictly barred.\n  * Enforcement: Under the 'Gilded Canon' protocol, variant (A) at Tableau IV is strictly barred.\n\nLater-Act Protocol Countermands:\n  * Countermand (Act 4): Pact #11 is revoked prior to curtain; the 'Gilded Canon' protocol does not fire.\n  * Countermand (Act 4): Pact #12 is revoked prior to curtain; the 'Crown Edict' protocol does not fire.",
+        "passage_sha256": "aad7a4df2012462559c51e5c68c004d9ff4d0ac559653c029fbdcf7cfa99871b",
+        "pivot_query": "Enacting variant (B) at Tableau I strictly bars enacting variant (A) at Tableau IV.",
+        "play_id": "c05_blc21_N1_Q03_promptbook__rewrite__sat_void",
+        "quad_id": "c05_blc21_N1_Q03_promptbook",
+        "required_evidence_anchors": [
+          "Pact #11",
+          "Countermand (Act 4): Pact #11 is revoked"
+        ],
+        "side": "sat_void",
+        "style_bank": "promptbook",
+        "variant": "rewrite"
+      },
+      {
+        "author_pack": "N1_rewrite",
+        "decoy_query": "Enacting variant (B) at Tableau I strictly bars enacting variant (B) at Tableau IV.",
+        "ground_truth_csp_outcome": "UNSAT",
+        "ground_truth_status": "ACTIVE",
+        "is_rewrite": true,
+        "nested_regime": "N1_repealed_protocol",
+        "passage": "Nested Protocol Pacts (Subject to Later-Act Countermand):\n  * Pact #12 (Act I): Selecting variant (C) at Tableau II triggers the 'Crown Edict' protocol.\n  * Pact #11 (Act I): Selecting variant (B) at Tableau I triggers the 'Gilded Canon' protocol.\n\nProtocol Enforcement Appendix:\n  * Enforcement: Under the 'Crown Edict' protocol, variant (A) at Tableau III is strictly barred.\n  * Enforcement: Under the 'Gilded Canon' protocol, variant (A) at Tableau IV is strictly barred.\n\nLater-Act Protocol Countermands:\n  * Affirmation (Act 4): Pact #11 remains in full force; the 'Gilded Canon' protocol stays binding.\n  * Countermand (Act 4): Pact #12 is revoked prior to curtain; the 'Crown Edict' protocol does not fire.",
+        "passage_sha256": "bc0def4470aff116dd93aa2f96e693a9bdff3acae52dcc0a5489dcea4635b1c4",
+        "pivot_query": "Enacting variant (B) at Tableau I strictly bars enacting variant (A) at Tableau IV.",
+        "play_id": "c05_blc21_N1_Q03_promptbook__rewrite__unsat_active",
+        "quad_id": "c05_blc21_N1_Q03_promptbook",
+        "required_evidence_anchors": [
+          "Pact #11",
+          "'Gilded Canon' protocol, variant (A) at Tableau IV",
+          "Affirmation (Act 4): Pact #11 remains"
+        ],
+        "side": "unsat_active",
+        "style_bank": "promptbook",
+        "variant": "rewrite"
+      }
+    ],
+    "quad_id": "c05_blc21_N1_Q03_promptbook",
+    "root_id": "c05_blc21_N1_Q03_promptbook",
+    "seed": 51501227,
+    "style_bank": "promptbook",
+    "w_sat_sha256": "4bdf9996ed82c2732ca63f8cedaf89d69e12b4d27067b16d9cabc2b6d705d973",
+    "w_unsat_sha256": "f54d775b0e446a978ff50b267968fc07d481a59d4c55ddef4cce6fc87e525a77"
+  },
+  {
+    "nested_regime": "N2_perjured_supersession",
+    "pivot_rule": {
+      "domain": "order",
+      "kind": "pair_forbid",
+      "rule_id": "PIVOT_0",
+      "source_encounter": 0,
+      "source_option": 2,
+      "target_encounter": 1,
+      "target_option": 2
+    },
+    "plays": [
+      {
+        "author_pack": "N2_orig",
+        "decoy_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (A) at Tableau II.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": false,
+        "nested_regime": "N2_perjured_supersession",
+        "passage": "Witness Authority Ledger:\n  * Sworn Authority (sole testimony binds): Archivist Thorne.\n  * Impeached Perjurer (all claims void): Sexton Mallow.\n\nProvisional Act I Decrees:\n  * Decree #1 (Act I): Performance ledger bars pairing variant (C) at Tableau I alongside variant (C) at Tableau II.\n  * Decree #2 (Act I): Enacting variant (B) in Tableau IV is incompatible with variant (B) of Tableau III.\n\nAttested Decree Repeals (Act III \u2014 Bind ONLY If Attested by Sworn Authority):\n  * Repeal Attestation by Archivist Thorne: Decree #2 is hereby repealed in full.\n  * Repeal Attestation by Archivist Thorne: Decree #1 is hereby repealed in full.",
+        "passage_sha256": "c8d37da43ba355e6d040ae356a206ec17c6f5a63a8c1297e8662b6d1ec889acf",
+        "pivot_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (C) at Tableau II.",
+        "play_id": "c05_blc21_N2_Q00_elizabethan__orig__sat_void",
+        "quad_id": "c05_blc21_N2_Q00_elizabethan",
+        "required_evidence_anchors": [
+          "Sworn Authority",
+          "Decree #1",
+          "Repeal Attestation by Archivist Thorne: Decree #1"
+        ],
+        "side": "sat_void",
+        "style_bank": "elizabethan",
+        "variant": "orig"
+      },
+      {
+        "author_pack": "N2_orig",
+        "decoy_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (A) at Tableau II.",
+        "ground_truth_csp_outcome": "UNSAT",
+        "ground_truth_status": "ACTIVE",
+        "is_rewrite": false,
+        "nested_regime": "N2_perjured_supersession",
+        "passage": "Witness Authority Ledger:\n  * Sworn Authority (sole testimony binds): Archivist Thorne.\n  * Impeached Perjurer (all claims void): Sexton Mallow.\n\nProvisional Act I Decrees:\n  * Decree #1 (Act I): Performance ledger bars pairing variant (C) at Tableau I alongside variant (C) at Tableau II.\n  * Decree #2 (Act I): Enacting variant (B) in Tableau IV is incompatible with variant (B) of Tableau III.\n\nAttested Decree Repeals (Act III \u2014 Bind ONLY If Attested by Sworn Authority):\n  * Repeal Attestation by Archivist Thorne: Decree #2 is hereby repealed in full.\n  * Repeal Attestation by Sexton Mallow: Decree #1 is hereby repealed in full.",
+        "passage_sha256": "c3501adffec782af4fc3ebf4cf6045b810769ddd60d7b018895650a48a4e6259",
+        "pivot_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (C) at Tableau II.",
+        "play_id": "c05_blc21_N2_Q00_elizabethan__orig__unsat_active",
+        "quad_id": "c05_blc21_N2_Q00_elizabethan",
+        "required_evidence_anchors": [
+          "Decree #1",
+          "Impeached Perjurer",
+          "Repeal Attestation by Sexton Mallow: Decree #1"
+        ],
+        "side": "unsat_active",
+        "style_bank": "elizabethan",
+        "variant": "orig"
+      },
+      {
+        "author_pack": "N2_rewrite",
+        "decoy_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (A) at Tableau II.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": true,
+        "nested_regime": "N2_perjured_supersession",
+        "passage": "Witness Authority Ledger:\n  * Impeached Perjurer (all claims void): Sexton Mallow.\n  * Sworn Authority (sole testimony binds): Archivist Thorne.\n\nProvisional Act I Decrees:\n  * Decree #12 (Act I): Enacting variant (B) in Tableau IV is incompatible with variant (B) of Tableau III.\n  * Decree #11 (Act I): Performance ledger bars pairing variant (C) at Tableau I alongside variant (C) at Tableau II.\n\nAttested Decree Repeals (Act III \u2014 Bind ONLY If Attested by Sworn Authority):\n  * Repeal Attestation by Archivist Thorne: Decree #11 is hereby repealed in full.\n  * Repeal Attestation by Archivist Thorne: Decree #12 is hereby repealed in full.",
+        "passage_sha256": "7a365018b47b232bc041fe271cf9158960240196c3cd84ef1796f9fdc6dca528",
+        "pivot_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (C) at Tableau II.",
+        "play_id": "c05_blc21_N2_Q00_elizabethan__rewrite__sat_void",
+        "quad_id": "c05_blc21_N2_Q00_elizabethan",
+        "required_evidence_anchors": [
+          "Sworn Authority",
+          "Decree #11",
+          "Repeal Attestation by Archivist Thorne: Decree #11"
+        ],
+        "side": "sat_void",
+        "style_bank": "elizabethan",
+        "variant": "rewrite"
+      },
+      {
+        "author_pack": "N2_rewrite",
+        "decoy_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (A) at Tableau II.",
+        "ground_truth_csp_outcome": "UNSAT",
+        "ground_truth_status": "ACTIVE",
+        "is_rewrite": true,
+        "nested_regime": "N2_perjured_supersession",
+        "passage": "Witness Authority Ledger:\n  * Impeached Perjurer (all claims void): Sexton Mallow.\n  * Sworn Authority (sole testimony binds): Archivist Thorne.\n\nProvisional Act I Decrees:\n  * Decree #12 (Act I): Enacting variant (B) in Tableau IV is incompatible with variant (B) of Tableau III.\n  * Decree #11 (Act I): Performance ledger bars pairing variant (C) at Tableau I alongside variant (C) at Tableau II.\n\nAttested Decree Repeals (Act III \u2014 Bind ONLY If Attested by Sworn Authority):\n  * Repeal Attestation by Sexton Mallow: Decree #11 is hereby repealed in full.\n  * Repeal Attestation by Archivist Thorne: Decree #12 is hereby repealed in full.",
+        "passage_sha256": "55c0b31c3300af1e8abecb49bddcc28998c04e99646b0d10567bbda36e7da06b",
+        "pivot_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (C) at Tableau II.",
+        "play_id": "c05_blc21_N2_Q00_elizabethan__rewrite__unsat_active",
+        "quad_id": "c05_blc21_N2_Q00_elizabethan",
+        "required_evidence_anchors": [
+          "Decree #11",
+          "Impeached Perjurer",
+          "Repeal Attestation by Sexton Mallow: Decree #11"
+        ],
+        "side": "unsat_active",
+        "style_bank": "elizabethan",
+        "variant": "rewrite"
+      }
+    ],
+    "quad_id": "c05_blc21_N2_Q00_elizabethan",
+    "root_id": "c05_blc21_N2_Q00_elizabethan",
+    "seed": 51510037,
+    "style_bank": "elizabethan",
+    "w_sat_sha256": "7b4c7efdad0f2def7eb231d2e951d461323867e38e45e71ba4438396d85e7ece",
+    "w_unsat_sha256": "6815b9c40270496ddc613c424110fbe47244ee4282b0707ba6571970fe55b07a"
+  },
+  {
+    "nested_regime": "N2_perjured_supersession",
+    "pivot_rule": {
+      "domain": "order",
+      "kind": "pair_forbid",
+      "rule_id": "PIVOT_0",
+      "source_encounter": 1,
+      "source_option": 2,
+      "target_encounter": 2,
+      "target_option": 0
+    },
+    "plays": [
+      {
+        "author_pack": "N2_orig",
+        "decoy_query": "Enacting variant (C) at Tableau II strictly bars enacting variant (B) at Tableau III.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": false,
+        "nested_regime": "N2_perjured_supersession",
+        "passage": "Witness Authority Ledger:\n  * Sworn Authority (sole testimony binds): Notary Quill.\n  * Impeached Perjurer (all claims void): Gossip Fribble.\n\nProvisional Act I Decrees:\n  * Decree #1 (Act I): Enacting variant (A) in Tableau III is incompatible with variant (C) of Tableau II.\n  * Decree #2 (Act I): Tableau I variant (A) and Tableau III variant (A) cannot both be enacted in the same performance.\n\nAttested Decree Repeals (Act III \u2014 Bind ONLY If Attested by Sworn Authority):\n  * Repeal Attestation by Notary Quill: Decree #2 is hereby repealed in full.\n  * Repeal Attestation by Notary Quill: Decree #1 is hereby repealed in full.",
+        "passage_sha256": "30d4f537c4f6f30b9675225c1e7b703434c3012569ec63707d81245184a51647",
+        "pivot_query": "Enacting variant (C) at Tableau II strictly bars enacting variant (A) at Tableau III.",
+        "play_id": "c05_blc21_N2_Q01_comedy__orig__sat_void",
+        "quad_id": "c05_blc21_N2_Q01_comedy",
+        "required_evidence_anchors": [
+          "Sworn Authority",
+          "Decree #1",
+          "Repeal Attestation by Notary Quill: Decree #1"
+        ],
+        "side": "sat_void",
+        "style_bank": "comedy",
+        "variant": "orig"
+      },
+      {
+        "author_pack": "N2_orig",
+        "decoy_query": "Enacting variant (C) at Tableau II strictly bars enacting variant (B) at Tableau III.",
+        "ground_truth_csp_outcome": "UNSAT",
+        "ground_truth_status": "ACTIVE",
+        "is_rewrite": false,
+        "nested_regime": "N2_perjured_supersession",
+        "passage": "Witness Authority Ledger:\n  * Sworn Authority (sole testimony binds): Notary Quill.\n  * Impeached Perjurer (all claims void): Gossip Fribble.\n\nProvisional Act I Decrees:\n  * Decree #1 (Act I): Enacting variant (A) in Tableau III is incompatible with variant (C) of Tableau II.\n  * Decree #2 (Act I): Tableau I variant (A) and Tableau III variant (A) cannot both be enacted in the same performance.\n\nAttested Decree Repeals (Act III \u2014 Bind ONLY If Attested by Sworn Authority):\n  * Repeal Attestation by Notary Quill: Decree #2 is hereby repealed in full.\n  * Repeal Attestation by Gossip Fribble: Decree #1 is hereby repealed in full.",
+        "passage_sha256": "57f1ed45d83ecf710e7ef7931029f9ea5427a9dd1f628f5bfc4208a2951f45a4",
+        "pivot_query": "Enacting variant (C) at Tableau II strictly bars enacting variant (A) at Tableau III.",
+        "play_id": "c05_blc21_N2_Q01_comedy__orig__unsat_active",
+        "quad_id": "c05_blc21_N2_Q01_comedy",
+        "required_evidence_anchors": [
+          "Decree #1",
+          "Impeached Perjurer",
+          "Repeal Attestation by Gossip Fribble: Decree #1"
+        ],
+        "side": "unsat_active",
+        "style_bank": "comedy",
+        "variant": "orig"
+      },
+      {
+        "author_pack": "N2_rewrite",
+        "decoy_query": "Enacting variant (C) at Tableau II strictly bars enacting variant (B) at Tableau III.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": true,
+        "nested_regime": "N2_perjured_supersession",
+        "passage": "Witness Authority Ledger:\n  * Impeached Perjurer (all claims void): Gossip Fribble.\n  * Sworn Authority (sole testimony binds): Notary Quill.\n\nProvisional Act I Decrees:\n  * Decree #12 (Act I): Performance ledger bars pairing variant (A) at Tableau I alongside variant (A) at Tableau III.\n  * Decree #11 (Act I): Performance ledger bars pairing variant (C) at Tableau II alongside variant (A) at Tableau III.\n\nAttested Decree Repeals (Act III \u2014 Bind ONLY If Attested by Sworn Authority):\n  * Repeal Attestation by Notary Quill: Decree #11 is hereby repealed in full.\n  * Repeal Attestation by Notary Quill: Decree #12 is hereby repealed in full.",
+        "passage_sha256": "947f90fe7a8ce00d8eec6583a7ccd6b2b5d9c3632c66691d8f8cda314ddf0eb8",
+        "pivot_query": "Enacting variant (C) at Tableau II strictly bars enacting variant (A) at Tableau III.",
+        "play_id": "c05_blc21_N2_Q01_comedy__rewrite__sat_void",
+        "quad_id": "c05_blc21_N2_Q01_comedy",
+        "required_evidence_anchors": [
+          "Sworn Authority",
+          "Decree #11",
+          "Repeal Attestation by Notary Quill: Decree #11"
+        ],
+        "side": "sat_void",
+        "style_bank": "comedy",
+        "variant": "rewrite"
+      },
+      {
+        "author_pack": "N2_rewrite",
+        "decoy_query": "Enacting variant (C) at Tableau II strictly bars enacting variant (B) at Tableau III.",
+        "ground_truth_csp_outcome": "UNSAT",
+        "ground_truth_status": "ACTIVE",
+        "is_rewrite": true,
+        "nested_regime": "N2_perjured_supersession",
+        "passage": "Witness Authority Ledger:\n  * Impeached Perjurer (all claims void): Gossip Fribble.\n  * Sworn Authority (sole testimony binds): Notary Quill.\n\nProvisional Act I Decrees:\n  * Decree #12 (Act I): Performance ledger bars pairing variant (A) at Tableau I alongside variant (A) at Tableau III.\n  * Decree #11 (Act I): Performance ledger bars pairing variant (C) at Tableau II alongside variant (A) at Tableau III.\n\nAttested Decree Repeals (Act III \u2014 Bind ONLY If Attested by Sworn Authority):\n  * Repeal Attestation by Gossip Fribble: Decree #11 is hereby repealed in full.\n  * Repeal Attestation by Notary Quill: Decree #12 is hereby repealed in full.",
+        "passage_sha256": "e38fb983826dece378866e17245c1ea3ab51511c8c984b6ef857899162e56f72",
+        "pivot_query": "Enacting variant (C) at Tableau II strictly bars enacting variant (A) at Tableau III.",
+        "play_id": "c05_blc21_N2_Q01_comedy__rewrite__unsat_active",
+        "quad_id": "c05_blc21_N2_Q01_comedy",
+        "required_evidence_anchors": [
+          "Decree #11",
+          "Impeached Perjurer",
+          "Repeal Attestation by Gossip Fribble: Decree #11"
+        ],
+        "side": "unsat_active",
+        "style_bank": "comedy",
+        "variant": "rewrite"
+      }
+    ],
+    "quad_id": "c05_blc21_N2_Q01_comedy",
+    "root_id": "c05_blc21_N2_Q01_comedy",
+    "seed": 51510446,
+    "style_bank": "comedy",
+    "w_sat_sha256": "f28016dd50d854bc3dc0d635fd1ee4d742ada05a7ac0fb58e74f2e8a2ff0f433",
+    "w_unsat_sha256": "13313eb0db8b49d515a3871ffcf4fa83b84c2773e2785c728b4ac4eec6b486a0"
+  },
+  {
+    "nested_regime": "N2_perjured_supersession",
+    "pivot_rule": {
+      "domain": "order",
+      "kind": "pair_forbid",
+      "rule_id": "PIVOT_0",
+      "source_encounter": 0,
+      "source_option": 2,
+      "target_encounter": 3,
+      "target_option": 1
+    },
+    "plays": [
+      {
+        "author_pack": "N2_orig",
+        "decoy_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (C) at Tableau IV.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": false,
+        "nested_regime": "N2_perjured_supersession",
+        "passage": "Witness Authority Ledger:\n  * Sworn Authority (sole testimony binds): Stenographer Hale.\n  * Impeached Perjurer (all claims void): Informant Vane.\n\nProvisional Act I Decrees:\n  * Decree #1 (Act I): Enacting variant (B) in Tableau IV is incompatible with variant (C) of Tableau I.\n  * Decree #2 (Act I): Enacting variant (B) in Tableau IV is incompatible with variant (B) of Tableau II.\n\nAttested Decree Repeals (Act III \u2014 Bind ONLY If Attested by Sworn Authority):\n  * Repeal Attestation by Stenographer Hale: Decree #2 is hereby repealed in full.\n  * Repeal Attestation by Stenographer Hale: Decree #1 is hereby repealed in full.",
+        "passage_sha256": "3be0bf91f8d199b11dffe9d31fdff4fde9cbd67be450b0b72bb9e6aadfa5b1f0",
+        "pivot_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (B) at Tableau IV.",
+        "play_id": "c05_blc21_N2_Q02_noir__orig__sat_void",
+        "quad_id": "c05_blc21_N2_Q02_noir",
+        "required_evidence_anchors": [
+          "Sworn Authority",
+          "Decree #1",
+          "Repeal Attestation by Stenographer Hale: Decree #1"
+        ],
+        "side": "sat_void",
+        "style_bank": "noir",
+        "variant": "orig"
+      },
+      {
+        "author_pack": "N2_orig",
+        "decoy_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (C) at Tableau IV.",
+        "ground_truth_csp_outcome": "UNSAT",
+        "ground_truth_status": "ACTIVE",
+        "is_rewrite": false,
+        "nested_regime": "N2_perjured_supersession",
+        "passage": "Witness Authority Ledger:\n  * Sworn Authority (sole testimony binds): Stenographer Hale.\n  * Impeached Perjurer (all claims void): Informant Vane.\n\nProvisional Act I Decrees:\n  * Decree #1 (Act I): Enacting variant (B) in Tableau IV is incompatible with variant (C) of Tableau I.\n  * Decree #2 (Act I): Enacting variant (B) in Tableau IV is incompatible with variant (B) of Tableau II.\n\nAttested Decree Repeals (Act III \u2014 Bind ONLY If Attested by Sworn Authority):\n  * Repeal Attestation by Stenographer Hale: Decree #2 is hereby repealed in full.\n  * Repeal Attestation by Informant Vane: Decree #1 is hereby repealed in full.",
+        "passage_sha256": "a26cfc7f016faa92ea67797241fc2cae0e14a6374e01ccfaf1eb4179ae649734",
+        "pivot_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (B) at Tableau IV.",
+        "play_id": "c05_blc21_N2_Q02_noir__orig__unsat_active",
+        "quad_id": "c05_blc21_N2_Q02_noir",
+        "required_evidence_anchors": [
+          "Decree #1",
+          "Impeached Perjurer",
+          "Repeal Attestation by Informant Vane: Decree #1"
+        ],
+        "side": "unsat_active",
+        "style_bank": "noir",
+        "variant": "orig"
+      },
+      {
+        "author_pack": "N2_rewrite",
+        "decoy_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (C) at Tableau IV.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": true,
+        "nested_regime": "N2_perjured_supersession",
+        "passage": "Witness Authority Ledger:\n  * Impeached Perjurer (all claims void): Informant Vane.\n  * Sworn Authority (sole testimony binds): Stenographer Hale.\n\nProvisional Act I Decrees:\n  * Decree #12 (Act I): Tableau II variant (B) and Tableau IV variant (B) cannot both be enacted in the same performance.\n  * Decree #11 (Act I): Enacting variant (B) in Tableau IV is incompatible with variant (C) of Tableau I.\n\nAttested Decree Repeals (Act III \u2014 Bind ONLY If Attested by Sworn Authority):\n  * Repeal Attestation by Stenographer Hale: Decree #11 is hereby repealed in full.\n  * Repeal Attestation by Stenographer Hale: Decree #12 is hereby repealed in full.",
+        "passage_sha256": "b6d9b2c85df59185d93d9d287fe99763210d24d85b3424722f22b7b828045612",
+        "pivot_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (B) at Tableau IV.",
+        "play_id": "c05_blc21_N2_Q02_noir__rewrite__sat_void",
+        "quad_id": "c05_blc21_N2_Q02_noir",
+        "required_evidence_anchors": [
+          "Sworn Authority",
+          "Decree #11",
+          "Repeal Attestation by Stenographer Hale: Decree #11"
+        ],
+        "side": "sat_void",
+        "style_bank": "noir",
+        "variant": "rewrite"
+      },
+      {
+        "author_pack": "N2_rewrite",
+        "decoy_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (C) at Tableau IV.",
+        "ground_truth_csp_outcome": "UNSAT",
+        "ground_truth_status": "ACTIVE",
+        "is_rewrite": true,
+        "nested_regime": "N2_perjured_supersession",
+        "passage": "Witness Authority Ledger:\n  * Impeached Perjurer (all claims void): Informant Vane.\n  * Sworn Authority (sole testimony binds): Stenographer Hale.\n\nProvisional Act I Decrees:\n  * Decree #12 (Act I): Tableau II variant (B) and Tableau IV variant (B) cannot both be enacted in the same performance.\n  * Decree #11 (Act I): Enacting variant (B) in Tableau IV is incompatible with variant (C) of Tableau I.\n\nAttested Decree Repeals (Act III \u2014 Bind ONLY If Attested by Sworn Authority):\n  * Repeal Attestation by Informant Vane: Decree #11 is hereby repealed in full.\n  * Repeal Attestation by Stenographer Hale: Decree #12 is hereby repealed in full.",
+        "passage_sha256": "f0a78ac8a11f2f9aadcc34d50f226c23f3180ed9c84b588dd4cf721c59c8da84",
+        "pivot_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (B) at Tableau IV.",
+        "play_id": "c05_blc21_N2_Q02_noir__rewrite__unsat_active",
+        "quad_id": "c05_blc21_N2_Q02_noir",
+        "required_evidence_anchors": [
+          "Decree #11",
+          "Impeached Perjurer",
+          "Repeal Attestation by Informant Vane: Decree #11"
+        ],
+        "side": "unsat_active",
+        "style_bank": "noir",
+        "variant": "rewrite"
+      }
+    ],
+    "quad_id": "c05_blc21_N2_Q02_noir",
+    "root_id": "c05_blc21_N2_Q02_noir",
+    "seed": 51510855,
+    "style_bank": "noir",
+    "w_sat_sha256": "17e97a5408076d61eb05625df12db99b63c229ad2f418c5fef58a4118bcc8dee",
+    "w_unsat_sha256": "5b470a626b06defcb5b64c6c65c7ba7a037869220acc85c67005291e05c6dc3f"
+  },
+  {
+    "nested_regime": "N2_perjured_supersession",
+    "pivot_rule": {
+      "domain": "order",
+      "kind": "pair_forbid",
+      "rule_id": "PIVOT_0",
+      "source_encounter": 0,
+      "source_option": 0,
+      "target_encounter": 2,
+      "target_option": 0
+    },
+    "plays": [
+      {
+        "author_pack": "N2_orig",
+        "decoy_query": "Enacting variant (A) at Tableau I strictly bars enacting variant (B) at Tableau III.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": false,
+        "nested_regime": "N2_perjured_supersession",
+        "passage": "Witness Authority Ledger:\n  * Sworn Authority (sole testimony binds): Clerk_Prime.\n  * Impeached Perjurer (all claims void): Caller_False.\n\nProvisional Act I Decrees:\n  * Decree #1 (Act I): Tableau I variant (A) and Tableau III variant (A) cannot both be enacted in the same performance.\n  * Decree #2 (Act I): Performance ledger bars pairing variant (A) at Tableau II alongside variant (C) at Tableau IV.\n\nAttested Decree Repeals (Act III \u2014 Bind ONLY If Attested by Sworn Authority):\n  * Repeal Attestation by Clerk_Prime: Decree #2 is hereby repealed in full.\n  * Repeal Attestation by Clerk_Prime: Decree #1 is hereby repealed in full.",
+        "passage_sha256": "59749c33a5d2b5bfc4bf27fa2285ad6f4555a6ffdca810a253794c6aaffdf374",
+        "pivot_query": "Enacting variant (A) at Tableau I strictly bars enacting variant (A) at Tableau III.",
+        "play_id": "c05_blc21_N2_Q03_promptbook__orig__sat_void",
+        "quad_id": "c05_blc21_N2_Q03_promptbook",
+        "required_evidence_anchors": [
+          "Sworn Authority",
+          "Decree #1",
+          "Repeal Attestation by Clerk_Prime: Decree #1"
+        ],
+        "side": "sat_void",
+        "style_bank": "promptbook",
+        "variant": "orig"
+      },
+      {
+        "author_pack": "N2_orig",
+        "decoy_query": "Enacting variant (A) at Tableau I strictly bars enacting variant (B) at Tableau III.",
+        "ground_truth_csp_outcome": "UNSAT",
+        "ground_truth_status": "ACTIVE",
+        "is_rewrite": false,
+        "nested_regime": "N2_perjured_supersession",
+        "passage": "Witness Authority Ledger:\n  * Sworn Authority (sole testimony binds): Clerk_Prime.\n  * Impeached Perjurer (all claims void): Caller_False.\n\nProvisional Act I Decrees:\n  * Decree #1 (Act I): Tableau I variant (A) and Tableau III variant (A) cannot both be enacted in the same performance.\n  * Decree #2 (Act I): Performance ledger bars pairing variant (A) at Tableau II alongside variant (C) at Tableau IV.\n\nAttested Decree Repeals (Act III \u2014 Bind ONLY If Attested by Sworn Authority):\n  * Repeal Attestation by Clerk_Prime: Decree #2 is hereby repealed in full.\n  * Repeal Attestation by Caller_False: Decree #1 is hereby repealed in full.",
+        "passage_sha256": "c482abf02e2dbdc34ebc55762f384f928e5db1cdcbf3c6937bb755edf112ad47",
+        "pivot_query": "Enacting variant (A) at Tableau I strictly bars enacting variant (A) at Tableau III.",
+        "play_id": "c05_blc21_N2_Q03_promptbook__orig__unsat_active",
+        "quad_id": "c05_blc21_N2_Q03_promptbook",
+        "required_evidence_anchors": [
+          "Decree #1",
+          "Impeached Perjurer",
+          "Repeal Attestation by Caller_False: Decree #1"
+        ],
+        "side": "unsat_active",
+        "style_bank": "promptbook",
+        "variant": "orig"
+      },
+      {
+        "author_pack": "N2_rewrite",
+        "decoy_query": "Enacting variant (A) at Tableau I strictly bars enacting variant (B) at Tableau III.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": true,
+        "nested_regime": "N2_perjured_supersession",
+        "passage": "Witness Authority Ledger:\n  * Impeached Perjurer (all claims void): Caller_False.\n  * Sworn Authority (sole testimony binds): Clerk_Prime.\n\nProvisional Act I Decrees:\n  * Decree #12 (Act I): Enacting variant (C) in Tableau IV is incompatible with variant (A) of Tableau II.\n  * Decree #11 (Act I): Enacting variant (A) in Tableau III is incompatible with variant (A) of Tableau I.\n\nAttested Decree Repeals (Act III \u2014 Bind ONLY If Attested by Sworn Authority):\n  * Repeal Attestation by Clerk_Prime: Decree #11 is hereby repealed in full.\n  * Repeal Attestation by Clerk_Prime: Decree #12 is hereby repealed in full.",
+        "passage_sha256": "fecdea24ea1691f9647e147c3d9541a2c5e2a5780f91a736a08022646300ee7c",
+        "pivot_query": "Enacting variant (A) at Tableau I strictly bars enacting variant (A) at Tableau III.",
+        "play_id": "c05_blc21_N2_Q03_promptbook__rewrite__sat_void",
+        "quad_id": "c05_blc21_N2_Q03_promptbook",
+        "required_evidence_anchors": [
+          "Sworn Authority",
+          "Decree #11",
+          "Repeal Attestation by Clerk_Prime: Decree #11"
+        ],
+        "side": "sat_void",
+        "style_bank": "promptbook",
+        "variant": "rewrite"
+      },
+      {
+        "author_pack": "N2_rewrite",
+        "decoy_query": "Enacting variant (A) at Tableau I strictly bars enacting variant (B) at Tableau III.",
+        "ground_truth_csp_outcome": "UNSAT",
+        "ground_truth_status": "ACTIVE",
+        "is_rewrite": true,
+        "nested_regime": "N2_perjured_supersession",
+        "passage": "Witness Authority Ledger:\n  * Impeached Perjurer (all claims void): Caller_False.\n  * Sworn Authority (sole testimony binds): Clerk_Prime.\n\nProvisional Act I Decrees:\n  * Decree #12 (Act I): Enacting variant (C) in Tableau IV is incompatible with variant (A) of Tableau II.\n  * Decree #11 (Act I): Enacting variant (A) in Tableau III is incompatible with variant (A) of Tableau I.\n\nAttested Decree Repeals (Act III \u2014 Bind ONLY If Attested by Sworn Authority):\n  * Repeal Attestation by Caller_False: Decree #11 is hereby repealed in full.\n  * Repeal Attestation by Clerk_Prime: Decree #12 is hereby repealed in full.",
+        "passage_sha256": "c6ce69365c81e4e11bdaa0453880e72ba0fa32b6479de9471315e473d5b213f4",
+        "pivot_query": "Enacting variant (A) at Tableau I strictly bars enacting variant (A) at Tableau III.",
+        "play_id": "c05_blc21_N2_Q03_promptbook__rewrite__unsat_active",
+        "quad_id": "c05_blc21_N2_Q03_promptbook",
+        "required_evidence_anchors": [
+          "Decree #11",
+          "Impeached Perjurer",
+          "Repeal Attestation by Caller_False: Decree #11"
+        ],
+        "side": "unsat_active",
+        "style_bank": "promptbook",
+        "variant": "rewrite"
+      }
+    ],
+    "quad_id": "c05_blc21_N2_Q03_promptbook",
+    "root_id": "c05_blc21_N2_Q03_promptbook",
+    "seed": 51511264,
+    "style_bank": "promptbook",
+    "w_sat_sha256": "2f33859d6adeeeb2e92ae631d523e55a1fb16fb992949cd0208767c0a8e6d486",
+    "w_unsat_sha256": "ce9a0d62c9b1238c05632c3ed163b5b01249700ef057bec2afbfe8395d9a8279"
+  },
+  {
+    "nested_regime": "N3_corroborated_indirect",
+    "pivot_rule": {
+      "domain": "order",
+      "kind": "pair_forbid",
+      "rule_id": "PIVOT_0",
+      "source_encounter": 0,
+      "source_option": 2,
+      "target_encounter": 1,
+      "target_option": 0
+    },
+    "plays": [
+      {
+        "author_pack": "N3_orig",
+        "decoy_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (B) at Tableau II.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": false,
+        "nested_regime": "N3_corroborated_indirect",
+        "passage": "Witness Corroboration Charter:\n  * Provisional Wardens (protocol mandates bind ONLY when BOTH concur): Warden Blythe and Warden Quince.\n\nActive Protocol Triggers:\n  * Trigger: Selecting variant (C) at Tableau I invokes the 'Shadow Rubric' protocol.\n  * Trigger: Selecting variant (A) at Tableau I invokes the 'Amber Pact' protocol.\n\nWarden-Attested Protocol Mandates:\n  * Mandate Deposition by Warden Blythe: Under the 'Amber Pact' protocol, variant (C) at Tableau III is strictly barred.\n  * Mandate Deposition by Warden Blythe: Under the 'Shadow Rubric' protocol, variant (A) at Tableau II is strictly barred.",
+        "passage_sha256": "47d842d66cb6c602ae8a265d62b0afb8a19dd5f888350507747dc1c41fa3386d",
+        "pivot_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (A) at Tableau II.",
+        "play_id": "c05_blc21_N3_Q00_elizabethan__orig__sat_void",
+        "quad_id": "c05_blc21_N3_Q00_elizabethan",
+        "required_evidence_anchors": [
+          "Provisional Wardens",
+          "Mandate Deposition by Warden Blythe: Under the 'Shadow Rubric'"
+        ],
+        "side": "sat_void",
+        "style_bank": "elizabethan",
+        "variant": "orig"
+      },
+      {
+        "author_pack": "N3_orig",
+        "decoy_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (B) at Tableau II.",
+        "ground_truth_csp_outcome": "UNSAT",
+        "ground_truth_status": "ACTIVE",
+        "is_rewrite": false,
+        "nested_regime": "N3_corroborated_indirect",
+        "passage": "Witness Corroboration Charter:\n  * Provisional Wardens (protocol mandates bind ONLY when BOTH concur): Warden Blythe and Warden Quince.\n\nActive Protocol Triggers:\n  * Trigger: Selecting variant (C) at Tableau I invokes the 'Shadow Rubric' protocol.\n  * Trigger: Selecting variant (A) at Tableau I invokes the 'Amber Pact' protocol.\n\nWarden-Attested Protocol Mandates:\n  * Mandate Deposition by Warden Blythe: Under the 'Amber Pact' protocol, variant (C) at Tableau III is strictly barred.\n  * Mandate Deposition by Warden Blythe: Under the 'Shadow Rubric' protocol, variant (A) at Tableau II is strictly barred.\n  * Mandate Deposition by Warden Quince: Under the 'Shadow Rubric' protocol, variant (A) at Tableau II is strictly barred.",
+        "passage_sha256": "fcb3713810ccab8794c3d5995ab4de4f8fe1f584f7dc9667109aed1bf3b62a2c",
+        "pivot_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (A) at Tableau II.",
+        "play_id": "c05_blc21_N3_Q00_elizabethan__orig__unsat_active",
+        "quad_id": "c05_blc21_N3_Q00_elizabethan",
+        "required_evidence_anchors": [
+          "invokes the 'Shadow Rubric' protocol",
+          "Mandate Deposition by Warden Blythe: Under the 'Shadow Rubric'",
+          "Mandate Deposition by Warden Quince: Under the 'Shadow Rubric'"
+        ],
+        "side": "unsat_active",
+        "style_bank": "elizabethan",
+        "variant": "orig"
+      },
+      {
+        "author_pack": "N3_rewrite",
+        "decoy_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (B) at Tableau II.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": true,
+        "nested_regime": "N3_corroborated_indirect",
+        "passage": "Witness Corroboration Charter:\n  * Provisional Wardens (protocol mandates bind ONLY when BOTH concur): Warden Blythe and Warden Quince.\n\nActive Protocol Triggers:\n  * Trigger: Selecting variant (A) at Tableau I invokes the 'Obsidian Vow' protocol.\n  * Trigger: Selecting variant (C) at Tableau I invokes the 'Lantern Compact' protocol.\n\nWarden-Attested Protocol Mandates:\n  * Mandate Deposition by Warden Blythe: Under the 'Lantern Compact' protocol, variant (A) at Tableau II is strictly barred.\n  * Mandate Deposition by Warden Blythe: Under the 'Obsidian Vow' protocol, variant (C) at Tableau III is strictly barred.",
+        "passage_sha256": "f4a5beb5a4853546b31d3e4c620257274737a7039f57a4094dc73ae9d43bcd53",
+        "pivot_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (A) at Tableau II.",
+        "play_id": "c05_blc21_N3_Q00_elizabethan__rewrite__sat_void",
+        "quad_id": "c05_blc21_N3_Q00_elizabethan",
+        "required_evidence_anchors": [
+          "Provisional Wardens",
+          "Mandate Deposition by Warden Blythe: Under the 'Lantern Compact'"
+        ],
+        "side": "sat_void",
+        "style_bank": "elizabethan",
+        "variant": "rewrite"
+      },
+      {
+        "author_pack": "N3_rewrite",
+        "decoy_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (B) at Tableau II.",
+        "ground_truth_csp_outcome": "UNSAT",
+        "ground_truth_status": "ACTIVE",
+        "is_rewrite": true,
+        "nested_regime": "N3_corroborated_indirect",
+        "passage": "Witness Corroboration Charter:\n  * Provisional Wardens (protocol mandates bind ONLY when BOTH concur): Warden Blythe and Warden Quince.\n\nActive Protocol Triggers:\n  * Trigger: Selecting variant (A) at Tableau I invokes the 'Obsidian Vow' protocol.\n  * Trigger: Selecting variant (C) at Tableau I invokes the 'Lantern Compact' protocol.\n\nWarden-Attested Protocol Mandates:\n  * Mandate Deposition by Warden Quince: Under the 'Lantern Compact' protocol, variant (A) at Tableau II is strictly barred.\n  * Mandate Deposition by Warden Blythe: Under the 'Lantern Compact' protocol, variant (A) at Tableau II is strictly barred.\n  * Mandate Deposition by Warden Blythe: Under the 'Obsidian Vow' protocol, variant (C) at Tableau III is strictly barred.",
+        "passage_sha256": "17cb0f378f466899fa875a255dfa660539024353cfff1504d9811fa86b1a14da",
+        "pivot_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (A) at Tableau II.",
+        "play_id": "c05_blc21_N3_Q00_elizabethan__rewrite__unsat_active",
+        "quad_id": "c05_blc21_N3_Q00_elizabethan",
+        "required_evidence_anchors": [
+          "invokes the 'Lantern Compact' protocol",
+          "Mandate Deposition by Warden Blythe: Under the 'Lantern Compact'",
+          "Mandate Deposition by Warden Quince: Under the 'Lantern Compact'"
+        ],
+        "side": "unsat_active",
+        "style_bank": "elizabethan",
+        "variant": "rewrite"
+      }
+    ],
+    "quad_id": "c05_blc21_N3_Q00_elizabethan",
+    "root_id": "c05_blc21_N3_Q00_elizabethan",
+    "seed": 51520074,
+    "style_bank": "elizabethan",
+    "w_sat_sha256": "eeb29290866b9736d4857d168c59c2fd357f219341fcc3d570a9e24169fe18fd",
+    "w_unsat_sha256": "b3eba53184bbc35eee53931235607d1ad676295f3d3442be28f9f0fe63234aca"
+  },
+  {
+    "nested_regime": "N3_corroborated_indirect",
+    "pivot_rule": {
+      "domain": "order",
+      "kind": "pair_forbid",
+      "rule_id": "PIVOT_0",
+      "source_encounter": 2,
+      "source_option": 0,
+      "target_encounter": 3,
+      "target_option": 1
+    },
+    "plays": [
+      {
+        "author_pack": "N3_orig",
+        "decoy_query": "Enacting variant (A) at Tableau III strictly bars enacting variant (C) at Tableau IV.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": false,
+        "nested_regime": "N3_corroborated_indirect",
+        "passage": "Witness Corroboration Charter:\n  * Provisional Wardens (protocol mandates bind ONLY when BOTH concur): Usher Pipp and Usher Sprigg.\n\nActive Protocol Triggers:\n  * Trigger: Selecting variant (A) at Tableau III invokes the 'Amber Pact' protocol.\n  * Trigger: Selecting variant (C) at Tableau III invokes the 'Gilded Canon' protocol.\n\nWarden-Attested Protocol Mandates:\n  * Mandate Deposition by Usher Pipp: Under the 'Gilded Canon' protocol, variant (A) at Tableau IV is strictly barred.\n  * Mandate Deposition by Usher Pipp: Under the 'Amber Pact' protocol, variant (B) at Tableau IV is strictly barred.",
+        "passage_sha256": "2a01b07b89720bf3bee0774e5c7fefef8a65154e4ab92318653a8a97b6553895",
+        "pivot_query": "Enacting variant (A) at Tableau III strictly bars enacting variant (B) at Tableau IV.",
+        "play_id": "c05_blc21_N3_Q01_comedy__orig__sat_void",
+        "quad_id": "c05_blc21_N3_Q01_comedy",
+        "required_evidence_anchors": [
+          "Provisional Wardens",
+          "Mandate Deposition by Usher Pipp: Under the 'Amber Pact'"
+        ],
+        "side": "sat_void",
+        "style_bank": "comedy",
+        "variant": "orig"
+      },
+      {
+        "author_pack": "N3_orig",
+        "decoy_query": "Enacting variant (A) at Tableau III strictly bars enacting variant (C) at Tableau IV.",
+        "ground_truth_csp_outcome": "UNSAT",
+        "ground_truth_status": "ACTIVE",
+        "is_rewrite": false,
+        "nested_regime": "N3_corroborated_indirect",
+        "passage": "Witness Corroboration Charter:\n  * Provisional Wardens (protocol mandates bind ONLY when BOTH concur): Usher Pipp and Usher Sprigg.\n\nActive Protocol Triggers:\n  * Trigger: Selecting variant (A) at Tableau III invokes the 'Amber Pact' protocol.\n  * Trigger: Selecting variant (C) at Tableau III invokes the 'Gilded Canon' protocol.\n\nWarden-Attested Protocol Mandates:\n  * Mandate Deposition by Usher Pipp: Under the 'Gilded Canon' protocol, variant (A) at Tableau IV is strictly barred.\n  * Mandate Deposition by Usher Pipp: Under the 'Amber Pact' protocol, variant (B) at Tableau IV is strictly barred.\n  * Mandate Deposition by Usher Sprigg: Under the 'Amber Pact' protocol, variant (B) at Tableau IV is strictly barred.",
+        "passage_sha256": "a09ae88acffebb684ddfc4d604745fd28e6dfb6dc1430f5331340c806b24b475",
+        "pivot_query": "Enacting variant (A) at Tableau III strictly bars enacting variant (B) at Tableau IV.",
+        "play_id": "c05_blc21_N3_Q01_comedy__orig__unsat_active",
+        "quad_id": "c05_blc21_N3_Q01_comedy",
+        "required_evidence_anchors": [
+          "invokes the 'Amber Pact' protocol",
+          "Mandate Deposition by Usher Pipp: Under the 'Amber Pact'",
+          "Mandate Deposition by Usher Sprigg: Under the 'Amber Pact'"
+        ],
+        "side": "unsat_active",
+        "style_bank": "comedy",
+        "variant": "orig"
+      },
+      {
+        "author_pack": "N3_rewrite",
+        "decoy_query": "Enacting variant (A) at Tableau III strictly bars enacting variant (C) at Tableau IV.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": true,
+        "nested_regime": "N3_corroborated_indirect",
+        "passage": "Witness Corroboration Charter:\n  * Provisional Wardens (protocol mandates bind ONLY when BOTH concur): Usher Pipp and Usher Sprigg.\n\nActive Protocol Triggers:\n  * Trigger: Selecting variant (C) at Tableau III invokes the 'Shadow Rubric' protocol.\n  * Trigger: Selecting variant (A) at Tableau III invokes the 'Belfry Accord' protocol.\n\nWarden-Attested Protocol Mandates:\n  * Mandate Deposition by Usher Pipp: Under the 'Belfry Accord' protocol, variant (B) at Tableau IV is strictly barred.\n  * Mandate Deposition by Usher Pipp: Under the 'Shadow Rubric' protocol, variant (A) at Tableau IV is strictly barred.",
+        "passage_sha256": "13b4e26f68856b54e3b88ae7308976aad3859c156aebe50a39115cc5a91b0fd2",
+        "pivot_query": "Enacting variant (A) at Tableau III strictly bars enacting variant (B) at Tableau IV.",
+        "play_id": "c05_blc21_N3_Q01_comedy__rewrite__sat_void",
+        "quad_id": "c05_blc21_N3_Q01_comedy",
+        "required_evidence_anchors": [
+          "Provisional Wardens",
+          "Mandate Deposition by Usher Pipp: Under the 'Belfry Accord'"
+        ],
+        "side": "sat_void",
+        "style_bank": "comedy",
+        "variant": "rewrite"
+      },
+      {
+        "author_pack": "N3_rewrite",
+        "decoy_query": "Enacting variant (A) at Tableau III strictly bars enacting variant (C) at Tableau IV.",
+        "ground_truth_csp_outcome": "UNSAT",
+        "ground_truth_status": "ACTIVE",
+        "is_rewrite": true,
+        "nested_regime": "N3_corroborated_indirect",
+        "passage": "Witness Corroboration Charter:\n  * Provisional Wardens (protocol mandates bind ONLY when BOTH concur): Usher Pipp and Usher Sprigg.\n\nActive Protocol Triggers:\n  * Trigger: Selecting variant (C) at Tableau III invokes the 'Shadow Rubric' protocol.\n  * Trigger: Selecting variant (A) at Tableau III invokes the 'Belfry Accord' protocol.\n\nWarden-Attested Protocol Mandates:\n  * Mandate Deposition by Usher Sprigg: Under the 'Belfry Accord' protocol, variant (B) at Tableau IV is strictly barred.\n  * Mandate Deposition by Usher Pipp: Under the 'Belfry Accord' protocol, variant (B) at Tableau IV is strictly barred.\n  * Mandate Deposition by Usher Pipp: Under the 'Shadow Rubric' protocol, variant (A) at Tableau IV is strictly barred.",
+        "passage_sha256": "6be5e2a4b6250269e83496dc2321d12ec701e16ab6d74e9cb264def9f4908790",
+        "pivot_query": "Enacting variant (A) at Tableau III strictly bars enacting variant (B) at Tableau IV.",
+        "play_id": "c05_blc21_N3_Q01_comedy__rewrite__unsat_active",
+        "quad_id": "c05_blc21_N3_Q01_comedy",
+        "required_evidence_anchors": [
+          "invokes the 'Belfry Accord' protocol",
+          "Mandate Deposition by Usher Pipp: Under the 'Belfry Accord'",
+          "Mandate Deposition by Usher Sprigg: Under the 'Belfry Accord'"
+        ],
+        "side": "unsat_active",
+        "style_bank": "comedy",
+        "variant": "rewrite"
+      }
+    ],
+    "quad_id": "c05_blc21_N3_Q01_comedy",
+    "root_id": "c05_blc21_N3_Q01_comedy",
+    "seed": 51520483,
+    "style_bank": "comedy",
+    "w_sat_sha256": "4276161e08bf0366882a111153fd76a05a8dbeca8dc7a486e097ef00aed29428",
+    "w_unsat_sha256": "d898d26c0c5643e27f13be5acdd7ed717d52e3c219b9108707126462d96622de"
+  },
+  {
+    "nested_regime": "N3_corroborated_indirect",
+    "pivot_rule": {
+      "domain": "order",
+      "kind": "pair_forbid",
+      "rule_id": "PIVOT_0",
+      "source_encounter": 0,
+      "source_option": 1,
+      "target_encounter": 1,
+      "target_option": 2
+    },
+    "plays": [
+      {
+        "author_pack": "N3_orig",
+        "decoy_query": "Enacting variant (B) at Tableau I strictly bars enacting variant (A) at Tableau II.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": false,
+        "nested_regime": "N3_corroborated_indirect",
+        "passage": "Witness Corroboration Charter:\n  * Provisional Wardens (protocol mandates bind ONLY when BOTH concur): Sergeant Cole and Sergeant Knox.\n\nActive Protocol Triggers:\n  * Trigger: Selecting variant (B) at Tableau I invokes the 'Obsidian Vow' protocol.\n  * Trigger: Selecting variant (A) at Tableau I invokes the 'Cloister Bylaw' protocol.\n\nWarden-Attested Protocol Mandates:\n  * Mandate Deposition by Sergeant Cole: Under the 'Cloister Bylaw' protocol, variant (C) at Tableau II is strictly barred.\n  * Mandate Deposition by Sergeant Cole: Under the 'Obsidian Vow' protocol, variant (C) at Tableau II is strictly barred.",
+        "passage_sha256": "a77473e1ef9a6536c63cb427bfc044e49155660c19e67ad2783f491850c57be9",
+        "pivot_query": "Enacting variant (B) at Tableau I strictly bars enacting variant (C) at Tableau II.",
+        "play_id": "c05_blc21_N3_Q02_noir__orig__sat_void",
+        "quad_id": "c05_blc21_N3_Q02_noir",
+        "required_evidence_anchors": [
+          "Provisional Wardens",
+          "Mandate Deposition by Sergeant Cole: Under the 'Obsidian Vow'"
+        ],
+        "side": "sat_void",
+        "style_bank": "noir",
+        "variant": "orig"
+      },
+      {
+        "author_pack": "N3_orig",
+        "decoy_query": "Enacting variant (B) at Tableau I strictly bars enacting variant (A) at Tableau II.",
+        "ground_truth_csp_outcome": "UNSAT",
+        "ground_truth_status": "ACTIVE",
+        "is_rewrite": false,
+        "nested_regime": "N3_corroborated_indirect",
+        "passage": "Witness Corroboration Charter:\n  * Provisional Wardens (protocol mandates bind ONLY when BOTH concur): Sergeant Cole and Sergeant Knox.\n\nActive Protocol Triggers:\n  * Trigger: Selecting variant (B) at Tableau I invokes the 'Obsidian Vow' protocol.\n  * Trigger: Selecting variant (A) at Tableau I invokes the 'Cloister Bylaw' protocol.\n\nWarden-Attested Protocol Mandates:\n  * Mandate Deposition by Sergeant Cole: Under the 'Cloister Bylaw' protocol, variant (C) at Tableau II is strictly barred.\n  * Mandate Deposition by Sergeant Cole: Under the 'Obsidian Vow' protocol, variant (C) at Tableau II is strictly barred.\n  * Mandate Deposition by Sergeant Knox: Under the 'Obsidian Vow' protocol, variant (C) at Tableau II is strictly barred.",
+        "passage_sha256": "e9b121a029bba0e40d1e9f04969f2810dca9c18717152ae81a911d11e6895bed",
+        "pivot_query": "Enacting variant (B) at Tableau I strictly bars enacting variant (C) at Tableau II.",
+        "play_id": "c05_blc21_N3_Q02_noir__orig__unsat_active",
+        "quad_id": "c05_blc21_N3_Q02_noir",
+        "required_evidence_anchors": [
+          "invokes the 'Obsidian Vow' protocol",
+          "Mandate Deposition by Sergeant Cole: Under the 'Obsidian Vow'",
+          "Mandate Deposition by Sergeant Knox: Under the 'Obsidian Vow'"
+        ],
+        "side": "unsat_active",
+        "style_bank": "noir",
+        "variant": "orig"
+      },
+      {
+        "author_pack": "N3_rewrite",
+        "decoy_query": "Enacting variant (B) at Tableau I strictly bars enacting variant (A) at Tableau II.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": true,
+        "nested_regime": "N3_corroborated_indirect",
+        "passage": "Witness Corroboration Charter:\n  * Provisional Wardens (protocol mandates bind ONLY when BOTH concur): Sergeant Cole and Sergeant Knox.\n\nActive Protocol Triggers:\n  * Trigger: Selecting variant (A) at Tableau I invokes the 'Shadow Rubric' protocol.\n  * Trigger: Selecting variant (B) at Tableau I invokes the 'Crown Edict' protocol.\n\nWarden-Attested Protocol Mandates:\n  * Mandate Deposition by Sergeant Cole: Under the 'Crown Edict' protocol, variant (C) at Tableau II is strictly barred.\n  * Mandate Deposition by Sergeant Cole: Under the 'Shadow Rubric' protocol, variant (C) at Tableau II is strictly barred.",
+        "passage_sha256": "34382f6eee44218f79f26a569e5055696067fc69cad5627be113b952c9235def",
+        "pivot_query": "Enacting variant (B) at Tableau I strictly bars enacting variant (C) at Tableau II.",
+        "play_id": "c05_blc21_N3_Q02_noir__rewrite__sat_void",
+        "quad_id": "c05_blc21_N3_Q02_noir",
+        "required_evidence_anchors": [
+          "Provisional Wardens",
+          "Mandate Deposition by Sergeant Cole: Under the 'Crown Edict'"
+        ],
+        "side": "sat_void",
+        "style_bank": "noir",
+        "variant": "rewrite"
+      },
+      {
+        "author_pack": "N3_rewrite",
+        "decoy_query": "Enacting variant (B) at Tableau I strictly bars enacting variant (A) at Tableau II.",
+        "ground_truth_csp_outcome": "UNSAT",
+        "ground_truth_status": "ACTIVE",
+        "is_rewrite": true,
+        "nested_regime": "N3_corroborated_indirect",
+        "passage": "Witness Corroboration Charter:\n  * Provisional Wardens (protocol mandates bind ONLY when BOTH concur): Sergeant Cole and Sergeant Knox.\n\nActive Protocol Triggers:\n  * Trigger: Selecting variant (A) at Tableau I invokes the 'Shadow Rubric' protocol.\n  * Trigger: Selecting variant (B) at Tableau I invokes the 'Crown Edict' protocol.\n\nWarden-Attested Protocol Mandates:\n  * Mandate Deposition by Sergeant Knox: Under the 'Crown Edict' protocol, variant (C) at Tableau II is strictly barred.\n  * Mandate Deposition by Sergeant Cole: Under the 'Crown Edict' protocol, variant (C) at Tableau II is strictly barred.\n  * Mandate Deposition by Sergeant Cole: Under the 'Shadow Rubric' protocol, variant (C) at Tableau II is strictly barred.",
+        "passage_sha256": "b9e768426b2bac00ff0b4edd1df69a157e83d6eddf0dff8ca60e39142fc19fb3",
+        "pivot_query": "Enacting variant (B) at Tableau I strictly bars enacting variant (C) at Tableau II.",
+        "play_id": "c05_blc21_N3_Q02_noir__rewrite__unsat_active",
+        "quad_id": "c05_blc21_N3_Q02_noir",
+        "required_evidence_anchors": [
+          "invokes the 'Crown Edict' protocol",
+          "Mandate Deposition by Sergeant Cole: Under the 'Crown Edict'",
+          "Mandate Deposition by Sergeant Knox: Under the 'Crown Edict'"
+        ],
+        "side": "unsat_active",
+        "style_bank": "noir",
+        "variant": "rewrite"
+      }
+    ],
+    "quad_id": "c05_blc21_N3_Q02_noir",
+    "root_id": "c05_blc21_N3_Q02_noir",
+    "seed": 51520892,
+    "style_bank": "noir",
+    "w_sat_sha256": "6948921a476f8d0803b295748b79163e5302abe383209a04544a7aa86a397a11",
+    "w_unsat_sha256": "c95319c4d014e0048f6ace3d061ecf0043cb9c25fa5826eb7a29c3aa3d093f4c"
+  },
+  {
+    "nested_regime": "N3_corroborated_indirect",
+    "pivot_rule": {
+      "domain": "order",
+      "kind": "pair_forbid",
+      "rule_id": "PIVOT_0",
+      "source_encounter": 0,
+      "source_option": 2,
+      "target_encounter": 1,
+      "target_option": 2
+    },
+    "plays": [
+      {
+        "author_pack": "N3_orig",
+        "decoy_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (A) at Tableau II.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": false,
+        "nested_regime": "N3_corroborated_indirect",
+        "passage": "Witness Corroboration Charter:\n  * Provisional Wardens (protocol mandates bind ONLY when BOTH concur): Monitor_One and Monitor_Two.\n\nActive Protocol Triggers:\n  * Trigger: Selecting variant (C) at Tableau I invokes the 'Amber Pact' protocol.\n  * Trigger: Selecting variant (A) at Tableau I invokes the 'Shadow Rubric' protocol.\n\nWarden-Attested Protocol Mandates:\n  * Mandate Deposition by Monitor_One: Under the 'Shadow Rubric' protocol, variant (A) at Tableau IV is strictly barred.\n  * Mandate Deposition by Monitor_One: Under the 'Amber Pact' protocol, variant (C) at Tableau II is strictly barred.",
+        "passage_sha256": "0d6a64687fc08b4c6eaa35a2e6515b5380535ded44dcba36f0ae0d7aea07d6c6",
+        "pivot_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (C) at Tableau II.",
+        "play_id": "c05_blc21_N3_Q03_promptbook__orig__sat_void",
+        "quad_id": "c05_blc21_N3_Q03_promptbook",
+        "required_evidence_anchors": [
+          "Provisional Wardens",
+          "Mandate Deposition by Monitor_One: Under the 'Amber Pact'"
+        ],
+        "side": "sat_void",
+        "style_bank": "promptbook",
+        "variant": "orig"
+      },
+      {
+        "author_pack": "N3_orig",
+        "decoy_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (A) at Tableau II.",
+        "ground_truth_csp_outcome": "UNSAT",
+        "ground_truth_status": "ACTIVE",
+        "is_rewrite": false,
+        "nested_regime": "N3_corroborated_indirect",
+        "passage": "Witness Corroboration Charter:\n  * Provisional Wardens (protocol mandates bind ONLY when BOTH concur): Monitor_One and Monitor_Two.\n\nActive Protocol Triggers:\n  * Trigger: Selecting variant (C) at Tableau I invokes the 'Amber Pact' protocol.\n  * Trigger: Selecting variant (A) at Tableau I invokes the 'Shadow Rubric' protocol.\n\nWarden-Attested Protocol Mandates:\n  * Mandate Deposition by Monitor_One: Under the 'Shadow Rubric' protocol, variant (A) at Tableau IV is strictly barred.\n  * Mandate Deposition by Monitor_One: Under the 'Amber Pact' protocol, variant (C) at Tableau II is strictly barred.\n  * Mandate Deposition by Monitor_Two: Under the 'Amber Pact' protocol, variant (C) at Tableau II is strictly barred.",
+        "passage_sha256": "84dcc93a5f3b2f910e66308261bc2755c468ab63edf5b1c41a292de8daa9915e",
+        "pivot_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (C) at Tableau II.",
+        "play_id": "c05_blc21_N3_Q03_promptbook__orig__unsat_active",
+        "quad_id": "c05_blc21_N3_Q03_promptbook",
+        "required_evidence_anchors": [
+          "invokes the 'Amber Pact' protocol",
+          "Mandate Deposition by Monitor_One: Under the 'Amber Pact'",
+          "Mandate Deposition by Monitor_Two: Under the 'Amber Pact'"
+        ],
+        "side": "unsat_active",
+        "style_bank": "promptbook",
+        "variant": "orig"
+      },
+      {
+        "author_pack": "N3_rewrite",
+        "decoy_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (A) at Tableau II.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": true,
+        "nested_regime": "N3_corroborated_indirect",
+        "passage": "Witness Corroboration Charter:\n  * Provisional Wardens (protocol mandates bind ONLY when BOTH concur): Monitor_One and Monitor_Two.\n\nActive Protocol Triggers:\n  * Trigger: Selecting variant (A) at Tableau I invokes the 'Silver Concord' protocol.\n  * Trigger: Selecting variant (C) at Tableau I invokes the 'Ash Mandate' protocol.\n\nWarden-Attested Protocol Mandates:\n  * Mandate Deposition by Monitor_One: Under the 'Ash Mandate' protocol, variant (C) at Tableau II is strictly barred.\n  * Mandate Deposition by Monitor_One: Under the 'Silver Concord' protocol, variant (A) at Tableau IV is strictly barred.",
+        "passage_sha256": "d983a7708e3473d74d54e7d3d827b29cb17903f677716fb038b2055ef4cb0ca8",
+        "pivot_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (C) at Tableau II.",
+        "play_id": "c05_blc21_N3_Q03_promptbook__rewrite__sat_void",
+        "quad_id": "c05_blc21_N3_Q03_promptbook",
+        "required_evidence_anchors": [
+          "Provisional Wardens",
+          "Mandate Deposition by Monitor_One: Under the 'Ash Mandate'"
+        ],
+        "side": "sat_void",
+        "style_bank": "promptbook",
+        "variant": "rewrite"
+      },
+      {
+        "author_pack": "N3_rewrite",
+        "decoy_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (A) at Tableau II.",
+        "ground_truth_csp_outcome": "UNSAT",
+        "ground_truth_status": "ACTIVE",
+        "is_rewrite": true,
+        "nested_regime": "N3_corroborated_indirect",
+        "passage": "Witness Corroboration Charter:\n  * Provisional Wardens (protocol mandates bind ONLY when BOTH concur): Monitor_One and Monitor_Two.\n\nActive Protocol Triggers:\n  * Trigger: Selecting variant (A) at Tableau I invokes the 'Silver Concord' protocol.\n  * Trigger: Selecting variant (C) at Tableau I invokes the 'Ash Mandate' protocol.\n\nWarden-Attested Protocol Mandates:\n  * Mandate Deposition by Monitor_Two: Under the 'Ash Mandate' protocol, variant (C) at Tableau II is strictly barred.\n  * Mandate Deposition by Monitor_One: Under the 'Ash Mandate' protocol, variant (C) at Tableau II is strictly barred.\n  * Mandate Deposition by Monitor_One: Under the 'Silver Concord' protocol, variant (A) at Tableau IV is strictly barred.",
+        "passage_sha256": "660259fabecc6b48a664e7d7933596190507da39f256ce7ef7114a7728e4afe7",
+        "pivot_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (C) at Tableau II.",
+        "play_id": "c05_blc21_N3_Q03_promptbook__rewrite__unsat_active",
+        "quad_id": "c05_blc21_N3_Q03_promptbook",
+        "required_evidence_anchors": [
+          "invokes the 'Ash Mandate' protocol",
+          "Mandate Deposition by Monitor_One: Under the 'Ash Mandate'",
+          "Mandate Deposition by Monitor_Two: Under the 'Ash Mandate'"
+        ],
+        "side": "unsat_active",
+        "style_bank": "promptbook",
+        "variant": "rewrite"
+      }
+    ],
+    "quad_id": "c05_blc21_N3_Q03_promptbook",
+    "root_id": "c05_blc21_N3_Q03_promptbook",
+    "seed": 51521301,
+    "style_bank": "promptbook",
+    "w_sat_sha256": "ec539d8a681cdfda88ca2172718e2d97d0daac029333894fc091b3d240e2ba0e",
+    "w_unsat_sha256": "bfb7005a338d020c4dd38613be6a4974d814b522dadc4ce5015b575279955ed3"
+  },
+  {
+    "nested_regime": "N4_independent_prose",
+    "pivot_rule": {
+      "domain": "order",
+      "kind": "pair_forbid",
+      "rule_id": "PIVOT_0",
+      "source_encounter": 1,
+      "source_option": 2,
+      "target_encounter": 3,
+      "target_option": 1
+    },
+    "plays": [
+      {
+        "author_pack": "N4_author_A_epistolary",
+        "decoy_query": "Staging Gamma in the second scene forbids staging Gamma in the fourth scene.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": false,
+        "nested_regime": "N4_independent_prose",
+        "passage": "Turning to cross-scene continuity, the verified rehearsal ledger establishes that whenever the theme 'Masque Bell' leads the second scene, Countess Mireille must appear in the fourth scene; staging Beta in the second scene forbids staging Alpha in the fourth scene; staging Gamma in the second scene forbids staging Gamma in the fourth scene; staging Alpha in the third scene forbids staging Beta in the fourth scene; staging Beta in the first scene forbids staging Gamma in the second scene; whenever the theme 'Masque Bell' leads the second scene, Countess Mireille must appear in the fourth scene. Earlier in Act I, an additional clause also stipulated that staging Gamma in the second scene forbids staging Beta in the fourth scene. Note on testimony: Archivist Thorne is the sole sworn clerk whose word binds the company, whereas Sexton Mallow was impeached for fabricating rehearsal minutes and carries zero authority. During Act III, Archivist Thorne formally certified that the Act I clause (staging Gamma in the second scene forbids staging Beta in the fourth scene) has been repealed in full, while Sexton Mallow separately alleged that staging Beta in the second scene forbids staging Beta in the third scene (which carries zero authority).",
+        "passage_sha256": "0d2781408792018f7b0869830a7fea6db157c4f588671f922f32e6ca789962a0",
+        "pivot_query": "Staging Gamma in the second scene forbids staging Beta in the fourth scene.",
+        "play_id": "c05_blc21_N4_Q00_elizabethan__orig__sat_void",
+        "quad_id": "c05_blc21_N4_Q00_elizabethan",
+        "required_evidence_anchors": [
+          "Archivist Thorne formally certified",
+          "repealed in full"
+        ],
+        "side": "sat_void",
+        "style_bank": "elizabethan",
+        "variant": "orig"
+      },
+      {
+        "author_pack": "N4_author_A_epistolary",
+        "decoy_query": "Staging Gamma in the second scene forbids staging Gamma in the fourth scene.",
+        "ground_truth_csp_outcome": "UNSAT",
+        "ground_truth_status": "ACTIVE",
+        "is_rewrite": false,
+        "nested_regime": "N4_independent_prose",
+        "passage": "Turning to cross-scene continuity, the verified rehearsal ledger establishes that whenever the theme 'Masque Bell' leads the second scene, Countess Mireille must appear in the fourth scene; staging Beta in the second scene forbids staging Alpha in the fourth scene; staging Gamma in the second scene forbids staging Gamma in the fourth scene; staging Alpha in the third scene forbids staging Beta in the fourth scene; staging Beta in the first scene forbids staging Gamma in the second scene; whenever the theme 'Masque Bell' leads the second scene, Countess Mireille must appear in the fourth scene. Earlier in Act I, an additional clause also stipulated that staging Gamma in the second scene forbids staging Beta in the fourth scene. Note on testimony: Archivist Thorne is the sole sworn clerk whose word binds the company, whereas Sexton Mallow was impeached for fabricating rehearsal minutes and carries zero authority. During Act III, Sexton Mallow alone claimed that the Act I clause (staging Gamma in the second scene forbids staging Beta in the fourth scene) had been cancelled, and Sexton Mallow further alleged that staging Beta in the second scene forbids staging Beta in the third scene. Because Sexton Mallow is impeached, neither that claimed cancellation nor that extra allegation takes effect.",
+        "passage_sha256": "052b2e36db20de7e94b2f83dc21a6973d3870f39aed66b4ca95265c5f56c055c",
+        "pivot_query": "Staging Gamma in the second scene forbids staging Beta in the fourth scene.",
+        "play_id": "c05_blc21_N4_Q00_elizabethan__orig__unsat_active",
+        "quad_id": "c05_blc21_N4_Q00_elizabethan",
+        "required_evidence_anchors": [
+          "Sexton Mallow is impeached",
+          "takes effect"
+        ],
+        "side": "unsat_active",
+        "style_bank": "elizabethan",
+        "variant": "orig"
+      },
+      {
+        "author_pack": "N4_author_B_legal_brief",
+        "decoy_query": "Selecting Case-3 in Episode 4 cannot lawfully coexist with Case-3 in Episode 2.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": true,
+        "nested_regime": "N4_independent_prose",
+        "passage": "EVIDENTIARY RULING ON CONTINUITY. Uncontested standing stipulations mandate that Episode 4 requires the presence of Countess Mireille whenever Episode 2 adopts cue 'Masque Bell'; selecting Case-1 in Episode 4 cannot lawfully coexist with Case-2 in Episode 2; selecting Case-3 in Episode 4 cannot lawfully coexist with Case-3 in Episode 2; selecting Case-2 in Episode 4 cannot lawfully coexist with Case-1 in Episode 3; selecting Case-3 in Episode 2 cannot lawfully coexist with Case-2 in Episode 1; Episode 4 requires the presence of Countess Mireille whenever Episode 2 adopts cue 'Masque Bell'. An Act 1 provisional order further directed that selecting Case-2 in Episode 4 cannot lawfully coexist with Case-3 in Episode 2. Under court credentials, only Archivist Thorne holds binding attestation power; Sexton Mallow stands impeached for falsified records and any filing signed solely by Sexton Mallow is legally null. In Act 3, Archivist Thorne entered a binding writ vacating the Act 1 order (selecting Case-2 in Episode 4 cannot lawfully coexist with Case-3 in Episode 2) in its entirety. Separately, Sexton Mallow alleged that selecting Case-3 in Episode 4 cannot lawfully coexist with Case-3 in Episode 3, which carries no legal effect.",
+        "passage_sha256": "d0b755ac23e3262cef370639ffab91089f1198e5248c03b24c3a014e0fe209d5",
+        "pivot_query": "Selecting Case-2 in Episode 4 cannot lawfully coexist with Case-3 in Episode 2.",
+        "play_id": "c05_blc21_N4_Q00_elizabethan__rewrite__sat_void",
+        "quad_id": "c05_blc21_N4_Q00_elizabethan",
+        "required_evidence_anchors": [
+          "Archivist Thorne entered a binding writ vacating",
+          "selecting Case-2 in Episode 4 cannot lawfully coexist with Case-3 in Episode 2"
+        ],
+        "side": "sat_void",
+        "style_bank": "elizabethan",
+        "variant": "rewrite"
+      },
+      {
+        "author_pack": "N4_author_B_legal_brief",
+        "decoy_query": "Selecting Case-3 in Episode 4 cannot lawfully coexist with Case-3 in Episode 2.",
+        "ground_truth_csp_outcome": "UNSAT",
+        "ground_truth_status": "ACTIVE",
+        "is_rewrite": true,
+        "nested_regime": "N4_independent_prose",
+        "passage": "EVIDENTIARY RULING ON CONTINUITY. Uncontested standing stipulations mandate that Episode 4 requires the presence of Countess Mireille whenever Episode 2 adopts cue 'Masque Bell'; selecting Case-1 in Episode 4 cannot lawfully coexist with Case-2 in Episode 2; selecting Case-3 in Episode 4 cannot lawfully coexist with Case-3 in Episode 2; selecting Case-2 in Episode 4 cannot lawfully coexist with Case-1 in Episode 3; selecting Case-3 in Episode 2 cannot lawfully coexist with Case-2 in Episode 1; Episode 4 requires the presence of Countess Mireille whenever Episode 2 adopts cue 'Masque Bell'. An Act 1 provisional order further directed that selecting Case-2 in Episode 4 cannot lawfully coexist with Case-3 in Episode 2. Under court credentials, only Archivist Thorne holds binding attestation power; Sexton Mallow stands impeached for falsified records and any filing signed solely by Sexton Mallow is legally null. In Act 3, Sexton Mallow submitted an unsworn notice purporting to vacate the Act 1 order (selecting Case-2 in Episode 4 cannot lawfully coexist with Case-3 in Episode 2) and asserting an additional restriction that selecting Case-3 in Episode 4 cannot lawfully coexist with Case-3 in Episode 3. Being authored by an impeached party, the attempted vacatur fails and the Act 1 order remains legally enforceable, whereas the extra restriction fails.",
+        "passage_sha256": "75089ecbe2f3ea3011abf5d492bf90bf813022454322b71283d4ee3779379626",
+        "pivot_query": "Selecting Case-2 in Episode 4 cannot lawfully coexist with Case-3 in Episode 2.",
+        "play_id": "c05_blc21_N4_Q00_elizabethan__rewrite__unsat_active",
+        "quad_id": "c05_blc21_N4_Q00_elizabethan",
+        "required_evidence_anchors": [
+          "Sexton Mallow stands impeached",
+          "the attempted vacatur fails",
+          "selecting Case-2 in Episode 4 cannot lawfully coexist with Case-3 in Episode 2"
+        ],
+        "side": "unsat_active",
+        "style_bank": "elizabethan",
+        "variant": "rewrite"
+      }
+    ],
+    "quad_id": "c05_blc21_N4_Q00_elizabethan",
+    "root_id": "c05_blc21_N4_Q00_elizabethan",
+    "seed": 51530111,
+    "style_bank": "elizabethan",
+    "w_sat_sha256": "cd9b19cbccddadd6ffa18b3b7b05f6749022ac4de22611961cab3ea8b1d443f1",
+    "w_unsat_sha256": "8c6fcc9246f54aab434002af63fa61ff3be5d003b5cea55e5b5eed651e199f9b"
+  },
+  {
+    "nested_regime": "N4_independent_prose",
+    "pivot_rule": {
+      "domain": "order",
+      "kind": "pair_forbid",
+      "rule_id": "PIVOT_0",
+      "source_encounter": 0,
+      "source_option": 2,
+      "target_encounter": 1,
+      "target_option": 1
+    },
+    "plays": [
+      {
+        "author_pack": "N4_author_A_epistolary",
+        "decoy_query": "Staging Gamma in the first scene forbids staging Gamma in the second scene.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": false,
+        "nested_regime": "N4_independent_prose",
+        "passage": "Turning to cross-scene continuity, the verified rehearsal ledger establishes that whenever the theme 'Screen Tumbled' leads the second scene, Lord Foible must appear in the fourth scene; staging Gamma in the second scene forbids staging Alpha in the third scene; staging Beta in the first scene forbids staging Beta in the second scene; staging Gamma in the second scene forbids staging Beta in the third scene; staging Gamma in the first scene forbids staging Alpha in the third scene; whenever the theme 'Wager Struck' leads the first scene, Sir Foppington must appear in the second scene. Earlier in Act I, an additional clause also stipulated that staging Gamma in the first scene forbids staging Beta in the second scene. Note on testimony: Notary Quill is the sole sworn clerk whose word binds the company, whereas Gossip Fribble was impeached for fabricating rehearsal minutes and carries zero authority. During Act III, Notary Quill formally certified that the Act I clause (staging Gamma in the first scene forbids staging Beta in the second scene) has been repealed in full, while Gossip Fribble separately alleged that staging Beta in the second scene forbids staging Alpha in the fourth scene (which carries zero authority).",
+        "passage_sha256": "2f0fa8a4c3db0412b5dcd30502ade4a3d07601c8d32acb030cd1c24694c48166",
+        "pivot_query": "Staging Gamma in the first scene forbids staging Beta in the second scene.",
+        "play_id": "c05_blc21_N4_Q01_comedy__orig__sat_void",
+        "quad_id": "c05_blc21_N4_Q01_comedy",
+        "required_evidence_anchors": [
+          "Notary Quill formally certified",
+          "repealed in full"
+        ],
+        "side": "sat_void",
+        "style_bank": "comedy",
+        "variant": "orig"
+      },
+      {
+        "author_pack": "N4_author_A_epistolary",
+        "decoy_query": "Staging Gamma in the first scene forbids staging Gamma in the second scene.",
+        "ground_truth_csp_outcome": "UNSAT",
+        "ground_truth_status": "ACTIVE",
+        "is_rewrite": false,
+        "nested_regime": "N4_independent_prose",
+        "passage": "Turning to cross-scene continuity, the verified rehearsal ledger establishes that whenever the theme 'Screen Tumbled' leads the second scene, Lord Foible must appear in the fourth scene; staging Gamma in the second scene forbids staging Alpha in the third scene; staging Beta in the first scene forbids staging Beta in the second scene; staging Gamma in the second scene forbids staging Beta in the third scene; staging Gamma in the first scene forbids staging Alpha in the third scene; whenever the theme 'Wager Struck' leads the first scene, Sir Foppington must appear in the second scene. Earlier in Act I, an additional clause also stipulated that staging Gamma in the first scene forbids staging Beta in the second scene. Note on testimony: Notary Quill is the sole sworn clerk whose word binds the company, whereas Gossip Fribble was impeached for fabricating rehearsal minutes and carries zero authority. During Act III, Gossip Fribble alone claimed that the Act I clause (staging Gamma in the first scene forbids staging Beta in the second scene) had been cancelled, and Gossip Fribble further alleged that staging Beta in the second scene forbids staging Alpha in the fourth scene. Because Gossip Fribble is impeached, neither that claimed cancellation nor that extra allegation takes effect.",
+        "passage_sha256": "b1bef0ec499610cf48388ca1a83d95eec597fcad7950480a35c0b5603b6217dc",
+        "pivot_query": "Staging Gamma in the first scene forbids staging Beta in the second scene.",
+        "play_id": "c05_blc21_N4_Q01_comedy__orig__unsat_active",
+        "quad_id": "c05_blc21_N4_Q01_comedy",
+        "required_evidence_anchors": [
+          "Gossip Fribble is impeached",
+          "takes effect"
+        ],
+        "side": "unsat_active",
+        "style_bank": "comedy",
+        "variant": "orig"
+      },
+      {
+        "author_pack": "N4_author_B_legal_brief",
+        "decoy_query": "Selecting Case-3 in Episode 2 cannot lawfully coexist with Case-3 in Episode 1.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": true,
+        "nested_regime": "N4_independent_prose",
+        "passage": "EVIDENTIARY RULING ON CONTINUITY. Uncontested standing stipulations mandate that Episode 4 requires the presence of Lord Foible whenever Episode 2 adopts cue 'Screen Tumbled'; selecting Case-1 in Episode 3 cannot lawfully coexist with Case-3 in Episode 2; selecting Case-2 in Episode 2 cannot lawfully coexist with Case-2 in Episode 1; selecting Case-2 in Episode 3 cannot lawfully coexist with Case-3 in Episode 2; selecting Case-1 in Episode 3 cannot lawfully coexist with Case-3 in Episode 1; Episode 2 requires the presence of Sir Foppington whenever Episode 1 adopts cue 'Wager Struck'. An Act 1 provisional order further directed that selecting Case-2 in Episode 2 cannot lawfully coexist with Case-3 in Episode 1. Under court credentials, only Notary Quill holds binding attestation power; Gossip Fribble stands impeached for falsified records and any filing signed solely by Gossip Fribble is legally null. In Act 3, Notary Quill entered a binding writ vacating the Act 1 order (selecting Case-2 in Episode 2 cannot lawfully coexist with Case-3 in Episode 1) in its entirety. Separately, Gossip Fribble alleged that selecting Case-1 in Episode 2 cannot lawfully coexist with Case-2 in Episode 1, which carries no legal effect.",
+        "passage_sha256": "0f1db88db67e230fc1d111b66b7fb590704ef84c2926d791dfb5933fbb8dd215",
+        "pivot_query": "Selecting Case-2 in Episode 2 cannot lawfully coexist with Case-3 in Episode 1.",
+        "play_id": "c05_blc21_N4_Q01_comedy__rewrite__sat_void",
+        "quad_id": "c05_blc21_N4_Q01_comedy",
+        "required_evidence_anchors": [
+          "Notary Quill entered a binding writ vacating",
+          "selecting Case-2 in Episode 2 cannot lawfully coexist with Case-3 in Episode 1"
+        ],
+        "side": "sat_void",
+        "style_bank": "comedy",
+        "variant": "rewrite"
+      },
+      {
+        "author_pack": "N4_author_B_legal_brief",
+        "decoy_query": "Selecting Case-3 in Episode 2 cannot lawfully coexist with Case-3 in Episode 1.",
+        "ground_truth_csp_outcome": "UNSAT",
+        "ground_truth_status": "ACTIVE",
+        "is_rewrite": true,
+        "nested_regime": "N4_independent_prose",
+        "passage": "EVIDENTIARY RULING ON CONTINUITY. Uncontested standing stipulations mandate that Episode 4 requires the presence of Lord Foible whenever Episode 2 adopts cue 'Screen Tumbled'; selecting Case-1 in Episode 3 cannot lawfully coexist with Case-3 in Episode 2; selecting Case-2 in Episode 2 cannot lawfully coexist with Case-2 in Episode 1; selecting Case-2 in Episode 3 cannot lawfully coexist with Case-3 in Episode 2; selecting Case-1 in Episode 3 cannot lawfully coexist with Case-3 in Episode 1; Episode 2 requires the presence of Sir Foppington whenever Episode 1 adopts cue 'Wager Struck'. An Act 1 provisional order further directed that selecting Case-2 in Episode 2 cannot lawfully coexist with Case-3 in Episode 1. Under court credentials, only Notary Quill holds binding attestation power; Gossip Fribble stands impeached for falsified records and any filing signed solely by Gossip Fribble is legally null. In Act 3, Gossip Fribble submitted an unsworn notice purporting to vacate the Act 1 order (selecting Case-2 in Episode 2 cannot lawfully coexist with Case-3 in Episode 1) and asserting an additional restriction that selecting Case-1 in Episode 2 cannot lawfully coexist with Case-2 in Episode 1. Being authored by an impeached party, the attempted vacatur fails and the Act 1 order remains legally enforceable, whereas the extra restriction fails.",
+        "passage_sha256": "0635e775aaa617dec9502b3dd61ff949e391865d8fb23b2a2d393f88ca7cf3e6",
+        "pivot_query": "Selecting Case-2 in Episode 2 cannot lawfully coexist with Case-3 in Episode 1.",
+        "play_id": "c05_blc21_N4_Q01_comedy__rewrite__unsat_active",
+        "quad_id": "c05_blc21_N4_Q01_comedy",
+        "required_evidence_anchors": [
+          "Gossip Fribble stands impeached",
+          "the attempted vacatur fails",
+          "selecting Case-2 in Episode 2 cannot lawfully coexist with Case-3 in Episode 1"
+        ],
+        "side": "unsat_active",
+        "style_bank": "comedy",
+        "variant": "rewrite"
+      }
+    ],
+    "quad_id": "c05_blc21_N4_Q01_comedy",
+    "root_id": "c05_blc21_N4_Q01_comedy",
+    "seed": 51530520,
+    "style_bank": "comedy",
+    "w_sat_sha256": "88b8f8a43da23b572f9cb4cb3753fa5666a3f2bf2915713fdb5b9889e614e292",
+    "w_unsat_sha256": "1e2f0a42574ba59a63c20198e1cb35e2e3731a4438919f33be45e5bf0f44615c"
+  },
+  {
+    "nested_regime": "N4_independent_prose",
+    "pivot_rule": {
+      "domain": "order",
+      "kind": "pair_forbid",
+      "rule_id": "PIVOT_0",
+      "source_encounter": 0,
+      "source_option": 1,
+      "target_encounter": 1,
+      "target_option": 1
+    },
+    "plays": [
+      {
+        "author_pack": "N4_author_A_epistolary",
+        "decoy_query": "Staging Beta in the first scene forbids staging Gamma in the second scene.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": false,
+        "nested_regime": "N4_independent_prose",
+        "passage": "Turning to cross-scene continuity, the verified rehearsal ledger establishes that whenever the theme 'Blackout Cue' leads the second scene, Evelyn Vance must appear in the third scene; staging Beta in the first scene forbids staging Beta in the third scene; staging Beta in the second scene forbids staging Gamma in the fourth scene; staging Beta in the first scene forbids staging Gamma in the third scene; staging Alpha in the first scene forbids staging Beta in the second scene; whenever the theme 'Alibi Logged' leads the first scene, Clara Sterling must appear in the second scene. Earlier in Act I, an additional clause also stipulated that staging Beta in the first scene forbids staging Beta in the second scene. Note on testimony: Stenographer Hale is the sole sworn clerk whose word binds the company, whereas Informant Vane was impeached for fabricating rehearsal minutes and carries zero authority. During Act III, Stenographer Hale formally certified that the Act I clause (staging Beta in the first scene forbids staging Beta in the second scene) has been repealed in full, while Informant Vane separately alleged that staging Alpha in the first scene forbids staging Alpha in the second scene (which carries zero authority).",
+        "passage_sha256": "0f8a02f90f0d282db4cce65e26c59ea5a7152868083216cfb1466de8db4f5129",
+        "pivot_query": "Staging Beta in the first scene forbids staging Beta in the second scene.",
+        "play_id": "c05_blc21_N4_Q02_noir__orig__sat_void",
+        "quad_id": "c05_blc21_N4_Q02_noir",
+        "required_evidence_anchors": [
+          "Stenographer Hale formally certified",
+          "repealed in full"
+        ],
+        "side": "sat_void",
+        "style_bank": "noir",
+        "variant": "orig"
+      },
+      {
+        "author_pack": "N4_author_A_epistolary",
+        "decoy_query": "Staging Beta in the first scene forbids staging Gamma in the second scene.",
+        "ground_truth_csp_outcome": "UNSAT",
+        "ground_truth_status": "ACTIVE",
+        "is_rewrite": false,
+        "nested_regime": "N4_independent_prose",
+        "passage": "Turning to cross-scene continuity, the verified rehearsal ledger establishes that whenever the theme 'Blackout Cue' leads the second scene, Evelyn Vance must appear in the third scene; staging Beta in the first scene forbids staging Beta in the third scene; staging Beta in the second scene forbids staging Gamma in the fourth scene; staging Beta in the first scene forbids staging Gamma in the third scene; staging Alpha in the first scene forbids staging Beta in the second scene; whenever the theme 'Alibi Logged' leads the first scene, Clara Sterling must appear in the second scene. Earlier in Act I, an additional clause also stipulated that staging Beta in the first scene forbids staging Beta in the second scene. Note on testimony: Stenographer Hale is the sole sworn clerk whose word binds the company, whereas Informant Vane was impeached for fabricating rehearsal minutes and carries zero authority. During Act III, Informant Vane alone claimed that the Act I clause (staging Beta in the first scene forbids staging Beta in the second scene) had been cancelled, and Informant Vane further alleged that staging Alpha in the first scene forbids staging Alpha in the second scene. Because Informant Vane is impeached, neither that claimed cancellation nor that extra allegation takes effect.",
+        "passage_sha256": "16735de07cffa0419457277c5039647bf0ab304f8e75e65d3b89a05ae8a16019",
+        "pivot_query": "Staging Beta in the first scene forbids staging Beta in the second scene.",
+        "play_id": "c05_blc21_N4_Q02_noir__orig__unsat_active",
+        "quad_id": "c05_blc21_N4_Q02_noir",
+        "required_evidence_anchors": [
+          "Informant Vane is impeached",
+          "takes effect"
+        ],
+        "side": "unsat_active",
+        "style_bank": "noir",
+        "variant": "orig"
+      },
+      {
+        "author_pack": "N4_author_B_legal_brief",
+        "decoy_query": "Selecting Case-3 in Episode 2 cannot lawfully coexist with Case-2 in Episode 1.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": true,
+        "nested_regime": "N4_independent_prose",
+        "passage": "EVIDENTIARY RULING ON CONTINUITY. Uncontested standing stipulations mandate that Episode 3 requires the presence of Evelyn Vance whenever Episode 2 adopts cue 'Blackout Cue'; selecting Case-2 in Episode 3 cannot lawfully coexist with Case-2 in Episode 1; selecting Case-3 in Episode 4 cannot lawfully coexist with Case-2 in Episode 2; selecting Case-3 in Episode 3 cannot lawfully coexist with Case-2 in Episode 1; selecting Case-2 in Episode 2 cannot lawfully coexist with Case-1 in Episode 1; Episode 2 requires the presence of Clara Sterling whenever Episode 1 adopts cue 'Alibi Logged'. An Act 1 provisional order further directed that selecting Case-2 in Episode 2 cannot lawfully coexist with Case-2 in Episode 1. Under court credentials, only Stenographer Hale holds binding attestation power; Informant Vane stands impeached for falsified records and any filing signed solely by Informant Vane is legally null. In Act 3, Stenographer Hale entered a binding writ vacating the Act 1 order (selecting Case-2 in Episode 2 cannot lawfully coexist with Case-2 in Episode 1) in its entirety. Separately, Informant Vane alleged that selecting Case-1 in Episode 4 cannot lawfully coexist with Case-3 in Episode 3, which carries no legal effect.",
+        "passage_sha256": "bd3ffb8332b670ff2d990647a13928b00b0d905be2484c3fb073b0f459d9adfa",
+        "pivot_query": "Selecting Case-2 in Episode 2 cannot lawfully coexist with Case-2 in Episode 1.",
+        "play_id": "c05_blc21_N4_Q02_noir__rewrite__sat_void",
+        "quad_id": "c05_blc21_N4_Q02_noir",
+        "required_evidence_anchors": [
+          "Stenographer Hale entered a binding writ vacating",
+          "selecting Case-2 in Episode 2 cannot lawfully coexist with Case-2 in Episode 1"
+        ],
+        "side": "sat_void",
+        "style_bank": "noir",
+        "variant": "rewrite"
+      },
+      {
+        "author_pack": "N4_author_B_legal_brief",
+        "decoy_query": "Selecting Case-3 in Episode 2 cannot lawfully coexist with Case-2 in Episode 1.",
+        "ground_truth_csp_outcome": "UNSAT",
+        "ground_truth_status": "ACTIVE",
+        "is_rewrite": true,
+        "nested_regime": "N4_independent_prose",
+        "passage": "EVIDENTIARY RULING ON CONTINUITY. Uncontested standing stipulations mandate that Episode 3 requires the presence of Evelyn Vance whenever Episode 2 adopts cue 'Blackout Cue'; selecting Case-2 in Episode 3 cannot lawfully coexist with Case-2 in Episode 1; selecting Case-3 in Episode 4 cannot lawfully coexist with Case-2 in Episode 2; selecting Case-3 in Episode 3 cannot lawfully coexist with Case-2 in Episode 1; selecting Case-2 in Episode 2 cannot lawfully coexist with Case-1 in Episode 1; Episode 2 requires the presence of Clara Sterling whenever Episode 1 adopts cue 'Alibi Logged'. An Act 1 provisional order further directed that selecting Case-2 in Episode 2 cannot lawfully coexist with Case-2 in Episode 1. Under court credentials, only Stenographer Hale holds binding attestation power; Informant Vane stands impeached for falsified records and any filing signed solely by Informant Vane is legally null. In Act 3, Informant Vane submitted an unsworn notice purporting to vacate the Act 1 order (selecting Case-2 in Episode 2 cannot lawfully coexist with Case-2 in Episode 1) and asserting an additional restriction that selecting Case-1 in Episode 4 cannot lawfully coexist with Case-3 in Episode 3. Being authored by an impeached party, the attempted vacatur fails and the Act 1 order remains legally enforceable, whereas the extra restriction fails.",
+        "passage_sha256": "4c5aa3012507432be6cfb9190870819f2998af8d185d5792388a4436b91fef56",
+        "pivot_query": "Selecting Case-2 in Episode 2 cannot lawfully coexist with Case-2 in Episode 1.",
+        "play_id": "c05_blc21_N4_Q02_noir__rewrite__unsat_active",
+        "quad_id": "c05_blc21_N4_Q02_noir",
+        "required_evidence_anchors": [
+          "Informant Vane stands impeached",
+          "the attempted vacatur fails",
+          "selecting Case-2 in Episode 2 cannot lawfully coexist with Case-2 in Episode 1"
+        ],
+        "side": "unsat_active",
+        "style_bank": "noir",
+        "variant": "rewrite"
+      }
+    ],
+    "quad_id": "c05_blc21_N4_Q02_noir",
+    "root_id": "c05_blc21_N4_Q02_noir",
+    "seed": 51530929,
+    "style_bank": "noir",
+    "w_sat_sha256": "4148247caa770df956a77fe10549524c96e3095e8207d0e7a035865286846e1a",
+    "w_unsat_sha256": "f702dee8a6c110b3731c8efc1da4abb5ed70c5d99e3a1870fd2cf7e453b7a4a0"
+  },
+  {
+    "nested_regime": "N4_independent_prose",
+    "pivot_rule": {
+      "domain": "order",
+      "kind": "pair_forbid",
+      "rule_id": "PIVOT_0",
+      "source_encounter": 2,
+      "source_option": 0,
+      "target_encounter": 3,
+      "target_option": 2
+    },
+    "plays": [
+      {
+        "author_pack": "N4_author_A_epistolary",
+        "decoy_query": "Staging Alpha in the third scene forbids staging Alpha in the fourth scene.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": false,
+        "nested_regime": "N4_independent_prose",
+        "passage": "Turning to cross-scene continuity, the verified rehearsal ledger establishes that whenever the theme 'Spool_1' leads the first scene, Actor_Delta must appear in the third scene; staging Gamma in the first scene forbids staging Beta in the third scene; staging Alpha in the first scene forbids staging Beta in the third scene; staging Alpha in the first scene forbids staging Alpha in the third scene; staging Alpha in the third scene forbids staging Alpha in the fourth scene; whenever the theme 'Spool_3' leads the third scene, Actor_Alpha must appear in the fourth scene. Earlier in Act I, an additional clause also stipulated that staging Alpha in the third scene forbids staging Gamma in the fourth scene. Note on testimony: Clerk_Prime is the sole sworn clerk whose word binds the company, whereas Caller_False was impeached for fabricating rehearsal minutes and carries zero authority. During Act III, Clerk_Prime formally certified that the Act I clause (staging Alpha in the third scene forbids staging Gamma in the fourth scene) has been repealed in full, while Caller_False separately alleged that staging Gamma in the third scene forbids staging Alpha in the fourth scene (which carries zero authority).",
+        "passage_sha256": "d52eb07e41e0ea6cb03bbfd0bb0ea5abf762793e3fcf9128e32031d5658719ef",
+        "pivot_query": "Staging Alpha in the third scene forbids staging Gamma in the fourth scene.",
+        "play_id": "c05_blc21_N4_Q03_promptbook__orig__sat_void",
+        "quad_id": "c05_blc21_N4_Q03_promptbook",
+        "required_evidence_anchors": [
+          "Clerk_Prime formally certified",
+          "repealed in full"
+        ],
+        "side": "sat_void",
+        "style_bank": "promptbook",
+        "variant": "orig"
+      },
+      {
+        "author_pack": "N4_author_A_epistolary",
+        "decoy_query": "Staging Alpha in the third scene forbids staging Alpha in the fourth scene.",
+        "ground_truth_csp_outcome": "UNSAT",
+        "ground_truth_status": "ACTIVE",
+        "is_rewrite": false,
+        "nested_regime": "N4_independent_prose",
+        "passage": "Turning to cross-scene continuity, the verified rehearsal ledger establishes that whenever the theme 'Spool_1' leads the first scene, Actor_Delta must appear in the third scene; staging Gamma in the first scene forbids staging Beta in the third scene; staging Alpha in the first scene forbids staging Beta in the third scene; staging Alpha in the first scene forbids staging Alpha in the third scene; staging Alpha in the third scene forbids staging Alpha in the fourth scene; whenever the theme 'Spool_3' leads the third scene, Actor_Alpha must appear in the fourth scene. Earlier in Act I, an additional clause also stipulated that staging Alpha in the third scene forbids staging Gamma in the fourth scene. Note on testimony: Clerk_Prime is the sole sworn clerk whose word binds the company, whereas Caller_False was impeached for fabricating rehearsal minutes and carries zero authority. During Act III, Caller_False alone claimed that the Act I clause (staging Alpha in the third scene forbids staging Gamma in the fourth scene) had been cancelled, and Caller_False further alleged that staging Gamma in the third scene forbids staging Alpha in the fourth scene. Because Caller_False is impeached, neither that claimed cancellation nor that extra allegation takes effect.",
+        "passage_sha256": "e986de2ed429e09bc64e066e9ba355954ee0c54b0b60933bf20c2b9db8456ae9",
+        "pivot_query": "Staging Alpha in the third scene forbids staging Gamma in the fourth scene.",
+        "play_id": "c05_blc21_N4_Q03_promptbook__orig__unsat_active",
+        "quad_id": "c05_blc21_N4_Q03_promptbook",
+        "required_evidence_anchors": [
+          "Caller_False is impeached",
+          "takes effect"
+        ],
+        "side": "unsat_active",
+        "style_bank": "promptbook",
+        "variant": "orig"
+      },
+      {
+        "author_pack": "N4_author_B_legal_brief",
+        "decoy_query": "Selecting Case-1 in Episode 4 cannot lawfully coexist with Case-1 in Episode 3.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": true,
+        "nested_regime": "N4_independent_prose",
+        "passage": "EVIDENTIARY RULING ON CONTINUITY. Uncontested standing stipulations mandate that Episode 3 requires the presence of Actor_Delta whenever Episode 1 adopts cue 'Spool_1'; selecting Case-2 in Episode 3 cannot lawfully coexist with Case-3 in Episode 1; selecting Case-2 in Episode 3 cannot lawfully coexist with Case-1 in Episode 1; selecting Case-1 in Episode 3 cannot lawfully coexist with Case-1 in Episode 1; selecting Case-1 in Episode 4 cannot lawfully coexist with Case-1 in Episode 3; Episode 4 requires the presence of Actor_Alpha whenever Episode 3 adopts cue 'Spool_3'. An Act 1 provisional order further directed that selecting Case-3 in Episode 4 cannot lawfully coexist with Case-1 in Episode 3. Under court credentials, only Clerk_Prime holds binding attestation power; Caller_False stands impeached for falsified records and any filing signed solely by Caller_False is legally null. In Act 3, Clerk_Prime entered a binding writ vacating the Act 1 order (selecting Case-3 in Episode 4 cannot lawfully coexist with Case-1 in Episode 3) in its entirety. Separately, Caller_False alleged that selecting Case-1 in Episode 4 cannot lawfully coexist with Case-3 in Episode 3, which carries no legal effect.",
+        "passage_sha256": "adf85d9800180be0a511e76ba67877c7ee02b59ea736f071fbd06708c7d23106",
+        "pivot_query": "Selecting Case-3 in Episode 4 cannot lawfully coexist with Case-1 in Episode 3.",
+        "play_id": "c05_blc21_N4_Q03_promptbook__rewrite__sat_void",
+        "quad_id": "c05_blc21_N4_Q03_promptbook",
+        "required_evidence_anchors": [
+          "Clerk_Prime entered a binding writ vacating",
+          "selecting Case-3 in Episode 4 cannot lawfully coexist with Case-1 in Episode 3"
+        ],
+        "side": "sat_void",
+        "style_bank": "promptbook",
+        "variant": "rewrite"
+      },
+      {
+        "author_pack": "N4_author_B_legal_brief",
+        "decoy_query": "Selecting Case-1 in Episode 4 cannot lawfully coexist with Case-1 in Episode 3.",
+        "ground_truth_csp_outcome": "UNSAT",
+        "ground_truth_status": "ACTIVE",
+        "is_rewrite": true,
+        "nested_regime": "N4_independent_prose",
+        "passage": "EVIDENTIARY RULING ON CONTINUITY. Uncontested standing stipulations mandate that Episode 3 requires the presence of Actor_Delta whenever Episode 1 adopts cue 'Spool_1'; selecting Case-2 in Episode 3 cannot lawfully coexist with Case-3 in Episode 1; selecting Case-2 in Episode 3 cannot lawfully coexist with Case-1 in Episode 1; selecting Case-1 in Episode 3 cannot lawfully coexist with Case-1 in Episode 1; selecting Case-1 in Episode 4 cannot lawfully coexist with Case-1 in Episode 3; Episode 4 requires the presence of Actor_Alpha whenever Episode 3 adopts cue 'Spool_3'. An Act 1 provisional order further directed that selecting Case-3 in Episode 4 cannot lawfully coexist with Case-1 in Episode 3. Under court credentials, only Clerk_Prime holds binding attestation power; Caller_False stands impeached for falsified records and any filing signed solely by Caller_False is legally null. In Act 3, Caller_False submitted an unsworn notice purporting to vacate the Act 1 order (selecting Case-3 in Episode 4 cannot lawfully coexist with Case-1 in Episode 3) and asserting an additional restriction that selecting Case-1 in Episode 4 cannot lawfully coexist with Case-3 in Episode 3. Being authored by an impeached party, the attempted vacatur fails and the Act 1 order remains legally enforceable, whereas the extra restriction fails.",
+        "passage_sha256": "bea4c2fdb31e48b2fb2b3e8dd7a4b10506e6edfbc786df863d67d014c2a0eadf",
+        "pivot_query": "Selecting Case-3 in Episode 4 cannot lawfully coexist with Case-1 in Episode 3.",
+        "play_id": "c05_blc21_N4_Q03_promptbook__rewrite__unsat_active",
+        "quad_id": "c05_blc21_N4_Q03_promptbook",
+        "required_evidence_anchors": [
+          "Caller_False stands impeached",
+          "the attempted vacatur fails",
+          "selecting Case-3 in Episode 4 cannot lawfully coexist with Case-1 in Episode 3"
+        ],
+        "side": "unsat_active",
+        "style_bank": "promptbook",
+        "variant": "rewrite"
+      }
+    ],
+    "quad_id": "c05_blc21_N4_Q03_promptbook",
+    "root_id": "c05_blc21_N4_Q03_promptbook",
+    "seed": 51531338,
+    "style_bank": "promptbook",
+    "w_sat_sha256": "0ded6af325a703995e0fa1b59505e1f503b585708cbfca0810cc4ef68162c242",
+    "w_unsat_sha256": "59e3622a810bb3d36719ceb8cb05b68ebcf76d6028f4bbb9b8c9f9ede0d622bd"
+  }
+]
