@@ -50,8 +50,8 @@ def plot_c06_results(summary: Mapping[str, Any], out_prefix: Path) -> dict[str, 
     present = [(k, lbl) for k, lbl in order if k in arms]
     ub_ref = summary["c05_reference_anchors"]["span_ref_indep_hrm_rogue_ub"]
 
-    fig, (ax_a, ax_b) = plt.subplots(2, 1, figsize=(13.6, 8.0), gridspec_kw={"height_ratios": [1.05, 1.0]})
-    fig.subplots_adjust(hspace=0.48, top=0.89, bottom=0.12)
+    fig, (ax_a, ax_b) = plt.subplots(2, 1, figsize=(13.6, 8.6), gridspec_kw={"height_ratios": [1.05, 1.0]})
+    fig.subplots_adjust(hspace=0.58, top=0.90, bottom=0.14)
 
     xs = np.arange(len(present))
     bw = 0.27
@@ -72,9 +72,9 @@ def plot_c06_results(summary: Mapping[str, Any], out_prefix: Path) -> dict[str, 
     ax_a.set_xticklabels([lbl for _, lbl in present], fontsize=7.2)
     ax_a.set_ylim(0.0, 1.15)
     ax_a.set_ylabel("Accuracy / Joint Rate")
-    ax_a.set_title("A. Zero-Oracle Autonomous Verbatim Proof-Span Arms vs C05 Incumbent & [UB*] Reference")
+    ax_a.set_title("A. Zero-Oracle Autonomous Verbatim Proof-Span Arms vs C05 Incumbent & [UB*] Reference", pad=10)
     ax_a.grid(axis="y", linestyle=":", alpha=0.5)
-    ax_a.legend(loc="upper center", bbox_to_anchor=(0.5, 1.15), ncol=5, fontsize=7.4)
+    ax_a.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=5, fontsize=7.5)
 
     # Panel B: Per-model extraction quality funnel
     qual = summary["per_model_extraction_quality"]
@@ -108,9 +108,9 @@ def plot_c06_results(summary: Mapping[str, Any], out_prefix: Path) -> dict[str, 
     ax_b.set_xticklabels([mk_labels[k] for k in mks], fontsize=9.0)
     ax_b.set_ylim(0.0, 1.15)
     ax_b.set_ylabel("Fraction of 64 Unseen Plays")
-    ax_b.set_title("B. Autonomous Proof-Span Extraction Funnel by Architecture (Zero Prompt Tuning)")
+    ax_b.set_title("B. Autonomous Proof-Span Extraction Funnel by Architecture (Zero Prompt Tuning)", pad=10)
     ax_b.grid(axis="y", linestyle=":", alpha=0.5)
-    ax_b.legend(loc="upper right", ncol=3, fontsize=7.6)
+    ax_b.legend(loc="upper center", bbox_to_anchor=(0.5, -0.20), ncol=5, fontsize=7.6)
 
     fig.suptitle("CONSTELLATION-06: Autonomous Verbatim Proof-Span Extraction on AMD XDNA2 NPU (0 MiB GPU VRAM)", fontsize=12.0, fontweight="bold", y=0.97)
     return _save_both(fig, out_prefix)
