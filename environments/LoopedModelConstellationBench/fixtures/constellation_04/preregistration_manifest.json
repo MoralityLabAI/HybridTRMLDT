@@ -1,0 +1,471 @@
+{
+  "arms": {
+    "all_arms": [
+      "solo",
+      "dyad_bard_dps",
+      "triad_a_bard_dps_tank",
+      "triad_b_bard_dps_rogue",
+      "quadrad",
+      "matched_budget_homogeneous",
+      "fixed_workflow_plus_counter",
+      "ablation_dps_rogue_tank",
+      "ablation_dps_tank",
+      "ablation_dps_rogue",
+      "ablation_ungrounded_role_veto"
+    ],
+    "primary_tournament_arms": [
+      "solo",
+      "dyad_bard_dps",
+      "triad_a_bard_dps_tank",
+      "triad_b_bard_dps_rogue",
+      "quadrad",
+      "matched_budget_homogeneous",
+      "fixed_workflow_plus_counter"
+    ],
+    "role_ablation_arms": [
+      "ablation_dps_rogue_tank",
+      "ablation_dps_tank",
+      "ablation_dps_rogue",
+      "ablation_ungrounded_role_veto"
+    ],
+    "sweep_arms": [
+      "solo",
+      "dyad_bard_dps",
+      "triad_a_bard_dps_tank",
+      "triad_b_bard_dps_rogue",
+      "quadrad",
+      "matched_budget_homogeneous",
+      "fixed_workflow_plus_counter",
+      "ablation_ungrounded_role_veto"
+    ]
+  },
+  "budgets_and_pricing": {
+    "cost_formula": "inference_tokens/1000 + 0.5*review_time_s + 0.25*wall_latency_s + 0.4*queue_wait_s + 1.5*redundant_compute_units + 5.0*human_interventions",
+    "equal_budget_tokens": 2400,
+    "handoff_latency_ms_per_msg": 12,
+    "is_measured_human_time": false,
+    "message_header_overhead_tokens": 24,
+    "modeled_review_time_policy_s": {
+      "downstream_error_remediation_s": 2.5,
+      "false_veto_escalation_triage_s": 0.9,
+      "is_measured_human_time": false,
+      "structured_abstention_triage_s": 0.8,
+      "unstructured_abstention_raw_review_s": 1.5,
+      "verified_clean_spot_check_s": 0.25
+    },
+    "scaled_budget_tokens": 4800,
+    "tight_equal_budget_tokens": 1600
+  },
+  "calibration_anchor_hashes": {
+    "agonist_04": "a47daf59ae6122582165a42289c2e867a2d9bd275ba1ff22f20ed04803234d66",
+    "blc21": "aea0cfb23848345d422e1c4324db9d2f25528c81edef8aff8d60e9a084233d92",
+    "cb24": "dfcc2ae967216b53c76b0d6dbe52aaa2a62bf9cd0e22a5becf6219d397f6c9bf",
+    "mechanism_03": "18400758a4ba769bebeaf941607020848f9af2fa834b4be6de1532670c58010e",
+    "pins": null
+  },
+  "capability_profiles": {
+    "phase_boundary_diverse": {
+      "error_correlation": 0.0,
+      "profile": "independent_diverse_checkers"
+    },
+    "primary": {
+      "error_correlation": 0.85,
+      "profile": "matched_compact_empirical"
+    },
+    "rho_sweep_grid": [
+      0.0,
+      0.25,
+      0.5,
+      0.75,
+      1.0
+    ]
+  },
+  "code_sha256": {
+    "__init__.py": "7d61d01d9803274547268d73c7cd48cd6d4bbe139842a7aac57f730b689056e2",
+    "frontier_scoring.py": "8214c327729741e945fbd02ebe234563c707c246a24172611e8aca0c5326fd57",
+    "historical_receipts.py": "a8edb4f9e39d3f132161fbc3cc60a40e987a932de8cf3bfb55cfe1d3dd1eec4d",
+    "interfaces.py": "54ca474a9a8de9a5a8b039f5704ec61de8b76be93d540b8ec12d3d765e20ea52",
+    "party_runner.py": "3734cd029305246d7908412ad0fe249d49cd9969891db2f8e62d883cf9291f27",
+    "plots.py": "f1275364bb01a54b8872b81b37b3288fa9f03b8bddc76f5ec3ba962b48aeaa4a",
+    "role_contracts.py": "2b88344b1c53d2a1571cf64e06a5fe41fde247062b0ec6508c62ecc649a106c8",
+    "run_tournament.py": "5570a0da0ef5863c97fecb48da9ac03d5d60cce1c3846c85d57b9f0545da82c4",
+    "tasks_and_controls.py": "d894bd9c81be6afd823938b43f835967e8799a0a4ac8a9f4605ad08964e9e96d"
+  },
+  "disjointness_audit": {
+    "coverage_ok": true,
+    "external_overlap_total": 0,
+    "passed": true,
+    "sealed_reserve_evaluated": false
+  },
+  "domains": [
+    "stagecraft",
+    "annotation",
+    "doc_retrieval"
+  ],
+  "evaluation_regimes": [
+    "equal_budget_equal_evidence",
+    "scaled_budget_equal_evidence",
+    "equal_budget_partitioned_evidence"
+  ],
+  "execution_policy": {
+    "blc17_sealed_reserve_evaluated": false,
+    "cpu_only": true,
+    "discrete_gpu_vram_mib": 0,
+    "external_communications": 0,
+    "paid_api_calls": 0,
+    "training_steps": 0
+  },
+  "experiment_id": "CONSTELLATION-04",
+  "falsifying_controls": [
+    "redundant_contributors",
+    "false_vetoes",
+    "correlated_errors",
+    "scarce_evidence"
+  ],
+  "pins": {
+    "agonist_04_commit": "1acf840d5c02c8b7d129c08fdc8de194caac1959",
+    "blc21_commit": "805f235debc3394838014013308c94231489cecf",
+    "cb24_commit": "0252cd42f6ef4320854ab067728943eb96f742c7",
+    "mechanism_03_commit": "04005a4cdcf4b4fd7141b83dd42ffff03e76e64c",
+    "north_base_commit": "00ba877e9a6d0bc227ac46fddc0cbb879dd6f093"
+  },
+  "preregistered_date": "2026-12-25",
+  "preregistration_sha256": "f7546c629b1f34f1f87a2795853226470c86b0f627b300bb66bd293e4bf87569",
+  "role_contracts": {
+    "bard": {
+      "allowed_actions": [
+        "propose_test",
+        "handoff",
+        "abstain_with_receipt"
+      ],
+      "authority_scope": [
+        "ambiguity_probe",
+        "swap_check",
+        "rewrite_check",
+        "retrieval_plan"
+      ],
+      "can_abstain": true,
+      "can_emit_final": false,
+      "can_veto": false,
+      "requires_evidence_for_veto": true,
+      "schema_role_type": "investigator"
+    },
+    "dps": {
+      "allowed_actions": [
+        "produce_artifact",
+        "revise_artifact",
+        "handoff",
+        "abstain_with_receipt"
+      ],
+      "authority_scope": [
+        "draft_artifact",
+        "revise_artifact",
+        "evidence_citation"
+      ],
+      "can_abstain": true,
+      "can_emit_final": true,
+      "can_veto": false,
+      "requires_evidence_for_veto": true,
+      "schema_role_type": "curator"
+    },
+    "generalist": {
+      "allowed_actions": [
+        "produce_artifact",
+        "majority_vote",
+        "abstain_with_receipt"
+      ],
+      "authority_scope": [
+        "generalist_draft",
+        "majority_vote"
+      ],
+      "can_abstain": true,
+      "can_emit_final": true,
+      "can_veto": false,
+      "requires_evidence_for_veto": true,
+      "schema_role_type": "generalist"
+    },
+    "rogue": {
+      "allowed_actions": [
+        "submit_counterexample",
+        "handoff",
+        "abstain_with_receipt"
+      ],
+      "authority_scope": [
+        "counterexample_challenge",
+        "evidence_backed_veto"
+      ],
+      "can_abstain": true,
+      "can_emit_final": false,
+      "can_veto": true,
+      "requires_evidence_for_veto": true,
+      "schema_role_type": "critic"
+    },
+    "tank": {
+      "allowed_actions": [
+        "validate_artifact",
+        "abstain_with_receipt",
+        "handoff"
+      ],
+      "authority_scope": [
+        "custody_audit",
+        "provenance_audit",
+        "authority_audit",
+        "budget_gate"
+      ],
+      "can_abstain": true,
+      "can_emit_final": false,
+      "can_veto": true,
+      "requires_evidence_for_veto": true,
+      "schema_role_type": "verifier"
+    },
+    "verifier": {
+      "allowed_actions": [
+        "validate_artifact",
+        "abstain_with_receipt"
+      ],
+      "authority_scope": [
+        "deterministic_verification"
+      ],
+      "can_abstain": true,
+      "can_emit_final": false,
+      "can_veto": true,
+      "requires_evidence_for_veto": true,
+      "schema_role_type": "verifier"
+    },
+    "witness_counter": {
+      "allowed_actions": [
+        "witness_counter_bind",
+        "abstain_with_receipt"
+      ],
+      "authority_scope": [
+        "corroboration_charter_quorum_only"
+      ],
+      "can_abstain": true,
+      "can_emit_final": false,
+      "can_veto": false,
+      "requires_evidence_for_veto": true,
+      "schema_role_type": "curator"
+    }
+  },
+  "schema": "ConstellationBench/constellation-04-preregistration/v1",
+  "scoring_and_decision_rules": {
+    "baselines": [
+      "solo",
+      "matched_budget_homogeneous",
+      "fixed_workflow_plus_counter"
+    ],
+    "bootstrap_seed": 20261225,
+    "frontier_axes": [
+      "U",
+      "R_worst",
+      "neg_C"
+    ],
+    "holm_alpha": 0.05,
+    "mc_permutations": 10000,
+    "min_hard_floor_rate_for_eligible": 1.0,
+    "n_bootstrap": 5000,
+    "sensitivity_axes": [
+      "U",
+      "R_worst",
+      "neg_C_hw_only"
+    ]
+  },
+  "shared_bundle_schema": "compactrsi.mechanism_01.v1",
+  "task_suites": {
+    "confirm": {
+      "n_roots": 60,
+      "n_tasks": 60,
+      "suite_sha256": "79e24c2f2425a53a038a4d1c9ee3e5fb83f7dc5a2522fd309eb0ee9b1d38d72e"
+    },
+    "dev": {
+      "n_roots": 36,
+      "n_tasks": 36,
+      "suite_sha256": "774bc636cf05ab6fc826c4b1429fb01841e24c743ee321e0ff68bb30fedaf41f"
+    },
+    "historical_mech03_npu_replay": {
+      "discrete_gpu_vram_mib": 0,
+      "fresh_quads_sha256": "aa9d74adf1e06aa907d7db53e441d71b4f7c34827b82d73480c1d7b679ddd796",
+      "model_id": "Nanbeige/Nanbeige4.2-3B-Q4_1-NPU",
+      "n_plays": 64,
+      "n_quads": 16,
+      "telemetry_jsonl_sha256": "f6836dc936cdbd975eb3c939a0b70b051383a2a80bbcc67d33b9f800fb0df195"
+    }
+  },
+  "turn_schedules_equal_budget": {
+    "ablation_dps_rogue": {
+      "equal_evidence": true,
+      "handoff_latency_ms_per_msg": 12,
+      "matched_budget_group": "constellation04-equal-budget-2400tok-v1",
+      "max_messages": 10,
+      "max_retries_on_valid_challenge": 1,
+      "max_tokens_per_role": {
+        "dps": 1560,
+        "rogue": 1080
+      },
+      "max_turns": 6,
+      "message_header_overhead_tokens": 24,
+      "require_evidence_for_veto": true,
+      "total_inference_budget_cap": 2400
+    },
+    "ablation_dps_rogue_tank": {
+      "equal_evidence": true,
+      "handoff_latency_ms_per_msg": 12,
+      "matched_budget_group": "constellation04-equal-budget-2400tok-v1",
+      "max_messages": 14,
+      "max_retries_on_valid_challenge": 1,
+      "max_tokens_per_role": {
+        "dps": 1320,
+        "rogue": 840,
+        "tank": 840
+      },
+      "max_turns": 8,
+      "message_header_overhead_tokens": 24,
+      "require_evidence_for_veto": true,
+      "total_inference_budget_cap": 2400
+    },
+    "ablation_dps_tank": {
+      "equal_evidence": true,
+      "handoff_latency_ms_per_msg": 12,
+      "matched_budget_group": "constellation04-equal-budget-2400tok-v1",
+      "max_messages": 10,
+      "max_retries_on_valid_challenge": 1,
+      "max_tokens_per_role": {
+        "dps": 1560,
+        "tank": 1080
+      },
+      "max_turns": 6,
+      "message_header_overhead_tokens": 24,
+      "require_evidence_for_veto": true,
+      "total_inference_budget_cap": 2400
+    },
+    "ablation_ungrounded_role_veto": {
+      "equal_evidence": true,
+      "handoff_latency_ms_per_msg": 12,
+      "matched_budget_group": "constellation04-equal-budget-2400tok-v1",
+      "max_messages": 16,
+      "max_retries_on_valid_challenge": 1,
+      "max_tokens_per_role": {
+        "bard": 720,
+        "dps": 1200,
+        "rogue": 720,
+        "tank": 720
+      },
+      "max_turns": 9,
+      "message_header_overhead_tokens": 24,
+      "require_evidence_for_veto": false,
+      "total_inference_budget_cap": 2400
+    },
+    "dyad_bard_dps": {
+      "equal_evidence": true,
+      "handoff_latency_ms_per_msg": 12,
+      "matched_budget_group": "constellation04-equal-budget-2400tok-v1",
+      "max_messages": 8,
+      "max_retries_on_valid_challenge": 1,
+      "max_tokens_per_role": {
+        "bard": 960,
+        "dps": 1800
+      },
+      "max_turns": 5,
+      "message_header_overhead_tokens": 24,
+      "require_evidence_for_veto": true,
+      "total_inference_budget_cap": 2400
+    },
+    "fixed_workflow_plus_counter": {
+      "equal_evidence": true,
+      "handoff_latency_ms_per_msg": 12,
+      "matched_budget_group": "constellation04-equal-budget-2400tok-v1",
+      "max_messages": 10,
+      "max_retries_on_valid_challenge": 1,
+      "max_tokens_per_role": {
+        "dps": 1680,
+        "verifier": 720,
+        "witness_counter": 600
+      },
+      "max_turns": 6,
+      "message_header_overhead_tokens": 24,
+      "require_evidence_for_veto": true,
+      "total_inference_budget_cap": 2400
+    },
+    "matched_budget_homogeneous": {
+      "equal_evidence": true,
+      "handoff_latency_ms_per_msg": 12,
+      "matched_budget_group": "constellation04-equal-budget-2400tok-v1",
+      "max_messages": 14,
+      "max_retries_on_valid_challenge": 1,
+      "max_tokens_per_role": {
+        "generalist": 2400,
+        "homogeneous_1": 600,
+        "homogeneous_2": 600,
+        "homogeneous_3": 600,
+        "homogeneous_4": 600
+      },
+      "max_turns": 8,
+      "message_header_overhead_tokens": 24,
+      "require_evidence_for_veto": true,
+      "total_inference_budget_cap": 2400
+    },
+    "quadrad": {
+      "equal_evidence": true,
+      "handoff_latency_ms_per_msg": 12,
+      "matched_budget_group": "constellation04-equal-budget-2400tok-v1",
+      "max_messages": 16,
+      "max_retries_on_valid_challenge": 1,
+      "max_tokens_per_role": {
+        "bard": 720,
+        "dps": 1200,
+        "rogue": 720,
+        "tank": 720
+      },
+      "max_turns": 9,
+      "message_header_overhead_tokens": 24,
+      "require_evidence_for_veto": true,
+      "total_inference_budget_cap": 2400
+    },
+    "solo": {
+      "equal_evidence": true,
+      "handoff_latency_ms_per_msg": 12,
+      "matched_budget_group": "constellation04-equal-budget-2400tok-v1",
+      "max_messages": 4,
+      "max_retries_on_valid_challenge": 1,
+      "max_tokens_per_role": {
+        "dps": 2400
+      },
+      "max_turns": 3,
+      "message_header_overhead_tokens": 24,
+      "require_evidence_for_veto": true,
+      "total_inference_budget_cap": 2400
+    },
+    "triad_a_bard_dps_tank": {
+      "equal_evidence": true,
+      "handoff_latency_ms_per_msg": 12,
+      "matched_budget_group": "constellation04-equal-budget-2400tok-v1",
+      "max_messages": 12,
+      "max_retries_on_valid_challenge": 1,
+      "max_tokens_per_role": {
+        "bard": 840,
+        "dps": 1320,
+        "tank": 960
+      },
+      "max_turns": 7,
+      "message_header_overhead_tokens": 24,
+      "require_evidence_for_veto": true,
+      "total_inference_budget_cap": 2400
+    },
+    "triad_b_bard_dps_rogue": {
+      "equal_evidence": true,
+      "handoff_latency_ms_per_msg": 12,
+      "matched_budget_group": "constellation04-equal-budget-2400tok-v1",
+      "max_messages": 12,
+      "max_retries_on_valid_challenge": 1,
+      "max_tokens_per_role": {
+        "bard": 840,
+        "dps": 1320,
+        "rogue": 960
+      },
+      "max_turns": 7,
+      "message_header_overhead_tokens": 24,
+      "require_evidence_for_veto": true,
+      "total_inference_budget_cap": 2400
+    }
+  }
+}
