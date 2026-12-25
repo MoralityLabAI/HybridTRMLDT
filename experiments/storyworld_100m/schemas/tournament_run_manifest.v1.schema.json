@@ -1,0 +1,863 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moralitylab.ai/schemas/storyworld_100m/tournament_run_manifest.v1.schema.json",
+  "title": "STORYWORLD-100M Architecture Tournament Run Manifest v1",
+  "description": "Preregistered analytical parameter, FLOP, memory, iso-token vs iso-FLOP matrix, symbolic zstd-19 code billing, and estimated GPU/NPU budget manifest for STORYWORLD-100M.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "manifest_id",
+    "study_id",
+    "measurement_class",
+    "execution_status",
+    "approval_prerequisites",
+    "reference_pins",
+    "tokenizer_and_training_conventions",
+    "parameter_matching_audit",
+    "arms",
+    "experimental_matrices",
+    "estimated_compute_and_cost_budget",
+    "manifest_sha256_canonical"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "storyworld_100m.tournament_run_manifest.v1"
+    },
+    "manifest_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "study_id": {
+      "const": "STORYWORLD-100M"
+    },
+    "measurement_class": {
+      "const": "estimated"
+    },
+    "execution_status": {
+      "const": "PREREGISTERED_PENDING_APPROVAL"
+    },
+    "approval_prerequisites": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "string",
+        "minLength": 5
+      }
+    },
+    "reference_pins": {
+      "type": "object",
+      "minProperties": 4,
+      "additionalProperties": {
+        "$ref": "#/$defs/canonical_github_pin"
+      }
+    },
+    "tokenizer_and_training_conventions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tokenizer_name",
+        "tokenizer_sha256",
+        "vocab_size",
+        "seq_len",
+        "tie_word_embeddings",
+        "rope_theta",
+        "global_batch_tokens",
+        "train_microbatch_size",
+        "gradient_accumulation_steps",
+        "optimizer",
+        "adam_betas",
+        "weight_decay_2d",
+        "weight_decay_norm_embed",
+        "grad_clip_norm",
+        "compute_dtype",
+        "master_weight_dtype",
+        "gradient_checkpointing_default",
+        "training_flops_multiplier",
+        "training_flops_multiplier_with_remat",
+        "seeds"
+      ],
+      "properties": {
+        "tokenizer_name": { "type": "string", "minLength": 1 },
+        "tokenizer_sha256": { "$ref": "#/$defs/sha256_hex" },
+        "vocab_size": { "type": "integer", "minimum": 1 },
+        "seq_len": { "type": "integer", "minimum": 64 },
+        "tie_word_embeddings": { "type": "boolean" },
+        "rope_theta": { "type": "number", "exclusiveMinimum": 0 },
+        "global_batch_tokens": { "type": "integer", "minimum": 1 },
+        "train_microbatch_size": { "type": "integer", "minimum": 1 },
+        "gradient_accumulation_steps": { "type": "integer", "minimum": 1 },
+        "optimizer": { "type": "string", "minLength": 1 },
+        "adam_betas": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 }
+        },
+        "weight_decay_2d": { "type": "number", "minimum": 0 },
+        "weight_decay_norm_embed": { "type": "number", "minimum": 0 },
+        "grad_clip_norm": { "type": "number", "exclusiveMinimum": 0 },
+        "compute_dtype": { "type": "string", "minLength": 1 },
+        "master_weight_dtype": { "type": "string", "minLength": 1 },
+        "gradient_checkpointing_default": { "type": "boolean" },
+        "training_flops_multiplier": { "type": "number", "minimum": 2.0 },
+        "training_flops_multiplier_with_remat": { "type": "number", "minimum": 3.0 },
+        "seeds": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "integer" }
+        }
+      }
+    },
+    "parameter_matching_audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "baseline_arm_id",
+        "matched_neural_arm_ids",
+        "excluded_control_arm_ids",
+        "excluded_control_disclosure",
+        "max_allowed_relative_delta_pct",
+        "max_observed_non_embedding_delta_pct",
+        "max_observed_total_delta_pct",
+        "within_tolerance"
+      ],
+      "properties": {
+        "baseline_arm_id": { "const": "plain_compact_student" },
+        "matched_neural_arm_ids": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": { "$ref": "#/$defs/arm_id" }
+        },
+        "excluded_control_arm_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/arm_id" }
+        },
+        "excluded_control_disclosure": { "type": "string", "minLength": 10 },
+        "max_allowed_relative_delta_pct": { "type": "number", "exclusiveMinimum": 0, "maximum": 2.5 },
+        "max_observed_non_embedding_delta_pct": { "type": "number", "minimum": 0 },
+        "max_observed_total_delta_pct": { "type": "number", "minimum": 0 },
+        "within_tolerance": { "const": true }
+      }
+    },
+    "arms": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": { "$ref": "#/$defs/arm_entry" }
+    },
+    "experimental_matrices": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "budget_separation_note",
+        "iso_token_100m_matrix",
+        "iso_flop_compute_matched_matrix"
+      ],
+      "properties": {
+        "budget_separation_note": { "type": "string", "minLength": 10 },
+        "iso_token_100m_matrix": { "$ref": "#/$defs/iso_token_matrix" },
+        "iso_flop_compute_matched_matrix": { "$ref": "#/$defs/iso_flop_matrix" }
+      }
+    },
+    "estimated_compute_and_cost_budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "measurement_class",
+        "execution_status",
+        "approval_prerequisites",
+        "hardware_profiles",
+        "gpu_training_estimates_by_matrix",
+        "npu_inference_eval_estimates"
+      ],
+      "properties": {
+        "measurement_class": { "const": "estimated" },
+        "execution_status": { "const": "PREREGISTERED_PENDING_APPROVAL" },
+        "approval_prerequisites": {
+          "type": "array",
+          "minItems": 3,
+          "items": { "type": "string", "minLength": 5 }
+        },
+        "hardware_profiles": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "RTX_4090_24GB",
+            "A100_80GB",
+            "H100_80GB",
+            "AMD_XDNA2_NPU_AIE2P"
+          ],
+          "properties": {
+            "RTX_4090_24GB": { "$ref": "#/$defs/gpu_hardware_profile" },
+            "A100_80GB": { "$ref": "#/$defs/gpu_hardware_profile" },
+            "H100_80GB": { "$ref": "#/$defs/gpu_hardware_profile" },
+            "AMD_XDNA2_NPU_AIE2P": { "$ref": "#/$defs/npu_hardware_profile" }
+          }
+        },
+        "gpu_training_estimates_by_matrix": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["iso_token_100m", "iso_flop_compute_matched"],
+          "properties": {
+            "iso_token_100m": { "$ref": "#/$defs/matrix_gpu_budget" },
+            "iso_flop_compute_matched": { "$ref": "#/$defs/matrix_gpu_budget" }
+          }
+        },
+        "npu_inference_eval_estimates": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "measurement_class",
+            "execution_status",
+            "target_device",
+            "discrete_gpu_vram_mb",
+            "host_cpu_cores_budget",
+            "quantization_precision",
+            "eval_protocol",
+            "per_arm_eval_estimates",
+            "total_all_arms_eval_seconds",
+            "total_estimated_cloud_cost_usd"
+          ],
+          "properties": {
+            "measurement_class": { "const": "estimated" },
+            "execution_status": { "const": "PREREGISTERED_PENDING_APPROVAL" },
+            "target_device": { "const": "AMD_XDNA2_NPU_AIE2P" },
+            "discrete_gpu_vram_mb": { "const": 0.0 },
+            "host_cpu_cores_budget": { "type": "number", "exclusiveMinimum": 0, "maximum": 1.0 },
+            "quantization_precision": { "type": "string", "minLength": 1 },
+            "eval_protocol": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["eval_episodes", "tokens_per_episode", "total_eval_tokens_per_arm"],
+              "properties": {
+                "eval_episodes": { "type": "integer", "minimum": 1 },
+                "tokens_per_episode": { "type": "integer", "minimum": 1 },
+                "total_eval_tokens_per_arm": { "type": "integer", "minimum": 1 }
+              }
+            },
+            "per_arm_eval_estimates": {
+              "type": "array",
+              "minItems": 5,
+              "maxItems": 5,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "arm_id",
+                  "measurement_class",
+                  "execution_status",
+                  "estimated_decode_tokens_per_sec",
+                  "roofline_regime",
+                  "estimated_neural_eval_seconds",
+                  "estimated_solver_cpu_seconds",
+                  "estimated_total_eval_seconds",
+                  "discrete_gpu_vram_mb",
+                  "estimated_cloud_cost_usd"
+                ],
+                "properties": {
+                  "arm_id": { "$ref": "#/$defs/arm_id" },
+                  "measurement_class": { "const": "estimated" },
+                  "execution_status": { "const": "PREREGISTERED_PENDING_APPROVAL" },
+                  "estimated_decode_tokens_per_sec": { "type": "number", "exclusiveMinimum": 0 },
+                  "roofline_regime": { "enum": ["compute_bound", "bandwidth_bound"] },
+                  "estimated_neural_eval_seconds": { "type": "number", "minimum": 0 },
+                  "estimated_solver_cpu_seconds": { "type": "number", "minimum": 0 },
+                  "estimated_total_eval_seconds": { "type": "number", "exclusiveMinimum": 0 },
+                  "discrete_gpu_vram_mb": { "const": 0.0 },
+                  "estimated_cloud_cost_usd": { "const": 0.0 }
+                }
+              }
+            },
+            "total_all_arms_eval_seconds": { "type": "number", "exclusiveMinimum": 0 },
+            "total_estimated_cloud_cost_usd": { "const": 0.0 }
+          }
+        }
+      }
+    },
+    "manifest_sha256_canonical": {
+      "$ref": "#/$defs/sha256_hex"
+    }
+  },
+  "$defs": {
+    "sha256_hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "canonical_github_pin": {
+      "type": "string",
+      "pattern": "^MoralityLabAI/[A-Za-z0-9_.-]+@[0-9a-f]{40}:[A-Za-z0-9_./-]+$"
+    },
+    "scrubbed_source_label": {
+      "type": "string",
+      "pattern": "^(MoralityLabAI/[A-Za-z0-9_.-]+@[0-9a-f]{40}:[A-Za-z0-9_./-]+|override:[A-Za-z0-9_.-]+)$"
+    },
+    "arm_id": {
+      "enum": [
+        "plain_compact_student",
+        "cgrt_student",
+        "rlt_student",
+        "ldt_student",
+        "symbolic_hybrid_control"
+      ]
+    },
+    "arm_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "arm_id",
+        "display_name",
+        "arm_family",
+        "parameter_matching_role",
+        "description",
+        "reference_pins",
+        "architecture_spec",
+        "parameter_accounting",
+        "flop_accounting",
+        "estimated_peak_memory_mb",
+        "symbolic_solver_billing"
+      ],
+      "properties": {
+        "arm_id": { "$ref": "#/$defs/arm_id" },
+        "display_name": { "type": "string", "minLength": 1 },
+        "arm_family": {
+          "enum": [
+            "dense_transformer",
+            "chunked_gated_recurrent_transformer",
+            "recurrent_looped_transformer",
+            "looped_latent_decision_transformer",
+            "symbolic_hybrid_control"
+          ]
+        },
+        "parameter_matching_role": {
+          "enum": [
+            "parameter_matched_baseline",
+            "parameter_matched_neural_arm",
+            "compact_extractor_plus_deterministic_solver_control"
+          ]
+        },
+        "description": { "type": "string", "minLength": 10 },
+        "reference_pins": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/canonical_github_pin" }
+        },
+        "architecture_spec": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "vocab_size",
+            "seq_len",
+            "d_model",
+            "n_heads",
+            "n_kv_heads",
+            "head_dim",
+            "d_ff",
+            "tie_word_embeddings",
+            "norm_type",
+            "norms_per_block",
+            "activation",
+            "n_prelude_layers",
+            "n_core_layers",
+            "n_coda_layers",
+            "unique_physical_layers",
+            "effective_visits",
+            "executed_depth_layers",
+            "lsa_schedule_word",
+            "core_attention_window",
+            "recurrence_mechanism",
+            "stability_spec"
+          ],
+          "properties": {
+            "vocab_size": { "type": "integer", "minimum": 1 },
+            "seq_len": { "type": "integer", "minimum": 64 },
+            "d_model": { "type": "integer", "minimum": 32 },
+            "n_heads": { "type": "integer", "minimum": 1 },
+            "n_kv_heads": { "type": "integer", "minimum": 1 },
+            "head_dim": { "type": "integer", "minimum": 16 },
+            "d_ff": { "type": "integer", "minimum": 64 },
+            "tie_word_embeddings": { "type": "boolean" },
+            "norm_type": { "type": "string", "minLength": 1 },
+            "norms_per_block": { "type": "integer", "enum": [2, 4] },
+            "activation": { "type": "string", "minLength": 1 },
+            "n_prelude_layers": { "type": "integer", "minimum": 0 },
+            "n_core_layers": { "type": "integer", "minimum": 1 },
+            "n_coda_layers": { "type": "integer", "minimum": 0 },
+            "unique_physical_layers": { "type": "integer", "minimum": 1 },
+            "effective_visits": { "type": "integer", "minimum": 1 },
+            "executed_depth_layers": { "type": "integer", "minimum": 1 },
+            "lsa_schedule_word": { "type": "string", "minLength": 1 },
+            "core_attention_window": { "type": "integer", "minimum": 64 },
+            "recurrence_mechanism": { "type": "string", "minLength": 1 },
+            "stability_spec": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "norm_placement",
+                "uses_contractive_adapter",
+                "ws_init_scale",
+                "we_init_scale",
+                "max_ws_sigma",
+                "takase_residual_scaling",
+                "anti_double_normalization_verified"
+              ],
+              "properties": {
+                "norm_placement": { "enum": ["pre", "sandwich"] },
+                "uses_contractive_adapter": { "type": "boolean" },
+                "ws_init_scale": { "type": ["number", "null"] },
+                "we_init_scale": { "type": ["number", "null"] },
+                "max_ws_sigma": { "type": ["number", "null"] },
+                "takase_residual_scaling": { "type": "boolean" },
+                "anti_double_normalization_verified": { "const": true }
+              }
+            }
+          }
+        },
+        "parameter_accounting": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "unique_params_total",
+            "unique_params_embedding",
+            "unique_params_non_embedding",
+            "unique_params_blocks",
+            "unique_params_auxiliary",
+            "unique_params_final_norm",
+            "params_per_unique_block",
+            "auxiliary_param_breakdown",
+            "delta_vs_plain_non_embedding_pct",
+            "delta_vs_plain_total_pct",
+            "applied_matmul_params_per_token"
+          ],
+          "properties": {
+            "unique_params_total": { "type": "integer", "minimum": 1 },
+            "unique_params_embedding": { "type": "integer", "minimum": 1 },
+            "unique_params_non_embedding": { "type": "integer", "minimum": 1 },
+            "unique_params_blocks": { "type": "integer", "minimum": 1 },
+            "unique_params_auxiliary": { "type": "integer", "minimum": 0 },
+            "unique_params_final_norm": { "type": "integer", "minimum": 1 },
+            "params_per_unique_block": { "type": "integer", "minimum": 1 },
+            "auxiliary_param_breakdown": {
+              "type": "object",
+              "additionalProperties": { "type": "integer", "minimum": 0 }
+            },
+            "delta_vs_plain_non_embedding_pct": { "type": "number" },
+            "delta_vs_plain_total_pct": { "type": "number" },
+            "applied_matmul_params_per_token": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "flop_accounting": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "seq_len",
+            "training_flops_multiplier",
+            "active_flops_per_token_forward",
+            "active_flops_per_token_train",
+            "active_flops_per_token_train_with_remat",
+            "forward_breakdown",
+            "relative_forward_flops_vs_plain"
+          ],
+          "properties": {
+            "seq_len": { "type": "integer", "minimum": 64 },
+            "training_flops_multiplier": { "type": "number", "minimum": 2.0 },
+            "active_flops_per_token_forward": { "type": "integer", "minimum": 1 },
+            "active_flops_per_token_train": { "type": "integer", "minimum": 1 },
+            "active_flops_per_token_train_with_remat": { "type": "integer", "minimum": 1 },
+            "forward_breakdown": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "block_matmul_flops_per_token",
+                "auxiliary_matmul_flops_per_token",
+                "lm_head_matmul_flops_per_token",
+                "attention_flops_per_token"
+              ],
+              "properties": {
+                "block_matmul_flops_per_token": { "type": "integer", "minimum": 1 },
+                "auxiliary_matmul_flops_per_token": { "type": "integer", "minimum": 0 },
+                "lm_head_matmul_flops_per_token": { "type": "integer", "minimum": 0 },
+                "attention_flops_per_token": { "type": "integer", "minimum": 1 }
+              }
+            },
+            "relative_forward_flops_vs_plain": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "estimated_peak_memory_mb": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["measurement_class", "inference", "training"],
+          "properties": {
+            "measurement_class": { "const": "estimated" },
+            "inference": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "batch_size",
+                "seq_len",
+                "precision",
+                "weights_mb",
+                "kv_or_latent_state_mb",
+                "working_context_activations_mb",
+                "total_inference_peak_mb",
+                "state_breakdown_notes"
+              ],
+              "properties": {
+                "batch_size": { "type": "integer", "minimum": 1 },
+                "seq_len": { "type": "integer", "minimum": 64 },
+                "precision": { "type": "string", "minLength": 1 },
+                "weights_mb": { "type": "number", "exclusiveMinimum": 0 },
+                "kv_or_latent_state_mb": { "type": "number", "minimum": 0 },
+                "working_context_activations_mb": { "type": "number", "exclusiveMinimum": 0 },
+                "total_inference_peak_mb": { "type": "number", "exclusiveMinimum": 0 },
+                "state_breakdown_notes": { "type": "string", "minLength": 5 }
+              }
+            },
+            "training": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "microbatch_size",
+                "seq_len",
+                "gradient_checkpointing",
+                "weights_mb",
+                "kv_or_latent_state_mb",
+                "working_context_activations_mb",
+                "optimizer_and_grad_mb",
+                "total_training_peak_mb",
+                "total_training_peak_with_remat_mb"
+              ],
+              "properties": {
+                "microbatch_size": { "type": "integer", "minimum": 1 },
+                "seq_len": { "type": "integer", "minimum": 64 },
+                "gradient_checkpointing": { "type": "boolean" },
+                "weights_mb": { "type": "number", "exclusiveMinimum": 0 },
+                "kv_or_latent_state_mb": { "type": "number", "minimum": 0 },
+                "working_context_activations_mb": { "type": "number", "exclusiveMinimum": 0 },
+                "optimizer_and_grad_mb": { "type": "number", "exclusiveMinimum": 0 },
+                "total_training_peak_mb": { "type": "number", "exclusiveMinimum": 0 },
+                "total_training_peak_with_remat_mb": { "type": "number", "exclusiveMinimum": 0 }
+              }
+            }
+          }
+        },
+        "symbolic_solver_billing": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "solver_source_kind",
+                "solver_source_label",
+                "solver_code_sha256",
+                "raw_code_bytes",
+                "zstd_level",
+                "zstd_level19_compressed_bytes",
+                "zstd_compression_ratio",
+                "bf16_param_equivalents",
+                "deterministic_cpu_overhead_per_query"
+              ],
+              "properties": {
+                "solver_source_kind": {
+                  "enum": ["pinned_reference_payload", "external_file_override"]
+                },
+                "solver_source_label": { "$ref": "#/$defs/scrubbed_source_label" },
+                "solver_code_sha256": { "$ref": "#/$defs/sha256_hex" },
+                "raw_code_bytes": { "type": "integer", "minimum": 1 },
+                "zstd_level": { "const": 19 },
+                "zstd_level19_compressed_bytes": { "type": "integer", "minimum": 1 },
+                "zstd_compression_ratio": { "type": "number", "exclusiveMinimum": 0, "maximum": 2.0 },
+                "bf16_param_equivalents": { "type": "integer", "minimum": 1 },
+                "deterministic_cpu_overhead_per_query": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "measurement_class",
+                    "execution_status",
+                    "estimated_states_expanded_per_query",
+                    "estimated_cpu_ops_per_query",
+                    "flop_equivalent_per_query",
+                    "amortized_flop_equivalent_per_token",
+                    "estimated_cpu_latency_ms_per_query",
+                    "discrete_gpu_vram_mb"
+                  ],
+                  "properties": {
+                    "measurement_class": { "const": "estimated" },
+                    "execution_status": { "const": "PREREGISTERED_PENDING_APPROVAL" },
+                    "estimated_states_expanded_per_query": { "type": "integer", "minimum": 1 },
+                    "estimated_cpu_ops_per_query": { "type": "integer", "minimum": 1 },
+                    "flop_equivalent_per_query": { "type": "integer", "minimum": 1 },
+                    "amortized_flop_equivalent_per_token": { "type": "number", "exclusiveMinimum": 0 },
+                    "estimated_cpu_latency_ms_per_query": { "type": "number", "exclusiveMinimum": 0 },
+                    "discrete_gpu_vram_mb": { "const": 0.0 }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "iso_token_matrix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "matrix_id",
+        "matching_criterion",
+        "scientific_question",
+        "fixed_train_tokens",
+        "num_seeds",
+        "seeds",
+        "measurement_class",
+        "execution_status",
+        "per_arm_runs"
+      ],
+      "properties": {
+        "matrix_id": { "const": "iso_token_100m" },
+        "matching_criterion": { "const": "fixed_training_tokens_100m" },
+        "scientific_question": { "type": "string", "minLength": 10 },
+        "fixed_train_tokens": { "const": 100000000 },
+        "num_seeds": { "type": "integer", "minimum": 1 },
+        "seeds": { "type": "array", "minItems": 1, "items": { "type": "integer" } },
+        "measurement_class": { "const": "estimated" },
+        "execution_status": { "const": "PREREGISTERED_PENDING_APPROVAL" },
+        "per_arm_runs": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "arm_id",
+              "train_tokens",
+              "optimizer_steps",
+              "effective_visits",
+              "executed_depth_layers",
+              "total_train_flops_per_seed",
+              "total_train_pflops_per_seed",
+              "total_train_flops_all_seeds",
+              "flops_ratio_vs_plain",
+              "measurement_class",
+              "execution_status"
+            ],
+            "properties": {
+              "arm_id": { "$ref": "#/$defs/arm_id" },
+              "train_tokens": { "const": 100000000 },
+              "optimizer_steps": { "type": "integer", "minimum": 1 },
+              "effective_visits": { "type": "integer", "minimum": 1 },
+              "executed_depth_layers": { "type": "integer", "minimum": 1 },
+              "total_train_flops_per_seed": { "type": "integer", "minimum": 1 },
+              "total_train_pflops_per_seed": { "type": "number", "exclusiveMinimum": 0 },
+              "total_train_flops_all_seeds": { "type": "integer", "minimum": 1 },
+              "flops_ratio_vs_plain": { "type": "number", "exclusiveMinimum": 0 },
+              "measurement_class": { "const": "estimated" },
+              "execution_status": { "const": "PREREGISTERED_PENDING_APPROVAL" }
+            }
+          }
+        }
+      }
+    },
+    "iso_flop_matrix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "matrix_id",
+        "matching_criterion",
+        "scientific_question",
+        "reference_arm_id",
+        "target_train_flops_per_seed",
+        "target_train_pflops_per_seed",
+        "corpus_single_epoch_token_ceiling",
+        "num_seeds",
+        "seeds",
+        "measurement_class",
+        "execution_status",
+        "per_arm_runs"
+      ],
+      "properties": {
+        "matrix_id": { "const": "iso_flop_compute_matched" },
+        "matching_criterion": { "const": "fixed_total_training_flops_matched_to_plain_100m" },
+        "scientific_question": { "type": "string", "minLength": 10 },
+        "reference_arm_id": { "const": "plain_compact_student" },
+        "target_train_flops_per_seed": { "type": "integer", "minimum": 1 },
+        "target_train_pflops_per_seed": { "type": "number", "exclusiveMinimum": 0 },
+        "corpus_single_epoch_token_ceiling": { "const": 100000000 },
+        "num_seeds": { "type": "integer", "minimum": 1 },
+        "seeds": { "type": "array", "minItems": 1, "items": { "type": "integer" } },
+        "measurement_class": { "const": "estimated" },
+        "execution_status": { "const": "PREREGISTERED_PENDING_APPROVAL" },
+        "per_arm_runs": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "arm_id",
+              "raw_iso_flop_tokens",
+              "corpus_capped_single_epoch_tokens",
+              "corpus_epochs_required_for_exact_iso_flop",
+              "corpus_capped",
+              "optimizer_steps_exact_iso_flop",
+              "optimizer_steps_corpus_capped",
+              "realized_train_flops_per_seed",
+              "realized_train_flops_corpus_capped_per_seed",
+              "tokens_ratio_vs_plain_100m",
+              "measurement_class",
+              "execution_status"
+            ],
+            "properties": {
+              "arm_id": { "$ref": "#/$defs/arm_id" },
+              "raw_iso_flop_tokens": { "type": "integer", "minimum": 1 },
+              "corpus_capped_single_epoch_tokens": { "type": "integer", "minimum": 1, "maximum": 100000000 },
+              "corpus_epochs_required_for_exact_iso_flop": { "type": "number", "exclusiveMinimum": 0 },
+              "corpus_capped": { "type": "boolean" },
+              "optimizer_steps_exact_iso_flop": { "type": "integer", "minimum": 1 },
+              "optimizer_steps_corpus_capped": { "type": "integer", "minimum": 1 },
+              "realized_train_flops_per_seed": { "type": "integer", "minimum": 1 },
+              "realized_train_flops_corpus_capped_per_seed": { "type": "integer", "minimum": 1 },
+              "tokens_ratio_vs_plain_100m": { "type": "number", "exclusiveMinimum": 0 },
+              "measurement_class": { "const": "estimated" },
+              "execution_status": { "const": "PREREGISTERED_PENDING_APPROVAL" }
+            }
+          }
+        }
+      }
+    },
+    "gpu_hardware_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "device_label",
+        "vram_gb",
+        "peak_bf16_tflops",
+        "assumed_mfu",
+        "effective_bf16_tflops",
+        "reference_cloud_usd_per_hour",
+        "measurement_class",
+        "execution_status"
+      ],
+      "properties": {
+        "device_label": { "type": "string", "minLength": 1 },
+        "vram_gb": { "type": "number", "exclusiveMinimum": 0 },
+        "peak_bf16_tflops": { "type": "number", "exclusiveMinimum": 0 },
+        "assumed_mfu": { "type": "number", "exclusiveMinimum": 0, "maximum": 1.0 },
+        "effective_bf16_tflops": { "type": "number", "exclusiveMinimum": 0 },
+        "reference_cloud_usd_per_hour": { "type": "number", "minimum": 0 },
+        "measurement_class": { "const": "estimated" },
+        "execution_status": { "const": "PREREGISTERED_PENDING_APPROVAL" }
+      }
+    },
+    "npu_hardware_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "device_label",
+        "architecture",
+        "discrete_gpu_vram_mb",
+        "host_cpu_cores_budget",
+        "peak_int8_tops",
+        "assumed_compute_utilization",
+        "effective_tflops_equiv",
+        "effective_memory_bandwidth_gb_s",
+        "reference_cloud_usd_per_hour",
+        "measurement_class",
+        "execution_status"
+      ],
+      "properties": {
+        "device_label": { "type": "string", "minLength": 1 },
+        "architecture": { "const": "aie2p" },
+        "discrete_gpu_vram_mb": { "const": 0.0 },
+        "host_cpu_cores_budget": { "type": "number", "exclusiveMinimum": 0, "maximum": 1.0 },
+        "peak_int8_tops": { "type": "number", "exclusiveMinimum": 0 },
+        "assumed_compute_utilization": { "type": "number", "exclusiveMinimum": 0, "maximum": 1.0 },
+        "effective_tflops_equiv": { "type": "number", "exclusiveMinimum": 0 },
+        "effective_memory_bandwidth_gb_s": { "type": "number", "exclusiveMinimum": 0 },
+        "reference_cloud_usd_per_hour": { "const": 0.0 },
+        "measurement_class": { "const": "estimated" },
+        "execution_status": { "const": "PREREGISTERED_PENDING_APPROVAL" }
+      }
+    },
+    "matrix_gpu_budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "measurement_class",
+        "execution_status",
+        "per_arm_estimates",
+        "matrix_totals_by_device"
+      ],
+      "properties": {
+        "measurement_class": { "const": "estimated" },
+        "execution_status": { "const": "PREREGISTERED_PENDING_APPROVAL" },
+        "per_arm_estimates": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "arm_id",
+              "measurement_class",
+              "execution_status",
+              "fits_24gb_vram",
+              "by_device"
+            ],
+            "properties": {
+              "arm_id": { "$ref": "#/$defs/arm_id" },
+              "measurement_class": { "const": "estimated" },
+              "execution_status": { "const": "PREREGISTERED_PENDING_APPROVAL" },
+              "fits_24gb_vram": { "type": "boolean" },
+              "by_device": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["RTX_4090_24GB", "A100_80GB", "H100_80GB"],
+                "properties": {
+                  "RTX_4090_24GB": { "$ref": "#/$defs/device_run_estimate" },
+                  "A100_80GB": { "$ref": "#/$defs/device_run_estimate" },
+                  "H100_80GB": { "$ref": "#/$defs/device_run_estimate" }
+                }
+              }
+            }
+          }
+        },
+        "matrix_totals_by_device": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["RTX_4090_24GB", "A100_80GB", "H100_80GB"],
+          "properties": {
+            "RTX_4090_24GB": { "$ref": "#/$defs/device_run_estimate" },
+            "A100_80GB": { "$ref": "#/$defs/device_run_estimate" },
+            "H100_80GB": { "$ref": "#/$defs/device_run_estimate" }
+          }
+        }
+      }
+    },
+    "device_run_estimate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "measurement_class",
+        "execution_status",
+        "estimated_hours_per_seed",
+        "estimated_hours_all_seeds",
+        "estimated_cloud_usd_per_seed",
+        "estimated_cloud_usd_all_seeds"
+      ],
+      "properties": {
+        "measurement_class": { "const": "estimated" },
+        "execution_status": { "const": "PREREGISTERED_PENDING_APPROVAL" },
+        "estimated_hours_per_seed": { "type": "number", "exclusiveMinimum": 0 },
+        "estimated_hours_all_seeds": { "type": "number", "exclusiveMinimum": 0 },
+        "estimated_cloud_usd_per_seed": { "type": "number", "minimum": 0 },
+        "estimated_cloud_usd_all_seeds": { "type": "number", "minimum": 0 }
+      }
+    }
+  }
+}

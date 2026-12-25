@@ -1,0 +1,463 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:storyworld_100m:schema:cpu_qualification_receipt:v1",
+  "title": "STORYWORLD-100M CPU Qualification Receipt v1",
+  "description": "Draft 2020-12 schema for the deterministic CPU qualification receipt of the STORYWORLD-100M 4-play Quad narrative constraint evaluation harness.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "study_id",
+    "seed",
+    "suite_summary",
+    "exact_solver_reference",
+    "leakage_audit",
+    "authorship_independence_audit",
+    "splits",
+    "qualification_checks",
+    "all_checks_passed",
+    "runtime_sec",
+    "receipt_sha256"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "storyworld_100m.cpu_qualification_receipt.v1"
+    },
+    "study_id": {
+      "const": "STORYWORLD-100M"
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "suite_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "root_namespace_prefix",
+        "n_structured_roots",
+        "n_structured_quads",
+        "n_structured_plays",
+        "n_cross_author_roots",
+        "n_cross_author_quads",
+        "n_cross_author_plays",
+        "total_roots",
+        "total_quads",
+        "total_plays",
+        "root_ids"
+      ],
+      "properties": {
+        "root_namespace_prefix": {
+          "type": "string",
+          "const": "sw100m_eval_root_"
+        },
+        "n_structured_roots": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "n_structured_quads": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "n_structured_plays": {
+          "type": "integer",
+          "minimum": 4
+        },
+        "n_cross_author_roots": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "n_cross_author_quads": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "n_cross_author_plays": {
+          "type": "integer",
+          "minimum": 4
+        },
+        "total_roots": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "total_quads": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "total_plays": {
+          "type": "integer",
+          "minimum": 8
+        },
+        "root_ids": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^sw100m_eval_root_[0-9]{4}$"
+          }
+        }
+      }
+    },
+    "exact_solver_reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "source_utf8_bytes",
+        "source_sha256",
+        "quad_ground_truth_verified",
+        "verified_sat_plays",
+        "verified_unsat_plays",
+        "total_states_explored_ground_truth"
+      ],
+      "properties": {
+        "algorithm": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_utf8_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "source_sha256": {
+          "$ref": "#/$defs/sha256_hex"
+        },
+        "quad_ground_truth_verified": {
+          "type": "boolean"
+        },
+        "verified_sat_plays": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "verified_unsat_plays": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_states_explored_ground_truth": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "leakage_audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "checked_excluded_prefixes",
+        "checked_excluded_root_id_count",
+        "overlapping_root_ids",
+        "prefix_violating_root_ids",
+        "overlap_count",
+        "zero_overlap"
+      ],
+      "properties": {
+        "checked_excluded_prefixes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "checked_excluded_root_id_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "overlapping_root_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "prefix_violating_root_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "overlap_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "zero_overlap": {
+          "type": "boolean"
+        }
+      }
+    },
+    "authorship_independence_audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "structured_vs_cross_author_3gram_jaccard",
+        "structured_vs_cross_author_orig_3gram_jaccard",
+        "structured_vs_cross_author_rewrite_3gram_jaccard",
+        "cross_author_orig_vs_rewrite_3gram_jaccard",
+        "template_marker_jaccard",
+        "structured_markers",
+        "cross_author_markers",
+        "max_allowed_3gram_jaccard",
+        "independence_verified"
+      ],
+      "properties": {
+        "structured_vs_cross_author_3gram_jaccard": {
+          "$ref": "#/$defs/unit_interval"
+        },
+        "structured_vs_cross_author_orig_3gram_jaccard": {
+          "$ref": "#/$defs/unit_interval"
+        },
+        "structured_vs_cross_author_rewrite_3gram_jaccard": {
+          "$ref": "#/$defs/unit_interval"
+        },
+        "cross_author_orig_vs_rewrite_3gram_jaccard": {
+          "$ref": "#/$defs/unit_interval"
+        },
+        "template_marker_jaccard": {
+          "$ref": "#/$defs/unit_interval"
+        },
+        "structured_markers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "cross_author_markers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "max_allowed_3gram_jaccard": {
+          "$ref": "#/$defs/unit_interval"
+        },
+        "independence_verified": {
+          "type": "boolean"
+        }
+      }
+    },
+    "splits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "structured_heldout",
+        "cross_author_ood"
+      ],
+      "properties": {
+        "structured_heldout": {
+          "$ref": "#/$defs/split_result"
+        },
+        "cross_author_ood": {
+          "$ref": "#/$defs/split_result"
+        }
+      }
+    },
+    "qualification_checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "zero_train_dev_sealed_overlap",
+        "quad_exact_solver_ground_truth_verified",
+        "cross_author_lexical_independence_verified",
+        "goodhart_collapse_caught",
+        "ungrounded_control_caught",
+        "rewrite_fragile_control_caught",
+        "surface_baseline_below_hybrid",
+        "symbolic_hybrid_structured_pass_and_ood_honest_abstention",
+        "oracle_ceiling_solves_both_splits"
+      ],
+      "properties": {
+        "zero_train_dev_sealed_overlap": { "type": "boolean" },
+        "quad_exact_solver_ground_truth_verified": { "type": "boolean" },
+        "cross_author_lexical_independence_verified": { "type": "boolean" },
+        "goodhart_collapse_caught": { "type": "boolean" },
+        "ungrounded_control_caught": { "type": "boolean" },
+        "rewrite_fragile_control_caught": { "type": "boolean" },
+        "surface_baseline_below_hybrid": { "type": "boolean" },
+        "symbolic_hybrid_structured_pass_and_ood_honest_abstention": { "type": "boolean" },
+        "oracle_ceiling_solves_both_splits": { "type": "boolean" }
+      }
+    },
+    "all_checks_passed": {
+      "type": "boolean"
+    },
+    "runtime_sec": {
+      "type": "number",
+      "minimum": 0.0
+    },
+    "receipt_sha256": {
+      "$ref": "#/$defs/sha256_hex"
+    }
+  },
+  "$defs": {
+    "unit_interval": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0
+    },
+    "sha256_hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "extraction_metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "extraction_f1",
+        "exact_extraction_rate",
+        "pos_recall",
+        "neg_specificity",
+        "balanced_extraction_fidelity",
+        "sat_void_evidence_rate",
+        "unsat_active_evidence_rate",
+        "dual_evidence_valid_rate",
+        "abstention_rate"
+      ],
+      "properties": {
+        "extraction_f1": { "$ref": "#/$defs/unit_interval" },
+        "exact_extraction_rate": { "$ref": "#/$defs/unit_interval" },
+        "pos_recall": { "$ref": "#/$defs/unit_interval" },
+        "neg_specificity": { "$ref": "#/$defs/unit_interval" },
+        "balanced_extraction_fidelity": { "$ref": "#/$defs/unit_interval" },
+        "sat_void_evidence_rate": { "$ref": "#/$defs/unit_interval" },
+        "unsat_active_evidence_rate": { "$ref": "#/$defs/unit_interval" },
+        "dual_evidence_valid_rate": { "$ref": "#/$defs/unit_interval" },
+        "abstention_rate": { "$ref": "#/$defs/unit_interval" }
+      }
+    },
+    "solver_and_joint_metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "solver_accuracy",
+        "evid_flip_orig",
+        "evid_flip_rew",
+        "rewrite_invariance",
+        "joint_evid_flip_and_rewrite_invariance",
+        "mean_latency_ms"
+      ],
+      "properties": {
+        "solver_accuracy": { "$ref": "#/$defs/unit_interval" },
+        "evid_flip_orig": { "$ref": "#/$defs/unit_interval" },
+        "evid_flip_rew": { "$ref": "#/$defs/unit_interval" },
+        "rewrite_invariance": { "$ref": "#/$defs/unit_interval" },
+        "joint_evid_flip_and_rewrite_invariance": { "$ref": "#/$defs/unit_interval" },
+        "mean_latency_ms": {
+          "type": "number",
+          "minimum": 0.0
+        }
+      }
+    },
+    "anti_goodhart_gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "feasible",
+        "goodhart_flagged",
+        "reasons",
+        "thresholds",
+        "polarity_diagnostics"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["FEASIBLE", "GOODHART_FLAGGED"]
+        },
+        "feasible": { "type": "boolean" },
+        "goodhart_flagged": { "type": "boolean" },
+        "reasons": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "thresholds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "min_neg_specificity",
+            "min_pos_recall",
+            "min_dual_evidence_valid_rate"
+          ],
+          "properties": {
+            "min_neg_specificity": { "$ref": "#/$defs/unit_interval" },
+            "min_pos_recall": { "$ref": "#/$defs/unit_interval" },
+            "min_dual_evidence_valid_rate": { "$ref": "#/$defs/unit_interval" }
+          }
+        },
+        "polarity_diagnostics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sat_prediction_recall",
+            "unsat_prediction_specificity",
+            "polarity_collapsed"
+          ],
+          "properties": {
+            "sat_prediction_recall": { "$ref": "#/$defs/unit_interval" },
+            "unsat_prediction_specificity": { "$ref": "#/$defs/unit_interval" },
+            "polarity_collapsed": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "contestant_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "is_oracle_upper_bound",
+        "extraction_metrics",
+        "solver_and_joint_metrics",
+        "anti_goodhart_gate"
+      ],
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": [
+            "baseline",
+            "adversarial_control",
+            "symbolic_hybrid",
+            "oracle_ceiling"
+          ]
+        },
+        "is_oracle_upper_bound": { "type": "boolean" },
+        "extraction_metrics": { "$ref": "#/$defs/extraction_metrics" },
+        "solver_and_joint_metrics": { "$ref": "#/$defs/solver_and_joint_metrics" },
+        "anti_goodhart_gate": { "$ref": "#/$defs/anti_goodhart_gate" }
+      }
+    },
+    "split_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n_quads",
+        "n_plays",
+        "contestants"
+      ],
+      "properties": {
+        "n_quads": { "type": "integer", "minimum": 1 },
+        "n_plays": { "type": "integer", "minimum": 4 },
+        "contestants": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "direct_surface_baseline",
+            "goodhart_polarity_collapse_control",
+            "ungrounded_control",
+            "rewrite_fragile_control",
+            "exact_symbolic_hybrid",
+            "oracle_extraction_ceiling"
+          ],
+          "properties": {
+            "direct_surface_baseline": { "$ref": "#/$defs/contestant_result" },
+            "goodhart_polarity_collapse_control": { "$ref": "#/$defs/contestant_result" },
+            "ungrounded_control": { "$ref": "#/$defs/contestant_result" },
+            "rewrite_fragile_control": { "$ref": "#/$defs/contestant_result" },
+            "exact_symbolic_hybrid": { "$ref": "#/$defs/contestant_result" },
+            "oracle_extraction_ceiling": { "$ref": "#/$defs/contestant_result" }
+          }
+        }
+      }
+    }
+  }
+}

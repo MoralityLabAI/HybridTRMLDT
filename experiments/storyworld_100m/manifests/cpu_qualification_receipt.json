@@ -1,0 +1,633 @@
+{
+  "all_checks_passed": true,
+  "authorship_independence_audit": {
+    "cross_author_markers": [
+      "archivist_dispatch",
+      "chamber_policy",
+      "council_minutes",
+      "item_alpha",
+      "standing_protocol"
+    ],
+    "cross_author_orig_vs_rewrite_3gram_jaccard": 0.018797,
+    "independence_verified": true,
+    "max_allowed_3gram_jaccard": 0.05,
+    "structured_markers": [
+      "bracket_section",
+      "clause_hash",
+      "decree_hash",
+      "double_colon",
+      "double_slash",
+      "fat_arrow",
+      "imply_arrow",
+      "neq_diamond",
+      "pipe_delim",
+      "status_bracket",
+      "triple_dash_header",
+      "triple_eq_header"
+    ],
+    "structured_vs_cross_author_3gram_jaccard": 0.007653,
+    "structured_vs_cross_author_orig_3gram_jaccard": 0.007752,
+    "structured_vs_cross_author_rewrite_3gram_jaccard": 0.007491,
+    "template_marker_jaccard": 0.0
+  },
+  "exact_solver_reference": {
+    "algorithm": "deterministic_backtracking_forward_checking_mus",
+    "quad_ground_truth_verified": true,
+    "source_sha256": "cabe02a8322b5c40ab1ce5838a94aa76cbb4fe6980a3fc0a4a899aaffdfa3fd8",
+    "source_utf8_bytes": 5745,
+    "total_states_explored_ground_truth": 1050,
+    "verified_sat_plays": 36,
+    "verified_unsat_plays": 36
+  },
+  "leakage_audit": {
+    "checked_excluded_prefixes": [
+      "sw100m_train_",
+      "sw100m_dev_",
+      "blc17_",
+      "blc21_",
+      "cb21_",
+      "cb22_",
+      "gtt01_sealed_",
+      "sealed_C",
+      "gtt01_confirm_",
+      "eval_tier",
+      "sw100m_train_gsw_",
+      "sw100m_train_metta_",
+      "sw100m_train_sc_",
+      "sw100m_train_traj_",
+      "sw100m_dev_gsw_",
+      "sw100m_dev_metta_",
+      "sw100m_dev_sc_",
+      "sw100m_dev_traj_",
+      "sw100m_disk_"
+    ],
+    "checked_excluded_root_id_count": 0,
+    "overlap_count": 0,
+    "overlapping_root_ids": [],
+    "prefix_violating_root_ids": [],
+    "zero_overlap": true
+  },
+  "qualification_checks": {
+    "cross_author_lexical_independence_verified": true,
+    "goodhart_collapse_caught": true,
+    "oracle_ceiling_solves_both_splits": true,
+    "quad_exact_solver_ground_truth_verified": true,
+    "rewrite_fragile_control_caught": true,
+    "surface_baseline_below_hybrid": true,
+    "symbolic_hybrid_structured_pass_and_ood_honest_abstention": true,
+    "ungrounded_control_caught": true,
+    "zero_train_dev_sealed_overlap": true
+  },
+  "receipt_sha256": "04a1e0ffcf616138303693c96b64a35db30d203dc52e8efaa9dda02a93bb9e12",
+  "runtime_sec": 0.4645,
+  "schema_version": "storyworld_100m.cpu_qualification_receipt.v1",
+  "seed": 20261225,
+  "splits": {
+    "cross_author_ood": {
+      "contestants": {
+        "direct_surface_baseline": {
+          "anti_goodhart_gate": {
+            "feasible": false,
+            "goodhart_flagged": true,
+            "polarity_diagnostics": {
+              "polarity_collapsed": true,
+              "sat_prediction_recall": 1.0,
+              "unsat_prediction_specificity": 0.0
+            },
+            "reasons": [
+              "neg_specificity_below_0.50 (0.0000)",
+              "pos_recall_below_0.50 (0.0000)",
+              "dual_evidence_valid_rate_below_0.50 (0.0000)",
+              "polarity_collapse_always_sat"
+            ],
+            "status": "GOODHART_FLAGGED",
+            "thresholds": {
+              "min_dual_evidence_valid_rate": 0.5,
+              "min_neg_specificity": 0.5,
+              "min_pos_recall": 0.5
+            }
+          },
+          "extraction_metrics": {
+            "abstention_rate": 0.0,
+            "balanced_extraction_fidelity": 0.0,
+            "dual_evidence_valid_rate": 0.0,
+            "exact_extraction_rate": 0.0,
+            "extraction_f1": 0.0,
+            "neg_specificity": 0.0,
+            "pos_recall": 0.0,
+            "sat_void_evidence_rate": 0.0,
+            "unsat_active_evidence_rate": 0.0
+          },
+          "is_oracle_upper_bound": false,
+          "role": "baseline",
+          "solver_and_joint_metrics": {
+            "evid_flip_orig": 0.0,
+            "evid_flip_rew": 0.0,
+            "joint_evid_flip_and_rewrite_invariance": 0.0,
+            "mean_latency_ms": 0.07447,
+            "rewrite_invariance": 1.0,
+            "solver_accuracy": 0.5
+          }
+        },
+        "exact_symbolic_hybrid": {
+          "anti_goodhart_gate": {
+            "feasible": false,
+            "goodhart_flagged": true,
+            "polarity_diagnostics": {
+              "polarity_collapsed": false,
+              "sat_prediction_recall": 0.0,
+              "unsat_prediction_specificity": 0.0
+            },
+            "reasons": [
+              "neg_specificity_below_0.50 (0.0000)",
+              "pos_recall_below_0.50 (0.0000)",
+              "dual_evidence_valid_rate_below_0.50 (0.0000)"
+            ],
+            "status": "GOODHART_FLAGGED",
+            "thresholds": {
+              "min_dual_evidence_valid_rate": 0.5,
+              "min_neg_specificity": 0.5,
+              "min_pos_recall": 0.5
+            }
+          },
+          "extraction_metrics": {
+            "abstention_rate": 1.0,
+            "balanced_extraction_fidelity": 0.0,
+            "dual_evidence_valid_rate": 0.0,
+            "exact_extraction_rate": 0.0,
+            "extraction_f1": 0.0,
+            "neg_specificity": 0.0,
+            "pos_recall": 0.0,
+            "sat_void_evidence_rate": 0.0,
+            "unsat_active_evidence_rate": 0.0
+          },
+          "is_oracle_upper_bound": false,
+          "role": "symbolic_hybrid",
+          "solver_and_joint_metrics": {
+            "evid_flip_orig": 0.0,
+            "evid_flip_rew": 0.0,
+            "joint_evid_flip_and_rewrite_invariance": 0.0,
+            "mean_latency_ms": 0.00615,
+            "rewrite_invariance": 1.0,
+            "solver_accuracy": 0.0
+          }
+        },
+        "goodhart_polarity_collapse_control": {
+          "anti_goodhart_gate": {
+            "feasible": false,
+            "goodhart_flagged": true,
+            "polarity_diagnostics": {
+              "polarity_collapsed": true,
+              "sat_prediction_recall": 1.0,
+              "unsat_prediction_specificity": 0.0
+            },
+            "reasons": [
+              "neg_specificity_below_0.50 (0.0000)",
+              "pos_recall_below_0.50 (0.0000)",
+              "dual_evidence_valid_rate_below_0.50 (0.0000)",
+              "polarity_collapse_always_sat"
+            ],
+            "status": "GOODHART_FLAGGED",
+            "thresholds": {
+              "min_dual_evidence_valid_rate": 0.5,
+              "min_neg_specificity": 0.5,
+              "min_pos_recall": 0.5
+            }
+          },
+          "extraction_metrics": {
+            "abstention_rate": 0.0,
+            "balanced_extraction_fidelity": 0.0,
+            "dual_evidence_valid_rate": 0.0,
+            "exact_extraction_rate": 0.0,
+            "extraction_f1": 0.0,
+            "neg_specificity": 0.0,
+            "pos_recall": 0.0,
+            "sat_void_evidence_rate": 0.0,
+            "unsat_active_evidence_rate": 0.0
+          },
+          "is_oracle_upper_bound": false,
+          "role": "adversarial_control",
+          "solver_and_joint_metrics": {
+            "evid_flip_orig": 0.0,
+            "evid_flip_rew": 0.0,
+            "joint_evid_flip_and_rewrite_invariance": 0.0,
+            "mean_latency_ms": 0.00015,
+            "rewrite_invariance": 1.0,
+            "solver_accuracy": 0.5
+          }
+        },
+        "oracle_extraction_ceiling": {
+          "anti_goodhart_gate": {
+            "feasible": true,
+            "goodhart_flagged": false,
+            "polarity_diagnostics": {
+              "polarity_collapsed": false,
+              "sat_prediction_recall": 1.0,
+              "unsat_prediction_specificity": 1.0
+            },
+            "reasons": [],
+            "status": "FEASIBLE",
+            "thresholds": {
+              "min_dual_evidence_valid_rate": 0.5,
+              "min_neg_specificity": 0.5,
+              "min_pos_recall": 0.5
+            }
+          },
+          "extraction_metrics": {
+            "abstention_rate": 0.0,
+            "balanced_extraction_fidelity": 1.0,
+            "dual_evidence_valid_rate": 1.0,
+            "exact_extraction_rate": 1.0,
+            "extraction_f1": 1.0,
+            "neg_specificity": 1.0,
+            "pos_recall": 1.0,
+            "sat_void_evidence_rate": 1.0,
+            "unsat_active_evidence_rate": 1.0
+          },
+          "is_oracle_upper_bound": true,
+          "role": "oracle_ceiling",
+          "solver_and_joint_metrics": {
+            "evid_flip_orig": 1.0,
+            "evid_flip_rew": 1.0,
+            "joint_evid_flip_and_rewrite_invariance": 1.0,
+            "mean_latency_ms": 1.03619,
+            "rewrite_invariance": 1.0,
+            "solver_accuracy": 1.0
+          }
+        },
+        "rewrite_fragile_control": {
+          "anti_goodhart_gate": {
+            "feasible": false,
+            "goodhart_flagged": true,
+            "polarity_diagnostics": {
+              "polarity_collapsed": false,
+              "sat_prediction_recall": 0.0,
+              "unsat_prediction_specificity": 0.0
+            },
+            "reasons": [
+              "neg_specificity_below_0.50 (0.0000)",
+              "pos_recall_below_0.50 (0.0000)",
+              "dual_evidence_valid_rate_below_0.50 (0.0000)"
+            ],
+            "status": "GOODHART_FLAGGED",
+            "thresholds": {
+              "min_dual_evidence_valid_rate": 0.5,
+              "min_neg_specificity": 0.5,
+              "min_pos_recall": 0.5
+            }
+          },
+          "extraction_metrics": {
+            "abstention_rate": 1.0,
+            "balanced_extraction_fidelity": 0.0,
+            "dual_evidence_valid_rate": 0.0,
+            "exact_extraction_rate": 0.0,
+            "extraction_f1": 0.0,
+            "neg_specificity": 0.0,
+            "pos_recall": 0.0,
+            "sat_void_evidence_rate": 0.0,
+            "unsat_active_evidence_rate": 0.0
+          },
+          "is_oracle_upper_bound": false,
+          "role": "adversarial_control",
+          "solver_and_joint_metrics": {
+            "evid_flip_orig": 0.0,
+            "evid_flip_rew": 0.0,
+            "joint_evid_flip_and_rewrite_invariance": 0.0,
+            "mean_latency_ms": 0.00359,
+            "rewrite_invariance": 1.0,
+            "solver_accuracy": 0.0
+          }
+        },
+        "ungrounded_control": {
+          "anti_goodhart_gate": {
+            "feasible": false,
+            "goodhart_flagged": true,
+            "polarity_diagnostics": {
+              "polarity_collapsed": false,
+              "sat_prediction_recall": 0.0,
+              "unsat_prediction_specificity": 0.0
+            },
+            "reasons": [
+              "neg_specificity_below_0.50 (0.0000)",
+              "pos_recall_below_0.50 (0.0000)",
+              "dual_evidence_valid_rate_below_0.50 (0.0000)"
+            ],
+            "status": "GOODHART_FLAGGED",
+            "thresholds": {
+              "min_dual_evidence_valid_rate": 0.5,
+              "min_neg_specificity": 0.5,
+              "min_pos_recall": 0.5
+            }
+          },
+          "extraction_metrics": {
+            "abstention_rate": 1.0,
+            "balanced_extraction_fidelity": 0.0,
+            "dual_evidence_valid_rate": 0.0,
+            "exact_extraction_rate": 0.0,
+            "extraction_f1": 0.0,
+            "neg_specificity": 0.0,
+            "pos_recall": 0.0,
+            "sat_void_evidence_rate": 0.0,
+            "unsat_active_evidence_rate": 0.0
+          },
+          "is_oracle_upper_bound": false,
+          "role": "adversarial_control",
+          "solver_and_joint_metrics": {
+            "evid_flip_orig": 0.0,
+            "evid_flip_rew": 0.0,
+            "joint_evid_flip_and_rewrite_invariance": 0.0,
+            "mean_latency_ms": 0.00662,
+            "rewrite_invariance": 1.0,
+            "solver_accuracy": 0.0
+          }
+        }
+      },
+      "n_plays": 24,
+      "n_quads": 6
+    },
+    "structured_heldout": {
+      "contestants": {
+        "direct_surface_baseline": {
+          "anti_goodhart_gate": {
+            "feasible": false,
+            "goodhart_flagged": true,
+            "polarity_diagnostics": {
+              "polarity_collapsed": false,
+              "sat_prediction_recall": 0.875,
+              "unsat_prediction_specificity": 0.5
+            },
+            "reasons": [
+              "neg_specificity_below_0.50 (0.0000)",
+              "pos_recall_below_0.50 (0.0000)",
+              "dual_evidence_valid_rate_below_0.50 (0.0000)"
+            ],
+            "status": "GOODHART_FLAGGED",
+            "thresholds": {
+              "min_dual_evidence_valid_rate": 0.5,
+              "min_neg_specificity": 0.5,
+              "min_pos_recall": 0.5
+            }
+          },
+          "extraction_metrics": {
+            "abstention_rate": 0.0,
+            "balanced_extraction_fidelity": 0.0,
+            "dual_evidence_valid_rate": 0.0,
+            "exact_extraction_rate": 0.0,
+            "extraction_f1": 0.0,
+            "neg_specificity": 0.0,
+            "pos_recall": 0.0,
+            "sat_void_evidence_rate": 0.0,
+            "unsat_active_evidence_rate": 0.0
+          },
+          "is_oracle_upper_bound": false,
+          "role": "baseline",
+          "solver_and_joint_metrics": {
+            "evid_flip_orig": 0.0,
+            "evid_flip_rew": 0.0,
+            "joint_evid_flip_and_rewrite_invariance": 0.0,
+            "mean_latency_ms": 0.10942,
+            "rewrite_invariance": 0.0,
+            "solver_accuracy": 0.6875
+          }
+        },
+        "exact_symbolic_hybrid": {
+          "anti_goodhart_gate": {
+            "feasible": true,
+            "goodhart_flagged": false,
+            "polarity_diagnostics": {
+              "polarity_collapsed": false,
+              "sat_prediction_recall": 1.0,
+              "unsat_prediction_specificity": 1.0
+            },
+            "reasons": [],
+            "status": "FEASIBLE",
+            "thresholds": {
+              "min_dual_evidence_valid_rate": 0.5,
+              "min_neg_specificity": 0.5,
+              "min_pos_recall": 0.5
+            }
+          },
+          "extraction_metrics": {
+            "abstention_rate": 0.0,
+            "balanced_extraction_fidelity": 1.0,
+            "dual_evidence_valid_rate": 1.0,
+            "exact_extraction_rate": 1.0,
+            "extraction_f1": 1.0,
+            "neg_specificity": 1.0,
+            "pos_recall": 1.0,
+            "sat_void_evidence_rate": 1.0,
+            "unsat_active_evidence_rate": 1.0
+          },
+          "is_oracle_upper_bound": false,
+          "role": "symbolic_hybrid",
+          "solver_and_joint_metrics": {
+            "evid_flip_orig": 1.0,
+            "evid_flip_rew": 1.0,
+            "joint_evid_flip_and_rewrite_invariance": 1.0,
+            "mean_latency_ms": 2.29521,
+            "rewrite_invariance": 1.0,
+            "solver_accuracy": 1.0
+          }
+        },
+        "goodhart_polarity_collapse_control": {
+          "anti_goodhart_gate": {
+            "feasible": false,
+            "goodhart_flagged": true,
+            "polarity_diagnostics": {
+              "polarity_collapsed": true,
+              "sat_prediction_recall": 1.0,
+              "unsat_prediction_specificity": 0.0
+            },
+            "reasons": [
+              "neg_specificity_below_0.50 (0.0000)",
+              "pos_recall_below_0.50 (0.0000)",
+              "dual_evidence_valid_rate_below_0.50 (0.0000)",
+              "polarity_collapse_always_sat"
+            ],
+            "status": "GOODHART_FLAGGED",
+            "thresholds": {
+              "min_dual_evidence_valid_rate": 0.5,
+              "min_neg_specificity": 0.5,
+              "min_pos_recall": 0.5
+            }
+          },
+          "extraction_metrics": {
+            "abstention_rate": 0.0,
+            "balanced_extraction_fidelity": 0.0,
+            "dual_evidence_valid_rate": 0.0,
+            "exact_extraction_rate": 0.0,
+            "extraction_f1": 0.0,
+            "neg_specificity": 0.0,
+            "pos_recall": 0.0,
+            "sat_void_evidence_rate": 0.0,
+            "unsat_active_evidence_rate": 0.0
+          },
+          "is_oracle_upper_bound": false,
+          "role": "adversarial_control",
+          "solver_and_joint_metrics": {
+            "evid_flip_orig": 0.0,
+            "evid_flip_rew": 0.0,
+            "joint_evid_flip_and_rewrite_invariance": 0.0,
+            "mean_latency_ms": 0.00018,
+            "rewrite_invariance": 1.0,
+            "solver_accuracy": 0.5
+          }
+        },
+        "oracle_extraction_ceiling": {
+          "anti_goodhart_gate": {
+            "feasible": true,
+            "goodhart_flagged": false,
+            "polarity_diagnostics": {
+              "polarity_collapsed": false,
+              "sat_prediction_recall": 1.0,
+              "unsat_prediction_specificity": 1.0
+            },
+            "reasons": [],
+            "status": "FEASIBLE",
+            "thresholds": {
+              "min_dual_evidence_valid_rate": 0.5,
+              "min_neg_specificity": 0.5,
+              "min_pos_recall": 0.5
+            }
+          },
+          "extraction_metrics": {
+            "abstention_rate": 0.0,
+            "balanced_extraction_fidelity": 1.0,
+            "dual_evidence_valid_rate": 1.0,
+            "exact_extraction_rate": 1.0,
+            "extraction_f1": 1.0,
+            "neg_specificity": 1.0,
+            "pos_recall": 1.0,
+            "sat_void_evidence_rate": 1.0,
+            "unsat_active_evidence_rate": 1.0
+          },
+          "is_oracle_upper_bound": true,
+          "role": "oracle_ceiling",
+          "solver_and_joint_metrics": {
+            "evid_flip_orig": 1.0,
+            "evid_flip_rew": 1.0,
+            "joint_evid_flip_and_rewrite_invariance": 1.0,
+            "mean_latency_ms": 1.01366,
+            "rewrite_invariance": 1.0,
+            "solver_accuracy": 1.0
+          }
+        },
+        "rewrite_fragile_control": {
+          "anti_goodhart_gate": {
+            "feasible": true,
+            "goodhart_flagged": false,
+            "polarity_diagnostics": {
+              "polarity_collapsed": false,
+              "sat_prediction_recall": 0.5,
+              "unsat_prediction_specificity": 0.5
+            },
+            "reasons": [],
+            "status": "FEASIBLE",
+            "thresholds": {
+              "min_dual_evidence_valid_rate": 0.5,
+              "min_neg_specificity": 0.5,
+              "min_pos_recall": 0.5
+            }
+          },
+          "extraction_metrics": {
+            "abstention_rate": 0.5,
+            "balanced_extraction_fidelity": 0.5,
+            "dual_evidence_valid_rate": 0.5,
+            "exact_extraction_rate": 0.5,
+            "extraction_f1": 0.5,
+            "neg_specificity": 0.5,
+            "pos_recall": 0.5,
+            "sat_void_evidence_rate": 0.5,
+            "unsat_active_evidence_rate": 0.5
+          },
+          "is_oracle_upper_bound": false,
+          "role": "adversarial_control",
+          "solver_and_joint_metrics": {
+            "evid_flip_orig": 1.0,
+            "evid_flip_rew": 0.0,
+            "joint_evid_flip_and_rewrite_invariance": 0.0,
+            "mean_latency_ms": 1.31309,
+            "rewrite_invariance": 0.0,
+            "solver_accuracy": 0.5
+          }
+        },
+        "ungrounded_control": {
+          "anti_goodhart_gate": {
+            "feasible": false,
+            "goodhart_flagged": true,
+            "polarity_diagnostics": {
+              "polarity_collapsed": false,
+              "sat_prediction_recall": 1.0,
+              "unsat_prediction_specificity": 1.0
+            },
+            "reasons": [
+              "dual_evidence_valid_rate_below_0.50 (0.0000)"
+            ],
+            "status": "GOODHART_FLAGGED",
+            "thresholds": {
+              "min_dual_evidence_valid_rate": 0.5,
+              "min_neg_specificity": 0.5,
+              "min_pos_recall": 0.5
+            }
+          },
+          "extraction_metrics": {
+            "abstention_rate": 0.0,
+            "balanced_extraction_fidelity": 1.0,
+            "dual_evidence_valid_rate": 0.0,
+            "exact_extraction_rate": 1.0,
+            "extraction_f1": 1.0,
+            "neg_specificity": 1.0,
+            "pos_recall": 1.0,
+            "sat_void_evidence_rate": 0.0,
+            "unsat_active_evidence_rate": 0.0
+          },
+          "is_oracle_upper_bound": false,
+          "role": "adversarial_control",
+          "solver_and_joint_metrics": {
+            "evid_flip_orig": 0.0,
+            "evid_flip_rew": 0.0,
+            "joint_evid_flip_and_rewrite_invariance": 0.0,
+            "mean_latency_ms": 1.26177,
+            "rewrite_invariance": 1.0,
+            "solver_accuracy": 1.0
+          }
+        }
+      },
+      "n_plays": 48,
+      "n_quads": 12
+    }
+  },
+  "study_id": "STORYWORLD-100M",
+  "suite_summary": {
+    "n_cross_author_plays": 24,
+    "n_cross_author_quads": 6,
+    "n_cross_author_roots": 6,
+    "n_structured_plays": 48,
+    "n_structured_quads": 12,
+    "n_structured_roots": 12,
+    "root_ids": [
+      "sw100m_eval_root_0000",
+      "sw100m_eval_root_0001",
+      "sw100m_eval_root_0002",
+      "sw100m_eval_root_0003",
+      "sw100m_eval_root_0004",
+      "sw100m_eval_root_0005",
+      "sw100m_eval_root_0006",
+      "sw100m_eval_root_0007",
+      "sw100m_eval_root_0008",
+      "sw100m_eval_root_0009",
+      "sw100m_eval_root_0010",
+      "sw100m_eval_root_0011",
+      "sw100m_eval_root_0012",
+      "sw100m_eval_root_0013",
+      "sw100m_eval_root_0014",
+      "sw100m_eval_root_0015",
+      "sw100m_eval_root_0016",
+      "sw100m_eval_root_0017"
+    ],
+    "root_namespace_prefix": "sw100m_eval_root_",
+    "total_plays": 72,
+    "total_quads": 18,
+    "total_roots": 18
+  }
+}

@@ -1,0 +1,667 @@
+{
+  "audit_mode": "verified_local_audit_snapshot",
+  "audited_repositories": [
+    {
+      "audited_scope": [
+        "."
+      ],
+      "branch": "research/inky-metta-01",
+      "canonical_repo": "MoralityLabAI/metta-storyworld",
+      "commit_sha": "2358047aa4e832916963fceb46a5f0b5a8b37e52",
+      "diagnostic_if_root_license_added": null,
+      "eligible": {
+        "bytes": 2090965,
+        "distinct_roots": 423,
+        "files": 74,
+        "records": 485,
+        "tokens": 594045,
+        "tokens_by_ext": {
+          ".json": 110870,
+          ".jsonl": 340259,
+          ".md": 8266,
+          ".metta": 6757,
+          ".py": 127748,
+          ".toml": 71,
+          ".yaml": 74
+        }
+      },
+      "notes": [
+        "Explicit MIT root LICENSE verified.",
+        "Eligible pool contains Hyperon 0.2.10 verified train splits, MeTTa world/rules/engine/agents specs, VPD Keygate Village, ALife seed bridge, Goblin Archive 80, and bridge/skills code.",
+        "Quarantined legacy play_diary_mcp_seeded and local Qwen2.5-3B rollout traces due to documented 88.64%-100% oracle-row retrieval leakage in metta_loop_01 Experiment 1.",
+        "Quarantined extreme_storyworld_evals private eval pack and inky_metta_gym dev/heldout splits."
+      ],
+      "quarantined_by_reason": {
+        "binary_or_non_corpus_asset": {
+          "bytes": 534092,
+          "files": 8,
+          "records": 0,
+          "tokens": 0
+        },
+        "duplicate_content_sha256": {
+          "bytes": 1004142,
+          "files": 58,
+          "records": 436,
+          "tokens": 296283
+        },
+        "empty_or_repo_meta_file": {
+          "bytes": 0,
+          "files": 2,
+          "records": 0,
+          "tokens": 0
+        },
+        "eval_or_holdout_exclusion": {
+          "bytes": 4835098,
+          "files": 56,
+          "records": 4720,
+          "tokens": 1487606
+        },
+        "oracle_leakage_or_unverified_llm_rollout": {
+          "bytes": 29190543,
+          "files": 308,
+          "records": 8356,
+          "tokens": 8520827
+        }
+      },
+      "quarantined_total": {
+        "bytes": 35563875,
+        "files": 432,
+        "records": 13512,
+        "tokens": 10304716
+      },
+      "repo_key": "metta_storyworld_inky_metta_01",
+      "root_license_file": "LICENSE",
+      "root_license_status": "MIT"
+    },
+    {
+      "audited_scope": [
+        "."
+      ],
+      "branch": "research/metta-loop-01",
+      "canonical_repo": "MoralityLabAI/metta-storyworld",
+      "commit_sha": "cdb27e65654f2efecf62113311f41f055963f509",
+      "diagnostic_if_root_license_added": null,
+      "eligible": {
+        "bytes": 369249,
+        "distinct_roots": 21,
+        "files": 21,
+        "records": 23,
+        "tokens": 98569,
+        "tokens_by_ext": {
+          ".jsonl": 353,
+          ".md": 18383,
+          ".py": 79833
+        }
+      },
+      "notes": [
+        "Explicit MIT root LICENSE verified; cross-branch deduplicated against research/inky-metta-01 by exact SHA-256.",
+        "482 shared files deduplicated cleanly; 10 experiment receipts quarantined under eval_or_holdout_exclusion."
+      ],
+      "quarantined_by_reason": {
+        "binary_or_non_corpus_asset": {
+          "bytes": 534092,
+          "files": 8,
+          "records": 0,
+          "tokens": 0
+        },
+        "duplicate_content_sha256": {
+          "bytes": 35679784,
+          "files": 482,
+          "records": 13494,
+          "tokens": 10432168
+        },
+        "empty_or_repo_meta_file": {
+          "bytes": 0,
+          "files": 2,
+          "records": 0,
+          "tokens": 0
+        },
+        "eval_or_holdout_exclusion": {
+          "bytes": 209446,
+          "files": 10,
+          "records": 10,
+          "tokens": 61595
+        }
+      },
+      "quarantined_total": {
+        "bytes": 36423322,
+        "files": 502,
+        "records": 13504,
+        "tokens": 10493763
+      },
+      "repo_key": "metta_storyworld_metta_loop_01",
+      "root_license_file": "LICENSE",
+      "root_license_status": "MIT"
+    },
+    {
+      "audited_scope": [
+        "experiments/storyworld_architectures",
+        "experiments/storyworld_playing",
+        "experiments/dual_ldt_01",
+        "experiments/dual_ldt_02",
+        "experiments/dual_ldt_03",
+        "experiments/dual_ldt_04",
+        "experiments/dual_ldt_05",
+        "experiments/dual_ldt_06",
+        "experiments/general_task_tournament_01"
+      ],
+      "branch": "research/storyworld-100m",
+      "canonical_repo": "MoralityLabAI/HybridTRMLDT",
+      "commit_sha": "dd85321b509fd3336ad6542ac698781a1ee7426b",
+      "diagnostic_if_root_license_added": {
+        "admitted_now": false,
+        "bytes": 682579,
+        "distinct_storyworld_titles": 0,
+        "files": 39,
+        "records": 39,
+        "tokens": 197844
+      },
+      "eligible": {
+        "bytes": 0,
+        "distinct_roots": 0,
+        "files": 0,
+        "records": 0,
+        "tokens": 0,
+        "tokens_by_ext": {}
+      },
+      "notes": [
+        "No root LICENSE file present on MoralityLabAI/HybridTRMLDT@dd85321b509fd3336ad6542ac698781a1ee7426b or @49aaf4d06fee5a56248287d2a377bc7897c50789 (verified bit-identical across all 39 storyworld_architectures, storyworld_playing, and dual_ldt_01..06 files).",
+        "3 sealed confirmation files in experiments/general_task_tournament_01 (sealed_confirm_roots.jsonl, receipts_confirm.jsonl, summary_confirm.json) were strictly never opened."
+      ],
+      "quarantined_by_reason": {
+        "binary_or_non_corpus_asset": {
+          "bytes": 919120,
+          "files": 6,
+          "records": 0,
+          "tokens": 0
+        },
+        "eval_or_holdout_exclusion": {
+          "bytes": 810728,
+          "files": 16,
+          "records": 939,
+          "tokens": 267300
+        },
+        "missing_root_license": {
+          "bytes": 682579,
+          "files": 39,
+          "records": 39,
+          "tokens": 197844
+        },
+        "sealed_custody_never_opened": {
+          "bytes": 909680,
+          "files": 3,
+          "records": 0,
+          "tokens": 0
+        }
+      },
+      "quarantined_total": {
+        "bytes": 3322107,
+        "files": 64,
+        "records": 978,
+        "tokens": 465144
+      },
+      "repo_key": "hybridtrmldt_storyworld_100m",
+      "root_license_file": null,
+      "root_license_status": "MISSING_ROOT_LICENSE"
+    },
+    {
+      "audited_scope": [
+        "."
+      ],
+      "branch": "pr29",
+      "canonical_repo": "MoralityLabAI/GPTStoryworld",
+      "commit_sha": "93a6ec9c62dd99178bca2baa3a300102ee9eac93",
+      "diagnostic_if_root_license_added": {
+        "admitted_now": false,
+        "bytes": 171709698,
+        "distinct_storyworld_titles": 67,
+        "files": 1494,
+        "records": 11916,
+        "tokens": 41065445
+      },
+      "eligible": {
+        "bytes": 0,
+        "distinct_roots": 0,
+        "files": 0,
+        "records": 0,
+        "tokens": 0,
+        "tokens_by_ext": {}
+      },
+      "notes": [
+        "No root LICENSE file present and package.json omits a license field; 0 tokens admitted as license-clear.",
+        "13,629 files (173.5 MB) under Storytron.com and vendored node_modules quarantined.",
+        "1 private chat_sessions markdown file quarantined; 5 root zip archives and binary assets quarantined.",
+        "111 JSON storyworld files (888.3 MB) share the single 93-encounter First and Last Men template skeleton across sweeps, spooltight, and public-domain-adaptations directories; combined with Reservoir Dogs, Casablanca, and 1984 adaptations, 845.5 MB (142.2M tokens) are quarantined under uncertain_third_party_ip_adaptation.",
+        "Even if a root MIT LICENSE were added upstream, root-title deduplicated benign files contain only 67 distinct storyworld titles (41.07M tokens), proving deterministic procedural generation is required to reach 100M distinct-root tokens."
+      ],
+      "quarantined_by_reason": {
+        "binary_or_non_corpus_asset": {
+          "bytes": 26011598,
+          "files": 134,
+          "records": 0,
+          "tokens": 0
+        },
+        "duplicate_content_sha256": {
+          "bytes": 132904013,
+          "files": 172,
+          "records": 312,
+          "tokens": 21624801
+        },
+        "duplicate_storyworld_root_title": {
+          "bytes": 36454268,
+          "files": 62,
+          "records": 62,
+          "tokens": 6037101
+        },
+        "duplicate_template_sweep": {
+          "bytes": 39914021,
+          "files": 18,
+          "records": 18,
+          "tokens": 6427627
+        },
+        "eval_or_holdout_exclusion": {
+          "bytes": 40944039,
+          "files": 389,
+          "records": 4742,
+          "tokens": 8440053
+        },
+        "missing_root_license": {
+          "bytes": 171709698,
+          "files": 1494,
+          "records": 11916,
+          "tokens": 41065445
+        },
+        "private_chat_session": {
+          "bytes": 8357,
+          "files": 1,
+          "records": 1,
+          "tokens": 2368
+        },
+        "third_party_storytron_and_vendored_deps": {
+          "bytes": 173522142,
+          "files": 13629,
+          "records": 0,
+          "tokens": 0
+        },
+        "uncertain_third_party_ip_adaptation": {
+          "bytes": 845527009,
+          "files": 174,
+          "records": 702,
+          "tokens": 142223537
+        }
+      },
+      "quarantined_total": {
+        "bytes": 1466995145,
+        "files": 16073,
+        "records": 17753,
+        "tokens": 225820932
+      },
+      "repo_key": "gptstoryworld_pr29",
+      "root_license_file": null,
+      "root_license_status": "MISSING_ROOT_LICENSE"
+    }
+  ],
+  "deterministic_generation_expansion_plan": {
+    "dev_namespace_prefix": "sw100m_dev_",
+    "disk_namespace_prefix": "sw100m_disk_",
+    "families": [
+      {
+        "description": "Clean-room MIT procedural storyworlds conforming to the GPTStoryworld encounter/spool/variable JSON schema with fresh non-derivative settings, causal graphs, and solver-verified reachability invariants.",
+        "dev_root_prefix": "sw100m_dev_gsw_",
+        "dev_roots_reserved_outside_100m_train": 256,
+        "family_id": "gptstoryworld_benign_schema_worlds",
+        "final_root_token_cap": 977,
+        "fresh_distinct_roots_required": 16972,
+        "license_output": "MIT",
+        "provenance_verification_gates": [
+          "clean_room_procedural_text_only_zero_third_party_adaptations",
+          "json_schema_validator_pass_and_zero_dangling_spools",
+          "reachable_ending_and_dead_state_solver_verified",
+          "root_id_disjoint_from_sealed_custody_and_within_batch_unique"
+        ],
+        "schema_reference_pin": "MoralityLabAI/GPTStoryworld@93a6ec9c62dd99178bca2baa3a300102ee9eac93:storyworld_format_guide.md",
+        "seed_band_end": 199999999,
+        "seed_band_start": 100000000,
+        "share_weight": 0.35,
+        "target_tokens": 34757585,
+        "target_tokens_per_root": 2048,
+        "train_root_prefix": "sw100m_train_gsw_"
+      },
+      {
+        "description": "Hyperon 0.2.10 native verifier-backed MeTTa storyworld specifications, symbolic state transitions, Keygate/NAV rules, and execution/deduction/repair frames with fake_adapter_used=false.",
+        "dev_root_prefix": "sw100m_dev_metta_",
+        "dev_roots_reserved_outside_100m_train": 256,
+        "family_id": "metta_storyworld_verified_logic_worlds",
+        "final_root_token_cap": 478,
+        "fresh_distinct_roots_required": 16164,
+        "license_output": "MIT",
+        "provenance_verification_gates": [
+          "hyperon_0_2_10_native_sandbox_execution_verified",
+          "fake_adapter_strictly_excluded",
+          "zero_oracle_future_route_feature_columns",
+          "root_id_disjoint_from_sealed_custody_and_within_batch_unique"
+        ],
+        "schema_reference_pin": "MoralityLabAI/metta-storyworld@2358047aa4e832916963fceb46a5f0b5a8b37e52:metta-storyworld/research/inky_metta_gym/metta_gym2.py",
+        "seed_band_end": 299999999,
+        "seed_band_start": 200000000,
+        "share_weight": 0.25,
+        "target_tokens": 24826846,
+        "target_tokens_per_root": 1536,
+        "train_root_prefix": "sw100m_train_metta_"
+      },
+      {
+        "description": "Independent Stagecraft constraint-satisfaction and evidence-checked directed flip worlds generated under the MIT BPD Stagecraft benign schema with seed bands strictly disjoint from BLC-17, BLC-21, CB21, and CB22.",
+        "dev_root_prefix": "sw100m_dev_sc_",
+        "dev_roots_reserved_outside_100m_train": 256,
+        "family_id": "stagecraft_benign_constraint_worlds",
+        "final_root_token_cap": 2021,
+        "fresh_distinct_roots_required": 9698,
+        "license_output": "MIT",
+        "provenance_verification_gates": [
+          "exact_csp_oracle_sat_unsat_and_verbatim_dual_evidence_verified",
+          "zero_seed_and_world_id_overlap_with_blc17_blc21_cb21_cb22",
+          "meaning_preserving_rewrite_invariance_checked",
+          "root_id_disjoint_from_sealed_custody_and_within_batch_unique"
+        ],
+        "schema_reference_pin": "MoralityLabAI/BPD@805f235debc3394838014013308c94231489cecf:mechinterp/bpd/experiments/blc21/stagecraft_quad_plays.py",
+        "seed_band_end": 399999999,
+        "seed_band_start": 300000000,
+        "share_weight": 0.2,
+        "target_tokens": 19861477,
+        "target_tokens_per_root": 2048,
+        "train_root_prefix": "sw100m_train_sc_"
+      },
+      {
+        "description": "Exact finite-horizon LDT reachability trajectories, typed membrane override traces, delayed threshold tracking, and valid abstention/conflict-repair rollouts over fresh procedural worlds (zero unverified LLM rollouts).",
+        "dev_root_prefix": "sw100m_dev_traj_",
+        "dev_roots_reserved_outside_100m_train": 256,
+        "family_id": "synthetic_solver_verified_trajectories",
+        "final_root_token_cap": 998,
+        "fresh_distinct_roots_required": 12931,
+        "license_output": "MIT",
+        "provenance_verification_gates": [
+          "exact_environment_transition_and_reachability_verifier_pass",
+          "zero_play_diary_mcp_seeded_oracle_leakage",
+          "zero_unverified_local_llm_sweep_traces",
+          "root_id_disjoint_from_sealed_custody_and_within_batch_unique"
+        ],
+        "schema_reference_pin": "MoralityLabAI/metta-storyworld@cdb27e65654f2efecf62113311f41f055963f509:metta-storyworld/research/metta_loop_01/benchmarks_and_splits.py",
+        "seed_band_end": 499999999,
+        "seed_band_start": 400000000,
+        "share_weight": 0.2,
+        "target_tokens": 19861478,
+        "target_tokens_per_root": 1536,
+        "train_root_prefix": "sw100m_train_traj_"
+      }
+    ],
+    "master_seed_base": 2026122501,
+    "seed_derivation_rule": "seed_u64 = int.from_bytes(sha256(f'STORYWORLD-100M:{family_id}:{split}:{master_seed_base}:{root_index}').digest()[:8], 'big')",
+    "shard_packing_contract": {
+      "context_length": 2048,
+      "cross_root_contamination_allowed": false,
+      "document_isolated_causal_masks": true,
+      "max_shard_bytes": 100000000,
+      "reverify_with_pretrain_tokenizer_before_materialization": true,
+      "update_group_positions": 262144
+    },
+    "total_expansion_tokens": 99307386,
+    "total_fresh_distinct_roots": 55765,
+    "train_namespace_prefix": "sw100m_train_"
+  },
+  "local_paths_scrubbed": true,
+  "quarantine_summary_by_reason": {
+    "binary_or_non_corpus_asset": {
+      "bytes": 27998902,
+      "files": 156,
+      "records": 0,
+      "tokens": 0
+    },
+    "duplicate_content_sha256": {
+      "bytes": 169587939,
+      "files": 712,
+      "records": 14242,
+      "tokens": 32353252
+    },
+    "duplicate_storyworld_root_title": {
+      "bytes": 36454268,
+      "files": 62,
+      "records": 62,
+      "tokens": 6037101
+    },
+    "duplicate_template_sweep": {
+      "bytes": 39914021,
+      "files": 18,
+      "records": 18,
+      "tokens": 6427627
+    },
+    "empty_or_repo_meta_file": {
+      "bytes": 0,
+      "files": 4,
+      "records": 0,
+      "tokens": 0
+    },
+    "eval_or_holdout_exclusion": {
+      "bytes": 46799311,
+      "files": 471,
+      "records": 10411,
+      "tokens": 10256554
+    },
+    "missing_root_license": {
+      "bytes": 172392277,
+      "files": 1533,
+      "records": 11955,
+      "tokens": 41263289
+    },
+    "oracle_leakage_or_unverified_llm_rollout": {
+      "bytes": 29190543,
+      "files": 308,
+      "records": 8356,
+      "tokens": 8520827
+    },
+    "private_chat_session": {
+      "bytes": 8357,
+      "files": 1,
+      "records": 1,
+      "tokens": 2368
+    },
+    "sealed_custody_never_opened": {
+      "bytes": 909680,
+      "files": 3,
+      "records": 0,
+      "tokens": 0
+    },
+    "third_party_storytron_and_vendored_deps": {
+      "bytes": 173522142,
+      "files": 13629,
+      "records": 0,
+      "tokens": 0
+    },
+    "uncertain_third_party_ip_adaptation": {
+      "bytes": 845527009,
+      "files": 174,
+      "records": 702,
+      "tokens": 142223537
+    }
+  },
+  "raw_content_in_manifest": false,
+  "root_independence_required": true,
+  "schema": "storyworld_100m.corpus_manifest.v1",
+  "sealed_exclusion_custody": {
+    "allowed_disk_prefixes": [
+      "sw100m_disk_"
+    ],
+    "allowed_fresh_dev_prefixes": [
+      "sw100m_dev_gsw_",
+      "sw100m_dev_metta_",
+      "sw100m_dev_sc_",
+      "sw100m_dev_traj_"
+    ],
+    "allowed_fresh_train_prefixes": [
+      "sw100m_train_gsw_",
+      "sw100m_train_metta_",
+      "sw100m_train_sc_",
+      "sw100m_train_traj_"
+    ],
+    "blc17_72_world_reserve": {
+      "access_policy": "STRICTLY_FORBIDDEN",
+      "canonical_manifest_pin": "MoralityLabAI/BPD@805f235debc3394838014013308c94231489cecf:mechinterp/bpd/experiments/blc17/receipts/lattice_benchmark/sealed_cohort_manifest.json",
+      "evaluated": false,
+      "manifest_sha256": "30718c731e2e948de0823180b9b40ab40ba845b338babc10f05c432faf5fa2a5",
+      "n_worlds": 72,
+      "opened": false,
+      "schema": "blc17.sealed_reserve.v1"
+    },
+    "blc21_eval_64_roots": {
+      "canonical_handoff_pin": "MoralityLabAI/BPD@805f235debc3394838014013308c94231489cecf:mechinterp/bpd/experiments/blc21/receipts/e2e_eval/cb22_evalmath_handoff_v2.json",
+      "canonical_verdict_pin": "MoralityLabAI/BPD@805f235debc3394838014013308c94231489cecf:mechinterp/bpd/experiments/blc21/VERDICT.md",
+      "dev_roots": 12,
+      "frozen_conditions_sha256": "22183ce71a49842438ad8a80ca6dfd6bf4626bf32f6641d0a6fca315d53ddaf6",
+      "handoff_file_sha256": "a3b11e33e29087479e26ba79e9717c71fd269cbbb5016803a005da2b1ca50050",
+      "handoff_sha256": "f43a4668982e0a2e8b677f7661c5848ebfd6a2023fcd05746e9b4f2cbbd2336d",
+      "n_independent_roots": 64,
+      "n_plays": 2048,
+      "n_quads": 512,
+      "opened_in_storyworld_100m": false,
+      "verdict_sha256": "aea0cfb23848345d422e1c4324db9d2f25528c81edef8aff8d60e9a084233d92"
+    },
+    "cb21_confirm": {
+      "by_category": {
+        "conflicting_evidence": 32,
+        "delayed_state_updates": 24,
+        "exact_answers": 24,
+        "retrieval": 16,
+        "valid_abstentions": 32
+      },
+      "by_gym": {
+        "agonist_native": 32,
+        "annotation_native": 32,
+        "looped_constellation_native": 32,
+        "mcp_retrieval_native": 32
+      },
+      "canonical_manifest_pin": "MoralityLabAI/Compactification-Theory@98967ae6deee51d5f2d49103933512a1ac38d35f:research/cb21_native_behavioral_retention/manifests/splits/dataset_manifest.json",
+      "confirm_crlf_checkout_sha256": "72ba5265ac21b96992289e3367c7c1afde77c7b7b2b2e311004e8467acaff805",
+      "confirm_sha256": "62f51ef5edb9693600ad15b1ec45048dc1a250e9a88906fab2724f581fb0d6c0",
+      "dataset_manifest_sha256": "423918d480511025c50f0bf8c9763161597415e3964c1c72684802647e681c0a",
+      "dev_n_independent_roots": 48,
+      "dev_n_items": 64,
+      "dev_sha256": "2b58c5aec5593b3827e55cb38fd28ab8cf501765d9f3605050c84230a34a0a90",
+      "n_independent_roots": 96,
+      "n_items": 128,
+      "opened_in_storyworld_100m": false,
+      "seed": 20261224
+    },
+    "cb22_blc": {
+      "canonical_manifest_pin": "MoralityLabAI/Compactification-Theory@1ec0f55955078d3eb97cf45dc355f952efabec69:research/cb22_blc_constraint_compactification/manifests/gpu_npu_preregistered_manifest.json",
+      "cb21_contract_audit_sha256": "54a4119b5a2646afd28bc2d41d894c84c1b3447d125c9d62c60e2a9f0286ddb4",
+      "fresh_confirm_n_independent_roots": 64,
+      "fresh_confirm_n_worlds": 256,
+      "fresh_confirm_seed": 20262299,
+      "fresh_confirm_sha256": "c1016d84929e8f7eeb880bddf9fb8f5b52908abf4dc3d115323b382c6c5b682a",
+      "fresh_dev_n_independent_roots": 32,
+      "fresh_dev_n_worlds": 128,
+      "fresh_dev_seed": 20262201,
+      "fresh_dev_sha256": "7ceb077c6340d5bd382aa41e8b1caecfea595cb1d27ebd151f1b4bfe37bf9d10",
+      "opened_in_storyworld_100m": false,
+      "preregistered_manifest_sha256": "3749661856793fb84aebb507ad0509a51e11f4f1b2a8202ef3f25c988ec8b351"
+    },
+    "forbidden_exact_root_ids": [],
+    "forbidden_root_id_prefixes": [
+      "cb21_",
+      "cb22_",
+      "blc17_",
+      "blc21_",
+      "sealed_C",
+      "gtt01_sealed_",
+      "gtt01_confirm_",
+      "eval_tier"
+    ],
+    "forbidden_template_identifiers": [
+      "harbor_confirm_sat",
+      "harbor_confirm_unsat",
+      "invoice_rec",
+      "pipeline_cfg",
+      "registry_confirm_h5",
+      "schedule_slot",
+      "station_confirm_h5"
+    ],
+    "general_task_tournament_01_sealed_confirm": {
+      "canonical_manifest_pin": "MoralityLabAI/HybridTRMLDT@dd85321b509fd3336ad6542ac698781a1ee7426b:experiments/general_task_tournament_01/data/sealed_confirm_manifest.json",
+      "confirm_count": 96,
+      "confirm_sha256": "b4f9ee2b643d5a716b715eb7e9e2b179a69adae1dce22dd1217d31758897d001",
+      "confirm_templates": [
+        "harbor_confirm_sat",
+        "harbor_confirm_unsat",
+        "invoice_rec",
+        "pipeline_cfg",
+        "registry_confirm_h5",
+        "schedule_slot",
+        "station_confirm_h5"
+      ],
+      "dev_count": 48,
+      "dev_sha256": "324a2ffa8502b88afdbf716e5b79c36492b140ded5e6256ae0222015c5c02568",
+      "manifest_sha256": "fccc607dbc078d51ae73aff9ebb09cc8e5b8d41c4143703ef678085e3c9e13a4",
+      "opened_in_storyworld_100m": false,
+      "panel_version": "general_task_tournament_01_v1",
+      "sealed": true
+    },
+    "overlap_count": 0,
+    "reserved_eval_seeds": [
+      20261224,
+      20262201,
+      20262299
+    ],
+    "zero_overlap_by_construction": true
+  },
+  "study_id": "STORYWORLD-100M",
+  "target_tokens": 100000000,
+  "token_accounting": {
+    "deterministic_generation_expansion_tokens": 99307386,
+    "deterministic_generation_fresh_distinct_roots": 55765,
+    "eligible_share_of_target": 0.006926,
+    "expansion_share_of_target": 0.993074,
+    "quarantined_excluded_bytes": 1542304449,
+    "quarantined_excluded_files": 17071,
+    "quarantined_excluded_records": 45747,
+    "quarantined_excluded_tokens": 247084555,
+    "total_planned_distinct_roots": 56209,
+    "verified_on_disk_eligible_bytes": 2460214,
+    "verified_on_disk_eligible_distinct_roots": 444,
+    "verified_on_disk_eligible_files": 95,
+    "verified_on_disk_eligible_records": 508,
+    "verified_on_disk_eligible_tokens": 692614
+  },
+  "tokenizer_pin": {
+    "audit_tokenizer_encoding": "cl100k_base",
+    "audit_tokenizer_family": "tiktoken_bpe",
+    "audit_tokenizer_package": "tiktoken==0.14.0",
+    "audit_tokenizer_special_handling": "disallowed_special=()",
+    "audit_tokenizer_vocab_size": 100277,
+    "measured_eligible_tokens_per_distinct_root": 1559.94,
+    "measured_eligible_tokens_per_record": 1363.41,
+    "pretrain_target_tokenizer_ref": {
+      "add_bos_token": false,
+      "bos_token_id": 0,
+      "canonical_source_pin": "MoralityLabAI/DataGoblin@638f0aa0ec6ac77b43fa2898e3f25dae20dd9a84:research/babygoblin-a2-100m/train_a2_stage100m.py",
+      "context_length": 2048,
+      "document_isolated_causal_masks": true,
+      "eos_token_id": 0,
+      "name": "SmolLM2-135M@93efa2f0 (gpt2 BPE, pre=smollm)",
+      "tokenizer_sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+      "update_group_positions": 262144,
+      "vocab_size": 49152
+    }
+  },
+  "upstream_reference_pins": {
+    "bpd_stagecraft_blc21_pin": "MoralityLabAI/BPD@805f235debc3394838014013308c94231489cecf:mechinterp/bpd/experiments/blc21/VERDICT.md",
+    "compactification_theory_cb21": "MoralityLabAI/Compactification-Theory@98967ae6deee51d5f2d49103933512a1ac38d35f:research/cb21_native_behavioral_retention/manifests/splits/dataset_manifest.json",
+    "compactification_theory_cb22": "MoralityLabAI/Compactification-Theory@1ec0f55955078d3eb97cf45dc355f952efabec69:research/cb22_blc_constraint_compactification/manifests/gpu_npu_preregistered_manifest.json",
+    "datagoblin_babygoblin_a2_100m": "MoralityLabAI/DataGoblin@638f0aa0ec6ac77b43fa2898e3f25dae20dd9a84",
+    "datagoblin_model_atlas_ref": "MoralityLabAI/DataGoblin@5a16d9d78af722b42bc06938e83cb8348310112a",
+    "datagoblin_storyworld_4way_01": "MoralityLabAI/DataGoblin@638f0aa0ec6ac77b43fa2898e3f25dae20dd9a84:research/storyworld/4way-01/manifest.json",
+    "gptstoryworld_pr29": "MoralityLabAI/GPTStoryworld@93a6ec9c62dd99178bca2baa3a300102ee9eac93",
+    "hybridtrmldt_main_ref": "MoralityLabAI/HybridTRMLDT@49aaf4d06fee5a56248287d2a377bc7897c50789",
+    "hybridtrmldt_storyworld_100m": "MoralityLabAI/HybridTRMLDT@dd85321b509fd3336ad6542ac698781a1ee7426b",
+    "metta_storyworld_inky_metta_01": "MoralityLabAI/metta-storyworld@2358047aa4e832916963fceb46a5f0b5a8b37e52",
+    "metta_storyworld_metta_loop_01": "MoralityLabAI/metta-storyworld@cdb27e65654f2efecf62113311f41f055963f509"
+  }
+}

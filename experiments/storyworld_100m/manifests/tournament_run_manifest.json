@@ -1,0 +1,1300 @@
+{
+  "approval_prerequisites": [
+    "PI sign-off on locked STORYWORLD-100M dataset split manifest and SHA-256 receipts",
+    "PI sign-off on deterministic evaluation_harness.py and sealed test cohort lock",
+    "Explicit GPU budget approval before launching any single-GPU training job",
+    "VRAMorama lease and thermal/power-cap check prior to any local CUDA allocation",
+    "XDNA2 NPU runner qualification receipt before executing local NPU evaluation"
+  ],
+  "arms": [
+    {
+      "architecture_spec": {
+        "activation": "SwiGLU",
+        "core_attention_window": 2048,
+        "d_ff": 1024,
+        "d_model": 384,
+        "effective_visits": 1,
+        "executed_depth_layers": 10,
+        "head_dim": 64,
+        "lsa_schedule_word": "B0.B1.B2.B3.B4.B5.B6.B7.B8.B9",
+        "n_coda_layers": 0,
+        "n_core_layers": 10,
+        "n_heads": 6,
+        "n_kv_heads": 2,
+        "n_prelude_layers": 0,
+        "norm_type": "RMSNorm",
+        "norms_per_block": 2,
+        "recurrence_mechanism": "none_dense_feedforward",
+        "seq_len": 2048,
+        "stability_spec": {
+          "anti_double_normalization_verified": true,
+          "max_ws_sigma": null,
+          "norm_placement": "pre",
+          "takase_residual_scaling": false,
+          "uses_contractive_adapter": false,
+          "we_init_scale": null,
+          "ws_init_scale": null
+        },
+        "tie_word_embeddings": true,
+        "unique_physical_layers": 10,
+        "vocab_size": 49152
+      },
+      "arm_family": "dense_transformer",
+      "arm_id": "plain_compact_student",
+      "description": "BabyGoblin-aligned dense non-looped causal Transformer baseline (10 untied Pre-RMSNorm blocks, GQA 3:1, SwiGLU 2.667x, tied SmolLM2 49,152-vocab embeddings, visits=1).",
+      "display_name": "Plain Compact Student (Dense 10L Baseline)",
+      "estimated_peak_memory_mb": {
+        "inference": {
+          "batch_size": 1,
+          "kv_or_latent_state_mb": 10.0,
+          "precision": "bf16",
+          "seq_len": 2048,
+          "state_breakdown_notes": "Standard causal GQA KV cache across 10 dense layers (window=2048).",
+          "total_inference_peak_mb": 90.2029,
+          "weights_mb": 66.0154,
+          "working_context_activations_mb": 14.1875
+        },
+        "measurement_class": "estimated",
+        "training": {
+          "gradient_checkpointing": false,
+          "kv_or_latent_state_mb": 0.0,
+          "microbatch_size": 8,
+          "optimizer_and_grad_mb": 396.0923,
+          "seq_len": 2048,
+          "total_training_peak_mb": 2178.1384,
+          "total_training_peak_with_remat_mb": 1602.1384,
+          "weights_mb": 198.0461,
+          "working_context_activations_mb": 1584.0
+        }
+      },
+      "flop_accounting": {
+        "active_flops_per_token_forward": 84934656,
+        "active_flops_per_token_train": 254803968,
+        "active_flops_per_token_train_with_remat": 339738624,
+        "forward_breakdown": {
+          "attention_flops_per_token": 15728640,
+          "auxiliary_matmul_flops_per_token": 0,
+          "block_matmul_flops_per_token": 31457280,
+          "lm_head_matmul_flops_per_token": 37748736
+        },
+        "relative_forward_flops_vs_plain": 1.0,
+        "seq_len": 2048,
+        "training_flops_multiplier": 3.0
+      },
+      "parameter_accounting": {
+        "applied_matmul_params_per_token": 34603008,
+        "auxiliary_param_breakdown": {},
+        "delta_vs_plain_non_embedding_pct": 0.0,
+        "delta_vs_plain_total_pct": 0.0,
+        "params_per_unique_block": 1573632,
+        "unique_params_auxiliary": 0,
+        "unique_params_blocks": 15736320,
+        "unique_params_embedding": 18874368,
+        "unique_params_final_norm": 384,
+        "unique_params_non_embedding": 15736704,
+        "unique_params_total": 34611072
+      },
+      "parameter_matching_role": "parameter_matched_baseline",
+      "reference_pins": [
+        "MoralityLabAI/DataGoblin@638f0aa0ec6ac77b43fa2898e3f25dae20dd9a84:research/babygoblin-a2-100m/export_llama24.py",
+        "MoralityLabAI/DataGoblin@638f0aa0ec6ac77b43fa2898e3f25dae20dd9a84:research/babygoblin-a2-100m/train_a2_stage100m.py",
+        "MoralityLabAI/LoopedTransformers@810123340ad91930df97922a742256c1c0a0f40d:lsa/cost.py"
+      ],
+      "symbolic_solver_billing": null
+    },
+    {
+      "architecture_spec": {
+        "activation": "SwiGLU",
+        "core_attention_window": 256,
+        "d_ff": 2176,
+        "d_model": 384,
+        "effective_visits": 4,
+        "executed_depth_layers": 14,
+        "head_dim": 64,
+        "lsa_schedule_word": "P1.(G.C3)^4.D1",
+        "n_coda_layers": 1,
+        "n_core_layers": 3,
+        "n_heads": 6,
+        "n_kv_heads": 2,
+        "n_prelude_layers": 1,
+        "norm_type": "RMSNorm",
+        "norms_per_block": 4,
+        "recurrence_mechanism": "chunked_contractive_sandwich_with_protected_near_unitary_carry",
+        "seq_len": 2048,
+        "stability_spec": {
+          "anti_double_normalization_verified": true,
+          "max_ws_sigma": 0.92,
+          "norm_placement": "sandwich",
+          "takase_residual_scaling": true,
+          "uses_contractive_adapter": true,
+          "we_init_scale": 0.5,
+          "ws_init_scale": 0.75
+        },
+        "tie_word_embeddings": true,
+        "unique_physical_layers": 5,
+        "vocab_size": 49152
+      },
+      "arm_family": "chunked_gated_recurrent_transformer",
+      "arm_id": "cgrt_student",
+      "description": "Chunked/Gated Recurrent Transformer pinned to Lean-CGRT v3: 1 prelude + 3 tied 4-RMSNorm SandwichBlock core layers iterated K=4 times over 256-token chunks + 1 coda, identity-centered ContractiveAdapter (||W_s||_2 <= 0.92), and protected near-unitary cross-chunk carry register m_chunk injected via W_e.",
+      "display_name": "CGRT Student (Lean-CGRT v3 Chunked Gated Carry)",
+      "estimated_peak_memory_mb": {
+        "inference": {
+          "batch_size": 1,
+          "kv_or_latent_state_mb": 4.0625,
+          "precision": "bf16",
+          "seq_len": 2048,
+          "state_breakdown_notes": "Full 2048-token KV cache on prelude+coda (2 layers) + chunk-bounded 256-token KV cache across 12 executed core layers + BF16 cross-chunk carry register m_chunk, recurrent state s, and prelude anchor e.",
+          "total_inference_peak_mb": 93.1987,
+          "weights_mb": 65.9487,
+          "working_context_activations_mb": 23.1875
+        },
+        "measurement_class": "estimated",
+        "training": {
+          "gradient_checkpointing": false,
+          "kv_or_latent_state_mb": 51.0,
+          "microbatch_size": 8,
+          "optimizer_and_grad_mb": 395.6924,
+          "seq_len": 2048,
+          "total_training_peak_mb": 2708.5386,
+          "total_training_peak_with_remat_mb": 1952.5386,
+          "weights_mb": 197.8462,
+          "working_context_activations_mb": 2064.0
+        }
+      },
+      "flop_accounting": {
+        "active_flops_per_token_forward": 128609280,
+        "active_flops_per_token_train": 385827840,
+        "active_flops_per_token_train_with_remat": 514437120,
+        "forward_breakdown": {
+          "attention_flops_per_token": 5505024,
+          "auxiliary_matmul_flops_per_token": 4156416,
+          "block_matmul_flops_per_token": 81199104,
+          "lm_head_matmul_flops_per_token": 37748736
+        },
+        "relative_forward_flops_vs_plain": 1.514214,
+        "seq_len": 2048,
+        "training_flops_multiplier": 3.0
+      },
+      "parameter_accounting": {
+        "applied_matmul_params_per_token": 61552128,
+        "auxiliary_param_breakdown": {
+          "carry_gate": 301440,
+          "carry_read": 147456,
+          "carry_write": 301440,
+          "chunk_boundary_gate": 147840,
+          "contractive_adapter": 294912,
+          "halt_head": 769
+        },
+        "delta_vs_plain_non_embedding_pct": -0.222,
+        "delta_vs_plain_total_pct": -0.101,
+        "params_per_unique_block": 2901504,
+        "unique_params_auxiliary": 1193857,
+        "unique_params_blocks": 14507520,
+        "unique_params_embedding": 18874368,
+        "unique_params_final_norm": 384,
+        "unique_params_non_embedding": 15701761,
+        "unique_params_total": 34576129
+      },
+      "parameter_matching_role": "parameter_matched_neural_arm",
+      "reference_pins": [
+        "MoralityLabAI/LoopedTransformers@4f5ba244da825ecd524e9ee38bcb2aa75f73869b:research/lean_cgrt_hrm400/lcgrt_v3/common.py",
+        "MoralityLabAI/LoopedTransformers@4f5ba244da825ecd524e9ee38bcb2aa75f73869b:research/lean_cgrt_hrm400/lcgrt_v3/arm2_cross_step_cgrt/models.py",
+        "MoralityLabAI/LoopedTransformers@4f5ba244da825ecd524e9ee38bcb2aa75f73869b:research/lean_cgrt_hrm400/HRM_CGRT_ARCHITECTURE.md",
+        "MoralityLabAI/LoopedTransformers@810123340ad91930df97922a742256c1c0a0f40d:lsa/normalization.py"
+      ],
+      "symbolic_solver_billing": null
+    },
+    {
+      "architecture_spec": {
+        "activation": "SwiGLU",
+        "core_attention_window": 2048,
+        "d_ff": 2304,
+        "d_model": 384,
+        "effective_visits": 4,
+        "executed_depth_layers": 14,
+        "head_dim": 64,
+        "lsa_schedule_word": "P1.C3^4.D1",
+        "n_coda_layers": 1,
+        "n_core_layers": 3,
+        "n_heads": 6,
+        "n_kv_heads": 2,
+        "n_prelude_layers": 1,
+        "norm_type": "RMSNorm",
+        "norms_per_block": 4,
+        "recurrence_mechanism": "lsa_looped_core_with_rlt_rectified_feedback_eta_inv_rem",
+        "seq_len": 2048,
+        "stability_spec": {
+          "anti_double_normalization_verified": true,
+          "max_ws_sigma": 0.92,
+          "norm_placement": "sandwich",
+          "takase_residual_scaling": true,
+          "uses_contractive_adapter": true,
+          "we_init_scale": 0.5,
+          "ws_init_scale": 0.75
+        },
+        "tie_word_embeddings": true,
+        "unique_physical_layers": 5,
+        "vocab_size": 49152
+      },
+      "arm_family": "recurrent_looped_transformer",
+      "arm_id": "rlt_student",
+      "description": "Recurrent Looped Transformer pinned to LoopedTransformers LSA schedule conventions and RLT rectified feedback eta[k] = 1/(K-k): 1 prelude + 3 tied 4-RMSNorm SandwichBlock core layers iterated K=4 visits + 1 coda with identity-centered ContractiveAdapter and loop-step conditioning.",
+      "display_name": "RLT Student (LSA Prelude-Core-Coda + Rectified Feedback)",
+      "estimated_peak_memory_mb": {
+        "inference": {
+          "batch_size": 1,
+          "kv_or_latent_state_mb": 17.0,
+          "precision": "bf16",
+          "seq_len": 2048,
+          "state_breakdown_notes": "Full 2048-token GQA KV cache across 14 executed layers + BF16 recurrent state s and prelude anchor e.",
+          "total_inference_peak_mb": 107.1208,
+          "weights_mb": 65.9333,
+          "working_context_activations_mb": 24.1875
+        },
+        "measurement_class": "estimated",
+        "training": {
+          "gradient_checkpointing": false,
+          "kv_or_latent_state_mb": 48.0,
+          "microbatch_size": 8,
+          "optimizer_and_grad_mb": 395.6001,
+          "seq_len": 2048,
+          "total_training_peak_mb": 2705.4001,
+          "total_training_peak_with_remat_mb": 1961.4001,
+          "weights_mb": 197.8,
+          "working_context_activations_mb": 2064.0
+        }
+      },
+      "flop_accounting": {
+        "active_flops_per_token_forward": 148635648,
+        "active_flops_per_token_train": 445906944,
+        "active_flops_per_token_train_with_remat": 594542592,
+        "forward_breakdown": {
+          "attention_flops_per_token": 22020096,
+          "auxiliary_matmul_flops_per_token": 3538944,
+          "block_matmul_flops_per_token": 85327872,
+          "lm_head_matmul_flops_per_token": 37748736
+        },
+        "relative_forward_flops_vs_plain": 1.75,
+        "seq_len": 2048,
+        "training_flops_multiplier": 3.0
+      },
+      "parameter_accounting": {
+        "applied_matmul_params_per_token": 63307776,
+        "auxiliary_param_breakdown": {
+          "contractive_adapter": 294912,
+          "loop_conditioning_proj": 147456,
+          "loop_step_embedding": 6144
+        },
+        "delta_vs_plain_non_embedding_pct": -0.2733,
+        "delta_vs_plain_total_pct": -0.1243,
+        "params_per_unique_block": 3048960,
+        "unique_params_auxiliary": 448512,
+        "unique_params_blocks": 15244800,
+        "unique_params_embedding": 18874368,
+        "unique_params_final_norm": 384,
+        "unique_params_non_embedding": 15693696,
+        "unique_params_total": 34568064
+      },
+      "parameter_matching_role": "parameter_matched_neural_arm",
+      "reference_pins": [
+        "MoralityLabAI/LoopedTransformers@810123340ad91930df97922a742256c1c0a0f40d:lsa/schedule.py",
+        "MoralityLabAI/LoopedTransformers@810123340ad91930df97922a742256c1c0a0f40d:lsa/cost.py",
+        "MoralityLabAI/LoopedTransformers@810123340ad91930df97922a742256c1c0a0f40d:lsa/normalization.py",
+        "MoralityLabAI/LoopedTransformers@4f5ba244da825ecd524e9ee38bcb2aa75f73869b:research/lean_cgrt_hrm400/RLT_ABLATION_MATRIX.md",
+        "MoralityLabAI/DataGoblin@638f0aa0ec6ac77b43fa2898e3f25dae20dd9a84:research/babygoblin-a2-100m/schedule_spec.py"
+      ],
+      "symbolic_solver_billing": null
+    },
+    {
+      "architecture_spec": {
+        "activation": "SwiGLU",
+        "core_attention_window": 2048,
+        "d_ff": 2240,
+        "d_model": 384,
+        "effective_visits": 6,
+        "executed_depth_layers": 20,
+        "head_dim": 64,
+        "lsa_schedule_word": "P1.(C3_z^2.C3_y)^2.D1",
+        "n_coda_layers": 1,
+        "n_core_layers": 3,
+        "n_heads": 6,
+        "n_kv_heads": 2,
+        "n_prelude_layers": 1,
+        "norm_type": "RMSNorm",
+        "norms_per_block": 4,
+        "recurrence_mechanism": "dual_register_latent_then_answer_trm_ldt_with_molt_prefix_mixing",
+        "seq_len": 2048,
+        "stability_spec": {
+          "anti_double_normalization_verified": true,
+          "max_ws_sigma": 0.92,
+          "norm_placement": "sandwich",
+          "takase_residual_scaling": true,
+          "uses_contractive_adapter": true,
+          "we_init_scale": 0.5,
+          "ws_init_scale": 0.75
+        },
+        "tie_word_embeddings": true,
+        "unique_physical_layers": 5,
+        "vocab_size": 49152
+      },
+      "arm_family": "looped_latent_decision_transformer",
+      "arm_id": "ldt_student",
+      "description": "Looped / Latent Decision Transformer pinned to HybridTRMLDT conventions: 1 prelude + 3 tied 4-RMSNorm SandwichBlock core layers + 1 coda with dual-register (z, y) latent-then-answer cycles (2 cycles x (2 z + 1 y) = 6 core visits), dual ContractiveAdapters (adapter_z, adapter_y), decision/return/action conditioning, MoLT prefix visit mixing, and confidence/value-of-recurrence heads.",
+      "display_name": "LDT Student (HybridTRMLDT Dual-Register Decision Loop)",
+      "estimated_peak_memory_mb": {
+        "inference": {
+          "batch_size": 1,
+          "kv_or_latent_state_mb": 24.5,
+          "precision": "bf16",
+          "seq_len": 2048,
+          "state_breakdown_notes": "Full 2048-token GQA KV cache across 20 executed layers + BF16 dual registers (latent workspace z, answer register y) and prelude anchor e.",
+          "total_inference_peak_mb": 114.3054,
+          "weights_mb": 66.1179,
+          "working_context_activations_mb": 23.6875
+        },
+        "measurement_class": "estimated",
+        "training": {
+          "gradient_checkpointing": false,
+          "kv_or_latent_state_mb": 96.0,
+          "microbatch_size": 8,
+          "optimizer_and_grad_mb": 396.7076,
+          "seq_len": 2048,
+          "total_training_peak_mb": 3475.0614,
+          "total_training_peak_with_remat_mb": 2293.0614,
+          "weights_mb": 198.3538,
+          "working_context_activations_mb": 2784.0
+        }
+      },
+      "flop_accounting": {
+        "active_flops_per_token_forward": 192335616,
+        "active_flops_per_token_train": 577006848,
+        "active_flops_per_token_train_with_remat": 769342464,
+        "forward_breakdown": {
+          "attention_flops_per_token": 31457280,
+          "auxiliary_matmul_flops_per_token": 4181760,
+          "block_matmul_flops_per_token": 118947840,
+          "lm_head_matmul_flops_per_token": 37748736
+        },
+        "relative_forward_flops_vs_plain": 2.264513,
+        "seq_len": 2048,
+        "training_flops_multiplier": 3.0
+      },
+      "parameter_accounting": {
+        "applied_matmul_params_per_token": 80439168,
+        "auxiliary_param_breakdown": {
+          "adapter_y": 294912,
+          "adapter_z": 294912,
+          "confidence_head": 769,
+          "decision_conditioning_proj": 294912,
+          "decision_role_embeddings": 1536,
+          "initial_registers_and_x_norm": 1152,
+          "molt_visit_gate": 385,
+          "structure_head_proj": 24576,
+          "value_of_recurrence_head": 769
+        },
+        "delta_vs_plain_non_embedding_pct": 0.3416,
+        "delta_vs_plain_total_pct": 0.1553,
+        "params_per_unique_block": 2975232,
+        "unique_params_auxiliary": 913923,
+        "unique_params_blocks": 14876160,
+        "unique_params_embedding": 18874368,
+        "unique_params_final_norm": 384,
+        "unique_params_non_embedding": 15790467,
+        "unique_params_total": 34664835
+      },
+      "parameter_matching_role": "parameter_matched_neural_arm",
+      "reference_pins": [
+        "MoralityLabAI/HybridTRMLDT@dd85321b509fd3336ad6542ac698781a1ee7426b:docs/looped_transformer_trm_ldt_taxonomy.md",
+        "MoralityLabAI/HybridTRMLDT@dd85321b509fd3336ad6542ac698781a1ee7426b:research_gym/trm_skill_gym/modules.py",
+        "MoralityLabAI/HybridTRMLDT@dd85321b509fd3336ad6542ac698781a1ee7426b:experiments/general_task_tournament_01/neural_hybrids.py",
+        "MoralityLabAI/HybridTRMLDT@dd85321b509fd3336ad6542ac698781a1ee7426b:research_gym/core/hybrid.py",
+        "MoralityLabAI/HybridTRMLDT@dd85321b509fd3336ad6542ac698781a1ee7426b:research_gym/core/recurrence_stability.py",
+        "MoralityLabAI/HybridTRMLDT@dd85321b509fd3336ad6542ac698781a1ee7426b:experiments/dual_ldt_06/SPEC.md"
+      ],
+      "symbolic_solver_billing": null
+    },
+    {
+      "architecture_spec": {
+        "activation": "SwiGLU",
+        "core_attention_window": 2048,
+        "d_ff": 640,
+        "d_model": 256,
+        "effective_visits": 1,
+        "executed_depth_layers": 4,
+        "head_dim": 64,
+        "lsa_schedule_word": "E0.E1.E2.E3.SYMSOLVE",
+        "n_coda_layers": 0,
+        "n_core_layers": 4,
+        "n_heads": 4,
+        "n_kv_heads": 2,
+        "n_prelude_layers": 0,
+        "norm_type": "RMSNorm",
+        "norms_per_block": 2,
+        "recurrence_mechanism": "compact_neural_extractor_plus_deterministic_symbolic_bfs",
+        "seq_len": 2048,
+        "stability_spec": {
+          "anti_double_normalization_verified": true,
+          "max_ws_sigma": null,
+          "norm_placement": "pre",
+          "takase_residual_scaling": false,
+          "uses_contractive_adapter": false,
+          "we_init_scale": null,
+          "ws_init_scale": null
+        },
+        "tie_word_embeddings": true,
+        "unique_physical_layers": 4,
+        "vocab_size": 49152
+      },
+      "arm_family": "symbolic_hybrid_control",
+      "arm_id": "symbolic_hybrid_control",
+      "description": "Explicit neuro-symbolic control combining a strictly smaller 4-layer compact neural extractor (15.37M total / 2.79M non-embedding unique params, strictly <= plain_compact_student) with an exact deterministic storyworld finite-horizon constraint & reachability solver billed in exact zstd -19 compressed code bytes and deterministic CPU overhead.",
+      "display_name": "Symbolic Hybrid Control (Compact Extractor + Deterministic Solver)",
+      "estimated_peak_memory_mb": {
+        "inference": {
+          "batch_size": 1,
+          "kv_or_latent_state_mb": 4.25,
+          "precision": "bf16",
+          "seq_len": 2048,
+          "state_breakdown_notes": "4-layer compact extractor KV cache (window=2048) + 0.25 MiB host CPU frontier table budget for deterministic finite-horizon reachability solver.",
+          "total_inference_peak_mb": 42.7551,
+          "weights_mb": 29.3176,
+          "working_context_activations_mb": 9.1875
+        },
+        "measurement_class": "estimated",
+        "training": {
+          "gradient_checkpointing": false,
+          "kv_or_latent_state_mb": 0.0,
+          "microbatch_size": 8,
+          "optimizer_and_grad_mb": 175.9058,
+          "seq_len": 2048,
+          "total_training_peak_mb": 967.8587,
+          "total_training_peak_with_remat_mb": 867.8587,
+          "weights_mb": 87.9529,
+          "working_context_activations_mb": 704.0
+        }
+      },
+      "flop_accounting": {
+        "active_flops_per_token_forward": 34930688,
+        "active_flops_per_token_train": 104792064,
+        "active_flops_per_token_train_with_remat": 139722752,
+        "forward_breakdown": {
+          "attention_flops_per_token": 4194304,
+          "auxiliary_matmul_flops_per_token": 65536,
+          "block_matmul_flops_per_token": 5505024,
+          "lm_head_matmul_flops_per_token": 25165824
+        },
+        "relative_forward_flops_vs_plain": 0.411265,
+        "seq_len": 2048,
+        "training_flops_multiplier": 3.0
+      },
+      "parameter_accounting": {
+        "applied_matmul_params_per_token": 15368192,
+        "auxiliary_param_breakdown": {
+          "extraction_head_linear": 32896,
+          "extraction_head_norm": 256
+        },
+        "delta_vs_plain_non_embedding_pct": -82.2837,
+        "delta_vs_plain_total_pct": -55.5897,
+        "params_per_unique_block": 688640,
+        "unique_params_auxiliary": 33152,
+        "unique_params_blocks": 2754560,
+        "unique_params_embedding": 12582912,
+        "unique_params_final_norm": 256,
+        "unique_params_non_embedding": 2787968,
+        "unique_params_total": 15370880
+      },
+      "parameter_matching_role": "compact_extractor_plus_deterministic_solver_control",
+      "reference_pins": [
+        "MoralityLabAI/HybridTRMLDT@dd85321b509fd3336ad6542ac698781a1ee7426b:research_gym/core/hybrid.py",
+        "MoralityLabAI/HybridTRMLDT@dd85321b509fd3336ad6542ac698781a1ee7426b:research_gym/envs/coupled_storyworld.py",
+        "MoralityLabAI/HybridTRMLDT@dd85321b509fd3336ad6542ac698781a1ee7426b:research_gym/benchmarks/storyworld_architecture_bench.py",
+        "MoralityLabAI/HybridTRMLDT@dd85321b509fd3336ad6542ac698781a1ee7426b:experiments/dual_ldt_06/SPEC.md"
+      ],
+      "symbolic_solver_billing": {
+        "bf16_param_equivalents": 1073,
+        "deterministic_cpu_overhead_per_query": {
+          "amortized_flop_equivalent_per_token": 12.5,
+          "discrete_gpu_vram_mb": 0.0,
+          "estimated_cpu_latency_ms_per_query": 0.35,
+          "estimated_cpu_ops_per_query": 25600,
+          "estimated_states_expanded_per_query": 128,
+          "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+          "flop_equivalent_per_query": 25600,
+          "measurement_class": "estimated"
+        },
+        "raw_code_bytes": 7649,
+        "solver_code_sha256": "7f31540626a2711ff7313eb30dae8173e4502d5959bb5732e76e31ea975b32a0",
+        "solver_source_kind": "pinned_reference_payload",
+        "solver_source_label": "MoralityLabAI/HybridTRMLDT@dd85321b509fd3336ad6542ac698781a1ee7426b:research_gym/envs/coupled_storyworld.py",
+        "zstd_compression_ratio": 0.28056,
+        "zstd_level": 19,
+        "zstd_level19_compressed_bytes": 2146
+      }
+    }
+  ],
+  "estimated_compute_and_cost_budget": {
+    "approval_prerequisites": [
+      "PI sign-off on locked STORYWORLD-100M dataset split manifest and SHA-256 receipts",
+      "PI sign-off on deterministic evaluation_harness.py and sealed test cohort lock",
+      "Explicit GPU budget approval before launching any single-GPU training job",
+      "VRAMorama lease and thermal/power-cap check prior to any local CUDA allocation",
+      "XDNA2 NPU runner qualification receipt before executing local NPU evaluation"
+    ],
+    "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+    "gpu_training_estimates_by_matrix": {
+      "iso_flop_compute_matched": {
+        "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+        "matrix_totals_by_device": {
+          "A100_80GB": {
+            "estimated_cloud_usd_all_seeds": 2.0295,
+            "estimated_cloud_usd_per_seed": 0.6765,
+            "estimated_hours_all_seeds": 1.2009,
+            "estimated_hours_per_seed": 0.4003,
+            "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+            "measurement_class": "estimated"
+          },
+          "H100_80GB": {
+            "estimated_cloud_usd_all_seeds": 1.2872,
+            "estimated_cloud_usd_per_seed": 0.4291,
+            "estimated_hours_all_seeds": 0.4305,
+            "estimated_hours_per_seed": 0.1435,
+            "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+            "measurement_class": "estimated"
+          },
+          "RTX_4090_24GB": {
+            "estimated_cloud_usd_all_seeds": 0.4996,
+            "estimated_cloud_usd_per_seed": 0.1665,
+            "estimated_hours_all_seeds": 1.1354,
+            "estimated_hours_per_seed": 0.3785,
+            "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+            "measurement_class": "estimated"
+          }
+        },
+        "measurement_class": "estimated",
+        "per_arm_estimates": [
+          {
+            "arm_id": "plain_compact_student",
+            "by_device": {
+              "A100_80GB": {
+                "estimated_cloud_usd_all_seeds": 0.4601,
+                "estimated_cloud_usd_per_seed": 0.1534,
+                "estimated_hours_all_seeds": 0.2722,
+                "estimated_hours_per_seed": 0.0907,
+                "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+                "measurement_class": "estimated"
+              },
+              "H100_80GB": {
+                "estimated_cloud_usd_all_seeds": 0.2918,
+                "estimated_cloud_usd_per_seed": 0.0973,
+                "estimated_hours_all_seeds": 0.0976,
+                "estimated_hours_per_seed": 0.0325,
+                "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+                "measurement_class": "estimated"
+              },
+              "RTX_4090_24GB": {
+                "estimated_cloud_usd_all_seeds": 0.1132,
+                "estimated_cloud_usd_per_seed": 0.0377,
+                "estimated_hours_all_seeds": 0.2574,
+                "estimated_hours_per_seed": 0.0858,
+                "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+                "measurement_class": "estimated"
+              }
+            },
+            "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+            "fits_24gb_vram": true,
+            "measurement_class": "estimated"
+          },
+          {
+            "arm_id": "cgrt_student",
+            "by_device": {
+              "A100_80GB": {
+                "estimated_cloud_usd_all_seeds": 0.4601,
+                "estimated_cloud_usd_per_seed": 0.1534,
+                "estimated_hours_all_seeds": 0.2722,
+                "estimated_hours_per_seed": 0.0907,
+                "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+                "measurement_class": "estimated"
+              },
+              "H100_80GB": {
+                "estimated_cloud_usd_all_seeds": 0.2918,
+                "estimated_cloud_usd_per_seed": 0.0973,
+                "estimated_hours_all_seeds": 0.0976,
+                "estimated_hours_per_seed": 0.0325,
+                "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+                "measurement_class": "estimated"
+              },
+              "RTX_4090_24GB": {
+                "estimated_cloud_usd_all_seeds": 0.1132,
+                "estimated_cloud_usd_per_seed": 0.0377,
+                "estimated_hours_all_seeds": 0.2574,
+                "estimated_hours_per_seed": 0.0858,
+                "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+                "measurement_class": "estimated"
+              }
+            },
+            "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+            "fits_24gb_vram": true,
+            "measurement_class": "estimated"
+          },
+          {
+            "arm_id": "rlt_student",
+            "by_device": {
+              "A100_80GB": {
+                "estimated_cloud_usd_all_seeds": 0.4601,
+                "estimated_cloud_usd_per_seed": 0.1534,
+                "estimated_hours_all_seeds": 0.2722,
+                "estimated_hours_per_seed": 0.0907,
+                "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+                "measurement_class": "estimated"
+              },
+              "H100_80GB": {
+                "estimated_cloud_usd_all_seeds": 0.2918,
+                "estimated_cloud_usd_per_seed": 0.0973,
+                "estimated_hours_all_seeds": 0.0976,
+                "estimated_hours_per_seed": 0.0325,
+                "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+                "measurement_class": "estimated"
+              },
+              "RTX_4090_24GB": {
+                "estimated_cloud_usd_all_seeds": 0.1132,
+                "estimated_cloud_usd_per_seed": 0.0377,
+                "estimated_hours_all_seeds": 0.2574,
+                "estimated_hours_per_seed": 0.0858,
+                "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+                "measurement_class": "estimated"
+              }
+            },
+            "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+            "fits_24gb_vram": true,
+            "measurement_class": "estimated"
+          },
+          {
+            "arm_id": "ldt_student",
+            "by_device": {
+              "A100_80GB": {
+                "estimated_cloud_usd_all_seeds": 0.4601,
+                "estimated_cloud_usd_per_seed": 0.1534,
+                "estimated_hours_all_seeds": 0.2722,
+                "estimated_hours_per_seed": 0.0907,
+                "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+                "measurement_class": "estimated"
+              },
+              "H100_80GB": {
+                "estimated_cloud_usd_all_seeds": 0.2918,
+                "estimated_cloud_usd_per_seed": 0.0973,
+                "estimated_hours_all_seeds": 0.0976,
+                "estimated_hours_per_seed": 0.0325,
+                "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+                "measurement_class": "estimated"
+              },
+              "RTX_4090_24GB": {
+                "estimated_cloud_usd_all_seeds": 0.1132,
+                "estimated_cloud_usd_per_seed": 0.0377,
+                "estimated_hours_all_seeds": 0.2574,
+                "estimated_hours_per_seed": 0.0858,
+                "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+                "measurement_class": "estimated"
+              }
+            },
+            "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+            "fits_24gb_vram": true,
+            "measurement_class": "estimated"
+          },
+          {
+            "arm_id": "symbolic_hybrid_control",
+            "by_device": {
+              "A100_80GB": {
+                "estimated_cloud_usd_all_seeds": 0.1892,
+                "estimated_cloud_usd_per_seed": 0.0631,
+                "estimated_hours_all_seeds": 0.112,
+                "estimated_hours_per_seed": 0.0373,
+                "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+                "measurement_class": "estimated"
+              },
+              "H100_80GB": {
+                "estimated_cloud_usd_all_seeds": 0.12,
+                "estimated_cloud_usd_per_seed": 0.04,
+                "estimated_hours_all_seeds": 0.0401,
+                "estimated_hours_per_seed": 0.0134,
+                "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+                "measurement_class": "estimated"
+              },
+              "RTX_4090_24GB": {
+                "estimated_cloud_usd_all_seeds": 0.0466,
+                "estimated_cloud_usd_per_seed": 0.0155,
+                "estimated_hours_all_seeds": 0.1059,
+                "estimated_hours_per_seed": 0.0353,
+                "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+                "measurement_class": "estimated"
+              }
+            },
+            "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+            "fits_24gb_vram": true,
+            "measurement_class": "estimated"
+          }
+        ]
+      },
+      "iso_token_100m": {
+        "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+        "matrix_totals_by_device": {
+          "A100_80GB": {
+            "estimated_cloud_usd_all_seeds": 3.1928,
+            "estimated_cloud_usd_per_seed": 1.0643,
+            "estimated_hours_all_seeds": 1.8892,
+            "estimated_hours_per_seed": 0.6297,
+            "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+            "measurement_class": "estimated"
+          },
+          "H100_80GB": {
+            "estimated_cloud_usd_all_seeds": 2.0251,
+            "estimated_cloud_usd_per_seed": 0.675,
+            "estimated_hours_all_seeds": 0.6773,
+            "estimated_hours_per_seed": 0.2258,
+            "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+            "measurement_class": "estimated"
+          },
+          "RTX_4090_24GB": {
+            "estimated_cloud_usd_all_seeds": 0.7859,
+            "estimated_cloud_usd_per_seed": 0.262,
+            "estimated_hours_all_seeds": 1.7862,
+            "estimated_hours_per_seed": 0.5954,
+            "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+            "measurement_class": "estimated"
+          }
+        },
+        "measurement_class": "estimated",
+        "per_arm_estimates": [
+          {
+            "arm_id": "plain_compact_student",
+            "by_device": {
+              "A100_80GB": {
+                "estimated_cloud_usd_all_seeds": 0.4601,
+                "estimated_cloud_usd_per_seed": 0.1534,
+                "estimated_hours_all_seeds": 0.2722,
+                "estimated_hours_per_seed": 0.0907,
+                "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+                "measurement_class": "estimated"
+              },
+              "H100_80GB": {
+                "estimated_cloud_usd_all_seeds": 0.2918,
+                "estimated_cloud_usd_per_seed": 0.0973,
+                "estimated_hours_all_seeds": 0.0976,
+                "estimated_hours_per_seed": 0.0325,
+                "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+                "measurement_class": "estimated"
+              },
+              "RTX_4090_24GB": {
+                "estimated_cloud_usd_all_seeds": 0.1132,
+                "estimated_cloud_usd_per_seed": 0.0377,
+                "estimated_hours_all_seeds": 0.2574,
+                "estimated_hours_per_seed": 0.0858,
+                "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+                "measurement_class": "estimated"
+              }
+            },
+            "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+            "fits_24gb_vram": true,
+            "measurement_class": "estimated"
+          },
+          {
+            "arm_id": "cgrt_student",
+            "by_device": {
+              "A100_80GB": {
+                "estimated_cloud_usd_all_seeds": 0.6966,
+                "estimated_cloud_usd_per_seed": 0.2322,
+                "estimated_hours_all_seeds": 0.4122,
+                "estimated_hours_per_seed": 0.1374,
+                "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+                "measurement_class": "estimated"
+              },
+              "H100_80GB": {
+                "estimated_cloud_usd_all_seeds": 0.4418,
+                "estimated_cloud_usd_per_seed": 0.1473,
+                "estimated_hours_all_seeds": 0.1478,
+                "estimated_hours_per_seed": 0.0493,
+                "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+                "measurement_class": "estimated"
+              },
+              "RTX_4090_24GB": {
+                "estimated_cloud_usd_all_seeds": 0.1715,
+                "estimated_cloud_usd_per_seed": 0.0572,
+                "estimated_hours_all_seeds": 0.3897,
+                "estimated_hours_per_seed": 0.1299,
+                "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+                "measurement_class": "estimated"
+              }
+            },
+            "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+            "fits_24gb_vram": true,
+            "measurement_class": "estimated"
+          },
+          {
+            "arm_id": "rlt_student",
+            "by_device": {
+              "A100_80GB": {
+                "estimated_cloud_usd_all_seeds": 0.8051,
+                "estimated_cloud_usd_per_seed": 0.2684,
+                "estimated_hours_all_seeds": 0.4764,
+                "estimated_hours_per_seed": 0.1588,
+                "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+                "measurement_class": "estimated"
+              },
+              "H100_80GB": {
+                "estimated_cloud_usd_all_seeds": 0.5106,
+                "estimated_cloud_usd_per_seed": 0.1702,
+                "estimated_hours_all_seeds": 0.1708,
+                "estimated_hours_per_seed": 0.0569,
+                "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+                "measurement_class": "estimated"
+              },
+              "RTX_4090_24GB": {
+                "estimated_cloud_usd_all_seeds": 0.1982,
+                "estimated_cloud_usd_per_seed": 0.0661,
+                "estimated_hours_all_seeds": 0.4504,
+                "estimated_hours_per_seed": 0.1501,
+                "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+                "measurement_class": "estimated"
+              }
+            },
+            "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+            "fits_24gb_vram": true,
+            "measurement_class": "estimated"
+          },
+          {
+            "arm_id": "ldt_student",
+            "by_device": {
+              "A100_80GB": {
+                "estimated_cloud_usd_all_seeds": 1.0418,
+                "estimated_cloud_usd_per_seed": 0.3473,
+                "estimated_hours_all_seeds": 0.6165,
+                "estimated_hours_per_seed": 0.2055,
+                "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+                "measurement_class": "estimated"
+              },
+              "H100_80GB": {
+                "estimated_cloud_usd_all_seeds": 0.6608,
+                "estimated_cloud_usd_per_seed": 0.2203,
+                "estimated_hours_all_seeds": 0.221,
+                "estimated_hours_per_seed": 0.0737,
+                "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+                "measurement_class": "estimated"
+              },
+              "RTX_4090_24GB": {
+                "estimated_cloud_usd_all_seeds": 0.2564,
+                "estimated_cloud_usd_per_seed": 0.0855,
+                "estimated_hours_all_seeds": 0.5828,
+                "estimated_hours_per_seed": 0.1943,
+                "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+                "measurement_class": "estimated"
+              }
+            },
+            "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+            "fits_24gb_vram": true,
+            "measurement_class": "estimated"
+          },
+          {
+            "arm_id": "symbolic_hybrid_control",
+            "by_device": {
+              "A100_80GB": {
+                "estimated_cloud_usd_all_seeds": 0.1892,
+                "estimated_cloud_usd_per_seed": 0.0631,
+                "estimated_hours_all_seeds": 0.112,
+                "estimated_hours_per_seed": 0.0373,
+                "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+                "measurement_class": "estimated"
+              },
+              "H100_80GB": {
+                "estimated_cloud_usd_all_seeds": 0.12,
+                "estimated_cloud_usd_per_seed": 0.04,
+                "estimated_hours_all_seeds": 0.0401,
+                "estimated_hours_per_seed": 0.0134,
+                "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+                "measurement_class": "estimated"
+              },
+              "RTX_4090_24GB": {
+                "estimated_cloud_usd_all_seeds": 0.0466,
+                "estimated_cloud_usd_per_seed": 0.0155,
+                "estimated_hours_all_seeds": 0.1059,
+                "estimated_hours_per_seed": 0.0353,
+                "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+                "measurement_class": "estimated"
+              }
+            },
+            "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+            "fits_24gb_vram": true,
+            "measurement_class": "estimated"
+          }
+        ]
+      }
+    },
+    "hardware_profiles": {
+      "A100_80GB": {
+        "assumed_mfu": 0.25,
+        "device_label": "Single NVIDIA A100-SXM4 80GB (BF16 Tensor Core)",
+        "effective_bf16_tflops": 78.0,
+        "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+        "measurement_class": "estimated",
+        "peak_bf16_tflops": 312.0,
+        "reference_cloud_usd_per_hour": 1.69,
+        "vram_gb": 80.0
+      },
+      "AMD_XDNA2_NPU_AIE2P": {
+        "architecture": "aie2p",
+        "assumed_compute_utilization": 0.12,
+        "device_label": "Local AMD Ryzen AI XDNA2 NPU (aie2p, 0 MiB discrete GPU VRAM)",
+        "discrete_gpu_vram_mb": 0.0,
+        "effective_memory_bandwidth_gb_s": 36.0,
+        "effective_tflops_equiv": 6.0,
+        "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+        "host_cpu_cores_budget": 0.5,
+        "measurement_class": "estimated",
+        "peak_int8_tops": 50.0,
+        "reference_cloud_usd_per_hour": 0.0
+      },
+      "H100_80GB": {
+        "assumed_mfu": 0.22,
+        "device_label": "Single NVIDIA H100-SXM5 80GB (BF16 Tensor Core)",
+        "effective_bf16_tflops": 217.58,
+        "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+        "measurement_class": "estimated",
+        "peak_bf16_tflops": 989.0,
+        "reference_cloud_usd_per_hour": 2.99,
+        "vram_gb": 80.0
+      },
+      "RTX_4090_24GB": {
+        "assumed_mfu": 0.25,
+        "device_label": "Single NVIDIA RTX 4090 24GB (BF16 Tensor Core)",
+        "effective_bf16_tflops": 82.5,
+        "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+        "measurement_class": "estimated",
+        "peak_bf16_tflops": 330.0,
+        "reference_cloud_usd_per_hour": 0.44,
+        "vram_gb": 24.0
+      }
+    },
+    "measurement_class": "estimated",
+    "npu_inference_eval_estimates": {
+      "discrete_gpu_vram_mb": 0.0,
+      "eval_protocol": {
+        "eval_episodes": 512,
+        "tokens_per_episode": 1024,
+        "total_eval_tokens_per_arm": 524288
+      },
+      "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+      "host_cpu_cores_budget": 0.5,
+      "measurement_class": "estimated",
+      "per_arm_eval_estimates": [
+        {
+          "arm_id": "plain_compact_student",
+          "discrete_gpu_vram_mb": 0.0,
+          "estimated_cloud_cost_usd": 0.0,
+          "estimated_decode_tokens_per_sec": 798.28,
+          "estimated_neural_eval_seconds": 656.77,
+          "estimated_solver_cpu_seconds": 0.0,
+          "estimated_total_eval_seconds": 656.77,
+          "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+          "measurement_class": "estimated",
+          "roofline_regime": "bandwidth_bound"
+        },
+        {
+          "arm_id": "cgrt_student",
+          "discrete_gpu_vram_mb": 0.0,
+          "estimated_cloud_cost_usd": 0.0,
+          "estimated_decode_tokens_per_sec": 688.02,
+          "estimated_neural_eval_seconds": 762.02,
+          "estimated_solver_cpu_seconds": 0.0,
+          "estimated_total_eval_seconds": 762.02,
+          "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+          "measurement_class": "estimated",
+          "roofline_regime": "bandwidth_bound"
+        },
+        {
+          "arm_id": "rlt_student",
+          "discrete_gpu_vram_mb": 0.0,
+          "estimated_cloud_cost_usd": 0.0,
+          "estimated_decode_tokens_per_sec": 539.22,
+          "estimated_neural_eval_seconds": 972.32,
+          "estimated_solver_cpu_seconds": 0.0,
+          "estimated_total_eval_seconds": 972.32,
+          "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+          "measurement_class": "estimated",
+          "roofline_regime": "bandwidth_bound"
+        },
+        {
+          "arm_id": "ldt_student",
+          "discrete_gpu_vram_mb": 0.0,
+          "estimated_cloud_cost_usd": 0.0,
+          "estimated_decode_tokens_per_sec": 432.47,
+          "estimated_neural_eval_seconds": 1212.3,
+          "estimated_solver_cpu_seconds": 0.0,
+          "estimated_total_eval_seconds": 1212.3,
+          "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+          "measurement_class": "estimated",
+          "roofline_regime": "bandwidth_bound"
+        },
+        {
+          "arm_id": "symbolic_hybrid_control",
+          "discrete_gpu_vram_mb": 0.0,
+          "estimated_cloud_cost_usd": 0.0,
+          "estimated_decode_tokens_per_sec": 1815.68,
+          "estimated_neural_eval_seconds": 288.76,
+          "estimated_solver_cpu_seconds": 1.0752,
+          "estimated_total_eval_seconds": 289.83,
+          "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+          "measurement_class": "estimated",
+          "roofline_regime": "bandwidth_bound"
+        }
+      ],
+      "quantization_precision": "INT8_W8A16_AIE2P",
+      "target_device": "AMD_XDNA2_NPU_AIE2P",
+      "total_all_arms_eval_seconds": 3893.24,
+      "total_estimated_cloud_cost_usd": 0.0
+    }
+  },
+  "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+  "experimental_matrices": {
+    "budget_separation_note": "Parameter-matched fixed-100M-token data efficiency (iso_token_100m_matrix) and compute-matched iso-FLOP efficiency (iso_flop_compute_matched_matrix) are tracked and reported separately so extra FLOPs from K > 1 recurrent visits are never conflated with parameter-matched gains.",
+    "iso_flop_compute_matched_matrix": {
+      "corpus_single_epoch_token_ceiling": 100000000,
+      "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+      "matching_criterion": "fixed_total_training_flops_matched_to_plain_100m",
+      "matrix_id": "iso_flop_compute_matched",
+      "measurement_class": "estimated",
+      "num_seeds": 3,
+      "per_arm_runs": [
+        {
+          "arm_id": "plain_compact_student",
+          "corpus_capped": false,
+          "corpus_capped_single_epoch_tokens": 100000000,
+          "corpus_epochs_required_for_exact_iso_flop": 1.0,
+          "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+          "measurement_class": "estimated",
+          "optimizer_steps_corpus_capped": 382,
+          "optimizer_steps_exact_iso_flop": 382,
+          "raw_iso_flop_tokens": 100000000,
+          "realized_train_flops_corpus_capped_per_seed": 25480396800000000,
+          "realized_train_flops_per_seed": 25480396800000000,
+          "tokens_ratio_vs_plain_100m": 1.0
+        },
+        {
+          "arm_id": "cgrt_student",
+          "corpus_capped": false,
+          "corpus_capped_single_epoch_tokens": 66040845,
+          "corpus_epochs_required_for_exact_iso_flop": 0.660408,
+          "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+          "measurement_class": "estimated",
+          "optimizer_steps_corpus_capped": 252,
+          "optimizer_steps_exact_iso_flop": 252,
+          "raw_iso_flop_tokens": 66040845,
+          "realized_train_flops_corpus_capped_per_seed": 25480396578124800,
+          "realized_train_flops_per_seed": 25480396578124800,
+          "tokens_ratio_vs_plain_100m": 0.660408
+        },
+        {
+          "arm_id": "rlt_student",
+          "corpus_capped": false,
+          "corpus_capped_single_epoch_tokens": 57142857,
+          "corpus_epochs_required_for_exact_iso_flop": 0.571429,
+          "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+          "measurement_class": "estimated",
+          "optimizer_steps_corpus_capped": 218,
+          "optimizer_steps_exact_iso_flop": 218,
+          "raw_iso_flop_tokens": 57142857,
+          "realized_train_flops_corpus_capped_per_seed": 25480396736299008,
+          "realized_train_flops_per_seed": 25480396736299008,
+          "tokens_ratio_vs_plain_100m": 0.571429
+        },
+        {
+          "arm_id": "ldt_student",
+          "corpus_capped": false,
+          "corpus_capped_single_epoch_tokens": 44159609,
+          "corpus_epochs_required_for_exact_iso_flop": 0.441596,
+          "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+          "measurement_class": "estimated",
+          "optimizer_steps_corpus_capped": 169,
+          "optimizer_steps_exact_iso_flop": 169,
+          "raw_iso_flop_tokens": 44159609,
+          "realized_train_flops_corpus_capped_per_seed": 25480396798002432,
+          "realized_train_flops_per_seed": 25480396798002432,
+          "tokens_ratio_vs_plain_100m": 0.441596
+        },
+        {
+          "arm_id": "symbolic_hybrid_control",
+          "corpus_capped": true,
+          "corpus_capped_single_epoch_tokens": 100000000,
+          "corpus_epochs_required_for_exact_iso_flop": 2.43152,
+          "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+          "measurement_class": "estimated",
+          "optimizer_steps_corpus_capped": 382,
+          "optimizer_steps_exact_iso_flop": 928,
+          "raw_iso_flop_tokens": 243151969,
+          "realized_train_flops_corpus_capped_per_seed": 10479206400000000,
+          "realized_train_flops_per_seed": 25480396697174016,
+          "tokens_ratio_vs_plain_100m": 2.43152
+        }
+      ],
+      "reference_arm_id": "plain_compact_student",
+      "scientific_question": "When total training FLOPs are matched to plain_compact_student at 100,000,000 tokens (so K > 1 looped arms train on proportionally fewer tokens), do looped architectures still outperform the dense baseline?",
+      "seeds": [
+        17,
+        29,
+        43
+      ],
+      "target_train_flops_per_seed": 25480396800000000,
+      "target_train_pflops_per_seed": 25.480397
+    },
+    "iso_token_100m_matrix": {
+      "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+      "fixed_train_tokens": 100000000,
+      "matching_criterion": "fixed_training_tokens_100m",
+      "matrix_id": "iso_token_100m",
+      "measurement_class": "estimated",
+      "num_seeds": 3,
+      "per_arm_runs": [
+        {
+          "arm_id": "plain_compact_student",
+          "effective_visits": 1,
+          "executed_depth_layers": 10,
+          "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+          "flops_ratio_vs_plain": 1.0,
+          "measurement_class": "estimated",
+          "optimizer_steps": 382,
+          "total_train_flops_all_seeds": 76441190400000000,
+          "total_train_flops_per_seed": 25480396800000000,
+          "total_train_pflops_per_seed": 25.480397,
+          "train_tokens": 100000000
+        },
+        {
+          "arm_id": "cgrt_student",
+          "effective_visits": 4,
+          "executed_depth_layers": 14,
+          "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+          "flops_ratio_vs_plain": 1.514214,
+          "measurement_class": "estimated",
+          "optimizer_steps": 382,
+          "total_train_flops_all_seeds": 115748352000000000,
+          "total_train_flops_per_seed": 38582784000000000,
+          "total_train_pflops_per_seed": 38.582784,
+          "train_tokens": 100000000
+        },
+        {
+          "arm_id": "rlt_student",
+          "effective_visits": 4,
+          "executed_depth_layers": 14,
+          "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+          "flops_ratio_vs_plain": 1.75,
+          "measurement_class": "estimated",
+          "optimizer_steps": 382,
+          "total_train_flops_all_seeds": 133772083200000000,
+          "total_train_flops_per_seed": 44590694400000000,
+          "total_train_pflops_per_seed": 44.590694,
+          "train_tokens": 100000000
+        },
+        {
+          "arm_id": "ldt_student",
+          "effective_visits": 6,
+          "executed_depth_layers": 20,
+          "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+          "flops_ratio_vs_plain": 2.264513,
+          "measurement_class": "estimated",
+          "optimizer_steps": 382,
+          "total_train_flops_all_seeds": 173102054400000000,
+          "total_train_flops_per_seed": 57700684800000000,
+          "total_train_pflops_per_seed": 57.700685,
+          "train_tokens": 100000000
+        },
+        {
+          "arm_id": "symbolic_hybrid_control",
+          "effective_visits": 1,
+          "executed_depth_layers": 4,
+          "execution_status": "PREREGISTERED_PENDING_APPROVAL",
+          "flops_ratio_vs_plain": 0.411265,
+          "measurement_class": "estimated",
+          "optimizer_steps": 382,
+          "total_train_flops_all_seeds": 31437619200000000,
+          "total_train_flops_per_seed": 10479206400000000,
+          "total_train_pflops_per_seed": 10.479206,
+          "train_tokens": 100000000
+        }
+      ],
+      "scientific_question": "At matched unique parameters and an identical 100,000,000-token data budget, how much sample-efficiency gain do looped/recurrent architectures (K > 1 visits, higher training FLOPs) achieve over plain_compact_student?",
+      "seeds": [
+        17,
+        29,
+        43
+      ]
+    }
+  },
+  "manifest_id": "storyworld_100m_arch_tournament_v1",
+  "manifest_sha256_canonical": "2a66c1c6e4529c8827406bdbf4b6d95fba38f1bc00ebf0033447a66ea4528083",
+  "measurement_class": "estimated",
+  "parameter_matching_audit": {
+    "baseline_arm_id": "plain_compact_student",
+    "excluded_control_arm_ids": [
+      "symbolic_hybrid_control"
+    ],
+    "excluded_control_disclosure": "symbolic_hybrid_control uses a strictly smaller 4-layer neural extractor (15,370,880 total / 2,787,968 non-embedding unique params, <= plain_compact_student) paired with an exact deterministic symbolic solver billed explicitly in zstd -19 compressed code bytes and CPU ops.",
+    "matched_neural_arm_ids": [
+      "plain_compact_student",
+      "cgrt_student",
+      "rlt_student",
+      "ldt_student"
+    ],
+    "max_allowed_relative_delta_pct": 2.0,
+    "max_observed_non_embedding_delta_pct": 0.3416,
+    "max_observed_total_delta_pct": 0.1553,
+    "within_tolerance": true
+  },
+  "reference_pins": {
+    "datagoblin_babygoblin_arch_export": "MoralityLabAI/DataGoblin@638f0aa0ec6ac77b43fa2898e3f25dae20dd9a84:research/babygoblin-a2-100m/export_llama24.py",
+    "datagoblin_babygoblin_schedule": "MoralityLabAI/DataGoblin@638f0aa0ec6ac77b43fa2898e3f25dae20dd9a84:research/babygoblin-a2-100m/schedule_spec.py",
+    "datagoblin_babygoblin_stage100m": "MoralityLabAI/DataGoblin@638f0aa0ec6ac77b43fa2898e3f25dae20dd9a84:research/babygoblin-a2-100m/train_a2_stage100m.py",
+    "hybridtrmldt_core_hybrid": "MoralityLabAI/HybridTRMLDT@dd85321b509fd3336ad6542ac698781a1ee7426b:research_gym/core/hybrid.py",
+    "hybridtrmldt_dual_ldt_spec": "MoralityLabAI/HybridTRMLDT@dd85321b509fd3336ad6542ac698781a1ee7426b:experiments/dual_ldt_06/SPEC.md",
+    "hybridtrmldt_neural_hybrids": "MoralityLabAI/HybridTRMLDT@dd85321b509fd3336ad6542ac698781a1ee7426b:experiments/general_task_tournament_01/neural_hybrids.py",
+    "hybridtrmldt_recurrence_stability": "MoralityLabAI/HybridTRMLDT@dd85321b509fd3336ad6542ac698781a1ee7426b:research_gym/core/recurrence_stability.py",
+    "hybridtrmldt_storyworld_arch": "MoralityLabAI/HybridTRMLDT@dd85321b509fd3336ad6542ac698781a1ee7426b:research_gym/benchmarks/storyworld_architecture_bench.py",
+    "hybridtrmldt_storyworld_env": "MoralityLabAI/HybridTRMLDT@dd85321b509fd3336ad6542ac698781a1ee7426b:research_gym/envs/coupled_storyworld.py",
+    "hybridtrmldt_taxonomy": "MoralityLabAI/HybridTRMLDT@dd85321b509fd3336ad6542ac698781a1ee7426b:docs/looped_transformer_trm_ldt_taxonomy.md",
+    "hybridtrmldt_trm_skill_modules": "MoralityLabAI/HybridTRMLDT@dd85321b509fd3336ad6542ac698781a1ee7426b:research_gym/trm_skill_gym/modules.py",
+    "lcgrt_hrm_cgrt_spec": "MoralityLabAI/LoopedTransformers@4f5ba244da825ecd524e9ee38bcb2aa75f73869b:research/lean_cgrt_hrm400/HRM_CGRT_ARCHITECTURE.md",
+    "lcgrt_rlt_ablation_matrix": "MoralityLabAI/LoopedTransformers@4f5ba244da825ecd524e9ee38bcb2aa75f73869b:research/lean_cgrt_hrm400/RLT_ABLATION_MATRIX.md",
+    "lcgrt_v3_common_blocks": "MoralityLabAI/LoopedTransformers@4f5ba244da825ecd524e9ee38bcb2aa75f73869b:research/lean_cgrt_hrm400/lcgrt_v3/common.py",
+    "lcgrt_v3_cross_step_carry": "MoralityLabAI/LoopedTransformers@4f5ba244da825ecd524e9ee38bcb2aa75f73869b:research/lean_cgrt_hrm400/lcgrt_v3/arm2_cross_step_cgrt/models.py",
+    "lsa_cost_accounting": "MoralityLabAI/LoopedTransformers@810123340ad91930df97922a742256c1c0a0f40d:lsa/cost.py",
+    "lsa_normalization_spec": "MoralityLabAI/LoopedTransformers@810123340ad91930df97922a742256c1c0a0f40d:lsa/normalization.py",
+    "lsa_schedule_algebra": "MoralityLabAI/LoopedTransformers@810123340ad91930df97922a742256c1c0a0f40d:lsa/schedule.py"
+  },
+  "schema_version": "storyworld_100m.tournament_run_manifest.v1",
+  "study_id": "STORYWORLD-100M",
+  "tokenizer_and_training_conventions": {
+    "adam_betas": [
+      0.9,
+      0.95
+    ],
+    "compute_dtype": "bfloat16",
+    "global_batch_tokens": 262144,
+    "grad_clip_norm": 1.0,
+    "gradient_accumulation_steps": 16,
+    "gradient_checkpointing_default": false,
+    "master_weight_dtype": "float32",
+    "optimizer": "AdamW",
+    "rope_theta": 10000.0,
+    "seeds": [
+      17,
+      29,
+      43
+    ],
+    "seq_len": 2048,
+    "tie_word_embeddings": true,
+    "tokenizer_name": "SmolLM2-BPE-49152",
+    "tokenizer_sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+    "train_microbatch_size": 8,
+    "training_flops_multiplier": 3.0,
+    "training_flops_multiplier_with_remat": 4.0,
+    "vocab_size": 49152,
+    "weight_decay_2d": 0.1,
+    "weight_decay_norm_embed": 0.0
+  }
+}

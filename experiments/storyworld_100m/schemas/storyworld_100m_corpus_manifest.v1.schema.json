@@ -1,0 +1,960 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moralitylabai.github.io/schemas/storyworld_100m_corpus_manifest.v1.schema.json",
+  "title": "STORYWORLD-100M Corpus Audit and Expansion Manifest v1",
+  "description": "Path-scrubbed corpus audit, license quarantine, sealed split exclusion custody, and deterministic distinct-root procedural expansion plan for STORYWORLD-100M.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "study_id",
+    "audit_mode",
+    "target_tokens",
+    "root_independence_required",
+    "raw_content_in_manifest",
+    "local_paths_scrubbed",
+    "tokenizer_pin",
+    "token_accounting",
+    "audited_repositories",
+    "quarantine_summary_by_reason",
+    "deterministic_generation_expansion_plan",
+    "sealed_exclusion_custody",
+    "upstream_reference_pins"
+  ],
+  "properties": {
+    "schema": {
+      "const": "storyworld_100m.corpus_manifest.v1"
+    },
+    "study_id": {
+      "const": "STORYWORLD-100M"
+    },
+    "audit_mode": {
+      "type": "string",
+      "enum": [
+        "verified_local_audit_snapshot",
+        "live_local_repo_scan"
+      ]
+    },
+    "target_tokens": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "root_independence_required": {
+      "const": true
+    },
+    "raw_content_in_manifest": {
+      "const": false
+    },
+    "local_paths_scrubbed": {
+      "const": true
+    },
+    "tokenizer_pin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "audit_tokenizer_family",
+        "audit_tokenizer_encoding",
+        "audit_tokenizer_vocab_size",
+        "audit_tokenizer_package",
+        "audit_tokenizer_special_handling",
+        "measured_eligible_tokens_per_record",
+        "measured_eligible_tokens_per_distinct_root",
+        "pretrain_target_tokenizer_ref"
+      ],
+      "properties": {
+        "audit_tokenizer_family": {
+          "type": "string",
+          "minLength": 1
+        },
+        "audit_tokenizer_encoding": {
+          "type": "string",
+          "minLength": 1
+        },
+        "audit_tokenizer_vocab_size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "audit_tokenizer_package": {
+          "type": "string",
+          "minLength": 1
+        },
+        "audit_tokenizer_special_handling": {
+          "type": "string",
+          "minLength": 1
+        },
+        "measured_eligible_tokens_per_record": {
+          "type": "number",
+          "minimum": 0
+        },
+        "measured_eligible_tokens_per_distinct_root": {
+          "type": "number",
+          "minimum": 0
+        },
+        "pretrain_target_tokenizer_ref": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "vocab_size",
+            "tokenizer_sha256",
+            "context_length",
+            "update_group_positions",
+            "document_isolated_causal_masks",
+            "bos_token_id",
+            "eos_token_id",
+            "add_bos_token",
+            "canonical_source_pin"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "vocab_size": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "tokenizer_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "context_length": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "update_group_positions": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "document_isolated_causal_masks": {
+              "type": "boolean"
+            },
+            "bos_token_id": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "eos_token_id": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "add_bos_token": {
+              "type": "boolean"
+            },
+            "canonical_source_pin": {
+              "$ref": "#/$defs/canonicalPin"
+            }
+          }
+        }
+      }
+    },
+    "token_accounting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verified_on_disk_eligible_tokens",
+        "verified_on_disk_eligible_files",
+        "verified_on_disk_eligible_records",
+        "verified_on_disk_eligible_distinct_roots",
+        "verified_on_disk_eligible_bytes",
+        "quarantined_excluded_tokens",
+        "quarantined_excluded_files",
+        "quarantined_excluded_records",
+        "quarantined_excluded_bytes",
+        "deterministic_generation_expansion_tokens",
+        "deterministic_generation_fresh_distinct_roots",
+        "total_planned_distinct_roots",
+        "eligible_share_of_target",
+        "expansion_share_of_target"
+      ],
+      "properties": {
+        "verified_on_disk_eligible_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "verified_on_disk_eligible_files": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "verified_on_disk_eligible_records": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "verified_on_disk_eligible_distinct_roots": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "verified_on_disk_eligible_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "quarantined_excluded_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "quarantined_excluded_files": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "quarantined_excluded_records": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "quarantined_excluded_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "deterministic_generation_expansion_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "deterministic_generation_fresh_distinct_roots": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_planned_distinct_roots": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "eligible_share_of_target": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "expansion_share_of_target": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "audited_repositories": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "repo_key",
+          "canonical_repo",
+          "commit_sha",
+          "branch",
+          "audited_scope",
+          "root_license_status",
+          "root_license_file",
+          "eligible",
+          "quarantined_total",
+          "quarantined_by_reason",
+          "notes"
+        ],
+        "properties": {
+          "repo_key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "canonical_repo": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+          },
+          "commit_sha": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{40}|unversioned)$"
+          },
+          "branch": {
+            "type": "string",
+            "minLength": 1
+          },
+          "audited_scope": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "root_license_status": {
+            "type": "string",
+            "enum": [
+              "MIT",
+              "Apache-2.0",
+              "BSD",
+              "ISC",
+              "CC0-1.0",
+              "Unlicense",
+              "OTHER_EXPLICIT_LICENSE",
+              "MISSING_ROOT_LICENSE"
+            ]
+          },
+          "root_license_file": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "eligible": {
+            "$ref": "#/$defs/eligibleCounts"
+          },
+          "quarantined_total": {
+            "$ref": "#/$defs/bucketCounts"
+          },
+          "quarantined_by_reason": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/$defs/bucketCounts"
+            }
+          },
+          "diagnostic_if_root_license_added": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "files",
+              "records",
+              "bytes",
+              "tokens",
+              "distinct_storyworld_titles",
+              "admitted_now"
+            ],
+            "properties": {
+              "files": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "records": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "tokens": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "distinct_storyworld_titles": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "admitted_now": {
+                "const": false
+              }
+            }
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "quarantine_summary_by_reason": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/bucketCounts"
+      }
+    },
+    "deterministic_generation_expansion_plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total_expansion_tokens",
+        "total_fresh_distinct_roots",
+        "seed_derivation_rule",
+        "master_seed_base",
+        "train_namespace_prefix",
+        "dev_namespace_prefix",
+        "disk_namespace_prefix",
+        "shard_packing_contract",
+        "families"
+      ],
+      "properties": {
+        "total_expansion_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_fresh_distinct_roots": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "seed_derivation_rule": {
+          "type": "string",
+          "minLength": 1
+        },
+        "master_seed_base": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "train_namespace_prefix": {
+          "const": "sw100m_train_"
+        },
+        "dev_namespace_prefix": {
+          "const": "sw100m_dev_"
+        },
+        "disk_namespace_prefix": {
+          "const": "sw100m_disk_"
+        },
+        "shard_packing_contract": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "context_length",
+            "update_group_positions",
+            "document_isolated_causal_masks",
+            "cross_root_contamination_allowed",
+            "max_shard_bytes",
+            "reverify_with_pretrain_tokenizer_before_materialization"
+          ],
+          "properties": {
+            "context_length": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "update_group_positions": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "document_isolated_causal_masks": {
+              "const": true
+            },
+            "cross_root_contamination_allowed": {
+              "const": false
+            },
+            "max_shard_bytes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "reverify_with_pretrain_tokenizer_before_materialization": {
+              "const": true
+            }
+          }
+        },
+        "families": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "family_id",
+              "description",
+              "share_weight",
+              "target_tokens",
+              "target_tokens_per_root",
+              "fresh_distinct_roots_required",
+              "final_root_token_cap",
+              "train_root_prefix",
+              "dev_root_prefix",
+              "dev_roots_reserved_outside_100m_train",
+              "seed_band_start",
+              "seed_band_end",
+              "license_output",
+              "schema_reference_pin",
+              "provenance_verification_gates"
+            ],
+            "properties": {
+              "family_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "share_weight": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 1
+              },
+              "target_tokens": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "target_tokens_per_root": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "fresh_distinct_roots_required": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "final_root_token_cap": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "train_root_prefix": {
+                "type": "string",
+                "pattern": "^sw100m_train_[a-z0-9]+_$"
+              },
+              "dev_root_prefix": {
+                "type": "string",
+                "pattern": "^sw100m_dev_[a-z0-9]+_$"
+              },
+              "dev_roots_reserved_outside_100m_train": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "seed_band_start": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "seed_band_end": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "license_output": {
+                "const": "MIT"
+              },
+              "schema_reference_pin": {
+                "$ref": "#/$defs/canonicalPin"
+              },
+              "provenance_verification_gates": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "sealed_exclusion_custody": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "zero_overlap_by_construction",
+        "overlap_count",
+        "forbidden_root_id_prefixes",
+        "forbidden_template_identifiers",
+        "forbidden_exact_root_ids",
+        "allowed_fresh_train_prefixes",
+        "allowed_fresh_dev_prefixes",
+        "allowed_disk_prefixes",
+        "reserved_eval_seeds",
+        "blc17_72_world_reserve",
+        "blc21_eval_64_roots",
+        "cb21_confirm",
+        "cb22_blc",
+        "general_task_tournament_01_sealed_confirm"
+      ],
+      "properties": {
+        "zero_overlap_by_construction": {
+          "const": true
+        },
+        "overlap_count": {
+          "const": 0
+        },
+        "forbidden_root_id_prefixes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "forbidden_template_identifiers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "forbidden_exact_root_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "allowed_fresh_train_prefixes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^sw100m_train_"
+          }
+        },
+        "allowed_fresh_dev_prefixes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^sw100m_dev_"
+          }
+        },
+        "allowed_disk_prefixes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^sw100m_disk_"
+          }
+        },
+        "reserved_eval_seeds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer"
+          }
+        },
+        "blc17_72_world_reserve": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "canonical_manifest_pin",
+            "manifest_sha256",
+            "schema",
+            "n_worlds",
+            "evaluated",
+            "opened",
+            "access_policy"
+          ],
+          "properties": {
+            "canonical_manifest_pin": {
+              "$ref": "#/$defs/canonicalPin"
+            },
+            "manifest_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "schema": {
+              "const": "blc17.sealed_reserve.v1"
+            },
+            "n_worlds": {
+              "const": 72
+            },
+            "evaluated": {
+              "const": false
+            },
+            "opened": {
+              "const": false
+            },
+            "access_policy": {
+              "const": "STRICTLY_FORBIDDEN"
+            }
+          }
+        },
+        "blc21_eval_64_roots": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "canonical_handoff_pin",
+            "canonical_verdict_pin",
+            "handoff_file_sha256",
+            "handoff_sha256",
+            "verdict_sha256",
+            "frozen_conditions_sha256",
+            "n_independent_roots",
+            "n_quads",
+            "n_plays",
+            "dev_roots",
+            "opened_in_storyworld_100m"
+          ],
+          "properties": {
+            "canonical_handoff_pin": {
+              "$ref": "#/$defs/canonicalPin"
+            },
+            "canonical_verdict_pin": {
+              "$ref": "#/$defs/canonicalPin"
+            },
+            "handoff_file_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "handoff_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "verdict_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "frozen_conditions_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "n_independent_roots": {
+              "const": 64
+            },
+            "n_quads": {
+              "const": 512
+            },
+            "n_plays": {
+              "const": 2048
+            },
+            "dev_roots": {
+              "const": 12
+            },
+            "opened_in_storyworld_100m": {
+              "const": false
+            }
+          }
+        },
+        "cb21_confirm": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "canonical_manifest_pin",
+            "dataset_manifest_sha256",
+            "confirm_sha256",
+            "confirm_crlf_checkout_sha256",
+            "dev_sha256",
+            "seed",
+            "n_independent_roots",
+            "n_items",
+            "dev_n_independent_roots",
+            "dev_n_items",
+            "by_gym",
+            "by_category",
+            "opened_in_storyworld_100m"
+          ],
+          "properties": {
+            "canonical_manifest_pin": {
+              "$ref": "#/$defs/canonicalPin"
+            },
+            "dataset_manifest_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "confirm_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "confirm_crlf_checkout_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "dev_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "seed": {
+              "type": "integer"
+            },
+            "n_independent_roots": {
+              "const": 96
+            },
+            "n_items": {
+              "const": 128
+            },
+            "dev_n_independent_roots": {
+              "const": 48
+            },
+            "dev_n_items": {
+              "const": 64
+            },
+            "by_gym": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "by_category": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "opened_in_storyworld_100m": {
+              "const": false
+            }
+          }
+        },
+        "cb22_blc": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "canonical_manifest_pin",
+            "preregistered_manifest_sha256",
+            "cb21_contract_audit_sha256",
+            "fresh_dev_seed",
+            "fresh_dev_sha256",
+            "fresh_dev_n_independent_roots",
+            "fresh_dev_n_worlds",
+            "fresh_confirm_seed",
+            "fresh_confirm_sha256",
+            "fresh_confirm_n_independent_roots",
+            "fresh_confirm_n_worlds",
+            "opened_in_storyworld_100m"
+          ],
+          "properties": {
+            "canonical_manifest_pin": {
+              "$ref": "#/$defs/canonicalPin"
+            },
+            "preregistered_manifest_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "cb21_contract_audit_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "fresh_dev_seed": {
+              "type": "integer"
+            },
+            "fresh_dev_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "fresh_dev_n_independent_roots": {
+              "const": 32
+            },
+            "fresh_dev_n_worlds": {
+              "const": 128
+            },
+            "fresh_confirm_seed": {
+              "type": "integer"
+            },
+            "fresh_confirm_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "fresh_confirm_n_independent_roots": {
+              "const": 64
+            },
+            "fresh_confirm_n_worlds": {
+              "const": 256
+            },
+            "opened_in_storyworld_100m": {
+              "const": false
+            }
+          }
+        },
+        "general_task_tournament_01_sealed_confirm": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "canonical_manifest_pin",
+            "manifest_sha256",
+            "panel_version",
+            "confirm_count",
+            "confirm_sha256",
+            "dev_count",
+            "dev_sha256",
+            "confirm_templates",
+            "sealed",
+            "opened_in_storyworld_100m"
+          ],
+          "properties": {
+            "canonical_manifest_pin": {
+              "$ref": "#/$defs/canonicalPin"
+            },
+            "manifest_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "panel_version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "confirm_count": {
+              "const": 96
+            },
+            "confirm_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "dev_count": {
+              "const": 48
+            },
+            "dev_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "confirm_templates": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "sealed": {
+              "const": true
+            },
+            "opened_in_storyworld_100m": {
+              "const": false
+            }
+          }
+        }
+      }
+    },
+    "upstream_reference_pins": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/canonicalPin"
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "canonicalPin": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@[0-9a-f]{40}(:[^\\\\]+)?$"
+    },
+    "bucketCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "files",
+        "records",
+        "bytes",
+        "tokens"
+      ],
+      "properties": {
+        "files": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "records": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tokens": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "eligibleCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "files",
+        "records",
+        "distinct_roots",
+        "bytes",
+        "tokens",
+        "tokens_by_ext"
+      ],
+      "properties": {
+        "files": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "records": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "distinct_roots": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tokens_by_ext": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  }
+}
