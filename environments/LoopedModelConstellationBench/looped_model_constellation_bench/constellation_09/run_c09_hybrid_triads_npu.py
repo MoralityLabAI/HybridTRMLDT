@@ -79,11 +79,49 @@ MECH03_DIR = SCRATCH_ROOT / "EvalMath-mechanism-03" / "experiments" / "compactrs
 MODEL_MODES: dict[str, tuple[int, str]] = {
     "dory_1.0_4b": (2, "batched8"),
     "nanbeige_4.2_3b": (2, "batched8"),
+    "nanbeige_4.3_3b": (2, "batched8"),
     "huginn_0125": (8, "greedy_tensor"),
     "hrm_text_1b": (2, "greedy_tensor"),
     "aleph_a_1b": (2, "greedy_tensor"),
     "qwen35_0.8b_q0": (1, "greedy"),
 }
+
+
+class _StandaloneNanbeige43:
+    """Read-only context manager for `nanbeige-4.3-3b-npu` without modifying BPD-blc22."""
+
+    def __init__(self, n_loops: int = 2) -> None:
+        import os
+        npu_src = SCRATCH_ROOT / "Dexy-s-NPU-Runners" / "shared" / "xdna2-deli-engine"
+        if str(npu_src) not in sys.path:
+            sys.path.insert(0, str(npu_src))
+        from transformers import AutoTokenizer
+        from npu_deli.xdna2_backend import Xdna2DeliBackend
+        from npu_deli.nanbeige_runner import NanbeigeNPURunner
+
+        self.n_loops = n_loops
+        mdir = Path(os.environ.get("NPU_DELI_MODELS_DIR", "D:/bonsai-npu-models")) / "nanbeige-4.3-3b-npu"
+        self.tok = AutoTokenizer.from_pretrained(str(mdir), trust_remote_code=True)
+        self.backend = Xdna2DeliBackend(lm_head_xclbin=None)
+        self.runner = NanbeigeNPURunner(str(mdir), backend=self.backend, use_npu=True, fast_mode=True)
+
+    def __enter__(self) -> "_StandaloneNanbeige43":
+        return self
+
+    def __exit__(self, *_exc: Any) -> None:
+        try:
+            self.runner.close()
+        finally:
+            self.backend.close()
+
+
+def _open_npu_model(model_key: str, n_loops: int) -> Any:
+    if model_key == "nanbeige_4.3_3b":
+        return _StandaloneNanbeige43(n_loops=n_loops)
+    if str(BPD_BLC22_ROOT) not in sys.path:
+        sys.path.insert(0, str(BPD_BLC22_ROOT))
+    from mechinterp.bpd.experiments.blc22.npu_panel_adapter import UnifiedNPUModel
+    return UnifiedNPUModel(model_key, n_loops=n_loops)
 
 
 def _sha256_canonical(obj: Any) -> str:
@@ -269,7 +307,7 @@ def collect_live_telemetry(out_dir: Path = DEFAULT_OUT_DIR) -> dict[str, Any]:
     for mk, loops, mode in triad_specs:
         t_m0 = time.perf_counter()
         print(f"\n[C09 NPU] Loading {mk} (n_loops={loops}, mode={mode}, 0 MiB GPU VRAM)...", flush=True)
-        with UnifiedNPUModel(mk, n_loops=loops) as mdl:
+        with _open_npu_model(mk, loops) as mdl:
             t_load = time.perf_counter() - t_m0
             eos_set = {int(mdl.tok.eos_token_id)} if mdl.tok.eos_token_id is not None else None
             pad_id = int(mdl.tok.pad_token_id) if mdl.tok.pad_token_id is not None else 0
@@ -318,9 +356,17 @@ def collect_live_telemetry(out_dir: Path = DEFAULT_OUT_DIR) -> dict[str, Any]:
             gen_s = time.perf_counter() - t_gen
             logit_s = 0.0
             if mk == "nanbeige_4.2_3b":
-                # Also collect frozen C05 legacy logit probe baseline on the exact same plays!
+                # Also collect frozen C05 legacy logit probe baseline on all non-N3 plays (N3 is handled by witness_counter)!
                 tl0 = time.perf_counter()
                 for idx, pl in enumerate(plays):
+                    if pl["nested_regime"] == "N3_corroborated_indirect":
+                        per_play[pl["play_id"]]["legacy_nb_logit"] = {
+                            "p_yes": 0.5,
+                            "approx_tokens": 0,
+                            "latency_ms": 0,
+                            "skipped_n3_tier0": True,
+                        }
+                        continue
                     tp = time.perf_counter()
                     p_yes = mdl.score_passage_queries(pl["passage"], [pl["pivot_query"]], n_loops=loops)[0]
                     l_ms = int(round((time.perf_counter() - tp) * 1000.0))
@@ -534,7 +580,9 @@ def _evaluate_stratum(
         v1, a1 = v_k3[(m1, pid)], aud_k3[(m1, pid)]
         v2_k3, a2_k3 = v_k3[(m2, pid)], aud_k3[(m2, pid)]
         v2_k4, a2_k4 = v_k4[(m2, pid)], aud_k4[(m2, pid)]
-        v3, a3 = v_k3[(m3, pid)], aud_k3[(m3, pid)]
+        # Use k=4 guard uniformly when n_spans>=6 for nanbeige_4.3_3b as well (keeps k=3 strict solo ablation separate!)
+        v3 = v_k4[(m3, pid)] if m3 == "nanbeige_4.3_3b" else v_k3[(m3, pid)]
+        a3 = aud_k4[(m3, pid)] if m3 == "nanbeige_4.3_3b" else aud_k3[(m3, pid)]
 
         lg = telem[pid]["legacy_nb_logit"]
         lg_ans = "ACTIVE" if float(lg["p_yes"]) >= 0.5 else "VOID"
@@ -749,8 +797,11 @@ def _evaluate_stratum(
                         cands.append((v_k3[(m1, pid)], aud_k3[(m1, pid)]))
                     if "nanbeige" in S and v_k4[(m2, pid)]["accepted"]:
                         cands.append((v_k4[(m2, pid)], aud_k4[(m2, pid)]))
-                    if "arch3" in S and v_k3[(m3, pid)]["accepted"]:
-                        cands.append((v_k3[(m3, pid)], aud_k3[(m3, pid)]))
+                    if "arch3" in S:
+                        va3 = v_k4[(m3, pid)] if m3 == "nanbeige_4.3_3b" else v_k3[(m3, pid)]
+                        aa3 = aud_k4[(m3, pid)] if m3 == "nanbeige_4.3_3b" else aud_k3[(m3, pid)]
+                        if va3["accepted"]:
+                            cands.append((va3, aa3))
                     pred, p_ok = _resolve_proof_set(cands, prefer_proof_quality=True)
                 good = bool(pred == gt and p_ok)
                 ok_cnt += int(good)

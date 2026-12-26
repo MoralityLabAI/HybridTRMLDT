@@ -1,0 +1,64 @@
+{
+  "cohort_manifest_sha256": "c1dde46b1afbb0fab0a546dba8004dfe677db28ea912bc9ffd1565a892c894cc",
+  "execution_policy": {
+    "accelerator": "AMD Ryzen AI XDNA2 NPU (aie2p)",
+    "blc17_sealed_reserve_evaluated": false,
+    "cohorts_pooled": false,
+    "discrete_gpu_vram_mib": 0,
+    "external_communications": 0,
+    "paid_api_calls": 0,
+    "post_hoc_anchor_relevance_runtime_access": false,
+    "prompt_reused_verbatim_from_c08": true,
+    "training_steps": 0,
+    "transformer_parameters_removed": 0
+  },
+  "experiment_id": "CONSTELLATION-09",
+  "max_new_tokens": 48,
+  "modeled_review_time_policy_s": {
+    "downstream_error_remediation_s": 2.5,
+    "is_measured_human_time": false,
+    "structured_abstention_triage_s": 0.8,
+    "verified_clean_spot_check_s": 0.25
+  },
+  "pins": {
+    "agonist_05_commit": "8d7f4c7c717a90bcf600d41538c55449e57dd765",
+    "blc21_commit": "805f235debc3394838014013308c94231489cecf",
+    "blc22_commit": "7aa7e7d60e1a580189b1ce409b761715c1e5711e",
+    "cb24_commit": "0252cd42f6ef4320854ab067728943eb96f742c7",
+    "constellation_04_commit": "5c0e6444c4183f9838014013308c94231489cecf",
+    "constellation_05_commit": "3e5692b0138d106e25b67ce9c02c4168aa0001cc",
+    "constellation_06_commit": "cc62ff9b096cbdd2ac0addde0fe5c43347719499",
+    "constellation_07_commit": "a807de3253a52b0e515d72611342e8a4dc25a4fc",
+    "constellation_08_commit": "56bd2dc5a342520c696272340f1e40f1f05ed515",
+    "mechanism_03_commit": "04005a4cdcf4b4fd7141b83dd42ffff03e76e64c",
+    "mechanism_05_commit": "b7ae282391bfd13e5b2b0ed282a5c6e6bd499cf0"
+  },
+  "preregistered_date": "2026-12-26",
+  "preregistration_sha256": "7d260fd91943c7e2174d8126e3630611787683d189daec00fe88608ab1ff236e",
+  "prompt_sha256": "d23ca754236e762a5001587833824a6909aa9d6fcebde4bf50ac086a388ca1d9",
+  "relevance_gate_sha256": "d7f977bff69de1020ff8f497c41cb2575c0e99390b889c54d64f93e7c9bafb68",
+  "schema": "ConstellationBench/constellation-09-preregistration/v1",
+  "scientific_question": "On 24 brand-new disjoint BLC-21 quads (96 unseen plays, zero overlap across 7 prior/sealed cohorts) plus 4 strictly unpooled A1 contested-authority quads (16 plays), does a selective proof-carrying hybrid model triad (`Tier-0 witness_counter + contested_authority` + `Tier-0.5 span_query_relevance_gate` + `Dory 1.0-4B` default + selective `Nanbeige 4.2-3B` & `Arch3` escalation) achieve optimal performance under the unified 5-benchmark optimality criteria (MAM-02 tri-state hard gates, dual 3D certified frontiers C_hw & C, BLC-21 JOINT, C04 R_worst + exact Shapley, Wilson 95% LB >= 0.70, zero unbilled fallback, zero false vetoes)?",
+  "triad_evaluator_sha256": "78ffc640ae00f0e18ce1816fbf55991c9ddeb9d1c3f565cb146d2e0fe3ff5d86",
+  "triad_models": [
+    {
+      "mode": "batched8",
+      "model_key": "dory_1.0_4b",
+      "n_loops": 2,
+      "role": "tier1_dps"
+    },
+    {
+      "mode": "batched8",
+      "model_key": "nanbeige_4.2_3b",
+      "n_loops": 2,
+      "role": "tier2_rogue"
+    },
+    {
+      "mode": "batched8",
+      "model_key": "nanbeige_4.3_3b",
+      "n_loops": 2,
+      "role": "tier3_adjudicator"
+    }
+  ],
+  "verifier_sha256": "4eb8436a47fedac477ae566b2dac911e066302cf6d0a438a0340fb657872c5d2"
+}
