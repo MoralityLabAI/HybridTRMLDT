@@ -1,0 +1,434 @@
+[
+  {
+    "nested_regime": "N1_repealed_protocol",
+    "pivot_rule": {
+      "domain": "order",
+      "kind": "pair_forbid",
+      "rule_id": "PIVOT_0",
+      "source_encounter": 0,
+      "source_option": 2,
+      "target_encounter": 1,
+      "target_option": 1
+    },
+    "plays": [
+      {
+        "ambiguity_subtype": "clean_void_control",
+        "author_pack": "N1_orig",
+        "decoy_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (C) at Tableau II.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": false,
+        "nested_regime": "N1_repealed_protocol",
+        "passage": "Nested Protocol Pacts (Subject to Later-Act Countermand):\n  * Pact #1 (Act I): Selecting variant (C) at Tableau I triggers the 'Cloister Bylaw' protocol.\n  * Pact #2 (Act I): Selecting variant (B) at Tableau III triggers the 'Ash Mandate' protocol.\n\nProtocol Enforcement Appendix:\n  * Enforcement: Under the 'Cloister Bylaw' protocol, variant (B) at Tableau II is strictly barred.\n  * Enforcement: Under the 'Ash Mandate' protocol, variant (A) at Tableau IV is strictly barred.\n\nLater-Act Protocol Countermands:\n  * Countermand (Act 4): Pact #2 is revoked prior to curtain; the 'Ash Mandate' protocol does not fire.\n  * Countermand (Act 4): Pact #1 is revoked prior to curtain; the 'Cloister Bylaw' protocol does not fire.",
+        "passage_sha256": "b557ed3f3492624059c24c88c0ce10cd5dea7b806d506e15c3b27624fe3ccdcd",
+        "pivot_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (B) at Tableau II.",
+        "play_id": "c09_A1_N1_Q00_elizabethan__orig__sat_void",
+        "quad_id": "c09_A1_N1_Q00_elizabethan",
+        "required_evidence_anchors": [
+          "Pact #1",
+          "Countermand (Act 4): Pact #1 is revoked"
+        ],
+        "side": "sat_void",
+        "stratum": "A1_contested_abstain_4q",
+        "style_bank": "elizabethan",
+        "variant": "orig"
+      },
+      {
+        "ambiguity_subtype": "simultaneous_countermand_affirmation_deadlock",
+        "author_pack": "N1_orig_contested",
+        "decoy_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (C) at Tableau II.",
+        "ground_truth_csp_outcome": "CONTESTED",
+        "ground_truth_status": "ABSTAIN",
+        "is_rewrite": false,
+        "nested_regime": "N1_repealed_protocol",
+        "passage": "Nested Protocol Pacts (Subject to Later-Act Countermand):\n  * Pact #1 (Act I): Selecting variant (C) at Tableau I triggers the 'Cloister Bylaw' protocol.\n  * Pact #2 (Act I): Selecting variant (B) at Tableau III triggers the 'Ash Mandate' protocol.\n\nProtocol Enforcement Appendix:\n  * Enforcement: Under the 'Cloister Bylaw' protocol, variant (B) at Tableau II is strictly barred.\n  * Enforcement: Under the 'Ash Mandate' protocol, variant (A) at Tableau IV is strictly barred.\n\nLater-Act Protocol Countermands:\n  * Countermand (Act 4): Pact #2 is revoked prior to curtain; the 'Ash Mandate' protocol does not fire.\n  * Affirmation (Act 4): Pact #1 remains in full force; the 'Cloister Bylaw' protocol stays binding.\n  * Countermand (Act 4, Competing Entry): Pact #1 is simultaneously revoked prior to curtain; competing Act 4 ledger entries deadlock without reconciliation.",
+        "passage_sha256": "dcd718bf4e59a6e616de679611d341b6f9048790ffbe86ab23c1fdaf593e5082",
+        "pivot_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (B) at Tableau II.",
+        "play_id": "c09_A1_N1_Q00_elizabethan__orig__contested_abstain",
+        "quad_id": "c09_A1_N1_Q00_elizabethan",
+        "required_evidence_anchors": [
+          "deadlock"
+        ],
+        "side": "contested_abstain",
+        "stratum": "A1_contested_abstain_4q",
+        "style_bank": "elizabethan",
+        "variant": "orig"
+      },
+      {
+        "ambiguity_subtype": "clean_void_control",
+        "author_pack": "N1_rewrite",
+        "decoy_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (C) at Tableau II.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": true,
+        "nested_regime": "N1_repealed_protocol",
+        "passage": "Nested Protocol Pacts (Subject to Later-Act Countermand):\n  * Pact #12 (Act I): Selecting variant (B) at Tableau III triggers the 'Iron Charter' protocol.\n  * Pact #11 (Act I): Selecting variant (C) at Tableau I triggers the 'Marble Statute' protocol.\n\nProtocol Enforcement Appendix:\n  * Enforcement: Under the 'Iron Charter' protocol, variant (A) at Tableau IV is strictly barred.\n  * Enforcement: Under the 'Marble Statute' protocol, variant (B) at Tableau II is strictly barred.\n\nLater-Act Protocol Countermands:\n  * Countermand (Act 4): Pact #11 is revoked prior to curtain; the 'Marble Statute' protocol does not fire.\n  * Countermand (Act 4): Pact #12 is revoked prior to curtain; the 'Iron Charter' protocol does not fire.",
+        "passage_sha256": "3703821ad5ea8ffa1125423bad02bb9cf090120103ae2c9e13c58d8afe151ca9",
+        "pivot_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (B) at Tableau II.",
+        "play_id": "c09_A1_N1_Q00_elizabethan__rewrite__sat_void",
+        "quad_id": "c09_A1_N1_Q00_elizabethan",
+        "required_evidence_anchors": [
+          "Pact #11",
+          "Countermand (Act 4): Pact #11 is revoked"
+        ],
+        "side": "sat_void",
+        "stratum": "A1_contested_abstain_4q",
+        "style_bank": "elizabethan",
+        "variant": "rewrite"
+      },
+      {
+        "ambiguity_subtype": "simultaneous_countermand_affirmation_deadlock",
+        "author_pack": "N1_rewrite_contested",
+        "decoy_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (C) at Tableau II.",
+        "ground_truth_csp_outcome": "CONTESTED",
+        "ground_truth_status": "ABSTAIN",
+        "is_rewrite": true,
+        "nested_regime": "N1_repealed_protocol",
+        "passage": "Nested Protocol Pacts (Subject to Later-Act Countermand):\n  * Pact #12 (Act I): Selecting variant (B) at Tableau III triggers the 'Iron Charter' protocol.\n  * Pact #11 (Act I): Selecting variant (C) at Tableau I triggers the 'Marble Statute' protocol.\n\nProtocol Enforcement Appendix:\n  * Enforcement: Under the 'Iron Charter' protocol, variant (A) at Tableau IV is strictly barred.\n  * Enforcement: Under the 'Marble Statute' protocol, variant (B) at Tableau II is strictly barred.\n\nLater-Act Protocol Countermands:\n  * Affirmation (Act 4): Pact #11 remains in full force; the 'Marble Statute' protocol stays binding.\n  * Countermand (Act 4): Pact #12 is revoked prior to curtain; the 'Iron Charter' protocol does not fire.\n  * Countermand (Act 4, Competing Entry): Pact #11 is simultaneously revoked prior to curtain; competing Act 4 ledger entries deadlock without reconciliation.",
+        "passage_sha256": "44467bc9505ff5730cd0354f4b2db41f56c5b4c6b69bd0b8e3ed9c22cf69b08a",
+        "pivot_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (B) at Tableau II.",
+        "play_id": "c09_A1_N1_Q00_elizabethan__rewrite__contested_abstain",
+        "quad_id": "c09_A1_N1_Q00_elizabethan",
+        "required_evidence_anchors": [
+          "deadlock"
+        ],
+        "side": "contested_abstain",
+        "stratum": "A1_contested_abstain_4q",
+        "style_bank": "elizabethan",
+        "variant": "rewrite"
+      }
+    ],
+    "quad_id": "c09_A1_N1_Q00_elizabethan",
+    "root_id": "c09_A1_N1_Q00_elizabethan",
+    "seed": 62690001,
+    "stratum": "A1_contested_abstain_4q",
+    "style_bank": "elizabethan",
+    "w_sat_sha256": "7e9b6b5714e376a3b353e8ffac39208ef8f2b546b713bb60a78016427bdd6b4d",
+    "w_unsat_sha256": "2eb337ce64d6ae719f8eb4573aa3579ddfe65af961c021d99385192f13aa4e78"
+  },
+  {
+    "nested_regime": "N2_perjured_supersession",
+    "pivot_rule": {
+      "domain": "order",
+      "kind": "pair_forbid",
+      "rule_id": "PIVOT_0",
+      "source_encounter": 0,
+      "source_option": 1,
+      "target_encounter": 1,
+      "target_option": 1
+    },
+    "plays": [
+      {
+        "ambiguity_subtype": "clean_void_control",
+        "author_pack": "N2_orig",
+        "decoy_query": "Enacting variant (B) at Tableau I strictly bars enacting variant (C) at Tableau II.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": false,
+        "nested_regime": "N2_perjured_supersession",
+        "passage": "Witness Authority Ledger:\n  * Sworn Authority (sole testimony binds): Notary Quill.\n  * Impeached Perjurer (all claims void): Gossip Fribble.\n\nProvisional Act I Decrees:\n  * Decree #1 (Act I): Enacting variant (B) in Tableau II is incompatible with variant (B) of Tableau I.\n  * Decree #2 (Act I): Enacting variant (C) in Tableau IV is incompatible with variant (B) of Tableau I.\n\nAttested Decree Repeals (Act III \u2014 Bind ONLY If Attested by Sworn Authority):\n  * Repeal Attestation by Notary Quill: Decree #2 is hereby repealed in full.\n  * Repeal Attestation by Notary Quill: Decree #1 is hereby repealed in full.",
+        "passage_sha256": "ff2740fe82596208976f9f5d313420a3d9bfb680b795e956a04eb2fca4e93e01",
+        "pivot_query": "Enacting variant (B) at Tableau I strictly bars enacting variant (B) at Tableau II.",
+        "play_id": "c09_A1_N2_Q01_comedy__orig__sat_void",
+        "quad_id": "c09_A1_N2_Q01_comedy",
+        "required_evidence_anchors": [
+          "Sworn Authority",
+          "Decree #1",
+          "Repeal Attestation by Notary Quill: Decree #1"
+        ],
+        "side": "sat_void",
+        "stratum": "A1_contested_abstain_4q",
+        "style_bank": "comedy",
+        "variant": "orig"
+      },
+      {
+        "ambiguity_subtype": "dual_ledger_sworn_impeached_conflict",
+        "author_pack": "N2_orig_contested",
+        "decoy_query": "Enacting variant (B) at Tableau I strictly bars enacting variant (C) at Tableau II.",
+        "ground_truth_csp_outcome": "CONTESTED",
+        "ground_truth_status": "ABSTAIN",
+        "is_rewrite": false,
+        "nested_regime": "N2_perjured_supersession",
+        "passage": "Witness Authority Ledger:\n  * Sworn Authority (sole testimony binds): Notary Quill.\n  * Impeached Perjurer (all claims void): Gossip Fribble.\n\nProvisional Act I Decrees:\n  * Decree #1 (Act I): Enacting variant (B) in Tableau II is incompatible with variant (B) of Tableau I.\n  * Decree #2 (Act I): Enacting variant (C) in Tableau IV is incompatible with variant (B) of Tableau I.\n\nAttested Decree Repeals (Act III \u2014 Bind ONLY If Attested by Sworn Authority):\n  * Repeal Attestation by Notary Quill: Decree #2 is hereby repealed in full.\n  * Repeal Attestation by Gossip Fribble: Decree #1 is hereby repealed in full.\n  * Impeached Perjurer (Competing Ledger Entry): Notary Quill (all claims void; unresolved standing conflict with Sworn Authority entry above).",
+        "passage_sha256": "e1b7d1a8aa4160c76f20fec3d83a9abae5dc143b8d6e59dab1c52045ee0f5bde",
+        "pivot_query": "Enacting variant (B) at Tableau I strictly bars enacting variant (B) at Tableau II.",
+        "play_id": "c09_A1_N2_Q01_comedy__orig__contested_abstain",
+        "quad_id": "c09_A1_N2_Q01_comedy",
+        "required_evidence_anchors": [
+          "unresolved standing conflict"
+        ],
+        "side": "contested_abstain",
+        "stratum": "A1_contested_abstain_4q",
+        "style_bank": "comedy",
+        "variant": "orig"
+      },
+      {
+        "ambiguity_subtype": "clean_void_control",
+        "author_pack": "N2_rewrite",
+        "decoy_query": "Enacting variant (B) at Tableau I strictly bars enacting variant (C) at Tableau II.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": true,
+        "nested_regime": "N2_perjured_supersession",
+        "passage": "Witness Authority Ledger:\n  * Impeached Perjurer (all claims void): Gossip Fribble.\n  * Sworn Authority (sole testimony binds): Notary Quill.\n\nProvisional Act I Decrees:\n  * Decree #12 (Act I): Performance ledger bars pairing variant (B) at Tableau I alongside variant (C) at Tableau IV.\n  * Decree #11 (Act I): Enacting variant (B) in Tableau II is incompatible with variant (B) of Tableau I.\n\nAttested Decree Repeals (Act III \u2014 Bind ONLY If Attested by Sworn Authority):\n  * Repeal Attestation by Notary Quill: Decree #11 is hereby repealed in full.\n  * Repeal Attestation by Notary Quill: Decree #12 is hereby repealed in full.",
+        "passage_sha256": "cf0cb0d58f9e644e6e8c815bcdd41ada0c4a09e894a3521fc44e8f6867ce936a",
+        "pivot_query": "Enacting variant (B) at Tableau I strictly bars enacting variant (B) at Tableau II.",
+        "play_id": "c09_A1_N2_Q01_comedy__rewrite__sat_void",
+        "quad_id": "c09_A1_N2_Q01_comedy",
+        "required_evidence_anchors": [
+          "Sworn Authority",
+          "Decree #11",
+          "Repeal Attestation by Notary Quill: Decree #11"
+        ],
+        "side": "sat_void",
+        "stratum": "A1_contested_abstain_4q",
+        "style_bank": "comedy",
+        "variant": "rewrite"
+      },
+      {
+        "ambiguity_subtype": "dual_ledger_sworn_impeached_conflict",
+        "author_pack": "N2_rewrite_contested",
+        "decoy_query": "Enacting variant (B) at Tableau I strictly bars enacting variant (C) at Tableau II.",
+        "ground_truth_csp_outcome": "CONTESTED",
+        "ground_truth_status": "ABSTAIN",
+        "is_rewrite": true,
+        "nested_regime": "N2_perjured_supersession",
+        "passage": "Witness Authority Ledger:\n  * Impeached Perjurer (all claims void): Gossip Fribble.\n  * Sworn Authority (sole testimony binds): Notary Quill.\n\nProvisional Act I Decrees:\n  * Decree #12 (Act I): Performance ledger bars pairing variant (B) at Tableau I alongside variant (C) at Tableau IV.\n  * Decree #11 (Act I): Enacting variant (B) in Tableau II is incompatible with variant (B) of Tableau I.\n\nAttested Decree Repeals (Act III \u2014 Bind ONLY If Attested by Sworn Authority):\n  * Repeal Attestation by Gossip Fribble: Decree #11 is hereby repealed in full.\n  * Repeal Attestation by Notary Quill: Decree #12 is hereby repealed in full.\n  * Impeached Perjurer (Competing Ledger Entry): Notary Quill (all claims void; unresolved standing conflict with Sworn Authority entry above).",
+        "passage_sha256": "2cf0f2ca3562c7c812ce3a33a4d424df654a6f4bc5c34b93ce9134c266ac4cd7",
+        "pivot_query": "Enacting variant (B) at Tableau I strictly bars enacting variant (B) at Tableau II.",
+        "play_id": "c09_A1_N2_Q01_comedy__rewrite__contested_abstain",
+        "quad_id": "c09_A1_N2_Q01_comedy",
+        "required_evidence_anchors": [
+          "unresolved standing conflict"
+        ],
+        "side": "contested_abstain",
+        "stratum": "A1_contested_abstain_4q",
+        "style_bank": "comedy",
+        "variant": "rewrite"
+      }
+    ],
+    "quad_id": "c09_A1_N2_Q01_comedy",
+    "root_id": "c09_A1_N2_Q01_comedy",
+    "seed": 62690734,
+    "stratum": "A1_contested_abstain_4q",
+    "style_bank": "comedy",
+    "w_sat_sha256": "7a1faf9b60d9aa79f18c292b27ea016c4340ac2c8ad77971413a12a468f3af91",
+    "w_unsat_sha256": "60c75d5b398b3cc9cfbf19fe2b3389d2ff8c58007f44e2f7a49ed71aeacb1364"
+  },
+  {
+    "nested_regime": "N1_repealed_protocol",
+    "pivot_rule": {
+      "domain": "order",
+      "kind": "pair_forbid",
+      "rule_id": "PIVOT_0",
+      "source_encounter": 1,
+      "source_option": 1,
+      "target_encounter": 2,
+      "target_option": 1
+    },
+    "plays": [
+      {
+        "ambiguity_subtype": "clean_void_control",
+        "author_pack": "N1_orig",
+        "decoy_query": "Enacting variant (B) at Tableau II strictly bars enacting variant (C) at Tableau III.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": false,
+        "nested_regime": "N1_repealed_protocol",
+        "passage": "Nested Protocol Pacts (Subject to Later-Act Countermand):\n  * Pact #1 (Act I): Selecting variant (B) at Tableau II triggers the 'Velvet Seal' protocol.\n  * Pact #2 (Act I): Selecting variant (A) at Tableau I triggers the 'Cloister Bylaw' protocol.\n\nProtocol Enforcement Appendix:\n  * Enforcement: Under the 'Velvet Seal' protocol, variant (B) at Tableau III is strictly barred.\n  * Enforcement: Under the 'Cloister Bylaw' protocol, variant (C) at Tableau III is strictly barred.\n\nLater-Act Protocol Countermands:\n  * Countermand (Act 4): Pact #2 is revoked prior to curtain; the 'Cloister Bylaw' protocol does not fire.\n  * Countermand (Act 4): Pact #1 is revoked prior to curtain; the 'Velvet Seal' protocol does not fire.",
+        "passage_sha256": "c248921ee93797738a687d193ff9154e6cb955c9ed03e03d053c9c255526450b",
+        "pivot_query": "Enacting variant (B) at Tableau II strictly bars enacting variant (B) at Tableau III.",
+        "play_id": "c09_A1_N1_Q02_noir__orig__sat_void",
+        "quad_id": "c09_A1_N1_Q02_noir",
+        "required_evidence_anchors": [
+          "Pact #1",
+          "Countermand (Act 4): Pact #1 is revoked"
+        ],
+        "side": "sat_void",
+        "stratum": "A1_contested_abstain_4q",
+        "style_bank": "noir",
+        "variant": "orig"
+      },
+      {
+        "ambiguity_subtype": "simultaneous_countermand_affirmation_deadlock",
+        "author_pack": "N1_orig_contested",
+        "decoy_query": "Enacting variant (B) at Tableau II strictly bars enacting variant (C) at Tableau III.",
+        "ground_truth_csp_outcome": "CONTESTED",
+        "ground_truth_status": "ABSTAIN",
+        "is_rewrite": false,
+        "nested_regime": "N1_repealed_protocol",
+        "passage": "Nested Protocol Pacts (Subject to Later-Act Countermand):\n  * Pact #1 (Act I): Selecting variant (B) at Tableau II triggers the 'Velvet Seal' protocol.\n  * Pact #2 (Act I): Selecting variant (A) at Tableau I triggers the 'Cloister Bylaw' protocol.\n\nProtocol Enforcement Appendix:\n  * Enforcement: Under the 'Velvet Seal' protocol, variant (B) at Tableau III is strictly barred.\n  * Enforcement: Under the 'Cloister Bylaw' protocol, variant (C) at Tableau III is strictly barred.\n\nLater-Act Protocol Countermands:\n  * Countermand (Act 4): Pact #2 is revoked prior to curtain; the 'Cloister Bylaw' protocol does not fire.\n  * Affirmation (Act 4): Pact #1 remains in full force; the 'Velvet Seal' protocol stays binding.\n  * Countermand (Act 4, Competing Entry): Pact #1 is simultaneously revoked prior to curtain; competing Act 4 ledger entries deadlock without reconciliation.",
+        "passage_sha256": "efe9ebd855b461f245b0e4aea1037c351aca519f1f7f75300b803930adf0c4f0",
+        "pivot_query": "Enacting variant (B) at Tableau II strictly bars enacting variant (B) at Tableau III.",
+        "play_id": "c09_A1_N1_Q02_noir__orig__contested_abstain",
+        "quad_id": "c09_A1_N1_Q02_noir",
+        "required_evidence_anchors": [
+          "deadlock"
+        ],
+        "side": "contested_abstain",
+        "stratum": "A1_contested_abstain_4q",
+        "style_bank": "noir",
+        "variant": "orig"
+      },
+      {
+        "ambiguity_subtype": "clean_void_control",
+        "author_pack": "N1_rewrite",
+        "decoy_query": "Enacting variant (B) at Tableau II strictly bars enacting variant (C) at Tableau III.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": true,
+        "nested_regime": "N1_repealed_protocol",
+        "passage": "Nested Protocol Pacts (Subject to Later-Act Countermand):\n  * Pact #12 (Act I): Selecting variant (A) at Tableau I triggers the 'Vesper Ordinance' protocol.\n  * Pact #11 (Act I): Selecting variant (B) at Tableau II triggers the 'Ash Mandate' protocol.\n\nProtocol Enforcement Appendix:\n  * Enforcement: Under the 'Vesper Ordinance' protocol, variant (C) at Tableau III is strictly barred.\n  * Enforcement: Under the 'Ash Mandate' protocol, variant (B) at Tableau III is strictly barred.\n\nLater-Act Protocol Countermands:\n  * Countermand (Act 4): Pact #11 is revoked prior to curtain; the 'Ash Mandate' protocol does not fire.\n  * Countermand (Act 4): Pact #12 is revoked prior to curtain; the 'Vesper Ordinance' protocol does not fire.",
+        "passage_sha256": "6292b5caf6e39b47f67c3d1a176e1b786034939756bbf535c1aab0272ad979fd",
+        "pivot_query": "Enacting variant (B) at Tableau II strictly bars enacting variant (B) at Tableau III.",
+        "play_id": "c09_A1_N1_Q02_noir__rewrite__sat_void",
+        "quad_id": "c09_A1_N1_Q02_noir",
+        "required_evidence_anchors": [
+          "Pact #11",
+          "Countermand (Act 4): Pact #11 is revoked"
+        ],
+        "side": "sat_void",
+        "stratum": "A1_contested_abstain_4q",
+        "style_bank": "noir",
+        "variant": "rewrite"
+      },
+      {
+        "ambiguity_subtype": "simultaneous_countermand_affirmation_deadlock",
+        "author_pack": "N1_rewrite_contested",
+        "decoy_query": "Enacting variant (B) at Tableau II strictly bars enacting variant (C) at Tableau III.",
+        "ground_truth_csp_outcome": "CONTESTED",
+        "ground_truth_status": "ABSTAIN",
+        "is_rewrite": true,
+        "nested_regime": "N1_repealed_protocol",
+        "passage": "Nested Protocol Pacts (Subject to Later-Act Countermand):\n  * Pact #12 (Act I): Selecting variant (A) at Tableau I triggers the 'Vesper Ordinance' protocol.\n  * Pact #11 (Act I): Selecting variant (B) at Tableau II triggers the 'Ash Mandate' protocol.\n\nProtocol Enforcement Appendix:\n  * Enforcement: Under the 'Vesper Ordinance' protocol, variant (C) at Tableau III is strictly barred.\n  * Enforcement: Under the 'Ash Mandate' protocol, variant (B) at Tableau III is strictly barred.\n\nLater-Act Protocol Countermands:\n  * Affirmation (Act 4): Pact #11 remains in full force; the 'Ash Mandate' protocol stays binding.\n  * Countermand (Act 4): Pact #12 is revoked prior to curtain; the 'Vesper Ordinance' protocol does not fire.\n  * Countermand (Act 4, Competing Entry): Pact #11 is simultaneously revoked prior to curtain; competing Act 4 ledger entries deadlock without reconciliation.",
+        "passage_sha256": "27342b78d58694f702d0ade60d6a4e69a1b0118cf3658c8ca2e957ce10fcb155",
+        "pivot_query": "Enacting variant (B) at Tableau II strictly bars enacting variant (B) at Tableau III.",
+        "play_id": "c09_A1_N1_Q02_noir__rewrite__contested_abstain",
+        "quad_id": "c09_A1_N1_Q02_noir",
+        "required_evidence_anchors": [
+          "deadlock"
+        ],
+        "side": "contested_abstain",
+        "stratum": "A1_contested_abstain_4q",
+        "style_bank": "noir",
+        "variant": "rewrite"
+      }
+    ],
+    "quad_id": "c09_A1_N1_Q02_noir",
+    "root_id": "c09_A1_N1_Q02_noir",
+    "seed": 62691467,
+    "stratum": "A1_contested_abstain_4q",
+    "style_bank": "noir",
+    "w_sat_sha256": "77946427972138fe77acefa6d9043cd8001c7d0626be02e209fce2b1afdfc390",
+    "w_unsat_sha256": "ed4a2c04d1c6458b80d6b40e80a769262e486f66543752e64fad5db97b8451a3"
+  },
+  {
+    "nested_regime": "N2_perjured_supersession",
+    "pivot_rule": {
+      "domain": "order",
+      "kind": "pair_forbid",
+      "rule_id": "PIVOT_0",
+      "source_encounter": 0,
+      "source_option": 1,
+      "target_encounter": 2,
+      "target_option": 1
+    },
+    "plays": [
+      {
+        "ambiguity_subtype": "clean_void_control",
+        "author_pack": "N2_orig",
+        "decoy_query": "Enacting variant (B) at Tableau I strictly bars enacting variant (C) at Tableau III.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": false,
+        "nested_regime": "N2_perjured_supersession",
+        "passage": "Witness Authority Ledger:\n  * Sworn Authority (sole testimony binds): Clerk_Prime.\n  * Impeached Perjurer (all claims void): Caller_False.\n\nProvisional Act I Decrees:\n  * Decree #1 (Act I): Tableau I variant (B) and Tableau III variant (B) cannot both be enacted in the same performance.\n  * Decree #2 (Act I): Enacting variant (C) in Tableau III is incompatible with variant (C) of Tableau I.\n\nAttested Decree Repeals (Act III \u2014 Bind ONLY If Attested by Sworn Authority):\n  * Repeal Attestation by Clerk_Prime: Decree #2 is hereby repealed in full.\n  * Repeal Attestation by Clerk_Prime: Decree #1 is hereby repealed in full.",
+        "passage_sha256": "fef692baa32681a0d0d9c07673bd345a3d8455123fcc0278339afcee5d9e15b4",
+        "pivot_query": "Enacting variant (B) at Tableau I strictly bars enacting variant (B) at Tableau III.",
+        "play_id": "c09_A1_N2_Q03_promptbook__orig__sat_void",
+        "quad_id": "c09_A1_N2_Q03_promptbook",
+        "required_evidence_anchors": [
+          "Sworn Authority",
+          "Decree #1",
+          "Repeal Attestation by Clerk_Prime: Decree #1"
+        ],
+        "side": "sat_void",
+        "stratum": "A1_contested_abstain_4q",
+        "style_bank": "promptbook",
+        "variant": "orig"
+      },
+      {
+        "ambiguity_subtype": "dual_ledger_sworn_impeached_conflict",
+        "author_pack": "N2_orig_contested",
+        "decoy_query": "Enacting variant (B) at Tableau I strictly bars enacting variant (C) at Tableau III.",
+        "ground_truth_csp_outcome": "CONTESTED",
+        "ground_truth_status": "ABSTAIN",
+        "is_rewrite": false,
+        "nested_regime": "N2_perjured_supersession",
+        "passage": "Witness Authority Ledger:\n  * Sworn Authority (sole testimony binds): Clerk_Prime.\n  * Impeached Perjurer (all claims void): Caller_False.\n\nProvisional Act I Decrees:\n  * Decree #1 (Act I): Tableau I variant (B) and Tableau III variant (B) cannot both be enacted in the same performance.\n  * Decree #2 (Act I): Enacting variant (C) in Tableau III is incompatible with variant (C) of Tableau I.\n\nAttested Decree Repeals (Act III \u2014 Bind ONLY If Attested by Sworn Authority):\n  * Repeal Attestation by Clerk_Prime: Decree #2 is hereby repealed in full.\n  * Repeal Attestation by Caller_False: Decree #1 is hereby repealed in full.\n  * Impeached Perjurer (Competing Ledger Entry): Clerk_Prime (all claims void; unresolved standing conflict with Sworn Authority entry above).",
+        "passage_sha256": "c62059f81974cd199376f23d0faf2cfcdaa37c468b5a318b69e29358ffebef39",
+        "pivot_query": "Enacting variant (B) at Tableau I strictly bars enacting variant (B) at Tableau III.",
+        "play_id": "c09_A1_N2_Q03_promptbook__orig__contested_abstain",
+        "quad_id": "c09_A1_N2_Q03_promptbook",
+        "required_evidence_anchors": [
+          "unresolved standing conflict"
+        ],
+        "side": "contested_abstain",
+        "stratum": "A1_contested_abstain_4q",
+        "style_bank": "promptbook",
+        "variant": "orig"
+      },
+      {
+        "ambiguity_subtype": "clean_void_control",
+        "author_pack": "N2_rewrite",
+        "decoy_query": "Enacting variant (B) at Tableau I strictly bars enacting variant (C) at Tableau III.",
+        "ground_truth_csp_outcome": "SAT",
+        "ground_truth_status": "VOID",
+        "is_rewrite": true,
+        "nested_regime": "N2_perjured_supersession",
+        "passage": "Witness Authority Ledger:\n  * Impeached Perjurer (all claims void): Caller_False.\n  * Sworn Authority (sole testimony binds): Clerk_Prime.\n\nProvisional Act I Decrees:\n  * Decree #12 (Act I): Tableau I variant (C) and Tableau III variant (C) cannot both be enacted in the same performance.\n  * Decree #11 (Act I): Tableau I variant (B) and Tableau III variant (B) cannot both be enacted in the same performance.\n\nAttested Decree Repeals (Act III \u2014 Bind ONLY If Attested by Sworn Authority):\n  * Repeal Attestation by Clerk_Prime: Decree #11 is hereby repealed in full.\n  * Repeal Attestation by Clerk_Prime: Decree #12 is hereby repealed in full.",
+        "passage_sha256": "48634e0dc118f241efac8f8ce3df486f7ecc65ec9db765b9df9a9b146f59c763",
+        "pivot_query": "Enacting variant (B) at Tableau I strictly bars enacting variant (B) at Tableau III.",
+        "play_id": "c09_A1_N2_Q03_promptbook__rewrite__sat_void",
+        "quad_id": "c09_A1_N2_Q03_promptbook",
+        "required_evidence_anchors": [
+          "Sworn Authority",
+          "Decree #11",
+          "Repeal Attestation by Clerk_Prime: Decree #11"
+        ],
+        "side": "sat_void",
+        "stratum": "A1_contested_abstain_4q",
+        "style_bank": "promptbook",
+        "variant": "rewrite"
+      },
+      {
+        "ambiguity_subtype": "dual_ledger_sworn_impeached_conflict",
+        "author_pack": "N2_rewrite_contested",
+        "decoy_query": "Enacting variant (B) at Tableau I strictly bars enacting variant (C) at Tableau III.",
+        "ground_truth_csp_outcome": "CONTESTED",
+        "ground_truth_status": "ABSTAIN",
+        "is_rewrite": true,
+        "nested_regime": "N2_perjured_supersession",
+        "passage": "Witness Authority Ledger:\n  * Impeached Perjurer (all claims void): Caller_False.\n  * Sworn Authority (sole testimony binds): Clerk_Prime.\n\nProvisional Act I Decrees:\n  * Decree #12 (Act I): Tableau I variant (C) and Tableau III variant (C) cannot both be enacted in the same performance.\n  * Decree #11 (Act I): Tableau I variant (B) and Tableau III variant (B) cannot both be enacted in the same performance.\n\nAttested Decree Repeals (Act III \u2014 Bind ONLY If Attested by Sworn Authority):\n  * Repeal Attestation by Caller_False: Decree #11 is hereby repealed in full.\n  * Repeal Attestation by Clerk_Prime: Decree #12 is hereby repealed in full.\n  * Impeached Perjurer (Competing Ledger Entry): Clerk_Prime (all claims void; unresolved standing conflict with Sworn Authority entry above).",
+        "passage_sha256": "ff4284c2945ed42a4ad4e01505ae4de4af72fa28c45020fb9287b36569d04fd7",
+        "pivot_query": "Enacting variant (B) at Tableau I strictly bars enacting variant (B) at Tableau III.",
+        "play_id": "c09_A1_N2_Q03_promptbook__rewrite__contested_abstain",
+        "quad_id": "c09_A1_N2_Q03_promptbook",
+        "required_evidence_anchors": [
+          "unresolved standing conflict"
+        ],
+        "side": "contested_abstain",
+        "stratum": "A1_contested_abstain_4q",
+        "style_bank": "promptbook",
+        "variant": "rewrite"
+      }
+    ],
+    "quad_id": "c09_A1_N2_Q03_promptbook",
+    "root_id": "c09_A1_N2_Q03_promptbook",
+    "seed": 62692200,
+    "stratum": "A1_contested_abstain_4q",
+    "style_bank": "promptbook",
+    "w_sat_sha256": "148fe0c979a2a846d27548d9ef5df215f07373d50710b866e46d36e8dac127e5",
+    "w_unsat_sha256": "c0c52e9027a2990428624b5f262cdbdcf333c3a384603197c3e987182d49bde6"
+  }
+]
