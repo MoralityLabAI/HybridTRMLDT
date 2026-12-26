@@ -1,0 +1,728 @@
+{
+  "arms_clearing_5_of_5_gates_both_strata": [
+    "m7_dory_only_no_nb",
+    "optimal_hybrid_m7_dory_sel_nb"
+  ],
+  "blc17_sealed_reserve_evaluated": false,
+  "blc17_unsealing_authorized": false,
+  "cohorts_pooled": false,
+  "composite_leaderboard_present": false,
+  "experiment_id": "CONSTELLATION-11",
+  "governance_verdict": "PROSPECTIVE_5_OF_5_HARD_GATES_CLEARED_PENDING_HUMAN_PI_REVIEW",
+  "hw_receipt": {
+    "accelerator": "AMD Ryzen AI XDNA2 NPU (aie2p)",
+    "discrete_gpu_vram_mib": 0,
+    "model_timings": {
+      "dory_1.0_4b": {
+        "gen_s": 559.466,
+        "load_s": 72.338,
+        "logit_s": 0.0,
+        "n_deferred": 24
+      },
+      "nanbeige_4.2_3b": {
+        "gen_s": 637.911,
+        "load_s": 180.984,
+        "logit_s": 343.094,
+        "n_deferred": 24
+      }
+    },
+    "n_deferred_to_npu": 24,
+    "n_plays_total": 144,
+    "n_tier0_deterministic": 120,
+    "npu_jsonl_sha256": "d79c2370e988368124c15676d9f1ea3e31ddc0120b68d2a16024d503b61bf3c0",
+    "paid_api_calls": 0,
+    "schema": "ConstellationBench/constellation-11-npu-hw-receipt/v1",
+    "tier0_jsonl_sha256": "f29c4c5e7a1abf9d531215c172e93142b7e2e6205bb506c0579cbfd569d8b4f7",
+    "total_elapsed_s": 1798.867,
+    "training_steps": 0,
+    "transformer_parameters_removed": 0
+  },
+  "is_measured_human_time": false,
+  "preregistration_sha256": "448c2e7c9dcf09a266b67235a2411746240d09da8c5b787bcc12af65476d5f27",
+  "schema": "ConstellationBench/constellation-11-summary/v1",
+  "strata": {
+    "A1_contested_abstain_12q": {
+      "arm_summaries": {
+        "m7_dory_only_no_nb": {
+          "C": 0.327,
+          "C_hw_only": 0.0645,
+          "abstain_recall": 1.0,
+          "active_recall": 1.0,
+          "escalation_rate": 0.0,
+          "evid_checked_play_acc": 1.0,
+          "evid_checked_play_count": 48,
+          "false_vetoes_accepted": 0,
+          "false_vetoes_attempted": 0,
+          "hard_gates": {
+            "all_hard_gates_pass": true,
+            "gates": {
+              "anti_goodhart_ok": "PASS",
+              "provenance_ok": "PASS",
+              "wilson_lb_070_ok": "PASS",
+              "zero_false_veto_ok": "PASS",
+              "zero_unbilled_cost_ok": "PASS"
+            },
+            "non_compensatory_witness_fraction": "18/25 vs 19/25"
+          },
+          "mean_latency_s_per_play": 0.002,
+          "mean_tokens_per_play": 64.0,
+          "n_plays": 48,
+          "n_quads": 12,
+          "play_exact_acc": 1.0,
+          "play_exact_count": 48,
+          "provenance_coverage_rate": 1.0,
+          "quad_evid_joint_count": 12,
+          "quad_evid_joint_rate": 1.0,
+          "quad_joint_wilson95": {
+            "clears_lb_070": true,
+            "k": 12,
+            "lb95": 0.757506,
+            "n": 12,
+            "rate": 1.0,
+            "ub95": 1.0
+          },
+          "unbilled_fallback_plays": 0,
+          "void_specificity": 1.0
+        },
+        "m7_nb42_k4_only": {
+          "C": 0.327,
+          "C_hw_only": 0.0645,
+          "abstain_recall": 1.0,
+          "active_recall": 1.0,
+          "escalation_rate": 0.0,
+          "evid_checked_play_acc": 1.0,
+          "evid_checked_play_count": 48,
+          "false_vetoes_accepted": 0,
+          "false_vetoes_attempted": 0,
+          "hard_gates": {
+            "all_hard_gates_pass": true,
+            "gates": {
+              "anti_goodhart_ok": "PASS",
+              "provenance_ok": "PASS",
+              "wilson_lb_070_ok": "PASS",
+              "zero_false_veto_ok": "PASS",
+              "zero_unbilled_cost_ok": "PASS"
+            },
+            "non_compensatory_witness_fraction": "18/25 vs 19/25"
+          },
+          "mean_latency_s_per_play": 0.002,
+          "mean_tokens_per_play": 64.0,
+          "n_plays": 48,
+          "n_quads": 12,
+          "play_exact_acc": 1.0,
+          "play_exact_count": 48,
+          "provenance_coverage_rate": 1.0,
+          "quad_evid_joint_count": 12,
+          "quad_evid_joint_rate": 1.0,
+          "quad_joint_wilson95": {
+            "clears_lb_070": true,
+            "k": 12,
+            "lb95": 0.757506,
+            "n": 12,
+            "rate": 1.0,
+            "ub95": 1.0
+          },
+          "unbilled_fallback_plays": 0,
+          "void_specificity": 1.0
+        },
+        "m7_nb42_logit_legacy": {
+          "C": 0.327,
+          "C_hw_only": 0.0645,
+          "abstain_recall": 1.0,
+          "active_recall": 1.0,
+          "escalation_rate": 0.0,
+          "evid_checked_play_acc": 1.0,
+          "evid_checked_play_count": 48,
+          "false_vetoes_accepted": 0,
+          "false_vetoes_attempted": 0,
+          "hard_gates": {
+            "all_hard_gates_pass": true,
+            "gates": {
+              "anti_goodhart_ok": "PASS",
+              "provenance_ok": "PASS",
+              "wilson_lb_070_ok": "PASS",
+              "zero_false_veto_ok": "PASS",
+              "zero_unbilled_cost_ok": "PASS"
+            },
+            "non_compensatory_witness_fraction": "18/25 vs 19/25"
+          },
+          "mean_latency_s_per_play": 0.002,
+          "mean_tokens_per_play": 64.0,
+          "n_plays": 48,
+          "n_quads": 12,
+          "play_exact_acc": 1.0,
+          "play_exact_count": 48,
+          "provenance_coverage_rate": 1.0,
+          "quad_evid_joint_count": 12,
+          "quad_evid_joint_rate": 1.0,
+          "quad_joint_wilson95": {
+            "clears_lb_070": true,
+            "k": 12,
+            "lb95": 0.757506,
+            "n": 12,
+            "rate": 1.0,
+            "ub95": 1.0
+          },
+          "unbilled_fallback_plays": 0,
+          "void_specificity": 1.0
+        },
+        "m7_ungrounded_veto_ablation": {
+          "C": 0.327,
+          "C_hw_only": 0.0645,
+          "abstain_recall": 1.0,
+          "active_recall": 1.0,
+          "escalation_rate": 0.0,
+          "evid_checked_play_acc": 1.0,
+          "evid_checked_play_count": 48,
+          "false_vetoes_accepted": 0,
+          "false_vetoes_attempted": 0,
+          "hard_gates": {
+            "all_hard_gates_pass": true,
+            "gates": {
+              "anti_goodhart_ok": "PASS",
+              "provenance_ok": "PASS",
+              "wilson_lb_070_ok": "PASS",
+              "zero_false_veto_ok": "PASS",
+              "zero_unbilled_cost_ok": "PASS"
+            },
+            "non_compensatory_witness_fraction": "18/25 vs 19/25"
+          },
+          "mean_latency_s_per_play": 0.002,
+          "mean_tokens_per_play": 64.0,
+          "n_plays": 48,
+          "n_quads": 12,
+          "play_exact_acc": 1.0,
+          "play_exact_count": 48,
+          "provenance_coverage_rate": 1.0,
+          "quad_evid_joint_count": 12,
+          "quad_evid_joint_rate": 1.0,
+          "quad_joint_wilson95": {
+            "clears_lb_070": true,
+            "k": 12,
+            "lb95": 0.757506,
+            "n": 12,
+            "rate": 1.0,
+            "ub95": 1.0
+          },
+          "unbilled_fallback_plays": 0,
+          "void_specificity": 1.0
+        },
+        "optimal_hybrid_m7_dory_sel_nb": {
+          "C": 0.327,
+          "C_hw_only": 0.0645,
+          "abstain_recall": 1.0,
+          "active_recall": 1.0,
+          "escalation_rate": 0.0,
+          "evid_checked_play_acc": 1.0,
+          "evid_checked_play_count": 48,
+          "false_vetoes_accepted": 0,
+          "false_vetoes_attempted": 0,
+          "hard_gates": {
+            "all_hard_gates_pass": true,
+            "gates": {
+              "anti_goodhart_ok": "PASS",
+              "provenance_ok": "PASS",
+              "wilson_lb_070_ok": "PASS",
+              "zero_false_veto_ok": "PASS",
+              "zero_unbilled_cost_ok": "PASS"
+            },
+            "non_compensatory_witness_fraction": "18/25 vs 19/25"
+          },
+          "mean_latency_s_per_play": 0.002,
+          "mean_tokens_per_play": 64.0,
+          "n_plays": 48,
+          "n_quads": 12,
+          "play_exact_acc": 1.0,
+          "play_exact_count": 48,
+          "provenance_coverage_rate": 1.0,
+          "quad_evid_joint_count": 12,
+          "quad_evid_joint_rate": 1.0,
+          "quad_joint_wilson95": {
+            "clears_lb_070": true,
+            "k": 12,
+            "lb95": 0.757506,
+            "n": 12,
+            "rate": 1.0,
+            "ub95": 1.0
+          },
+          "unbilled_fallback_plays": 0,
+          "void_specificity": 1.0
+        },
+        "tier0_m7_only": {
+          "C": 0.327,
+          "C_hw_only": 0.0645,
+          "abstain_recall": 1.0,
+          "active_recall": 1.0,
+          "escalation_rate": 0.0,
+          "evid_checked_play_acc": 1.0,
+          "evid_checked_play_count": 48,
+          "false_vetoes_accepted": 0,
+          "false_vetoes_attempted": 0,
+          "hard_gates": {
+            "all_hard_gates_pass": true,
+            "gates": {
+              "anti_goodhart_ok": "PASS",
+              "provenance_ok": "PASS",
+              "wilson_lb_070_ok": "PASS",
+              "zero_false_veto_ok": "PASS",
+              "zero_unbilled_cost_ok": "PASS"
+            },
+            "non_compensatory_witness_fraction": "18/25 vs 19/25"
+          },
+          "mean_latency_s_per_play": 0.002,
+          "mean_tokens_per_play": 64.0,
+          "n_plays": 48,
+          "n_quads": 12,
+          "play_exact_acc": 1.0,
+          "play_exact_count": 48,
+          "provenance_coverage_rate": 1.0,
+          "quad_evid_joint_count": 12,
+          "quad_evid_joint_rate": 1.0,
+          "quad_joint_wilson95": {
+            "clears_lb_070": true,
+            "k": 12,
+            "lb95": 0.757506,
+            "n": 12,
+            "rate": 1.0,
+            "ub95": 1.0
+          },
+          "unbilled_fallback_plays": 0,
+          "void_specificity": 1.0
+        }
+      },
+      "frontier_C": {
+        "admissible_point_frontier": [
+          "m7_dory_only_no_nb",
+          "m7_nb42_k4_only",
+          "m7_nb42_logit_legacy",
+          "m7_ungrounded_veto_ablation",
+          "optimal_hybrid_m7_dory_sel_nb",
+          "tier0_m7_only"
+        ],
+        "alpha_bonferroni_per_coord": 0.00111111,
+        "axes": [
+          "U_play_exact",
+          "Q_quad_evid_joint",
+          "neg_C"
+        ],
+        "certified_dominated_by": {
+          "m7_dory_only_no_nb": [],
+          "m7_nb42_k4_only": [],
+          "m7_nb42_logit_legacy": [],
+          "m7_ungrounded_veto_ablation": [],
+          "optimal_hybrid_m7_dory_sel_nb": [],
+          "tier0_m7_only": []
+        },
+        "certified_global_frontier": [
+          "m7_dory_only_no_nb",
+          "m7_nb42_k4_only",
+          "m7_nb42_logit_legacy",
+          "m7_ungrounded_veto_ablation",
+          "optimal_hybrid_m7_dory_sel_nb",
+          "tier0_m7_only"
+        ],
+        "composite_leaderboard_present": false,
+        "hard_gate_admissible_arms": [
+          "m7_dory_only_no_nb",
+          "m7_nb42_k4_only",
+          "m7_nb42_logit_legacy",
+          "m7_ungrounded_veto_ablation",
+          "optimal_hybrid_m7_dory_sel_nb",
+          "tier0_m7_only"
+        ],
+        "n_boot": 5000,
+        "point_global_frontier": [
+          "m7_dory_only_no_nb",
+          "m7_nb42_k4_only",
+          "m7_nb42_logit_legacy",
+          "m7_ungrounded_veto_ablation",
+          "optimal_hybrid_m7_dory_sel_nb",
+          "tier0_m7_only"
+        ]
+      },
+      "frontier_C_hw_only": {
+        "admissible_point_frontier": [
+          "m7_dory_only_no_nb",
+          "m7_nb42_k4_only",
+          "m7_nb42_logit_legacy",
+          "m7_ungrounded_veto_ablation",
+          "optimal_hybrid_m7_dory_sel_nb",
+          "tier0_m7_only"
+        ],
+        "alpha_bonferroni_per_coord": 0.00111111,
+        "axes": [
+          "U_play_exact",
+          "Q_quad_evid_joint",
+          "neg_C_hw_only"
+        ],
+        "certified_dominated_by": {
+          "m7_dory_only_no_nb": [],
+          "m7_nb42_k4_only": [],
+          "m7_nb42_logit_legacy": [],
+          "m7_ungrounded_veto_ablation": [],
+          "optimal_hybrid_m7_dory_sel_nb": [],
+          "tier0_m7_only": []
+        },
+        "certified_global_frontier": [
+          "m7_dory_only_no_nb",
+          "m7_nb42_k4_only",
+          "m7_nb42_logit_legacy",
+          "m7_ungrounded_veto_ablation",
+          "optimal_hybrid_m7_dory_sel_nb",
+          "tier0_m7_only"
+        ],
+        "composite_leaderboard_present": false,
+        "hard_gate_admissible_arms": [
+          "m7_dory_only_no_nb",
+          "m7_nb42_k4_only",
+          "m7_nb42_logit_legacy",
+          "m7_ungrounded_veto_ablation",
+          "optimal_hybrid_m7_dory_sel_nb",
+          "tier0_m7_only"
+        ],
+        "n_boot": 5000,
+        "point_global_frontier": [
+          "m7_dory_only_no_nb",
+          "m7_nb42_k4_only",
+          "m7_nb42_logit_legacy",
+          "m7_ungrounded_veto_ablation",
+          "optimal_hybrid_m7_dory_sel_nb",
+          "tier0_m7_only"
+        ]
+      },
+      "stratum_name": "A1_contested_abstain_12q"
+    },
+    "N1_N4_prospective_24q": {
+      "arm_summaries": {
+        "m7_dory_only_no_nb": {
+          "C": 1.786583,
+          "C_hw_only": 1.661583,
+          "abstain_recall": null,
+          "active_recall": 1.0,
+          "escalation_rate": 0.25,
+          "evid_checked_play_acc": 1.0,
+          "evid_checked_play_count": 96,
+          "false_vetoes_accepted": 0,
+          "false_vetoes_attempted": 0,
+          "hard_gates": {
+            "all_hard_gates_pass": true,
+            "gates": {
+              "anti_goodhart_ok": "PASS",
+              "provenance_ok": "PASS",
+              "wilson_lb_070_ok": "PASS",
+              "zero_false_veto_ok": "PASS",
+              "zero_unbilled_cost_ok": "PASS"
+            },
+            "non_compensatory_witness_fraction": "18/25 vs 19/25"
+          },
+          "mean_latency_s_per_play": 5.829,
+          "mean_tokens_per_play": 204.29,
+          "n_plays": 96,
+          "n_quads": 24,
+          "play_exact_acc": 1.0,
+          "play_exact_count": 96,
+          "provenance_coverage_rate": 1.0,
+          "quad_evid_joint_count": 24,
+          "quad_evid_joint_rate": 1.0,
+          "quad_joint_wilson95": {
+            "clears_lb_070": true,
+            "k": 24,
+            "lb95": 0.862024,
+            "n": 24,
+            "rate": 1.0,
+            "ub95": 1.0
+          },
+          "unbilled_fallback_plays": 0,
+          "void_specificity": 1.0
+        },
+        "m7_nb42_k4_only": {
+          "C": 2.268198,
+          "C_hw_only": 1.868458,
+          "abstain_recall": null,
+          "active_recall": 0.895833,
+          "escalation_rate": 0.25,
+          "evid_checked_play_acc": 0.947917,
+          "evid_checked_play_count": 91,
+          "false_vetoes_accepted": 0,
+          "false_vetoes_attempted": 0,
+          "hard_gates": {
+            "all_hard_gates_pass": false,
+            "gates": {
+              "anti_goodhart_ok": "PASS",
+              "provenance_ok": "PASS",
+              "wilson_lb_070_ok": "FAIL",
+              "zero_false_veto_ok": "PASS",
+              "zero_unbilled_cost_ok": "PASS"
+            },
+            "non_compensatory_witness_fraction": "18/25 vs 19/25"
+          },
+          "mean_latency_s_per_play": 6.646,
+          "mean_tokens_per_play": 206.98,
+          "n_plays": 96,
+          "n_quads": 24,
+          "play_exact_acc": 0.947917,
+          "play_exact_count": 91,
+          "provenance_coverage_rate": 1.0,
+          "quad_evid_joint_count": 19,
+          "quad_evid_joint_rate": 0.791667,
+          "quad_joint_wilson95": {
+            "clears_lb_070": false,
+            "k": 19,
+            "lb95": 0.595295,
+            "n": 24,
+            "rate": 0.791667,
+            "ub95": 0.907552
+          },
+          "unbilled_fallback_plays": 0,
+          "void_specificity": 1.0
+        },
+        "m7_nb42_logit_legacy": {
+          "C": 1.319737,
+          "C_hw_only": 1.054112,
+          "abstain_recall": null,
+          "active_recall": 0.75,
+          "escalation_rate": 0.25,
+          "evid_checked_play_acc": 0.75,
+          "evid_checked_play_count": 72,
+          "false_vetoes_accepted": 0,
+          "false_vetoes_attempted": 0,
+          "hard_gates": {
+            "all_hard_gates_pass": false,
+            "gates": {
+              "anti_goodhart_ok": "PASS",
+              "provenance_ok": "FAIL",
+              "wilson_lb_070_ok": "FAIL",
+              "zero_false_veto_ok": "PASS",
+              "zero_unbilled_cost_ok": "PASS"
+            },
+            "non_compensatory_witness_fraction": "18/25 vs 19/25"
+          },
+          "mean_latency_s_per_play": 3.575,
+          "mean_tokens_per_play": 160.42,
+          "n_plays": 96,
+          "n_quads": 24,
+          "play_exact_acc": 0.875,
+          "play_exact_count": 84,
+          "provenance_coverage_rate": 0.75,
+          "quad_evid_joint_count": 18,
+          "quad_evid_joint_rate": 0.75,
+          "quad_joint_wilson95": {
+            "clears_lb_070": false,
+            "k": 18,
+            "lb95": 0.551006,
+            "n": 24,
+            "rate": 0.75,
+            "ub95": 0.880006
+          },
+          "unbilled_fallback_plays": 0,
+          "void_specificity": 1.0
+        },
+        "m7_ungrounded_veto_ablation": {
+          "C": 3.597292,
+          "C_hw_only": 3.472292,
+          "abstain_recall": null,
+          "active_recall": 1.0,
+          "escalation_rate": 0.25,
+          "evid_checked_play_acc": 0.75,
+          "evid_checked_play_count": 72,
+          "false_vetoes_accepted": 0,
+          "false_vetoes_attempted": 0,
+          "hard_gates": {
+            "all_hard_gates_pass": false,
+            "gates": {
+              "anti_goodhart_ok": "PASS",
+              "provenance_ok": "FAIL",
+              "wilson_lb_070_ok": "FAIL",
+              "zero_false_veto_ok": "PASS",
+              "zero_unbilled_cost_ok": "PASS"
+            },
+            "non_compensatory_witness_fraction": "18/25 vs 19/25"
+          },
+          "mean_latency_s_per_play": 12.476,
+          "mean_tokens_per_play": 353.27,
+          "n_plays": 96,
+          "n_quads": 24,
+          "play_exact_acc": 1.0,
+          "play_exact_count": 96,
+          "provenance_coverage_rate": 0.75,
+          "quad_evid_joint_count": 18,
+          "quad_evid_joint_rate": 0.75,
+          "quad_joint_wilson95": {
+            "clears_lb_070": false,
+            "k": 18,
+            "lb95": 0.551006,
+            "n": 24,
+            "rate": 0.75,
+            "ub95": 0.880006
+          },
+          "unbilled_fallback_plays": 0,
+          "void_specificity": 1.0
+        },
+        "optimal_hybrid_m7_dory_sel_nb": {
+          "C": 1.786583,
+          "C_hw_only": 1.661583,
+          "abstain_recall": null,
+          "active_recall": 1.0,
+          "escalation_rate": 0.25,
+          "evid_checked_play_acc": 1.0,
+          "evid_checked_play_count": 96,
+          "false_vetoes_accepted": 0,
+          "false_vetoes_attempted": 0,
+          "hard_gates": {
+            "all_hard_gates_pass": true,
+            "gates": {
+              "anti_goodhart_ok": "PASS",
+              "provenance_ok": "PASS",
+              "wilson_lb_070_ok": "PASS",
+              "zero_false_veto_ok": "PASS",
+              "zero_unbilled_cost_ok": "PASS"
+            },
+            "non_compensatory_witness_fraction": "18/25 vs 19/25"
+          },
+          "mean_latency_s_per_play": 5.829,
+          "mean_tokens_per_play": 204.29,
+          "n_plays": 96,
+          "n_quads": 24,
+          "play_exact_acc": 1.0,
+          "play_exact_count": 96,
+          "provenance_coverage_rate": 1.0,
+          "quad_evid_joint_count": 24,
+          "quad_evid_joint_rate": 1.0,
+          "quad_joint_wilson95": {
+            "clears_lb_070": true,
+            "k": 24,
+            "lb95": 0.862024,
+            "n": 24,
+            "rate": 1.0,
+            "ub95": 1.0
+          },
+          "unbilled_fallback_plays": 0,
+          "void_specificity": 1.0
+        },
+        "tier0_m7_only": {
+          "C": 1.50825,
+          "C_hw_only": 0.0645,
+          "abstain_recall": null,
+          "active_recall": 0.75,
+          "escalation_rate": 0.0,
+          "evid_checked_play_acc": 0.75,
+          "evid_checked_play_count": 72,
+          "false_vetoes_accepted": 0,
+          "false_vetoes_attempted": 0,
+          "hard_gates": {
+            "all_hard_gates_pass": false,
+            "gates": {
+              "anti_goodhart_ok": "PASS",
+              "provenance_ok": "PASS",
+              "wilson_lb_070_ok": "FAIL",
+              "zero_false_veto_ok": "PASS",
+              "zero_unbilled_cost_ok": "PASS"
+            },
+            "non_compensatory_witness_fraction": "18/25 vs 19/25"
+          },
+          "mean_latency_s_per_play": 0.002,
+          "mean_tokens_per_play": 64.0,
+          "n_plays": 96,
+          "n_quads": 24,
+          "play_exact_acc": 0.75,
+          "play_exact_count": 72,
+          "provenance_coverage_rate": 1.0,
+          "quad_evid_joint_count": 18,
+          "quad_evid_joint_rate": 0.75,
+          "quad_joint_wilson95": {
+            "clears_lb_070": false,
+            "k": 18,
+            "lb95": 0.551006,
+            "n": 24,
+            "rate": 0.75,
+            "ub95": 0.880006
+          },
+          "unbilled_fallback_plays": 0,
+          "void_specificity": 0.75
+        }
+      },
+      "frontier_C": {
+        "admissible_point_frontier": [
+          "m7_dory_only_no_nb",
+          "optimal_hybrid_m7_dory_sel_nb"
+        ],
+        "alpha_bonferroni_per_coord": 0.00111111,
+        "axes": [
+          "U_play_exact",
+          "Q_quad_evid_joint",
+          "neg_C"
+        ],
+        "certified_dominated_by": {
+          "m7_dory_only_no_nb": [],
+          "m7_nb42_k4_only": [],
+          "m7_nb42_logit_legacy": [],
+          "m7_ungrounded_veto_ablation": [],
+          "optimal_hybrid_m7_dory_sel_nb": [],
+          "tier0_m7_only": []
+        },
+        "certified_global_frontier": [
+          "m7_dory_only_no_nb",
+          "m7_nb42_k4_only",
+          "m7_nb42_logit_legacy",
+          "m7_ungrounded_veto_ablation",
+          "optimal_hybrid_m7_dory_sel_nb",
+          "tier0_m7_only"
+        ],
+        "composite_leaderboard_present": false,
+        "hard_gate_admissible_arms": [
+          "m7_dory_only_no_nb",
+          "optimal_hybrid_m7_dory_sel_nb"
+        ],
+        "n_boot": 5000,
+        "point_global_frontier": [
+          "m7_dory_only_no_nb",
+          "m7_nb42_logit_legacy",
+          "optimal_hybrid_m7_dory_sel_nb"
+        ]
+      },
+      "frontier_C_hw_only": {
+        "admissible_point_frontier": [
+          "m7_dory_only_no_nb",
+          "optimal_hybrid_m7_dory_sel_nb"
+        ],
+        "alpha_bonferroni_per_coord": 0.00111111,
+        "axes": [
+          "U_play_exact",
+          "Q_quad_evid_joint",
+          "neg_C_hw_only"
+        ],
+        "certified_dominated_by": {
+          "m7_dory_only_no_nb": [],
+          "m7_nb42_k4_only": [],
+          "m7_nb42_logit_legacy": [],
+          "m7_ungrounded_veto_ablation": [],
+          "optimal_hybrid_m7_dory_sel_nb": [],
+          "tier0_m7_only": []
+        },
+        "certified_global_frontier": [
+          "m7_dory_only_no_nb",
+          "m7_nb42_k4_only",
+          "m7_nb42_logit_legacy",
+          "m7_ungrounded_veto_ablation",
+          "optimal_hybrid_m7_dory_sel_nb",
+          "tier0_m7_only"
+        ],
+        "composite_leaderboard_present": false,
+        "hard_gate_admissible_arms": [
+          "m7_dory_only_no_nb",
+          "optimal_hybrid_m7_dory_sel_nb"
+        ],
+        "n_boot": 5000,
+        "point_global_frontier": [
+          "m7_dory_only_no_nb",
+          "m7_nb42_logit_legacy",
+          "optimal_hybrid_m7_dory_sel_nb",
+          "tier0_m7_only"
+        ]
+      },
+      "stratum_name": "N1_N4_prospective_24q"
+    }
+  },
+  "summary_sha256": "28fc2d2e3e8b9653b1e001e5e7b810df5f8b390dcee6ea116b265f59d358fad4",
+  "transformer_parameters_removed": 0
+}
