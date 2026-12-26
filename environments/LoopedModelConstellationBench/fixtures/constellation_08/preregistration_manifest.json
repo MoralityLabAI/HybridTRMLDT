@@ -1,0 +1,76 @@
+{
+  "c05_fresh_quads_sha256": "15454f8c7fffc05264a723f5b0bdc546f1582a18239d493df473df6067ec4146",
+  "c05_summary_sha256": "3bf092db384d2ac0ade25311f0a4bcd6c329a3ed032b31a77ea1f7240694aa1b",
+  "c06_summary_sha256": "fe8c64a5882cfca7f9cddaa05f354b35ad396fb5fa377d6cfad4001d8b5467b0",
+  "c07_summary_sha256": "9466c0e610849dd6fd0d33d1ef8133c1e1c9c6f6b1688505c47f9346ba26c43f",
+  "execution_policy": {
+    "accelerator": "AMD Ryzen AI XDNA2 NPU (aie2p)",
+    "balanced_decision_criteria": true,
+    "blc17_sealed_reserve_evaluated": false,
+    "cite_then_decide_key_order": true,
+    "discrete_gpu_vram_mib": 0,
+    "external_communications": 0,
+    "paid_api_calls": 0,
+    "post_hoc_anchor_relevance_runtime_access": false,
+    "stage2_uses_frozen_blc22_header_and_thresholds": true,
+    "training_steps": 0,
+    "zero_concrete_span_ids_in_prompt": true
+  },
+  "experiment_id": "CONSTELLATION-08",
+  "frozen_blc22_thresholds": {
+    "hrm_text_1b_med": 0.999415,
+    "nanbeige_4.2_3b_med": 0.40733
+  },
+  "max_new_tokens": 48,
+  "modeled_review_time_policy_s": {
+    "downstream_error_remediation_s": 2.5,
+    "is_measured_human_time": false,
+    "structured_abstention_triage_s": 0.8,
+    "verified_clean_spot_check_s": 0.25
+  },
+  "pins": {
+    "blc21_commit": "805f235debc3394838014013308c94231489cecf",
+    "blc22_commit": "7aa7e7d60e1a580189b1ce409b761715c1e5711e",
+    "constellation_05_commit": "3e5692b0138d106e25b67ce9c02c4168aa0001cc",
+    "constellation_06_commit": "cc62ff9b096cbdd2ac0addde0fe5c43347719499",
+    "constellation_07_commit": "a807de3253a52b0e515d72611342e8a4dc25a4fc",
+    "mechanism_03_commit": "04005a4cdcf4b4fd7141b83dd42ffff03e76e64c"
+  },
+  "preregistered_date": "2026-12-26",
+  "preregistration_sha256": "954f33f32d57bb5c7b56c11336c2acaafe6c1b0b590364195b6aed84557233d1",
+  "prompt_sha256": "d23ca754236e762a5001587833824a6909aa9d6fcebde4bf50ac086a388ca1d9",
+  "schema": "ConstellationBench/constellation-08-preregistration/v1",
+  "scientific_question": "Does (A) removing concrete span-ID examples (`['<id1>', '<id2>']`), flipping JSON key order to cite-then-decide (`evidence_ids` before `binding`), and balancing `binding: true/false` criteria eliminate C07's prompt-example ID anchoring and VOID prior collapse, and does (B) feeding strictly the Stage-1 re-materialized cited spans into frozen BLC-22 logit verdict heads (`nanbeige_4.2_3b`, `hrm_text_1b` @ 0.999415) improve strict 16-quad joint correctness and evidence-checked play accuracy over C05/C06/C07 incumbents?",
+  "stage1_models": [
+    {
+      "mode": "batched8",
+      "model_key": "nanbeige_4.2_3b",
+      "n_loops": 2
+    },
+    {
+      "mode": "batched8",
+      "model_key": "dory_1.0_4b",
+      "n_loops": 2
+    },
+    {
+      "mode": "greedy",
+      "model_key": "qwen35_0.8b_q0",
+      "n_loops": 1
+    }
+  ],
+  "stage2_locators": [
+    "dory_1.0_4b",
+    "nanbeige_4.2_3b"
+  ],
+  "stage2_verdict_models": [
+    {
+      "model_key": "nanbeige_4.2_3b",
+      "n_loops": 2
+    },
+    {
+      "model_key": "hrm_text_1b",
+      "n_loops": 2
+    }
+  ],
+  "verifier_sha256": "4eb8436a47fedac477ae566b2dac911e066302cf6d0a438a0340fb657872c5d2"
+}
