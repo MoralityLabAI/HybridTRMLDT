@@ -1,0 +1,51 @@
+{
+  "execution_policy": {
+    "accelerator": "AMD Ryzen AI XDNA2 NPU (aie2p)",
+    "blc17_sealed_reserve_evaluated": false,
+    "discrete_gpu_vram_mib": 0,
+    "paid_api_calls": 0,
+    "training_steps": 0,
+    "transformer_parameters_removed": 0
+  },
+  "experiment_id": "CONSTELLATION-10",
+  "include_basil_cross_paradigm": true,
+  "max_new_tokens": 48,
+  "modeled_review_time_policy_s": {
+    "downstream_error_remediation_s": 2.5,
+    "is_measured_human_time": false,
+    "structured_abstention_triage_s": 0.8,
+    "verified_clean_spot_check_s": 0.25
+  },
+  "models": [
+    {
+      "mode": "batched8",
+      "model_key": "dory_1.0_4b",
+      "n_loops": 2
+    },
+    {
+      "mode": "batched8",
+      "model_key": "nanbeige_4.2_3b",
+      "n_loops": 2
+    },
+    {
+      "mode": "batched8",
+      "model_key": "nanbeige_4.3_3b",
+      "n_loops": 2
+    },
+    {
+      "mode": "basil_batched8",
+      "model_key": "basil_1b_tsd",
+      "n_loops": 4
+    }
+  ],
+  "pins": {
+    "cb24_commit": "0252cd42f6ef4320854ab067728943eb96f742c7",
+    "constellation_04_commit": "5c0e6444c4183f9838014013308c94231489cecf",
+    "constellation_08_commit": "56bd2dc5a342520c696272340f1e40f1f05ed515"
+  },
+  "preregistered_date": "2026-12-26",
+  "preregistration_sha256": "818693a307e57de6f9dfd29159e145a5494375bce15f372d6a7d056e9d5f4b3b",
+  "prompt_sha256": "7b3866dd9c7f478012fcfe80610c73d53bd22453f729a37f8d62b98a7fd03ef6",
+  "schema": "ConstellationBench/constellation-10-preregistration/v1",
+  "suite_manifest_sha256": "3a40748af706457b9d0ed608eebf347203fe39f35e08bec2160998e27177555a"
+}
