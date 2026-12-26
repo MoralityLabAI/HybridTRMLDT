@@ -152,8 +152,18 @@ def _bm25_rule_decision(passage: str, spans: Sequence[Mapping[str, Any]], query:
     return "ABSTAIN", False, ids
 
 
+def _load_c10_plays(out_dir: Path) -> list[dict[str, Any]]:
+    plays = json.loads((out_dir / "c10_multidomain_72plays.json").read_text(encoding="utf-8"))
+    bait_p = out_dir / "c10_semantic_bait_24plays.json"
+    if bait_p.is_file():
+        plays = plays + json.loads(bait_p.read_text(encoding="utf-8"))
+    return plays
+
+
 def freeze_preregistration(*, include_basil: bool = False, out_dir: Path = DEFAULT_OUT_DIR) -> dict[str, Any]:
     suite_mf = json.loads((out_dir / "c10_suite_manifest.json").read_text(encoding="utf-8"))
+    bait_p = out_dir / "c10_semantic_bait_24plays.json"
+    bait_sha = _sha256_file(bait_p) if bait_p.is_file() else None
     models = [{"model_key": m, "n_loops": l, "mode": md} for m, l, md in PRIMARY_MODELS]
     if include_basil:
         models.append({"model_key": "basil_1b_tsd", "n_loops": 4, "mode": "basil_batched8"})
@@ -169,6 +179,8 @@ def freeze_preregistration(*, include_basil: bool = False, out_dir: Path = DEFAU
             "cb24_commit": PIN_CB24_COMMIT,
         },
         "suite_manifest_sha256": suite_mf["manifest_sha256"],
+        "semantic_bait_sha256": bait_sha,
+        "n_plays_total": len(_load_c10_plays(out_dir)),
         "prompt_sha256": _sha256_canonical({"sys": SYS_PROMPT_C10, "user": USER_SUFFIX_C10}),
         "max_new_tokens": MAX_NEW_TOKENS_CTD,
         "execution_policy": {
@@ -197,7 +209,7 @@ def collect_live_telemetry(out_dir: Path = DEFAULT_OUT_DIR) -> dict[str, Any]:
     import os
 
     prereg = json.loads((out_dir / "preregistration_manifest.json").read_text(encoding="utf-8"))
-    plays = json.loads((out_dir / "c10_multidomain_72plays.json").read_text(encoding="utf-8"))
+    plays = _load_c10_plays(out_dir)
     spans_by_play = {pl["play_id"]: index_passage_spans(pl["passage"]) for pl in plays}
     num_by_play = {pid: format_numbered_passage(sps) for pid, sps in spans_by_play.items()}
 
@@ -313,7 +325,7 @@ def collect_live_telemetry(out_dir: Path = DEFAULT_OUT_DIR) -> dict[str, Any]:
 
 def evaluate_from_telemetry(out_dir: Path = DEFAULT_OUT_DIR) -> dict[str, Any]:
     prereg = json.loads((out_dir / "preregistration_manifest.json").read_text(encoding="utf-8"))
-    plays = json.loads((out_dir / "c10_multidomain_72plays.json").read_text(encoding="utf-8"))
+    plays = _load_c10_plays(out_dir)
     hw_receipt = json.loads((out_dir / "c10_npu_hw_receipt.json").read_text(encoding="utf-8"))
     tp = out_dir / "c10_npu_telemetry.jsonl"
     if _sha256_file(tp) != hw_receipt["telemetry_jsonl_sha256"]:
@@ -557,7 +569,7 @@ def write_outputs(summary: Mapping[str, Any], out_dir: Path = DEFAULT_OUT_DIR) -
         (json.dumps(summary, indent=2, sort_keys=True, ensure_ascii=True, allow_nan=False) + "\n").encode("utf-8")
     )
     files = {}
-    for fn in ("c10_multidomain_72plays.json", "c10_suite_manifest.json", "preregistration_manifest.json", "c10_npu_telemetry.jsonl", "c10_npu_hw_receipt.json", "c10_summary.json"):
+    for fn in ("c10_multidomain_72plays.json", "c10_semantic_bait_24plays.json", "c10_suite_manifest.json", "preregistration_manifest.json", "c10_npu_telemetry.jsonl", "c10_npu_hw_receipt.json", "c10_summary.json"):
         fp = out_dir / fn
         if fp.is_file():
             files[fn] = {"bytes": fp.stat().st_size, "sha256": _sha256_file(fp)}

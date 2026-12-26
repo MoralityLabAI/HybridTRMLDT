@@ -40,14 +40,16 @@ def plot_c10_results(summary: Mapping[str, Any], out_prefix: Path) -> dict[str, 
 
     # Panel B: Per-domain breakdown for key arms
     show = [k for k in ("cb24_bm25_plus_rule_only", "cb24_bm25_plus_dory_fallback", "fixed_dory_ctd_plus_tier0", "always_on_triad_proof_quality", "selective_hybrid_triad_relevance_gated", "selective_hybrid_triad_disagree_arch3") if k in arms]
-    doms = ("stagecraft_u1_unfamiliar", "annotation_provenance", "doc_retrieval_amendments")
-    dcols = (OKABE_ITO["blue"], OKABE_ITO["purple"], OKABE_ITO["green"])
-    dlbls = ("Stagecraft U1 (Unfamiliar)", "Annotation Provenance", "Doc Amendments (CB24)")
+    doms = ("stagecraft_u1_unfamiliar", "annotation_provenance", "doc_retrieval_amendments", "semantic_bait_paraphrase")
+    dcols = (OKABE_ITO["blue"], OKABE_ITO["purple"], OKABE_ITO["green"], OKABE_ITO["vermilion"])
+    dlbls = ("Stagecraft U1", "Annotation Prov.", "Doc Amendments", "Semantic Bait")
     dx = np.arange(len(show))
-    dw = 0.25
+    dw = 0.20
     for di, (dm, col, lbl) in enumerate(zip(doms, dcols, dlbls)):
+        if dm not in arms[show[0]]["by_domain"]:
+            continue
         vals = [float(arms[k]["by_domain"][dm]["acc"]) for k in show]
-        pos = dx + (di - 1.0) * dw
+        pos = dx + (di - 1.5) * dw
         ax_b.bar(pos, vals, width=dw * 0.92, color=col, label=lbl, zorder=3)
         for px, v in zip(pos, vals):
             ax_b.text(px, v + 0.015, f"{v:.2f}", ha="center", va="bottom", fontsize=6.8)
