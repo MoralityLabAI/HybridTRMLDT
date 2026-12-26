@@ -1,0 +1,81 @@
+{
+  "c05_fresh_quads_sha256": "15454f8c7fffc05264a723f5b0bdc546f1582a18239d493df473df6067ec4146",
+  "c05_summary_sha256": "3bf092db384d2ac0ade25311f0a4bcd6c329a3ed032b31a77ea1f7240694aa1b",
+  "c06_summary_sha256": "fe8c64a5882cfca7f9cddaa05f354b35ad396fb5fa377d6cfad4001d8b5467b0",
+  "execution_policy": {
+    "accelerator": "AMD Ryzen AI XDNA2 NPU (aie2p)",
+    "blc17_sealed_reserve_evaluated": false,
+    "discrete_gpu_vram_mib": 0,
+    "enforce_no_dump_all": true,
+    "external_communications": 0,
+    "max_cited_ids_strict": 3,
+    "paid_api_calls": 0,
+    "post_hoc_anchor_relevance_runtime_access": false,
+    "prompt_echo_structurally_impossible": true,
+    "training_steps": 0
+  },
+  "experiment_id": "CONSTELLATION-07",
+  "max_new_tokens": 48,
+  "modeled_review_time_policy_s": {
+    "downstream_error_remediation_s": 2.5,
+    "is_measured_human_time": false,
+    "structured_abstention_triage_s": 0.8,
+    "verified_clean_spot_check_s": 0.25
+  },
+  "models": [
+    {
+      "mode": "batched8",
+      "model_key": "nanbeige_4.2_3b",
+      "n_loops": 2
+    },
+    {
+      "mode": "batched8",
+      "model_key": "dory_1.0_4b",
+      "n_loops": 2
+    },
+    {
+      "mode": "greedy",
+      "model_key": "qwen35_0.8b_q0",
+      "n_loops": 1
+    }
+  ],
+  "pins": {
+    "blc21_commit": "805f235debc3394838014013308c94231489cecf",
+    "blc22_commit": "7aa7e7d60e1a580189b1ce409b761715c1e5711e",
+    "constellation_05_commit": "3e5692b0138d106e25b67ce9c02c4168aa0001cc",
+    "constellation_06_commit": "cc62ff9b096cbdd2ac0addde0fe5c43347719499",
+    "mechanism_03_commit": "04005a4cdcf4b4fd7141b83dd42ffff03e76e64c"
+  },
+  "preregistered_date": "2026-12-26",
+  "preregistration_sha256": "aab782857434fc26174231a60fb137cd93382c9ac503e0a6dc76471adece58a1",
+  "prompt_sha256": "6ffeb37a5d71c637f7c6ff907d3cb6cd9fd84fd42bd1d49e4e4586bf0ad47403",
+  "schema": "ConstellationBench/constellation-07-preregistration/v1",
+  "scientific_question": "Does replacing C06's free-form verbatim_evidence string copying with closed-vocabulary passage-only line-ID / span-index citations ([S1]..[Sk], max 3 IDs, no-dump-all guard, zero-oracle self-contradiction guard) eliminate prompt-echo quoting by construction, raise evidence-checked play/quad accuracy across Nanbeige 4.2-3B, Dory 1.0-4B, and Qwen3.5-0.8B Q0 on C05's exact 16 unseen quads (64 plays), and let proof-carrying cross-architecture Rogue improve strict joint correctness over C05 and C06 incumbents?",
+  "span_index_stats_by_regime": {
+    "N1_repealed_protocol": {
+      "max": 9,
+      "mean": 9.0,
+      "min": 9,
+      "n_plays": 16
+    },
+    "N2_perjured_supersession": {
+      "max": 9,
+      "mean": 9.0,
+      "min": 9,
+      "n_plays": 16
+    },
+    "N3_corroborated_indirect": {
+      "max": 9,
+      "mean": 8.5,
+      "min": 8,
+      "n_plays": 16
+    },
+    "N4_independent_prose": {
+      "max": 6,
+      "mean": 5.25,
+      "min": 4,
+      "n_plays": 16
+    }
+  },
+  "verifier_sha256": "38646c53e492fac056fcc0fce60b87125957f1032c796e6ff7013247d5ad8a01"
+}
