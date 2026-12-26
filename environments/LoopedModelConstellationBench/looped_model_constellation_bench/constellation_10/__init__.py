@@ -1,0 +1,8 @@
+"""CONSTELLATION-10: Multi-Domain Mechanism-Design & Out-of-Template Triad Stress Suite."""
+from __future__ import annotations
+
+EXPERIMENT_ID = "CONSTELLATION-10"
+PIN_CONSTELLATION_04_COMMIT = "5c0e6444c4183f9838014013308c94231489cecf"
+PIN_CONSTELLATION_08_COMMIT = "56bd2dc5a342520c696272340f1e40f1f05ed515"
+PIN_CB24_COMMIT = "0252cd42f6ef4320854ab067728943eb96f742c7"
+PIN_MECHANISM_06_REF = "EvalMath/compactrsi_mechanism_06"
