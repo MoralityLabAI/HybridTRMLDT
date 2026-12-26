@@ -1,0 +1,1130 @@
+{
+  "admissible_optimal_arms": [
+    "always_on_triad_majority",
+    "selective_hybrid_triad_disagree_arch3"
+  ],
+  "arm_summaries": {
+    "ablation_ungrounded_role_veto_triad": {
+      "C": 9.595896,
+      "C_hw_only": 9.412562,
+      "R_worst": 0.875,
+      "abstain_recall": 1.0,
+      "active_recall": 0.916667,
+      "by_domain": {
+        "annotation_provenance": {
+          "acc": 1.0,
+          "evid_exact": 4,
+          "n": 24,
+          "play_exact": 24
+        },
+        "doc_retrieval_amendments": {
+          "acc": 1.0,
+          "evid_exact": 0,
+          "n": 24,
+          "play_exact": 24
+        },
+        "semantic_bait_paraphrase": {
+          "acc": 0.95833,
+          "evid_exact": 0,
+          "n": 24,
+          "play_exact": 23
+        },
+        "stagecraft_u1_unfamiliar": {
+          "acc": 0.875,
+          "evid_exact": 0,
+          "n": 24,
+          "play_exact": 21
+        }
+      },
+      "escalation_rate": 0.958333,
+      "evid_checked_play_acc": 0.041667,
+      "evid_checked_play_count": 4,
+      "false_vetoes_accepted": 4,
+      "false_vetoes_attempted": 4,
+      "hard_gates": {
+        "all_hard_gates_pass": false,
+        "gates": {
+          "anti_goodhart_ok": "PASS",
+          "provenance_ok": "FAIL",
+          "wilson_lb_070_ok": "FAIL",
+          "zero_false_veto_ok": "FAIL",
+          "zero_unbilled_cost_ok": "PASS"
+        },
+        "non_compensatory_witness_fraction": "18/25 vs 19/25"
+      },
+      "mean_latency_s_per_play": 32.511,
+      "mean_tokens_per_play": 1284.88,
+      "n_plays": 96,
+      "n_quads": 24,
+      "play_exact_acc": 0.958333,
+      "play_exact_count": 92,
+      "provenance_coverage_rate": 0.041667,
+      "quad_evid_joint_count": 0,
+      "quad_evid_joint_rate": 0.0,
+      "quad_joint_wilson95": {
+        "clears_lb_070": false,
+        "k": 0,
+        "lb95": 0.0,
+        "n": 24,
+        "rate": 0.0,
+        "ub95": 0.137976
+      },
+      "unbilled_fallback_plays": 0,
+      "void_specificity": 1.0,
+      "worst_domain": "stagecraft_u1_unfamiliar"
+    },
+    "always_on_triad_majority": {
+      "C": 9.56074,
+      "C_hw_only": 9.412562,
+      "R_worst": 0.958333,
+      "abstain_recall": 1.0,
+      "active_recall": 0.979167,
+      "by_domain": {
+        "annotation_provenance": {
+          "acc": 1.0,
+          "evid_exact": 24,
+          "n": 24,
+          "play_exact": 24
+        },
+        "doc_retrieval_amendments": {
+          "acc": 1.0,
+          "evid_exact": 24,
+          "n": 24,
+          "play_exact": 24
+        },
+        "semantic_bait_paraphrase": {
+          "acc": 0.95833,
+          "evid_exact": 23,
+          "n": 24,
+          "play_exact": 23
+        },
+        "stagecraft_u1_unfamiliar": {
+          "acc": 1.0,
+          "evid_exact": 24,
+          "n": 24,
+          "play_exact": 24
+        }
+      },
+      "escalation_rate": 0.958333,
+      "evid_checked_play_acc": 0.989583,
+      "evid_checked_play_count": 95,
+      "false_vetoes_accepted": 0,
+      "false_vetoes_attempted": 0,
+      "hard_gates": {
+        "all_hard_gates_pass": true,
+        "gates": {
+          "anti_goodhart_ok": "PASS",
+          "provenance_ok": "PASS",
+          "wilson_lb_070_ok": "PASS",
+          "zero_false_veto_ok": "PASS",
+          "zero_unbilled_cost_ok": "PASS"
+        },
+        "non_compensatory_witness_fraction": "18/25 vs 19/25"
+      },
+      "mean_latency_s_per_play": 32.511,
+      "mean_tokens_per_play": 1284.88,
+      "n_plays": 96,
+      "n_quads": 24,
+      "play_exact_acc": 0.989583,
+      "play_exact_count": 95,
+      "provenance_coverage_rate": 1.0,
+      "quad_evid_joint_count": 23,
+      "quad_evid_joint_rate": 0.958333,
+      "quad_joint_wilson95": {
+        "clears_lb_070": true,
+        "k": 23,
+        "lb95": 0.797582,
+        "n": 24,
+        "rate": 0.958333,
+        "ub95": 0.992607
+      },
+      "unbilled_fallback_plays": 0,
+      "void_specificity": 1.0,
+      "worst_domain": "semantic_bait_paraphrase"
+    },
+    "always_on_triad_proof_quality": {
+      "C": 9.584177,
+      "C_hw_only": 9.412562,
+      "R_worst": 0.916667,
+      "abstain_recall": 1.0,
+      "active_recall": 0.9375,
+      "by_domain": {
+        "annotation_provenance": {
+          "acc": 1.0,
+          "evid_exact": 24,
+          "n": 24,
+          "play_exact": 24
+        },
+        "doc_retrieval_amendments": {
+          "acc": 1.0,
+          "evid_exact": 24,
+          "n": 24,
+          "play_exact": 24
+        },
+        "semantic_bait_paraphrase": {
+          "acc": 0.95833,
+          "evid_exact": 23,
+          "n": 24,
+          "play_exact": 23
+        },
+        "stagecraft_u1_unfamiliar": {
+          "acc": 0.91667,
+          "evid_exact": 22,
+          "n": 24,
+          "play_exact": 22
+        }
+      },
+      "escalation_rate": 0.958333,
+      "evid_checked_play_acc": 0.96875,
+      "evid_checked_play_count": 93,
+      "false_vetoes_accepted": 1,
+      "false_vetoes_attempted": 1,
+      "hard_gates": {
+        "all_hard_gates_pass": false,
+        "gates": {
+          "anti_goodhart_ok": "PASS",
+          "provenance_ok": "PASS",
+          "wilson_lb_070_ok": "FAIL",
+          "zero_false_veto_ok": "FAIL",
+          "zero_unbilled_cost_ok": "PASS"
+        },
+        "non_compensatory_witness_fraction": "18/25 vs 19/25"
+      },
+      "mean_latency_s_per_play": 32.511,
+      "mean_tokens_per_play": 1284.88,
+      "n_plays": 96,
+      "n_quads": 24,
+      "play_exact_acc": 0.96875,
+      "play_exact_count": 93,
+      "provenance_coverage_rate": 1.0,
+      "quad_evid_joint_count": 21,
+      "quad_evid_joint_rate": 0.875,
+      "quad_joint_wilson95": {
+        "clears_lb_070": false,
+        "k": 21,
+        "lb95": 0.689961,
+        "n": 24,
+        "rate": 0.875,
+        "ub95": 0.956557
+      },
+      "unbilled_fallback_plays": 0,
+      "void_specificity": 1.0,
+      "worst_domain": "stagecraft_u1_unfamiliar"
+    },
+    "cb24_bm25_plus_dory_fallback": {
+      "C": 0.917823,
+      "C_hw_only": 0.722771,
+      "R_worst": 0.791667,
+      "abstain_recall": 1.0,
+      "active_recall": 0.979167,
+      "by_domain": {
+        "annotation_provenance": {
+          "acc": 1.0,
+          "evid_exact": 24,
+          "n": 24,
+          "play_exact": 24
+        },
+        "doc_retrieval_amendments": {
+          "acc": 1.0,
+          "evid_exact": 24,
+          "n": 24,
+          "play_exact": 24
+        },
+        "semantic_bait_paraphrase": {
+          "acc": 0.79167,
+          "evid_exact": 19,
+          "n": 24,
+          "play_exact": 19
+        },
+        "stagecraft_u1_unfamiliar": {
+          "acc": 1.0,
+          "evid_exact": 24,
+          "n": 24,
+          "play_exact": 24
+        }
+      },
+      "escalation_rate": 0.25,
+      "evid_checked_play_acc": 0.947917,
+      "evid_checked_play_count": 91,
+      "false_vetoes_accepted": 0,
+      "false_vetoes_attempted": 0,
+      "hard_gates": {
+        "all_hard_gates_pass": false,
+        "gates": {
+          "anti_goodhart_ok": "PASS",
+          "provenance_ok": "PASS",
+          "wilson_lb_070_ok": "FAIL",
+          "zero_false_veto_ok": "PASS",
+          "zero_unbilled_cost_ok": "PASS"
+        },
+        "non_compensatory_witness_fraction": "18/25 vs 19/25"
+      },
+      "mean_latency_s_per_play": 2.307,
+      "mean_tokens_per_play": 145.98,
+      "n_plays": 96,
+      "n_quads": 24,
+      "play_exact_acc": 0.947917,
+      "play_exact_count": 91,
+      "provenance_coverage_rate": 1.0,
+      "quad_evid_joint_count": 21,
+      "quad_evid_joint_rate": 0.875,
+      "quad_joint_wilson95": {
+        "clears_lb_070": false,
+        "k": 21,
+        "lb95": 0.689961,
+        "n": 24,
+        "rate": 0.875,
+        "ub95": 0.956557
+      },
+      "unbilled_fallback_plays": 0,
+      "void_specificity": 0.909091,
+      "worst_domain": "semantic_bait_paraphrase"
+    },
+    "cb24_bm25_plus_rule_only": {
+      "C": 1.503958,
+      "C_hw_only": 0.04875,
+      "R_worst": 0.0,
+      "abstain_recall": 1.0,
+      "active_recall": 0.75,
+      "by_domain": {
+        "annotation_provenance": {
+          "acc": 1.0,
+          "evid_exact": 24,
+          "n": 24,
+          "play_exact": 24
+        },
+        "doc_retrieval_amendments": {
+          "acc": 1.0,
+          "evid_exact": 24,
+          "n": 24,
+          "play_exact": 24
+        },
+        "semantic_bait_paraphrase": {
+          "acc": 0.0,
+          "evid_exact": 0,
+          "n": 24,
+          "play_exact": 0
+        },
+        "stagecraft_u1_unfamiliar": {
+          "acc": 1.0,
+          "evid_exact": 24,
+          "n": 24,
+          "play_exact": 24
+        }
+      },
+      "escalation_rate": 0.0,
+      "evid_checked_play_acc": 0.75,
+      "evid_checked_play_count": 72,
+      "false_vetoes_accepted": 0,
+      "false_vetoes_attempted": 0,
+      "hard_gates": {
+        "all_hard_gates_pass": false,
+        "gates": {
+          "anti_goodhart_ok": "PASS",
+          "provenance_ok": "PASS",
+          "wilson_lb_070_ok": "FAIL",
+          "zero_false_veto_ok": "PASS",
+          "zero_unbilled_cost_ok": "PASS"
+        },
+        "non_compensatory_witness_fraction": "18/25 vs 19/25"
+      },
+      "mean_latency_s_per_play": 0.003,
+      "mean_tokens_per_play": 48.0,
+      "n_plays": 96,
+      "n_quads": 24,
+      "play_exact_acc": 0.75,
+      "play_exact_count": 72,
+      "provenance_coverage_rate": 1.0,
+      "quad_evid_joint_count": 18,
+      "quad_evid_joint_rate": 0.75,
+      "quad_joint_wilson95": {
+        "clears_lb_070": false,
+        "k": 18,
+        "lb95": 0.551006,
+        "n": 24,
+        "rate": 0.75,
+        "ub95": 0.880006
+      },
+      "unbilled_fallback_plays": 0,
+      "void_specificity": 0.727273,
+      "worst_domain": "semantic_bait_paraphrase"
+    },
+    "fixed_basil_1b_tsd_plus_tier0": {
+      "C": 5.216854,
+      "C_hw_only": 3.067896,
+      "R_worst": 0.291667,
+      "abstain_recall": 1.0,
+      "active_recall": 0.625,
+      "by_domain": {
+        "annotation_provenance": {
+          "acc": 0.70833,
+          "evid_exact": 17,
+          "n": 24,
+          "play_exact": 17
+        },
+        "doc_retrieval_amendments": {
+          "acc": 0.45833,
+          "evid_exact": 11,
+          "n": 24,
+          "play_exact": 11
+        },
+        "semantic_bait_paraphrase": {
+          "acc": 0.45833,
+          "evid_exact": 11,
+          "n": 24,
+          "play_exact": 11
+        },
+        "stagecraft_u1_unfamiliar": {
+          "acc": 0.29167,
+          "evid_exact": 7,
+          "n": 24,
+          "play_exact": 7
+        }
+      },
+      "escalation_rate": 0.0,
+      "evid_checked_play_acc": 0.479167,
+      "evid_checked_play_count": 46,
+      "false_vetoes_accepted": 0,
+      "false_vetoes_attempted": 0,
+      "hard_gates": {
+        "all_hard_gates_pass": false,
+        "gates": {
+          "anti_goodhart_ok": "PASS",
+          "provenance_ok": "PASS",
+          "wilson_lb_070_ok": "FAIL",
+          "zero_false_veto_ok": "PASS",
+          "zero_unbilled_cost_ok": "PASS"
+        },
+        "non_compensatory_witness_fraction": "18/25 vs 19/25"
+      },
+      "mean_latency_s_per_play": 11.078,
+      "mean_tokens_per_play": 298.38,
+      "n_plays": 96,
+      "n_quads": 24,
+      "play_exact_acc": 0.479167,
+      "play_exact_count": 46,
+      "provenance_coverage_rate": 1.0,
+      "quad_evid_joint_count": 2,
+      "quad_evid_joint_rate": 0.083333,
+      "quad_joint_wilson95": {
+        "clears_lb_070": false,
+        "k": 2,
+        "lb95": 0.023159,
+        "n": 24,
+        "rate": 0.083333,
+        "ub95": 0.258488
+      },
+      "unbilled_fallback_plays": 0,
+      "void_specificity": 0.272727,
+      "worst_domain": "stagecraft_u1_unfamiliar"
+    },
+    "fixed_dory_ctd_plus_tier0": {
+      "C": 3.729979,
+      "C_hw_only": 3.51149,
+      "R_worst": 0.791667,
+      "abstain_recall": 1.0,
+      "active_recall": 0.9375,
+      "by_domain": {
+        "annotation_provenance": {
+          "acc": 1.0,
+          "evid_exact": 24,
+          "n": 24,
+          "play_exact": 24
+        },
+        "doc_retrieval_amendments": {
+          "acc": 1.0,
+          "evid_exact": 24,
+          "n": 24,
+          "play_exact": 24
+        },
+        "semantic_bait_paraphrase": {
+          "acc": 0.79167,
+          "evid_exact": 19,
+          "n": 24,
+          "play_exact": 19
+        },
+        "stagecraft_u1_unfamiliar": {
+          "acc": 0.91667,
+          "evid_exact": 22,
+          "n": 24,
+          "play_exact": 22
+        }
+      },
+      "escalation_rate": 0.0,
+      "evid_checked_play_acc": 0.927083,
+      "evid_checked_play_count": 89,
+      "false_vetoes_accepted": 0,
+      "false_vetoes_attempted": 0,
+      "hard_gates": {
+        "all_hard_gates_pass": false,
+        "gates": {
+          "anti_goodhart_ok": "PASS",
+          "provenance_ok": "PASS",
+          "wilson_lb_070_ok": "FAIL",
+          "zero_false_veto_ok": "PASS",
+          "zero_unbilled_cost_ok": "PASS"
+        },
+        "non_compensatory_witness_fraction": "18/25 vs 19/25"
+      },
+      "mean_latency_s_per_play": 12.263,
+      "mean_tokens_per_play": 445.83,
+      "n_plays": 96,
+      "n_quads": 24,
+      "play_exact_acc": 0.927083,
+      "play_exact_count": 89,
+      "provenance_coverage_rate": 1.0,
+      "quad_evid_joint_count": 19,
+      "quad_evid_joint_rate": 0.791667,
+      "quad_joint_wilson95": {
+        "clears_lb_070": false,
+        "k": 19,
+        "lb95": 0.595295,
+        "n": 24,
+        "rate": 0.791667,
+        "ub95": 0.907552
+      },
+      "unbilled_fallback_plays": 0,
+      "void_specificity": 0.909091,
+      "worst_domain": "semantic_bait_paraphrase"
+    },
+    "fixed_nb42_ctd_plus_tier0": {
+      "C": 3.504375,
+      "C_hw_only": 3.06974,
+      "R_worst": 0.791667,
+      "abstain_recall": 1.0,
+      "active_recall": 0.958333,
+      "by_domain": {
+        "annotation_provenance": {
+          "acc": 1.0,
+          "evid_exact": 24,
+          "n": 24,
+          "play_exact": 24
+        },
+        "doc_retrieval_amendments": {
+          "acc": 1.0,
+          "evid_exact": 24,
+          "n": 24,
+          "play_exact": 24
+        },
+        "semantic_bait_paraphrase": {
+          "acc": 0.91667,
+          "evid_exact": 22,
+          "n": 24,
+          "play_exact": 22
+        },
+        "stagecraft_u1_unfamiliar": {
+          "acc": 0.79167,
+          "evid_exact": 19,
+          "n": 24,
+          "play_exact": 19
+        }
+      },
+      "escalation_rate": 0.0,
+      "evid_checked_play_acc": 0.927083,
+      "evid_checked_play_count": 89,
+      "false_vetoes_accepted": 0,
+      "false_vetoes_attempted": 0,
+      "hard_gates": {
+        "all_hard_gates_pass": false,
+        "gates": {
+          "anti_goodhart_ok": "PASS",
+          "provenance_ok": "PASS",
+          "wilson_lb_070_ok": "FAIL",
+          "zero_false_veto_ok": "PASS",
+          "zero_unbilled_cost_ok": "PASS"
+        },
+        "non_compensatory_witness_fraction": "18/25 vs 19/25"
+      },
+      "mean_latency_s_per_play": 10.502,
+      "mean_tokens_per_play": 444.27,
+      "n_plays": 96,
+      "n_quads": 24,
+      "play_exact_acc": 0.927083,
+      "play_exact_count": 89,
+      "provenance_coverage_rate": 1.0,
+      "quad_evid_joint_count": 18,
+      "quad_evid_joint_rate": 0.75,
+      "quad_joint_wilson95": {
+        "clears_lb_070": false,
+        "k": 18,
+        "lb95": 0.551006,
+        "n": 24,
+        "rate": 0.75,
+        "ub95": 0.880006
+      },
+      "unbilled_fallback_plays": 0,
+      "void_specificity": 0.886364,
+      "worst_domain": "stagecraft_u1_unfamiliar"
+    },
+    "fixed_nb43_ctd_plus_tier0": {
+      "C": 3.299,
+      "C_hw_only": 2.876083,
+      "R_worst": 0.75,
+      "abstain_recall": 1.0,
+      "active_recall": 0.9375,
+      "by_domain": {
+        "annotation_provenance": {
+          "acc": 1.0,
+          "evid_exact": 24,
+          "n": 24,
+          "play_exact": 24
+        },
+        "doc_retrieval_amendments": {
+          "acc": 1.0,
+          "evid_exact": 24,
+          "n": 24,
+          "play_exact": 24
+        },
+        "semantic_bait_paraphrase": {
+          "acc": 1.0,
+          "evid_exact": 24,
+          "n": 24,
+          "play_exact": 24
+        },
+        "stagecraft_u1_unfamiliar": {
+          "acc": 0.75,
+          "evid_exact": 18,
+          "n": 24,
+          "play_exact": 18
+        }
+      },
+      "escalation_rate": 0.0,
+      "evid_checked_play_acc": 0.9375,
+      "evid_checked_play_count": 90,
+      "false_vetoes_accepted": 0,
+      "false_vetoes_attempted": 0,
+      "hard_gates": {
+        "all_hard_gates_pass": false,
+        "gates": {
+          "anti_goodhart_ok": "PASS",
+          "provenance_ok": "PASS",
+          "wilson_lb_070_ok": "FAIL",
+          "zero_false_veto_ok": "PASS",
+          "zero_unbilled_cost_ok": "PASS"
+        },
+        "non_compensatory_witness_fraction": "18/25 vs 19/25"
+      },
+      "mean_latency_s_per_play": 9.725,
+      "mean_tokens_per_play": 444.77,
+      "n_plays": 96,
+      "n_quads": 24,
+      "play_exact_acc": 0.9375,
+      "play_exact_count": 90,
+      "provenance_coverage_rate": 1.0,
+      "quad_evid_joint_count": 20,
+      "quad_evid_joint_rate": 0.833333,
+      "quad_joint_wilson95": {
+        "clears_lb_070": false,
+        "k": 20,
+        "lb95": 0.641469,
+        "n": 24,
+        "rate": 0.833333,
+        "ub95": 0.933213
+      },
+      "unbilled_fallback_plays": 0,
+      "void_specificity": 0.931818,
+      "worst_domain": "stagecraft_u1_unfamiliar"
+    },
+    "selective_cross_paradigm_dory_nb_basil": {
+      "C": 7.247565,
+      "C_hw_only": 6.985846,
+      "R_worst": 0.791667,
+      "abstain_recall": 1.0,
+      "active_recall": 0.9375,
+      "by_domain": {
+        "annotation_provenance": {
+          "acc": 1.0,
+          "evid_exact": 24,
+          "n": 24,
+          "play_exact": 24
+        },
+        "doc_retrieval_amendments": {
+          "acc": 1.0,
+          "evid_exact": 24,
+          "n": 24,
+          "play_exact": 24
+        },
+        "semantic_bait_paraphrase": {
+          "acc": 0.79167,
+          "evid_exact": 19,
+          "n": 24,
+          "play_exact": 19
+        },
+        "stagecraft_u1_unfamiliar": {
+          "acc": 0.91667,
+          "evid_exact": 22,
+          "n": 24,
+          "play_exact": 22
+        }
+      },
+      "escalation_rate": 0.125,
+      "evid_checked_play_acc": 0.927083,
+      "evid_checked_play_count": 89,
+      "false_vetoes_accepted": 0,
+      "false_vetoes_attempted": 0,
+      "hard_gates": {
+        "all_hard_gates_pass": false,
+        "gates": {
+          "anti_goodhart_ok": "PASS",
+          "provenance_ok": "PASS",
+          "wilson_lb_070_ok": "FAIL",
+          "zero_false_veto_ok": "PASS",
+          "zero_unbilled_cost_ok": "PASS"
+        },
+        "non_compensatory_witness_fraction": "18/25 vs 19/25"
+      },
+      "mean_latency_s_per_play": 24.339,
+      "mean_tokens_per_play": 901.1,
+      "n_plays": 96,
+      "n_quads": 24,
+      "play_exact_acc": 0.927083,
+      "play_exact_count": 89,
+      "provenance_coverage_rate": 1.0,
+      "quad_evid_joint_count": 19,
+      "quad_evid_joint_rate": 0.791667,
+      "quad_joint_wilson95": {
+        "clears_lb_070": false,
+        "k": 19,
+        "lb95": 0.595295,
+        "n": 24,
+        "rate": 0.791667,
+        "ub95": 0.907552
+      },
+      "unbilled_fallback_plays": 0,
+      "void_specificity": 0.909091,
+      "worst_domain": "semantic_bait_paraphrase"
+    },
+    "selective_hybrid_triad_disagree_arch3": {
+      "C": 7.115284,
+      "C_hw_only": 6.955388,
+      "R_worst": 0.958333,
+      "abstain_recall": 1.0,
+      "active_recall": 0.958333,
+      "by_domain": {
+        "annotation_provenance": {
+          "acc": 1.0,
+          "evid_exact": 24,
+          "n": 24,
+          "play_exact": 24
+        },
+        "doc_retrieval_amendments": {
+          "acc": 1.0,
+          "evid_exact": 24,
+          "n": 24,
+          "play_exact": 24
+        },
+        "semantic_bait_paraphrase": {
+          "acc": 0.95833,
+          "evid_exact": 23,
+          "n": 24,
+          "play_exact": 23
+        },
+        "stagecraft_u1_unfamiliar": {
+          "acc": 0.95833,
+          "evid_exact": 23,
+          "n": 24,
+          "play_exact": 23
+        }
+      },
+      "escalation_rate": 0.125,
+      "evid_checked_play_acc": 0.979167,
+      "evid_checked_play_count": 94,
+      "false_vetoes_accepted": 0,
+      "false_vetoes_attempted": 0,
+      "hard_gates": {
+        "all_hard_gates_pass": true,
+        "gates": {
+          "anti_goodhart_ok": "PASS",
+          "provenance_ok": "PASS",
+          "wilson_lb_070_ok": "PASS",
+          "zero_false_veto_ok": "PASS",
+          "zero_unbilled_cost_ok": "PASS"
+        },
+        "non_compensatory_witness_fraction": "18/25 vs 19/25"
+      },
+      "mean_latency_s_per_play": 24.136,
+      "mean_tokens_per_play": 921.39,
+      "n_plays": 96,
+      "n_quads": 24,
+      "play_exact_acc": 0.979167,
+      "play_exact_count": 94,
+      "provenance_coverage_rate": 1.0,
+      "quad_evid_joint_count": 22,
+      "quad_evid_joint_rate": 0.916667,
+      "quad_joint_wilson95": {
+        "clears_lb_070": true,
+        "k": 22,
+        "lb95": 0.741512,
+        "n": 24,
+        "rate": 0.916667,
+        "ub95": 0.976841
+      },
+      "unbilled_fallback_plays": 0,
+      "void_specificity": 1.0,
+      "worst_domain": "stagecraft_u1_unfamiliar"
+    },
+    "selective_hybrid_triad_relevance_gated": {
+      "C": 5.876862,
+      "C_hw_only": 5.693529,
+      "R_worst": 0.875,
+      "abstain_recall": 1.0,
+      "active_recall": 0.916667,
+      "by_domain": {
+        "annotation_provenance": {
+          "acc": 1.0,
+          "evid_exact": 24,
+          "n": 24,
+          "play_exact": 24
+        },
+        "doc_retrieval_amendments": {
+          "acc": 1.0,
+          "evid_exact": 24,
+          "n": 24,
+          "play_exact": 24
+        },
+        "semantic_bait_paraphrase": {
+          "acc": 0.95833,
+          "evid_exact": 23,
+          "n": 24,
+          "play_exact": 23
+        },
+        "stagecraft_u1_unfamiliar": {
+          "acc": 0.875,
+          "evid_exact": 21,
+          "n": 24,
+          "play_exact": 21
+        }
+      },
+      "escalation_rate": 0.385417,
+      "evid_checked_play_acc": 0.958333,
+      "evid_checked_play_count": 92,
+      "false_vetoes_accepted": 1,
+      "false_vetoes_attempted": 1,
+      "hard_gates": {
+        "all_hard_gates_pass": false,
+        "gates": {
+          "anti_goodhart_ok": "PASS",
+          "provenance_ok": "PASS",
+          "wilson_lb_070_ok": "FAIL",
+          "zero_false_veto_ok": "FAIL",
+          "zero_unbilled_cost_ok": "PASS"
+        },
+        "non_compensatory_witness_fraction": "18/25 vs 19/25"
+      },
+      "mean_latency_s_per_play": 19.705,
+      "mean_tokens_per_play": 767.35,
+      "n_plays": 96,
+      "n_quads": 24,
+      "play_exact_acc": 0.958333,
+      "play_exact_count": 92,
+      "provenance_coverage_rate": 1.0,
+      "quad_evid_joint_count": 20,
+      "quad_evid_joint_rate": 0.833333,
+      "quad_joint_wilson95": {
+        "clears_lb_070": false,
+        "k": 20,
+        "lb95": 0.641469,
+        "n": 24,
+        "rate": 0.833333,
+        "ub95": 0.933213
+      },
+      "unbilled_fallback_plays": 0,
+      "void_specificity": 1.0,
+      "worst_domain": "stagecraft_u1_unfamiliar"
+    }
+  },
+  "blc17_sealed_reserve_evaluated": false,
+  "cohorts_pooled": false,
+  "composite_leaderboard_present": false,
+  "equal_budget_squeeze": {
+    "1.0x (446 tok)": {
+      "always_on_triad_proof_quality": {
+        "budget_abort_rate": 0.95833,
+        "evid_checked_acc_under_cap": 0.04167
+      },
+      "cb24_bm25_plus_dory_fallback": {
+        "budget_abort_rate": 0.02083,
+        "evid_checked_acc_under_cap": 0.92708
+      },
+      "fixed_dory_ctd_plus_tier0": {
+        "budget_abort_rate": 0.54167,
+        "evid_checked_acc_under_cap": 0.40625
+      },
+      "selective_hybrid_triad_disagree_arch3": {
+        "budget_abort_rate": 0.95833,
+        "evid_checked_acc_under_cap": 0.04167
+      },
+      "selective_hybrid_triad_relevance_gated": {
+        "budget_abort_rate": 0.85417,
+        "evid_checked_acc_under_cap": 0.14583
+      }
+    },
+    "1.5x (669 tok)": {
+      "always_on_triad_proof_quality": {
+        "budget_abort_rate": 0.95833,
+        "evid_checked_acc_under_cap": 0.04167
+      },
+      "cb24_bm25_plus_dory_fallback": {
+        "budget_abort_rate": 0.0,
+        "evid_checked_acc_under_cap": 0.94792
+      },
+      "fixed_dory_ctd_plus_tier0": {
+        "budget_abort_rate": 0.0,
+        "evid_checked_acc_under_cap": 0.92708
+      },
+      "selective_hybrid_triad_disagree_arch3": {
+        "budget_abort_rate": 0.95833,
+        "evid_checked_acc_under_cap": 0.04167
+      },
+      "selective_hybrid_triad_relevance_gated": {
+        "budget_abort_rate": 0.38542,
+        "evid_checked_acc_under_cap": 0.59375
+      }
+    },
+    "2.0x (892 tok)": {
+      "always_on_triad_proof_quality": {
+        "budget_abort_rate": 0.95833,
+        "evid_checked_acc_under_cap": 0.04167
+      },
+      "cb24_bm25_plus_dory_fallback": {
+        "budget_abort_rate": 0.0,
+        "evid_checked_acc_under_cap": 0.94792
+      },
+      "fixed_dory_ctd_plus_tier0": {
+        "budget_abort_rate": 0.0,
+        "evid_checked_acc_under_cap": 0.92708
+      },
+      "selective_hybrid_triad_disagree_arch3": {
+        "budget_abort_rate": 0.55208,
+        "evid_checked_acc_under_cap": 0.4375
+      },
+      "selective_hybrid_triad_relevance_gated": {
+        "budget_abort_rate": 0.38542,
+        "evid_checked_acc_under_cap": 0.59375
+      }
+    },
+    "3.0x (1337 tok)": {
+      "always_on_triad_proof_quality": {
+        "budget_abort_rate": 0.5,
+        "evid_checked_acc_under_cap": 0.48958
+      },
+      "cb24_bm25_plus_dory_fallback": {
+        "budget_abort_rate": 0.0,
+        "evid_checked_acc_under_cap": 0.94792
+      },
+      "fixed_dory_ctd_plus_tier0": {
+        "budget_abort_rate": 0.0,
+        "evid_checked_acc_under_cap": 0.92708
+      },
+      "selective_hybrid_triad_disagree_arch3": {
+        "budget_abort_rate": 0.07292,
+        "evid_checked_acc_under_cap": 0.91667
+      },
+      "selective_hybrid_triad_relevance_gated": {
+        "budget_abort_rate": 0.03125,
+        "evid_checked_acc_under_cap": 0.9375
+      }
+    }
+  },
+  "experiment_id": "CONSTELLATION-10",
+  "frontier_C": {
+    "admissible_point_frontier": [
+      "always_on_triad_majority",
+      "selective_hybrid_triad_disagree_arch3"
+    ],
+    "alpha_bonferroni_per_coord": 0.00025253,
+    "axes": [
+      "U_play_exact",
+      "Q_quad_evid_joint",
+      "neg_C"
+    ],
+    "certified_dominated_by": {
+      "ablation_ungrounded_role_veto_triad": [
+        "always_on_triad_majority",
+        "always_on_triad_proof_quality",
+        "selective_hybrid_triad_disagree_arch3"
+      ],
+      "always_on_triad_majority": [],
+      "always_on_triad_proof_quality": [
+        "selective_hybrid_triad_disagree_arch3"
+      ],
+      "cb24_bm25_plus_dory_fallback": [],
+      "cb24_bm25_plus_rule_only": [],
+      "fixed_basil_1b_tsd_plus_tier0": [
+        "cb24_bm25_plus_dory_fallback",
+        "fixed_dory_ctd_plus_tier0",
+        "fixed_nb42_ctd_plus_tier0",
+        "fixed_nb43_ctd_plus_tier0"
+      ],
+      "fixed_dory_ctd_plus_tier0": [
+        "cb24_bm25_plus_dory_fallback"
+      ],
+      "fixed_nb42_ctd_plus_tier0": [],
+      "fixed_nb43_ctd_plus_tier0": [],
+      "selective_cross_paradigm_dory_nb_basil": [
+        "cb24_bm25_plus_dory_fallback",
+        "fixed_dory_ctd_plus_tier0"
+      ],
+      "selective_hybrid_triad_disagree_arch3": [],
+      "selective_hybrid_triad_relevance_gated": []
+    },
+    "certified_global_frontier": [
+      "always_on_triad_majority",
+      "cb24_bm25_plus_dory_fallback",
+      "cb24_bm25_plus_rule_only",
+      "fixed_nb42_ctd_plus_tier0",
+      "fixed_nb43_ctd_plus_tier0",
+      "selective_hybrid_triad_disagree_arch3",
+      "selective_hybrid_triad_relevance_gated"
+    ],
+    "composite_leaderboard_present": false,
+    "hard_gate_admissible_arms": [
+      "always_on_triad_majority",
+      "selective_hybrid_triad_disagree_arch3"
+    ],
+    "n_boot": 5000,
+    "point_global_frontier": [
+      "always_on_triad_majority",
+      "cb24_bm25_plus_dory_fallback",
+      "selective_hybrid_triad_disagree_arch3",
+      "selective_hybrid_triad_relevance_gated"
+    ]
+  },
+  "frontier_C_hw_only": {
+    "admissible_point_frontier": [
+      "always_on_triad_majority",
+      "selective_hybrid_triad_disagree_arch3"
+    ],
+    "alpha_bonferroni_per_coord": 0.00025253,
+    "axes": [
+      "U_play_exact",
+      "Q_quad_evid_joint",
+      "neg_C_hw_only"
+    ],
+    "certified_dominated_by": {
+      "ablation_ungrounded_role_veto_triad": [
+        "always_on_triad_majority",
+        "always_on_triad_proof_quality",
+        "selective_hybrid_triad_disagree_arch3"
+      ],
+      "always_on_triad_majority": [],
+      "always_on_triad_proof_quality": [
+        "selective_hybrid_triad_disagree_arch3"
+      ],
+      "cb24_bm25_plus_dory_fallback": [],
+      "cb24_bm25_plus_rule_only": [],
+      "fixed_basil_1b_tsd_plus_tier0": [
+        "cb24_bm25_plus_dory_fallback"
+      ],
+      "fixed_dory_ctd_plus_tier0": [
+        "cb24_bm25_plus_dory_fallback"
+      ],
+      "fixed_nb42_ctd_plus_tier0": [],
+      "fixed_nb43_ctd_plus_tier0": [],
+      "selective_cross_paradigm_dory_nb_basil": [
+        "cb24_bm25_plus_dory_fallback",
+        "fixed_dory_ctd_plus_tier0"
+      ],
+      "selective_hybrid_triad_disagree_arch3": [],
+      "selective_hybrid_triad_relevance_gated": []
+    },
+    "certified_global_frontier": [
+      "always_on_triad_majority",
+      "cb24_bm25_plus_dory_fallback",
+      "cb24_bm25_plus_rule_only",
+      "fixed_nb42_ctd_plus_tier0",
+      "fixed_nb43_ctd_plus_tier0",
+      "selective_hybrid_triad_disagree_arch3",
+      "selective_hybrid_triad_relevance_gated"
+    ],
+    "composite_leaderboard_present": false,
+    "hard_gate_admissible_arms": [
+      "always_on_triad_majority",
+      "selective_hybrid_triad_disagree_arch3"
+    ],
+    "n_boot": 5000,
+    "point_global_frontier": [
+      "always_on_triad_majority",
+      "cb24_bm25_plus_dory_fallback",
+      "cb24_bm25_plus_rule_only",
+      "selective_hybrid_triad_disagree_arch3",
+      "selective_hybrid_triad_relevance_gated"
+    ]
+  },
+  "governance_verdict": "PROSPECTIVE_CANDIDATE_CLEARED_PENDING_HUMAN_PI_REVIEW",
+  "hw_receipt": {
+    "accelerator": "AMD Ryzen AI XDNA2 NPU (aie2p)",
+    "discrete_gpu_vram_mib": 0,
+    "model_timings": {
+      "basil_1b_tsd": {
+        "gen_s": 1112.383,
+        "load_s": 2.525,
+        "mode": "basil_batched8",
+        "n_loops": 4,
+        "n_plays": 96,
+        "resumed": 0
+      },
+      "dory_1.0_4b": {
+        "gen_s": 1227.873,
+        "load_s": 26.423,
+        "mode": "batched8",
+        "n_loops": 2,
+        "n_plays": 96,
+        "resumed": 0
+      },
+      "nanbeige_4.2_3b": {
+        "gen_s": 1057.53,
+        "load_s": 22.016,
+        "mode": "batched8",
+        "n_loops": 2,
+        "n_plays": 96,
+        "resumed": 0
+      },
+      "nanbeige_4.3_3b": {
+        "gen_s": 975.265,
+        "load_s": 14.12,
+        "mode": "batched8",
+        "n_loops": 2,
+        "n_plays": 96,
+        "resumed": 0
+      }
+    },
+    "n_plays": 96,
+    "paid_api_calls": 0,
+    "schema": "ConstellationBench/constellation-10-npu-hw-receipt/v1",
+    "telemetry_jsonl_bytes": 88136,
+    "telemetry_jsonl_sha256": "7f3fbbb0190f4eff1916e96918d39eef676bdf027357dac8b1f4a211f2fd9588",
+    "total_elapsed_s": 4441.117,
+    "training_steps": 0,
+    "transformer_parameters_removed": 0
+  },
+  "is_measured_human_time": false,
+  "mechanism_incentive_audit": {
+    "incentive_inversion_witnessed": false,
+    "selective_beats_solo_under_vcg": false,
+    "selective_proof_gated": {
+      "mean_collective_vcg_utility": 0.78021,
+      "mean_local_greedy_reward": 0.8151
+    },
+    "solo": {
+      "mean_collective_vcg_utility": 0.79271,
+      "mean_local_greedy_reward": 0.9125
+    },
+    "ungrounded_veto": {
+      "mean_collective_vcg_utility": -0.02708,
+      "mean_local_greedy_reward": 0.61458
+    }
+  },
+  "pairwise_error_rho": {
+    "dory_1.0_4b__vs__basil_1b_tsd": 0.2519,
+    "dory_1.0_4b__vs__nanbeige_4.2_3b": 0.58264,
+    "dory_1.0_4b__vs__nanbeige_4.3_3b": 0.40224,
+    "nanbeige_4.2_3b__vs__basil_1b_tsd": 0.1024,
+    "nanbeige_4.2_3b__vs__nanbeige_4.3_3b": 0.58964,
+    "nanbeige_4.3_3b__vs__basil_1b_tsd": 0.13799
+  },
+  "preregistration_sha256": "aa04112c290f3710698d3d9d020a84d922b4f5ad868338fb32ad0763defd7481",
+  "schema": "ConstellationBench/constellation-10-summary/v1",
+  "summary_sha256": "ed1b12e58dc869872db6d421c4ffebee65cf0c4dc66d64a09dde0682627d5eeb",
+  "transformer_parameters_removed": 0
+}

@@ -22,6 +22,7 @@ import argparse
 import hashlib
 import itertools
 import json
+import os
 import sys
 import time
 from collections import Counter, defaultdict
@@ -68,7 +69,7 @@ from ..constellation_09.triad_evaluator import (
 
 BENCH_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OUT_DIR = BENCH_ROOT / "fixtures" / "constellation_10"
-SCRATCH_ROOT = Path(r"C:\Users\patri\.gemini\antigravity\scratch")
+SCRATCH_ROOT = Path(os.environ.get("COMPACTRSI_SCRATCH_ROOT") or Path(__file__).resolve().parents[5])
 
 # Domain-general cite-then-decide prompt (zero concrete span IDs, zero task-specific leaks!)
 SYS_PROMPT_C10 = (
@@ -264,7 +265,7 @@ def collect_live_telemetry(out_dir: Path = DEFAULT_OUT_DIR) -> dict[str, Any]:
             from npu_deli.xdna2_backend import Xdna2DeliBackend
             from npu_deli.basil_runner import BasilNPURunner
 
-            mdir = Path(os.environ.get("NPU_DELI_MODELS_DIR", "D:/bonsai-npu-models")) / "basil-1b-tsd-npu"
+            mdir = Path(os.environ["NPU_DELI_MODELS_DIR"]) / "basil-1b-tsd-npu"
             be = Xdna2DeliBackend(lm_head_xclbin=None)
             runner = BasilNPURunner(mdir, backend=be, use_npu=True, fast_mode=True)
             t_load = time.perf_counter() - t0

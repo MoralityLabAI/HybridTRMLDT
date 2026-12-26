@@ -17,16 +17,18 @@ OKABE_ITO = {"blue": "#0072B2", "sky": "#56B4E9", "green": "#009E73", "orange": 
 def plot_c10_results(summary: Mapping[str, Any], out_prefix: Path) -> dict[str, str]:
     arms = summary["arm_summaries"]
     keys = [k for k in arms]
-    fig, (ax_a, ax_b) = plt.subplots(2, 1, figsize=(14.8, 9.0), gridspec_kw={"height_ratios": [1.08, 0.95]})
-    fig.subplots_adjust(hspace=0.62, top=0.90, bottom=0.14)
+    n_plays = int(arms[keys[0]]["n_plays"])
+    n_quads = int(arms[keys[0]]["n_quads"])
+    fig, (ax_a, ax_b) = plt.subplots(2, 1, figsize=(15.0, 9.8), gridspec_kw={"height_ratios": [1.08, 0.95]})
+    fig.subplots_adjust(hspace=0.70, top=0.90, bottom=0.14)
 
     xs = np.arange(len(keys))
     bw = 0.27
     p_acc = [float(arms[k]["play_exact_acc"]) for k in keys]
     q_ev = [float(arms[k]["quad_evid_joint_rate"]) for k in keys]
     r_w = [float(arms[k]["R_worst"]) for k in keys]
-    ax_a.bar(xs - bw, p_acc, width=bw * 0.92, color=OKABE_ITO["blue"], label="Play Exact Acc (72)", zorder=3)
-    ax_a.bar(xs, q_ev, width=bw * 0.92, color=OKABE_ITO["green"], label="Strict Root Evid-Joint (18)", zorder=3)
+    ax_a.bar(xs - bw, p_acc, width=bw * 0.92, color=OKABE_ITO["blue"], label=f"Play Exact Acc ({n_plays})", zorder=3)
+    ax_a.bar(xs, q_ev, width=bw * 0.92, color=OKABE_ITO["green"], label=f"Strict Root Evid-Joint ({n_quads})", zorder=3)
     ax_a.bar(xs + bw, r_w, width=bw * 0.92, color=OKABE_ITO["orange"], label="Worst-Domain R_worst", zorder=3)
     for i in xs:
         ax_a.text(i - bw, p_acc[i] + 0.015, f"{p_acc[i]:.2f}", ha="center", va="bottom", fontsize=5.8)
@@ -34,9 +36,9 @@ def plot_c10_results(summary: Mapping[str, Any], out_prefix: Path) -> dict[str, 
     ax_a.set_xticklabels([k.replace("_", "\n") for k in keys], fontsize=6.1)
     ax_a.set_ylim(0.0, 1.15)
     ax_a.set_ylabel("Accuracy / Joint / Worst-Domain")
-    ax_a.set_title("A. Multi-Domain Tournament: Stagecraft U1 + Annotation Provenance + Doc Amendments", pad=10)
+    ax_a.set_title("A. Multi-Domain Tournament: Stagecraft U1 + Annotation Provenance + Doc Amendments + Semantic Bait", pad=10)
     ax_a.grid(axis="y", linestyle=":", alpha=0.5)
-    ax_a.legend(loc="upper center", bbox_to_anchor=(0.5, -0.27), ncol=3, fontsize=8.0)
+    ax_a.legend(loc="upper center", bbox_to_anchor=(0.5, -0.32), ncol=3, fontsize=8.0)
 
     # Panel B: Per-domain breakdown for key arms
     show = [k for k in ("cb24_bm25_plus_rule_only", "cb24_bm25_plus_dory_fallback", "fixed_dory_ctd_plus_tier0", "always_on_triad_proof_quality", "selective_hybrid_triad_relevance_gated", "selective_hybrid_triad_disagree_arch3") if k in arms]
@@ -59,7 +61,7 @@ def plot_c10_results(summary: Mapping[str, Any], out_prefix: Path) -> dict[str, 
     ax_b.set_ylabel("Domain Play Exact Accuracy")
     ax_b.set_title("B. Per-Domain Robustness Across Retrieval-First, Single-Model & Hybrid Triads", pad=10)
     ax_b.grid(axis="y", linestyle=":", alpha=0.5)
-    ax_b.legend(loc="upper center", bbox_to_anchor=(0.5, -0.24), ncol=3, fontsize=8.0)
+    ax_b.legend(loc="upper center", bbox_to_anchor=(0.5, -0.32), ncol=4, fontsize=8.0)
 
     fig.suptitle("CONSTELLATION-10: Multi-Domain Mechanism-Design & Hybrid Triad Stress Suite (AMD XDNA2 NPU, 0 MiB GPU)", fontsize=11.8, fontweight="bold", y=0.97)
     out_prefix.parent.mkdir(parents=True, exist_ok=True)
