@@ -227,12 +227,36 @@ def collect_live_telemetry(out_dir: Path = DEFAULT_OUT_DIR) -> dict[str, Any]:
         for pl in plays
     }
     timings: dict[str, Any] = {}
+    ckpt_dir = out_dir / "_ckpt"
+    ckpt_dir.mkdir(parents=True, exist_ok=True)
     t_all = time.perf_counter()
+
+    def _load_ckpt(fp: Path) -> dict[str, dict[str, Any]]:
+        if not fp.is_file():
+            return {}
+        return {str(json.loads(ln)["play_id"]): json.loads(ln)["data"] for ln in fp.read_text(encoding="utf-8").splitlines() if ln.strip()}
+
+    def _append_ckpt(fp: Path, pairs: Sequence[tuple[str, dict[str, Any]]]) -> None:
+        with fp.open("a", encoding="utf-8", newline="\n") as f:
+            for pid, data in pairs:
+                f.write(json.dumps({"play_id": pid, "data": data}, sort_keys=True, ensure_ascii=True, separators=(",", ":"), allow_nan=False) + "\n")
+            f.flush()
 
     for mspec in prereg["models"]:
         mk, loops, mode = mspec["model_key"], int(mspec["n_loops"]), str(mspec["mode"])
+        mk_ckpt = ckpt_dir / f"{mk}.jsonl"
+        cached = _load_ckpt(mk_ckpt)
+        for pid, d in cached.items():
+            if pid in per_play:
+                per_play[pid]["models"][mk] = d
+        missing = [pl for pl in plays if mk not in per_play[pl["play_id"]]["models"]]
+        if not missing:
+            print(f"\n[C10 NPU] Skipping {mk} — resumed {len(cached)}/{len(plays)}.", flush=True)
+            timings[mk] = {"n_loops": loops, "mode": mode, "load_s": 0.0, "gen_s": 0.0, "n_plays": len(plays), "resumed": len(cached)}
+            continue
+
         t0 = time.perf_counter()
-        print(f"\n[C10 NPU] Loading {mk} (mode={mode}, 0 MiB GPU VRAM)...", flush=True)
+        print(f"\n[C10 NPU] Loading {mk} (mode={mode}, resumed={len(cached)}/{len(plays)}, todo={len(missing)}, 0 MiB GPU VRAM)...", flush=True)
         if mode == "basil_batched8":
             npu_src = SCRATCH_ROOT / "Dexy-s-NPU-Runners" / "shared" / "xdna2-deli-engine"
             if str(npu_src) not in sys.path:
@@ -247,38 +271,44 @@ def collect_live_telemetry(out_dir: Path = DEFAULT_OUT_DIR) -> dict[str, Any]:
             t_gen = time.perf_counter()
             prompts = [
                 f"{SYS_PROMPT_C10}\n\nPassage:\n{num_by_play[pl['play_id']]}\n\nQuestion to evaluate: {pl['pivot_query']}\n{USER_SUFFIX_C10}"
-                for pl in plays
+                for pl in missing
             ]
             try:
-                for b0 in range(0, len(plays), 8):
+                for b0 in range(0, len(missing), 8):
                     tb = time.perf_counter()
+                    b_pl = missing[b0 : b0 + 8]
                     bp = prompts[b0 : b0 + 8]
                     outs, _ = runner.generate_batched(bp, max_new_tokens=32, mode="eb_t030", bs=8, think=False, seed=42, skip_special_tokens=True)
                     b_ms = int(round((time.perf_counter() - tb) * 1000.0))
                     per_ms = int(round(b_ms / max(1, len(bp))))
+                    batch_pairs = []
                     for off, raw in enumerate(outs):
-                        pl = plays[b0 + off]
-                        per_play[pl["play_id"]]["models"][mk] = {
+                        pl = b_pl[off]
+                        rec_d = {
                             "raw_output": raw,
                             "prompt_tokens": len(bp[off].split()),
                             "gen_tokens": 32,
                             "latency_ms": per_ms,
                             "batch_latency_ms": b_ms,
                         }
-                    print(f"  [{mk}] {min(b0+8, len(plays))}/{len(plays)} | batch={b_ms/1000:.1f}s | elapsed={time.perf_counter()-t_gen:.1f}s", flush=True)
+                        per_play[pl["play_id"]]["models"][mk] = rec_d
+                        batch_pairs.append((pl["play_id"], rec_d))
+                    _append_ckpt(mk_ckpt, batch_pairs)
+                    print(f"  [{mk}] {len(cached)+min(b0+8, len(missing))}/{len(plays)} | batch={b_ms/1000:.1f}s | elapsed={time.perf_counter()-t_gen:.1f}s", flush=True)
             finally:
                 be.close()
-            timings[mk] = {"n_loops": loops, "mode": mode, "load_s": round(t_load, 3), "gen_s": round(time.perf_counter() - t_gen, 3), "n_plays": len(plays)}
+            timings[mk] = {"n_loops": loops, "mode": mode, "load_s": round(t_load, 3), "gen_s": round(time.perf_counter() - t_gen, 3), "n_plays": len(plays), "resumed": len(cached)}
             continue
 
         with _open_npu_model(mk, loops) as mdl:
             t_load = time.perf_counter() - t0
             eos_set = {int(mdl.tok.eos_token_id)} if mdl.tok.eos_token_id is not None else None
             pad_id = int(mdl.tok.pad_token_id) if mdl.tok.pad_token_id is not None else 0
-            all_p = [_render_c10_prompt(mdl.tok, num_by_play[pl["play_id"]], pl["pivot_query"]) for pl in plays]
+            all_p = [_render_c10_prompt(mdl.tok, num_by_play[pl["play_id"]], pl["pivot_query"]) for pl in missing]
             t_gen = time.perf_counter()
-            for b0 in range(0, len(plays), 8):
+            for b0 in range(0, len(missing), 8):
                 tb = time.perf_counter()
+                b_pl = missing[b0 : b0 + 8]
                 bp = all_p[b0 : b0 + 8]
                 out_lists, _ = mdl.runner.generate_batched(
                     bp, max_new_tokens=MAX_NEW_TOKENS_CTD, n_loops=loops, temperature=0.0,
@@ -286,18 +316,22 @@ def collect_live_telemetry(out_dir: Path = DEFAULT_OUT_DIR) -> dict[str, Any]:
                 )
                 b_ms = int(round((time.perf_counter() - tb) * 1000.0))
                 per_ms = int(round(b_ms / max(1, len(bp))))
+                batch_pairs = []
                 for off, ids in enumerate(out_lists):
-                    pl = plays[b0 + off]
+                    pl = b_pl[off]
                     raw = mdl.tok.decode(ids, skip_special_tokens=True)
-                    per_play[pl["play_id"]]["models"][mk] = {
+                    rec_d = {
                         "raw_output": raw,
                         "prompt_tokens": len(bp[off]),
                         "gen_tokens": len(ids),
                         "latency_ms": per_ms,
                         "batch_latency_ms": b_ms,
                     }
-                print(f"  [{mk}] {min(b0+8, len(plays))}/{len(plays)} | batch={b_ms/1000:.1f}s | elapsed={time.perf_counter()-t_gen:.1f}s", flush=True)
-            timings[mk] = {"n_loops": loops, "mode": mode, "load_s": round(t_load, 3), "gen_s": round(time.perf_counter() - t_gen, 3), "n_plays": len(plays)}
+                    per_play[pl["play_id"]]["models"][mk] = rec_d
+                    batch_pairs.append((pl["play_id"], rec_d))
+                _append_ckpt(mk_ckpt, batch_pairs)
+                print(f"  [{mk}] {len(cached)+min(b0+8, len(missing))}/{len(plays)} | batch={b_ms/1000:.1f}s | elapsed={time.perf_counter()-t_gen:.1f}s", flush=True)
+            timings[mk] = {"n_loops": loops, "mode": mode, "load_s": round(t_load, 3), "gen_s": round(time.perf_counter() - t_gen, 3), "n_plays": len(plays), "resumed": len(cached)}
 
     raw_bytes = (
         "\n".join(json.dumps(per_play[pid], sort_keys=True, ensure_ascii=True, separators=(",", ":"), allow_nan=False) for pid in sorted(per_play))
