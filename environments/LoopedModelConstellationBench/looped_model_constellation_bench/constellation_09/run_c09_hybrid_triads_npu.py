@@ -301,85 +301,128 @@ def collect_live_telemetry(out_dir: Path = DEFAULT_OUT_DIR) -> dict[str, Any]:
         for pl in plays
     }
     timings: dict[str, Any] = {}
+    ckpt_dir = out_dir / "_ckpt"
+    ckpt_dir.mkdir(parents=True, exist_ok=True)
     t_all = time.perf_counter()
+
+    def _load_ckpt(fp: Path) -> dict[str, dict[str, Any]]:
+        if not fp.is_file():
+            return {}
+        out: dict[str, dict[str, Any]] = {}
+        for ln in fp.read_text(encoding="utf-8").splitlines():
+            if ln.strip():
+                rec = json.loads(ln)
+                out[str(rec["play_id"])] = rec["data"]
+        return out
+
+    def _append_ckpt(fp: Path, pairs: Sequence[tuple[str, dict[str, Any]]]) -> None:
+        with fp.open("a", encoding="utf-8", newline="\n") as f:
+            for pid, data in pairs:
+                f.write(json.dumps({"play_id": pid, "data": data}, sort_keys=True, ensure_ascii=True, separators=(",", ":"), allow_nan=False) + "\n")
+            f.flush()
 
     triad_specs = [(m["model_key"], int(m["n_loops"]), str(m["mode"])) for m in prereg["triad_models"]]
     for mk, loops, mode in triad_specs:
+        mk_ckpt = ckpt_dir / f"{mk}.jsonl"
+        cached_mk = _load_ckpt(mk_ckpt)
+        for pid, d in cached_mk.items():
+            if pid in per_play:
+                per_play[pid]["models"][mk] = d
+        missing_mk = [pl for pl in plays if mk not in per_play[pl["play_id"]]["models"]]
+        lg_ckpt = ckpt_dir / "legacy_nb_logit.jsonl"
+        cached_lg = _load_ckpt(lg_ckpt) if mk == "nanbeige_4.2_3b" else {}
+        if mk == "nanbeige_4.2_3b":
+            for pid, d in cached_lg.items():
+                if pid in per_play:
+                    per_play[pid]["legacy_nb_logit"] = d
+        missing_lg = [pl for pl in plays if mk == "nanbeige_4.2_3b" and not per_play[pl["play_id"]]["legacy_nb_logit"]]
+
+        if not missing_mk and not missing_lg:
+            print(f"\n[C09 NPU] Skipping {mk} — 100% resumed from checkpoint ({len(cached_mk)} plays).", flush=True)
+            timings[mk] = {"n_loops": loops, "mode": mode, "load_s": 0.0, "gen_s": 0.0, "legacy_logit_s": 0.0, "n_plays": len(plays), "resumed": len(cached_mk)}
+            continue
+
         t_m0 = time.perf_counter()
-        print(f"\n[C09 NPU] Loading {mk} (n_loops={loops}, mode={mode}, 0 MiB GPU VRAM)...", flush=True)
+        print(f"\n[C09 NPU] Loading {mk} (n_loops={loops}, mode={mode}, resumed={len(cached_mk)}/{len(plays)}, todo={len(missing_mk)}, 0 MiB GPU VRAM)...", flush=True)
         with _open_npu_model(mk, loops) as mdl:
             t_load = time.perf_counter() - t_m0
             eos_set = {int(mdl.tok.eos_token_id)} if mdl.tok.eos_token_id is not None else None
             pad_id = int(mdl.tok.pad_token_id) if mdl.tok.pad_token_id is not None else 0
-            all_prompts = [
+            miss_prompts = [
                 _render_chat_prompt(mdl.tok, numbered_by_play[pl["play_id"]], pl["pivot_query"])
-                for pl in plays
+                for pl in missing_mk
             ]
             t_gen = time.perf_counter()
-            if mode == "batched8":
-                for b0 in range(0, len(plays), 8):
-                    tb = time.perf_counter()
-                    bp = all_prompts[b0 : b0 + 8]
-                    out_lists, _ = mdl.runner.generate_batched(
-                        bp, max_new_tokens=MAX_NEW_TOKENS_CTD, n_loops=loops, temperature=0.0,
-                        pad_token_id=pad_id, eos_token_ids=eos_set,
-                    )
-                    b_ms = int(round((time.perf_counter() - tb) * 1000.0))
-                    per_ms = int(round(b_ms / max(1, len(bp))))
-                    for off, ids in enumerate(out_lists):
-                        pl = plays[b0 + off]
-                        raw = mdl.tok.decode(ids, skip_special_tokens=True)
-                        per_play[pl["play_id"]]["models"][mk] = {
+            if missing_mk:
+                if mode == "batched8":
+                    for b0 in range(0, len(missing_mk), 8):
+                        tb = time.perf_counter()
+                        b_pl = missing_mk[b0 : b0 + 8]
+                        bp = miss_prompts[b0 : b0 + 8]
+                        out_lists, _ = mdl.runner.generate_batched(
+                            bp, max_new_tokens=MAX_NEW_TOKENS_CTD, n_loops=loops, temperature=0.0,
+                            pad_token_id=pad_id, eos_token_ids=eos_set,
+                        )
+                        b_ms = int(round((time.perf_counter() - tb) * 1000.0))
+                        per_ms = int(round(b_ms / max(1, len(bp))))
+                        batch_pairs = []
+                        for off, ids in enumerate(out_lists):
+                            pl = b_pl[off]
+                            raw = mdl.tok.decode(ids, skip_special_tokens=True)
+                            rec_d = {
+                                "raw_output": raw,
+                                "prompt_tokens": len(bp[off]),
+                                "gen_tokens": len(ids),
+                                "latency_ms": per_ms,
+                                "batch_latency_ms": b_ms,
+                            }
+                            per_play[pl["play_id"]]["models"][mk] = rec_d
+                            batch_pairs.append((pl["play_id"], rec_d))
+                        _append_ckpt(mk_ckpt, batch_pairs)
+                        done = len(cached_mk) + min(b0 + 8, len(missing_mk))
+                        print(f"  [{mk}] {done}/{len(plays)} | batch={b_ms/1000:.1f}s | elapsed={time.perf_counter()-t_gen:.1f}s", flush=True)
+                else:
+                    for idx, (pl, p_ids) in enumerate(zip(missing_mk, miss_prompts)):
+                        tp = time.perf_counter()
+                        out_ids = _generate_one(mdl, mk, loops, mode, p_ids)
+                        p_ms = int(round((time.perf_counter() - tp) * 1000.0))
+                        raw = mdl.tok.decode(out_ids, skip_special_tokens=True)
+                        rec_d = {
                             "raw_output": raw,
-                            "prompt_tokens": len(bp[off]),
-                            "gen_tokens": len(ids),
-                            "latency_ms": per_ms,
-                            "batch_latency_ms": b_ms,
+                            "prompt_tokens": len(p_ids),
+                            "gen_tokens": len(out_ids),
+                            "latency_ms": p_ms,
+                            "batch_latency_ms": p_ms,
                         }
-                    print(f"  [{mk}] {min(b0+8, len(plays))}/{len(plays)} | batch={b_ms/1000:.1f}s | elapsed={time.perf_counter()-t_gen:.1f}s", flush=True)
-            else:
-                for idx, (pl, p_ids) in enumerate(zip(plays, all_prompts)):
-                    tp = time.perf_counter()
-                    out_ids = _generate_one(mdl, mk, loops, mode, p_ids)
-                    p_ms = int(round((time.perf_counter() - tp) * 1000.0))
-                    raw = mdl.tok.decode(out_ids, skip_special_tokens=True)
-                    per_play[pl["play_id"]]["models"][mk] = {
-                        "raw_output": raw,
-                        "prompt_tokens": len(p_ids),
-                        "gen_tokens": len(out_ids),
-                        "latency_ms": p_ms,
-                        "batch_latency_ms": p_ms,
-                    }
-                    if (idx + 1) % 8 == 0 or (idx + 1) == len(plays):
-                        print(f"  [{mk}] {idx+1}/{len(plays)} | last={p_ms/1000:.1f}s | elapsed={time.perf_counter()-t_gen:.1f}s", flush=True)
+                        per_play[pl["play_id"]]["models"][mk] = rec_d
+                        _append_ckpt(mk_ckpt, [(pl["play_id"], rec_d)])
+                        if (idx + 1) % 8 == 0 or (idx + 1) == len(missing_mk):
+                            done = len(cached_mk) + idx + 1
+                            print(f"  [{mk}] {done}/{len(plays)} | last={p_ms/1000:.1f}s | elapsed={time.perf_counter()-t_gen:.1f}s", flush=True)
 
             gen_s = time.perf_counter() - t_gen
             logit_s = 0.0
-            if mk == "nanbeige_4.2_3b":
-                # Also collect frozen C05 legacy logit probe baseline on all non-N3 plays (N3 is handled by witness_counter)!
+            if mk == "nanbeige_4.2_3b" and missing_lg:
                 tl0 = time.perf_counter()
-                for idx, pl in enumerate(plays):
+                buf_lg = []
+                for idx, pl in enumerate(missing_lg):
                     if pl["nested_regime"] == "N3_corroborated_indirect":
-                        per_play[pl["play_id"]]["legacy_nb_logit"] = {
-                            "p_yes": 0.5,
-                            "approx_tokens": 0,
-                            "latency_ms": 0,
-                            "skipped_n3_tier0": True,
-                        }
-                        continue
-                    tp = time.perf_counter()
-                    p_yes = mdl.score_passage_queries(pl["passage"], [pl["pivot_query"]], n_loops=loops)[0]
-                    l_ms = int(round((time.perf_counter() - tp) * 1000.0))
-                    approx_tok = len(mdl.tok.encode(pl["passage"], add_special_tokens=False)) + len(
-                        mdl.tok.encode(pl["pivot_query"], add_special_tokens=False)
-                    ) + 84
-                    per_play[pl["play_id"]]["legacy_nb_logit"] = {
-                        "p_yes": p_yes,
-                        "approx_tokens": approx_tok,
-                        "latency_ms": l_ms,
-                    }
-                    if (idx + 1) % 28 == 0 or (idx + 1) == len(plays):
-                        print(f"  [legacy_nb_logit] {idx+1}/{len(plays)} | elapsed={time.perf_counter()-tl0:.1f}s", flush=True)
+                        rec_l = {"p_yes": 0.5, "approx_tokens": 0, "latency_ms": 0, "skipped_n3_tier0": True}
+                    else:
+                        tp = time.perf_counter()
+                        p_yes = mdl.score_passage_queries(pl["passage"], [pl["pivot_query"]], n_loops=loops)[0]
+                        l_ms = int(round((time.perf_counter() - tp) * 1000.0))
+                        approx_tok = len(mdl.tok.encode(pl["passage"], add_special_tokens=False)) + len(
+                            mdl.tok.encode(pl["pivot_query"], add_special_tokens=False)
+                        ) + 84
+                        rec_l = {"p_yes": p_yes, "approx_tokens": approx_tok, "latency_ms": l_ms}
+                    per_play[pl["play_id"]]["legacy_nb_logit"] = rec_l
+                    buf_lg.append((pl["play_id"], rec_l))
+                    if len(buf_lg) >= 8 or (idx + 1) == len(missing_lg):
+                        _append_ckpt(lg_ckpt, buf_lg)
+                        buf_lg = []
+                    if (idx + 1) % 28 == 0 or (idx + 1) == len(missing_lg):
+                        print(f"  [legacy_nb_logit] {len(cached_lg)+idx+1}/{len(plays)} | elapsed={time.perf_counter()-tl0:.1f}s", flush=True)
                 logit_s = time.perf_counter() - tl0
 
             timings[mk] = {
@@ -389,6 +432,7 @@ def collect_live_telemetry(out_dir: Path = DEFAULT_OUT_DIR) -> dict[str, Any]:
                 "gen_s": round(gen_s, 3),
                 "legacy_logit_s": round(logit_s, 3),
                 "n_plays": len(plays),
+                "resumed": len(cached_mk),
             }
 
     raw_bytes = (
