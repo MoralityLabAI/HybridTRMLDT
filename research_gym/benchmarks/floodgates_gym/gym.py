@@ -235,7 +235,13 @@ def teacher_stream(model,prefixes):
     return tokens
 
 
-def fit_adapter(model,seed,mode,rank,worlds,cfg):
+def fit_adapter(model,seed,mode,rank,worlds,cfg,*,curriculum=None):
+    if curriculum is not None:
+        if __package__:
+            from .curriculum import validate_schedule
+        else:
+            from curriculum import validate_schedule
+        validate_schedule(curriculum,worlds,cfg,prefix=PREFIX,generate=GENERATE,block=BLOCK)
     frozen=weight_hash(model)
     torch.manual_seed(seed+700)
     adapter=DraftAdapter(rank)
@@ -247,9 +253,14 @@ def fit_adapter(model,seed,mode,rank,worlds,cfg):
         _,full_cache=model(seq)
     rng=random.Random(seed+301)
     opt=torch.optim.AdamW(adapter.parameters(),lr=.01)
-    for _ in range(cfg["adapter_steps"]):
-        ids=torch.tensor([rng.randrange(len(seq)) for _ in range(cfg["batch"])])
-        cut=rng.randrange(PREFIX,PREFIX+GENERATE-BLOCK+1)
+    for step in range(cfg["adapter_steps"]):
+        if curriculum is None:
+            ids=torch.tensor([rng.randrange(len(seq)) for _ in range(cfg["batch"])])
+            cut=rng.randrange(PREFIX,PREFIX+GENERATE-BLOCK+1)
+        else:
+            row=curriculum["rows"][step]
+            ids=torch.tensor(row["ids"])
+            cut=row["cut"]
         # Prefix caches contain only positions strictly before the anchor.
         past=tuple((k[ids,:cut-1],v[ids,:cut-1]) for k,v in full_cache)
         anchor=seq[ids,cut-1:cut]
@@ -268,6 +279,7 @@ def fit_adapter(model,seed,mode,rank,worlds,cfg):
                     "train_draft_block_token_visits":cfg["adapter_steps"]*cfg["batch"]*(BLOCK+1),
                     "teacher_stream_block_token_visits":len(worlds)*(PREFIX-1+GENERATE)*LOOPS,
                     "teacher_cache_build_block_token_visits":len(worlds)*(PREFIX+GENERATE)*LOOPS,
+                    "curriculum_hash":None if curriculum is None else curriculum["schedule_hash"],
                     "last_loss":float(loss.detach())}
 
 
@@ -556,3 +568,4 @@ def main():
 
 if __name__=="__main__":
     main()
+
