@@ -651,7 +651,9 @@ def format_prompt(task: TaskRoot, *, include_ldt_hint: bool = False) -> str:
 def parse_json_payload(text: str) -> Optional[Dict[str, Any]]:
     if not text:
         return None
-    cleaned = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()
+    cleaned = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL)
+    cleaned = re.sub(r"<\|content_thinking\|>.*?<\|end_message\|>", "", cleaned, flags=re.DOTALL)
+    cleaned = re.sub(r"<\|[^|]+\|>", "", cleaned).strip()
     for m in reversed(list(re.finditer(r"```(?:json)?\s*(\{.*?\})\s*```", cleaned, flags=re.DOTALL))):
         try:
             obj = json.loads(m.group(1))
