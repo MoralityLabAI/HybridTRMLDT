@@ -24,6 +24,7 @@ from looped_model_constellation_bench.constellation_14.decoupled_witness import 
     route_witness_contract,
     verify_decoupled_witness,
 )
+from looped_model_constellation_bench.constellation_14 import inky_pipeline
 from looped_model_constellation_bench.constellation_14.party_routing import (
     ROLE_CLASSES,
     apply_party_ldt_membrane,
@@ -38,6 +39,33 @@ from looped_model_constellation_bench.constellation_14.trace_verifier import (
     build_witness_repair_feedback,
     verify_and_classify_task,
 )
+
+
+def test_inky_nonsealed_stage_never_loads_confirm_or_eval_splits(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[tuple[str, str]] = []
+
+    def load_lmcb(split: str) -> list[str]:
+        calls.append(("lmcb", split))
+        return [split]
+
+    def load_party(n: int, *, split: str, seed: int) -> list[str]:
+        calls.append(("party", split))
+        return [split]
+
+    def load_witness(split: str) -> list[str]:
+        calls.append(("witness", split))
+        return [split]
+
+    monkeypatch.setattr(inky_pipeline.core, "load_pinned_split", load_lmcb)
+    monkeypatch.setattr(inky_pipeline, "generate_party_split", load_party)
+    monkeypatch.setattr(inky_pipeline, "build_c14_witness_split", load_witness)
+
+    splits = inky_pipeline.load_stage_splits("nonsealed")
+
+    assert calls == [("lmcb", "dev"), ("party", "dev"), ("witness", "dev")]
+    assert splits["lmcb_conf"] == []
+    assert splits["party_conf"] == []
+    assert splits["wit_eval"] == []
 
 
 # ---------------------------------------------------------------------------

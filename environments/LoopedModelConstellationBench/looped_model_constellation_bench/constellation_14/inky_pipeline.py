@@ -12,6 +12,8 @@ Stages (all resumable via SQLite WAL cache & incremental receipts outside Git):
   - train           : train rank-16 Inkling-2-Mini LoRA on `:free` Tinker with exact
                       assistant-token masking over verified TRAIN-ONLY corpus, banking
                       per-epoch sampler checkpoints and asserting `$0.00` `:free` billing.
+  - nonsealed       : run the stock dev baseline, train-only trace collection, and
+                      dev-selected adapter training without loading confirm/eval roots.
   - evaluate        : select best checkpoint strictly on dev; run paired evaluation of
                       Selected Adapter vs Stock Inky on LMCB dev (48), LMCB confirm (96,
                       single-shot eval-only!), party_routing dev/confirm (36/48),
@@ -76,6 +78,19 @@ DEFAULT_RUN_DIR = Path(
 DEFAULT_FIXTURE_DIR = BENCH_ROOT / "fixtures" / "constellation_14"
 DEFAULT_TINKER_KEY = Path.home() / "OneDrive" / "Desktop" / "tinker.txt.txt"
 DEFAULT_TOK_DIR = Path(os.environ.get("C14_INKY_TOK_DIR") or r"D:\models\inkling-2-mini-data-ogre")
+
+
+def load_stage_splits(stage: str) -> dict[str, Any]:
+    """Load only the split families needed by a stage; nonsealed runs never open sealed roots."""
+    include_sealed = stage in ("all", "evaluate")
+    return {
+        "lmcb_dev": core.load_pinned_split("dev"),
+        "lmcb_conf": core.load_pinned_split("confirm") if include_sealed else [],
+        "party_dev": generate_party_split(36, split="dev", seed=1403),
+        "party_conf": generate_party_split(48, split="confirm", seed=1404) if include_sealed else [],
+        "wit_dev": build_c14_witness_split("dev"),
+        "wit_eval": build_c14_witness_split("eval") if include_sealed else [],
+    }
 
 
 def _utc_now() -> str:
@@ -1086,7 +1101,7 @@ def eval_retention(client: TinkerSampler, ret_items: Sequence[Mapping[str, Any]]
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="CONSTELLATION-14 Free-Tier Tinker InkyAPI Pipeline ($0.00)")
-    ap.add_argument("--stage", choices=("preflight", "stock_baseline", "collect_traces", "train", "evaluate", "all"), default="all")
+    ap.add_argument("--stage", choices=("preflight", "stock_baseline", "collect_traces", "train", "nonsealed", "evaluate", "all"), default="all")
     ap.add_argument("--run-dir", type=Path, default=DEFAULT_RUN_DIR)
     ap.add_argument("--fixture-dir", type=Path, default=DEFAULT_FIXTURE_DIR)
     ap.add_argument("--tok-dir", type=Path, default=DEFAULT_TOK_DIR)
@@ -1143,13 +1158,14 @@ def main() -> None:
         if args.stage == "preflight":
             return
 
-        # Build frozen evaluation splits (NEVER trained on!)
-        lmcb_dev = core.load_pinned_split("dev")        # 48 pinned roots
-        lmcb_conf = core.load_pinned_split("confirm")   # 96 sealed eval-only roots
-        party_dev = generate_party_split(36, split="dev", seed=1403)
-        party_conf = generate_party_split(48, split="confirm", seed=1404)
-        wit_dev = build_c14_witness_split("dev")        # 32 disjoint roots
-        wit_eval = build_c14_witness_split("eval")      # 32 disjoint roots
+        # Nonsealed stage skips sealed confirmation/eval roots entirely.
+        splits = load_stage_splits(args.stage)
+        lmcb_dev = splits["lmcb_dev"]
+        lmcb_conf = splits["lmcb_conf"]
+        party_dev = splits["party_dev"]
+        party_conf = splits["party_conf"]
+        wit_dev = splits["wit_dev"]
+        wit_eval = splits["wit_eval"]
 
         stock_cli = tracker.call(
             lambda: svc.create_sampling_client(base_model=FREE_TINKER_MODEL).result(timeout=180),
@@ -1159,7 +1175,7 @@ def main() -> None:
 
         # Stage: STOCK BASELINE (dev splits + Mode B polarity check on single-auth dev)
         base_path = args.run_dir / "stock_baseline_dev.json"
-        if args.stage in ("all", "stock_baseline"):
+        if args.stage in ("all", "nonsealed", "stock_baseline"):
             if base_path.exists():
                 stock_base = json.loads(base_path.read_text(encoding="utf-8"))
                 print("[stock_baseline] reusing cached stock_baseline_dev.json", flush=True)
@@ -1189,7 +1205,7 @@ def main() -> None:
         # Stage: COLLECT VERIFIED TRAIN-ONLY TRACES
         traces_meta_path = args.run_dir / "collected_traces_summary.json"
         traces_jsonl_path = args.run_dir / "admitted_inky_traces.jsonl"
-        if args.stage in ("all", "collect_traces"):
+        if args.stage in ("all", "nonsealed", "collect_traces"):
             if traces_meta_path.exists() and traces_jsonl_path.exists():
                 print("[collect_traces] reusing cached admitted_inky_traces.jsonl", flush=True)
             else:
@@ -1230,7 +1246,7 @@ def main() -> None:
 
         # Stage: TRAIN LoRA ADAPTER ON FREE TINKER + SELECT BEST CHECKPOINT ON DEV
         train_path = args.run_dir / "training_receipt.json"
-        if args.stage in ("all", "train"):
+        if args.stage in ("all", "nonsealed", "train"):
             if train_path.exists():
                 train_rec = json.loads(train_path.read_text(encoding="utf-8"))
                 print(f"[train] reusing completed training_receipt.json selected={train_rec['selected_checkpoint']}", flush=True)
