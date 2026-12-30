@@ -9,29 +9,25 @@ Integrates:
 
 from __future__ import annotations
 
-import copy
 import math
 import random
 from dataclasses import asdict, dataclass
-from typing import Any, Callable
+from typing import Any
 
 import numpy as np
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
+from torch import nn
 
 from research_gym.trm_foundry.models import (
     ForwardOutput,
     InterventionFn,
-    ModelSpec,
-    RMSNorm,
     RecursionStepTrace,
+    RMSNorm,
 )
 from research_gym.trm_skill_gym.modules import feedback_weight
 
 from .trajectory_env import (
-    SEQ_LEN,
-    SUPERVISED_SLOTS,
     TOK_ACT_ASSIGN_BASE,
     TOK_ACT_DECIDE_UNSAT,
     VOCAB_SIZE,
@@ -215,7 +211,7 @@ class CompactFaithfulTRM(nn.Module):
         return sum(p.numel() for p in self.parameters())
 
     def embed_problem(self, input_ids: torch.Tensor, task_ids: torch.Tensor | None = None) -> torch.Tensor:
-        B, L = input_ids.shape
+        _B, L = input_ids.shape
         x = self.token_emb(input_ids) + self.pos_emb[:, :L, :]
         if task_ids is not None:
             x = x + self.task_emb(task_ids).unsqueeze(1)
@@ -658,14 +654,206 @@ def _allocate_global_specialists(
     return [sorted(s) for s in selected]
 
 
+def compute_serial_capacity_imbalance(counts: list[int] | tuple[int, ...]) -> dict[str, float]:
+    """Quantify serial-depth layer capacity imbalance via log(AM / GM) = KL(uniform || q).
+
+    Zero iff all serial layers receive equal capacity; diverges to +inf as any serial layer approaches 0.
+    """
+    n_layers = len(counts)
+    total = sum(int(c) for c in counts)
+    if n_layers == 0 or total <= 0:
+        return {"am_gm_log_imbalance": 0.0, "min_over_max_ratio": 1.0, "min_layer_frac": 0.0}
+    am = total / float(n_layers)
+    safe = [max(1e-9, float(c)) for c in counts]
+    log_gm = sum(math.log(c) for c in safe) / float(n_layers)
+    log_am = math.log(am)
+    return {
+        "am_gm_log_imbalance": round(max(0.0, log_am - log_gm), 6),
+        "min_over_max_ratio": round(min(safe) / max(safe), 5),
+        "min_layer_frac": round(min(safe) / float(total), 5),
+    }
+
+
+def allocate_layer_balanced_blc(
+    scores_per_layer: list[list[float]],
+    total_keep: int,
+    *,
+    beta: float = 1.0,
+    min_per_layer: int = 1,
+    floor_frac: float | None = None,
+) -> tuple[list[list[int]], dict[str, Any]]:
+    """Exact globally optimal solver for the Layer-Balanced Serial BLC Allocation Objective:
+
+        max_{S: sum_l |S_l| = C_tot, |S_l| >= c_min}
+            sum_l sum_{i in S_l} s_hat_{l,i}  +  beta * (C_tot / L) * sum_l log(|S_l| / (C_tot / L))
+
+    where s_hat_{l,i} = s_{l,i} / mean(s) is the dimensionless mean-normalized BLC causal score.
+    Because sorting within each layer yields decreasing marginal gains s_hat_{l,(c+1)} and
+    log(1 + 1/c) is strictly decreasing in c, the objective is separable discrete concave, so
+    marginal-gain ascent is provably globally optimal.
+
+    Special cases:
+      - beta = 0.0, floor_frac = None  -> Unrestricted greedy BLC (HybridTRMLDT #78 @ 0348398d)
+      - floor_frac = 1/L (or beta=inf) -> Exact equal per-layer floor with within-layer BLC selection
+      - 0 < beta < inf                 -> Smooth serial-depth log-barrier trade-off
+    """
+    n_layers = len(scores_per_layer)
+    capacities = [len(s) for s in scores_per_layer]
+    if total_keep > sum(capacities):
+        raise ValueError(f"total_keep={total_keep} exceeds sum(capacities)={sum(capacities)}")
+
+    # Compute dimensionless mean-normalized BLC scores so beta is invariant to loss scale
+    all_vals = [max(0.0, float(v)) for row in scores_per_layer for v in row]
+    mean_s = sum(all_vals) / max(1, len(all_vals))
+    norm_scale = mean_s if mean_s > 1e-12 else 1.0
+    norm_scores = [[max(0.0, float(v)) / norm_scale for v in row] for row in scores_per_layer]
+
+    # Pre-sort candidate unit indices descending by BLC score inside each layer
+    ranked_per_layer = [
+        sorted(range(len(scores_per_layer[l])), key=lambda i: (-scores_per_layer[l][i], i))
+        for l in range(n_layers)
+    ]
+
+    eff_min = max(1, int(min_per_layer))
+    if floor_frac is not None:
+        eff_min = max(eff_min, math.floor(float(floor_frac) * total_keep))
+    eff_min = min(eff_min, min(capacities), total_keep // n_layers)
+
+    counts = [eff_min for _ in range(n_layers)]
+    rem = total_keep - sum(counts)
+
+    # Exact discrete-concave marginal ascent
+    coeff = float(beta) * (float(total_keep) / float(n_layers))
+    for _ in range(max(0, rem)):
+        best_l = -1
+        best_gain = -float("inf")
+        for l in range(n_layers):
+            c = counts[l]
+            if c >= capacities[l]:
+                continue
+            next_idx = ranked_per_layer[l][c]
+            s_gain = norm_scores[l][next_idx]
+            if math.isinf(beta):
+                # Lexicographic balance: always prefer smallest count first, break ties by BLC score
+                gain = -float(c) * 1e6 + s_gain
+            else:
+                b_gain = coeff * math.log((c + 1.0) / float(c)) if coeff > 0.0 else 0.0
+                gain = s_gain + b_gain
+            if gain > best_gain + 1e-12 or (abs(gain - best_gain) <= 1e-12 and (best_l < 0 or counts[l] < counts[best_l])):
+                best_gain = gain
+                best_l = l
+        assert best_l >= 0
+        counts[best_l] += 1
+
+    kept = [sorted(ranked_per_layer[l][: counts[l]]) for l in range(n_layers)]
+    total_blc_mass = sum(all_vals)
+    kept_blc_mass = sum(max(0.0, float(scores_per_layer[l][i])) for l in range(n_layers) for i in kept[l])
+    blc_retained_frac = kept_blc_mass / max(1e-12, total_blc_mass)
+    imbalance = compute_serial_capacity_imbalance(counts)
+    norm_blc_sum = sum(norm_scores[l][i] for l in range(n_layers) for i in kept[l])
+    obj_val = (
+        norm_blc_sum - float(beta) * float(total_keep) * imbalance["am_gm_log_imbalance"]
+        if not math.isinf(beta)
+        else norm_blc_sum
+    )
+    diag = {
+        "counts_per_layer": counts,
+        "beta": "inf" if math.isinf(beta) else float(beta),
+        "eff_min_per_layer": eff_min,
+        "blc_retained_mass_frac": round(blc_retained_frac, 6),
+        "normalized_blc_sum": round(norm_blc_sum, 4),
+        "objective_value": round(obj_val, 4),
+        **imbalance,
+    }
+    return kept, diag
+
+
+def measure_serial_layer_plasticity(
+    model: CompactFaithfulTRM,
+    panel: list[StagecraftTransitionSample],
+    *,
+    batch_size: int = 24,
+) -> dict[str, Any]:
+    """Measure Layer-0 vs Layer-1 gradient flow and effective activation rank on a serial TRM."""
+    model.eval()
+    sub = panel[: min(48, len(panel))]
+    n_layers = model.spec.n_layers
+    act_mats: list[list[torch.Tensor]] = [[] for _ in range(n_layers)]
+    hooks = []
+
+    def _make_hook(l_idx: int):
+        def _hk(module, inp, out):
+            act_mats[l_idx].append(out.detach().reshape(-1, out.shape[-1]).double())
+        return _hk
+
+    for l in range(n_layers):
+        hooks.append(model.net.blocks[l].register_forward_hook(_make_hook(l)))
+
+    grad_sq_per_layer = [0.0 for _ in range(n_layers)]
+    param_cnt_per_layer = [
+        sum(p.numel() for p in model.net.blocks[l].parameters()) for l in range(n_layers)
+    ]
+    try:
+        model.zero_grad(set_to_none=True)
+        batch = collate_transition_samples(sub[:batch_size])
+        out = model(batch["input_ids"], task_ids=batch["task_ids"])
+        loss, _ = compute_stagecraft_trm_loss(out, batch, halting_loss_weight=0.2)
+        loss.backward()
+        for l in range(n_layers):
+            sq = 0.0
+            for p in model.net.blocks[l].parameters():
+                if p.grad is not None:
+                    sq += float(p.grad.detach().double().pow(2).sum().item())
+            grad_sq_per_layer[l] = sq
+        model.zero_grad(set_to_none=True)
+    finally:
+        for hk in hooks:
+            hk.remove()
+        model.zero_grad(set_to_none=True)
+
+    eff_ranks: list[float] = []
+    grad_norms: list[float] = []
+    grad_rms_per_param: list[float] = []
+    for l in range(n_layers):
+        gn = math.sqrt(max(0.0, grad_sq_per_layer[l]))
+        grad_norms.append(round(gn, 6))
+        grad_rms_per_param.append(round(gn / math.sqrt(max(1, param_cnt_per_layer[l])), 8))
+        if act_mats[l]:
+            H = torch.cat(act_mats[l], dim=0)
+            Hc = H - H.mean(dim=0, keepdim=True)
+            svals = torch.linalg.svdvals(Hc)
+            p = svals.pow(2)
+            p = p / p.sum().clamp_min(1e-18)
+            p = p[p > 1e-15]
+            er = float(torch.exp(-(p * torch.log(p)).sum()).item())
+        else:
+            er = 0.0
+        eff_ranks.append(round(er, 4))
+
+    gn_ratio = min(grad_norms) / max(max(grad_norms), 1e-12)
+    er_ratio = min(eff_ranks) / max(max(eff_ranks), 1e-12)
+    return {
+        "n_layers": n_layers,
+        "params_per_layer": param_cnt_per_layer,
+        "grad_norm_per_layer": grad_norms,
+        "grad_rms_per_param": grad_rms_per_param,
+        "grad_norm_min_over_max": round(gn_ratio, 5),
+        "activation_eff_rank_per_layer": eff_ranks,
+        "activation_eff_rank_min_over_max": round(er_ratio, 5),
+        "layer_param_imbalance": compute_serial_capacity_imbalance(param_cnt_per_layer),
+    }
+
+
 @torch.no_grad()
 def compact_faithful_trm(
     teacher: CompactFaithfulTRM,
     profile: dict[str, Any],
     *,
     target_ratio: float,   # 2.0 or 4.0 (or 1.0 for parity test)
-    method: str = "blc_specialist",  # blc_specialist | magnitude_uniform
+    method: str = "blc_specialist",  # blc_specialist | blc_per_layer_floor | blc_log_barrier | magnitude_uniform
     name: str | None = None,
+    balance_beta: float = 1.0,
+    floor_frac: float | None = None,
 ) -> tuple[CompactFaithfulTRM, dict[str, Any]]:
     """Physically excise dark heads/neurons and project residual basis with exact RMSNorm folding.
 
@@ -677,7 +865,7 @@ def compact_faithful_trm(
     hd = t_spec.head_dim
     n_layers = t_spec.n_layers
     p_base = teacher.count_trainable_parameters()
-    target_params = int(round(p_base / target_ratio))
+    target_params = round(p_base / target_ratio)
 
     if abs(target_ratio - 1.0) < 1e-6:
         d_new = d_old
@@ -692,20 +880,16 @@ def compact_faithful_trm(
         raise ValueError(f"Unsupported target_ratio={target_ratio}")
 
     # Solve exact total SwiGLU neurons to hit exact target parameter count
-    fixed_params = estimate_compact_params(
-        d_new, hd, (total_heads, 0)[:n_layers], (0,) * n_layers,
-        vocab_size=t_spec.vocab_size, max_seq_len=t_spec.max_seq_len, num_tasks=t_spec.num_tasks
-    )
-    # Wait: estimate_compact_params sums heads across layers identically regardless of split!
     non_ffn = estimate_compact_params(
         d_new, hd, (total_heads,) + (0,) * (n_layers - 1), (0,) * n_layers,
         vocab_size=t_spec.vocab_size, max_seq_len=t_spec.max_seq_len, num_tasks=t_spec.num_tasks
     )
-    total_ffn = max(n_layers * 128, int(round((target_params - non_ffn) / (3 * d_new))))
+    total_ffn = max(n_layers * 128, round((target_params - non_ffn) / (3 * d_new)))
     total_ffn = min(total_ffn, sum(t_spec.ffn_dims_per_layer))
 
+    alloc_diag: dict[str, Any] = {}
     if method == "blc_specialist":
-        # Non-uniform specialist-preserving global allocation across layers!
+        # Non-uniform specialist-preserving global allocation across layers (beta = 0)
         kept_heads = _allocate_global_specialists(
             profile["head_blc_scores"], total_keep=total_heads, min_per_layer=2
         )
@@ -714,6 +898,50 @@ def compact_faithful_trm(
             ffn_scores_lists, total_keep=total_ffn, min_per_layer=128
         )
         U_c = profile["U_blc"][:, :d_new].contiguous()  # [d_old, d_new]
+        alloc_diag = {
+            "heads_imbalance": compute_serial_capacity_imbalance([len(h) for h in kept_heads]),
+            "ffn_imbalance": compute_serial_capacity_imbalance([len(f) for f in kept_ffn]),
+            "beta": 0.0,
+        }
+    elif method == "blc_per_layer_floor":
+        # Hard balanced per-layer quota (1/L floor), selecting specialists strictly by BLC within each layer!
+        ffn_scores_lists = [s.tolist() for s in profile["ffn_blc_scores"]]
+        eq_frac = 1.0 / float(n_layers)
+        kept_heads, h_diag = allocate_layer_balanced_blc(
+            profile["head_blc_scores"],
+            total_keep=total_heads,
+            beta=float("inf"),
+            min_per_layer=total_heads // n_layers,
+            floor_frac=eq_frac,
+        )
+        kept_ffn, f_diag = allocate_layer_balanced_blc(
+            ffn_scores_lists,
+            total_keep=total_ffn,
+            beta=float("inf"),
+            min_per_layer=total_ffn // n_layers,
+            floor_frac=eq_frac,
+        )
+        U_c = profile["U_blc"][:, :d_new].contiguous()
+        alloc_diag = {"heads": h_diag, "ffn": f_diag, "beta": "inf"}
+    elif method == "blc_log_barrier":
+        # Concave Layer-Balanced BLC Allocation Objective (smooth log-barrier with dimensionless beta)
+        ffn_scores_lists = [s.tolist() for s in profile["ffn_blc_scores"]]
+        kept_heads, h_diag = allocate_layer_balanced_blc(
+            profile["head_blc_scores"],
+            total_keep=total_heads,
+            beta=balance_beta,
+            min_per_layer=max(2, math.floor((floor_frac or 0.35) * total_heads)),
+            floor_frac=floor_frac,
+        )
+        kept_ffn, f_diag = allocate_layer_balanced_blc(
+            ffn_scores_lists,
+            total_keep=total_ffn,
+            beta=balance_beta,
+            min_per_layer=max(128, math.floor((floor_frac or 0.35) * total_ffn)),
+            floor_frac=floor_frac,
+        )
+        U_c = profile["U_blc"][:, :d_new].contiguous()
+        alloc_diag = {"heads": h_diag, "ffn": f_diag, "beta": float(balance_beta)}
     elif method == "magnitude_uniform":
         # Uniform per-layer split + naive Frobenius weight magnitude selection (no BLC!)
         h_each = total_heads // n_layers
@@ -739,6 +967,10 @@ def compact_faithful_trm(
             kept_ffn.append(f_sel)
         # Magnitude-uniform uses top-d_new forward-PCA (no backward adjoints)
         U_c = profile["U_fwd"][:, :d_new].contiguous()
+        alloc_diag = {
+            "heads_imbalance": compute_serial_capacity_imbalance([len(h) for h in kept_heads]),
+            "ffn_imbalance": compute_serial_capacity_imbalance([len(f) for f in kept_ffn]),
+        }
     else:
         raise ValueError(f"Unknown compaction method: {method!r}")
 
@@ -746,7 +978,7 @@ def compact_faithful_trm(
         U_c = torch.eye(d_old, dtype=torch.float32)
 
     new_spec = CompactTRMSpec(
-        name=name or f"{method}_{int(round(target_ratio))}x",
+        name=name or f"{method}_{round(target_ratio)}x",
         vocab_size=t_spec.vocab_size,
         max_seq_len=t_spec.max_seq_len,
         num_tasks=t_spec.num_tasks,
@@ -836,6 +1068,7 @@ def compact_faithful_trm(
         "kept_heads_per_layer": kept_heads,
         "n_heads_per_layer": [len(h) for h in kept_heads],
         "ffn_dims_per_layer": [len(f) for f in kept_ffn],
+        "allocation_diagnostics": alloc_diag,
         "physical_excision_verified": True,
     }
     return student, meta
@@ -887,7 +1120,7 @@ def evaluate_yz_causal_fidelity(
     tgt_b = bb["target_ids"][:, 0] - TOK_ACT_ASSIGN_BASE
 
     # Capture mid-recursion states (sup_step=1 y_update step_id)
-    mid_step_id = (model.spec.n_inner + 1) * 2 - 1  # end of sup_step=1 (0-indexed)
+    (model.spec.n_inner + 1) * 2 - 1  # end of sup_step=1 (0-indexed)
     out_a = model(ba["input_ids"], task_ids=ba["task_ids"], record_trace=True, capture_states=True)
     out_b = model(bb["input_ids"], task_ids=bb["task_ids"], record_trace=True, capture_states=True)
     out_s = model(bs["input_ids"], task_ids=bs["task_ids"], record_trace=True, capture_states=True)
@@ -923,9 +1156,9 @@ def evaluate_yz_causal_fidelity(
         return float((pb - p_clean_b).mean().item()), swap_acc
 
     z_shift, z_swap = _run_patch("z", y_b, z_b)
-    z_sham_shift, z_sham_swap = _run_patch("z", y_sham, z_sham)
+    z_sham_shift, _z_sham_swap = _run_patch("z", y_sham, z_sham)
     y_shift, y_swap = _run_patch("y", y_b, z_b)
-    y_sham_shift, y_sham_swap = _run_patch("y", y_sham, z_sham)
+    y_sham_shift, _y_sham_swap = _run_patch("y", y_sham, z_sham)
     yz_shift, yz_swap = _run_patch("yz", y_b, z_b)
     yz_sham_shift, yz_sham_swap = _run_patch("yz", y_sham, z_sham)
 
