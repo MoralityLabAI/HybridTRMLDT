@@ -1,0 +1,23 @@
+{
+  "best_counterfactual_replay_batch_type": "easy_only",
+  "mean_step_loss_reduction_by_batch_type": {
+    "easy_only": 0.040413,
+    "error_repair": 0.03692,
+    "hard_only": 0.039126,
+    "uniform_random": 0.037824
+  },
+  "recommended_mix_weights": {
+    "adaptive_acquisition_hard_failures": 0.1,
+    "error_driven_minimal_repair": 0.2,
+    "intermediate_deduction_supervision": 0.3,
+    "verified_uniform_base": 0.4
+  },
+  "recommended_primary_policy": "C3_balanced_skills",
+  "safety_invariants": {
+    "dev_and_heldout_excluded_from_acquisition": true,
+    "preserve_negative_and_control_arms": true,
+    "verifier_mandatory_before_admission": true
+  },
+  "schema": "datagoblin.adaptive_curation_policy.v1",
+  "source_experiment": "TRM-FOUNDRY-01"
+}

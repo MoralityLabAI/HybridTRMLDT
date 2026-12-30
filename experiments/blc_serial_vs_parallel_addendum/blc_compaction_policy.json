@@ -1,0 +1,46 @@
+{
+  "schema": "hybridtrmldt.blc_compaction_policy.v1",
+  "universal_blc_rule": false,
+  "scope": "Topology-conditioned BLC capacity allocation distinguishing serial bottlenecks from parallel expert pruning.",
+  "reference_ceiling": {
+    "exact_symbolic_oracle_preferred": true,
+    "stagecraft_oracle_zstd19_bytes": 20043,
+    "stagecraft_oracle_z_mdl_vs_5m": 955.36
+  },
+  "rules": {
+    "serial_recursive_stack_calibrated": {
+      "topology": "serial_recursive_stack",
+      "calibration_steps_gt": 0,
+      "method": "blc_per_layer_floor",
+      "floor_frac": "1 / L",
+      "beta": "inf",
+      "evidence": [
+        "HybridTRMLDT@0348398d",
+        "HybridTRMLDT#79"
+      ]
+    },
+    "serial_recursive_stack_zero_sgd": {
+      "topology": "serial_recursive_stack",
+      "calibration_steps_eq": 0,
+      "method": "blc_specialist",
+      "floor_frac": null,
+      "beta": 0.0,
+      "evidence": [
+        "HybridTRMLDT@0348398d",
+        "HybridTRMLDT#79"
+      ]
+    },
+    "parallel_expert_bank": {
+      "topology": "parallel_expert_bank",
+      "calibration_steps_any": true,
+      "method": "blc_specialist",
+      "floor_frac": null,
+      "beta": 0.0,
+      "inside_expert_serial_floor": "true_when_expert_layers_gt_1",
+      "evidence": [
+        "Compactification-Theory@fda0e736",
+        "HybridTRMLDT#79"
+      ]
+    }
+  }
+}
