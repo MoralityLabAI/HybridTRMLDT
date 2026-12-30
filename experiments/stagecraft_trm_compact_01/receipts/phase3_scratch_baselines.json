@@ -1,0 +1,537 @@
+{
+  "models": {
+    "scratch_2x": {
+      "banked_checkpoints": [
+        {
+          "filename": "step_0000_weights.pt",
+          "includes_optimizer": false,
+          "path": "experiments/stagecraft_trm_compact_01/checkpoints_local/scratch_2x/step_0000_weights.pt",
+          "sha256": "77e2d64e432fd15fabcb220ff0a4f821f00efb251a27cca51b4736a5fca8ac9d",
+          "size_bytes": 10332123,
+          "stage_name": "stage1_W1_W2_base",
+          "step": 0
+        },
+        {
+          "filename": "step_0140_weights.pt",
+          "includes_optimizer": false,
+          "path": "experiments/stagecraft_trm_compact_01/checkpoints_local/scratch_2x/step_0140_weights.pt",
+          "sha256": "9baa7ae0ea9f8d1b632cbecd0a1e14be9d63153fab918f5959b8ba8c76c0f4ee",
+          "size_bytes": 10332507,
+          "stage_name": "stage1_W1_W2_base",
+          "step": 140
+        },
+        {
+          "filename": "step_0312_weights.pt",
+          "includes_optimizer": false,
+          "path": "experiments/stagecraft_trm_compact_01/checkpoints_local/scratch_2x/step_0312_weights.pt",
+          "sha256": "0a454c41a4f352a6cacd45311504aec173029f81af91c29099077e258c34cb81",
+          "size_bytes": 10332507,
+          "stage_name": "stage2_W3_W4_progression",
+          "step": 312
+        },
+        {
+          "filename": "step_0700_weights.pt",
+          "includes_optimizer": false,
+          "path": "experiments/stagecraft_trm_compact_01/checkpoints_local/scratch_2x/step_0700_weights.pt",
+          "sha256": "e5abf165541c1e08c97f1be79b89e5720c1e2fa744354072b9a666a1edfeb9b8",
+          "size_bytes": 10332507,
+          "stage_name": "stage4_mrv_crystallization_W1_W4_fresh",
+          "step": 700
+        }
+      ],
+      "curve": [
+        {
+          "dev_action_acc": 0.0,
+          "dev_full20_exact": 0.0,
+          "dev_rollout_by_width": {
+            "W1": 0.0,
+            "W2": 0.0,
+            "W3": 0.0,
+            "W4": 0.0
+          },
+          "dev_rollout_correct": 0.0,
+          "elapsed_wall_s": 0.0,
+          "puzzles_streamed": 0,
+          "resource": {
+            "gpu_vram_mib": 0,
+            "host_avail_gib": 9.91,
+            "min_host_avail_gib": 9.45,
+            "peak_rss_gib": 0.2291,
+            "peak_rss_mib": 234.63,
+            "rss_mib": 234.63,
+            "threads": 4,
+            "yield_pauses": 0
+          },
+          "stage": "stage1_W1_W2_base",
+          "step": 0,
+          "train_loss": null
+        },
+        {
+          "dev_action_acc": 0.44253,
+          "dev_by_action_kind": {
+            "ASSIGN": {
+              "acc": 0.33654,
+              "n": 104
+            },
+            "BACKTRACK": {
+              "acc": 0.3913,
+              "n": 46
+            },
+            "DECIDE_UNSAT": {
+              "acc": 1.0,
+              "n": 8
+            },
+            "STOP_SAT": {
+              "acc": 1.0,
+              "n": 16
+            }
+          },
+          "dev_full20_exact": 0.12069,
+          "dev_next_assign_exact": 0.27011,
+          "dev_next_oblig_exact": 0.34483,
+          "dev_rollout_by_width": {
+            "W1": 0.5,
+            "W2": 0.16667,
+            "W3": 0.0,
+            "W4": 0.0
+          },
+          "dev_rollout_correct": 0.16667,
+          "elapsed_wall_s": 509.66,
+          "lr": 0.000884,
+          "puzzles_streamed": 1144,
+          "resource": {
+            "gpu_vram_mib": 0,
+            "host_avail_gib": 9.89,
+            "min_host_avail_gib": 9.09,
+            "peak_rss_gib": 0.3285,
+            "peak_rss_mib": 336.34,
+            "rss_mib": 317.12,
+            "threads": 4,
+            "yield_pauses": 0
+          },
+          "stage": "stage1_W1_W2_base",
+          "step": 140,
+          "train_loss": 1.09148,
+          "transitions_streamed": 8809
+        },
+        {
+          "dev_action_acc": 0.8908,
+          "dev_by_action_kind": {
+            "ASSIGN": {
+              "acc": 0.81731,
+              "n": 104
+            },
+            "BACKTRACK": {
+              "acc": 1.0,
+              "n": 46
+            },
+            "DECIDE_UNSAT": {
+              "acc": 1.0,
+              "n": 8
+            },
+            "STOP_SAT": {
+              "acc": 1.0,
+              "n": 16
+            }
+          },
+          "dev_full20_exact": 0.66667,
+          "dev_next_assign_exact": 0.82759,
+          "dev_next_oblig_exact": 0.78161,
+          "dev_rollout_by_width": {
+            "W1": 0.33333,
+            "W2": 0.5,
+            "W3": 0.33333,
+            "W4": 0.33333
+          },
+          "dev_rollout_correct": 0.375,
+          "elapsed_wall_s": 959.89,
+          "lr": 0.00024,
+          "puzzles_streamed": 2176,
+          "resource": {
+            "gpu_vram_mib": 0,
+            "host_avail_gib": 20.27,
+            "min_host_avail_gib": 9.09,
+            "peak_rss_gib": 0.3475,
+            "peak_rss_mib": 355.84,
+            "rss_mib": 284.27,
+            "threads": 4,
+            "yield_pauses": 0
+          },
+          "stage": "stage2_W3_W4_progression",
+          "step": 312,
+          "train_loss": 0.27919,
+          "transitions_streamed": 19946
+        },
+        {
+          "dev_action_acc": 0.95977,
+          "dev_by_action_kind": {
+            "ASSIGN": {
+              "acc": 0.95192,
+              "n": 104
+            },
+            "BACKTRACK": {
+              "acc": 1.0,
+              "n": 46
+            },
+            "DECIDE_UNSAT": {
+              "acc": 0.75,
+              "n": 8
+            },
+            "STOP_SAT": {
+              "acc": 1.0,
+              "n": 16
+            }
+          },
+          "dev_full20_exact": 0.82759,
+          "dev_next_assign_exact": 0.91954,
+          "dev_next_oblig_exact": 0.84483,
+          "dev_rollout_by_width": {
+            "W1": 0.66667,
+            "W2": 0.83333,
+            "W3": 0.83333,
+            "W4": 0.83333
+          },
+          "dev_rollout_correct": 0.79167,
+          "elapsed_wall_s": 1766.5,
+          "lr": 6e-05,
+          "puzzles_streamed": 4504,
+          "resource": {
+            "gpu_vram_mib": 0,
+            "host_avail_gib": 21.89,
+            "min_host_avail_gib": 9.09,
+            "peak_rss_gib": 0.3768,
+            "peak_rss_mib": 385.81,
+            "rss_mib": 314.71,
+            "threads": 4,
+            "yield_pauses": 0
+          },
+          "stage": "stage4_mrv_crystallization_W1_W4_fresh",
+          "step": 700,
+          "train_loss": 0.13254,
+          "transitions_streamed": 44479
+        }
+      ],
+      "effective_batch_size": 16,
+      "final_resource": {
+        "gpu_vram_mib": 0,
+        "host_avail_gib": 21.65,
+        "min_host_avail_gib": 9.09,
+        "peak_rss_gib": 0.3768,
+        "peak_rss_mib": 385.81,
+        "rss_mib": 267.84,
+        "threads": 4,
+        "yield_pauses": 0
+      },
+      "final_weights_path": "experiments/stagecraft_trm_compact_01/checkpoints_local/scratch_2x/step_0700_weights.pt",
+      "puzzles_streamed": 4504,
+      "run_id": "scratch_2x",
+      "spec": {
+        "d_model": 320,
+        "dropout": 0.0,
+        "feedback_mode": "direct",
+        "ffn_dims_per_layer": [
+          1059,
+          567
+        ],
+        "grad_cycles": 1,
+        "grad_schedule": "full_bptt",
+        "head_dim": 56,
+        "max_seq_len": 64,
+        "n_heads_per_layer": [
+          8,
+          4
+        ],
+        "n_inner": 2,
+        "name": "scratch_2x",
+        "num_tasks": 8,
+        "supervision_steps": 4,
+        "t_cycles": 1,
+        "use_halting_head": true,
+        "vocab_size": 208
+      },
+      "total_steps": 700,
+      "total_wall_s": 1804.83,
+      "trainable_params": 2580481,
+      "transitions_streamed": 44479
+    },
+    "scratch_4x": {
+      "banked_checkpoints": [
+        {
+          "filename": "step_0000_weights.pt",
+          "includes_optimizer": false,
+          "path": "experiments/stagecraft_trm_compact_01/checkpoints_local/scratch_4x/step_0000_weights.pt",
+          "sha256": "c4f76a5fe41ab34627997a26415435b0822cba32f624ecfdddf28119f4dfed48",
+          "size_bytes": 5171931,
+          "stage_name": "stage1_W1_W2_base",
+          "step": 0
+        },
+        {
+          "filename": "step_0140_weights.pt",
+          "includes_optimizer": false,
+          "path": "experiments/stagecraft_trm_compact_01/checkpoints_local/scratch_4x/step_0140_weights.pt",
+          "sha256": "1a87f97ffc229ec0ea38a97079dc0d634223bb48fb9de2005537695887353670",
+          "size_bytes": 5172315,
+          "stage_name": "stage1_W1_W2_base",
+          "step": 140
+        },
+        {
+          "filename": "step_0312_weights.pt",
+          "includes_optimizer": false,
+          "path": "experiments/stagecraft_trm_compact_01/checkpoints_local/scratch_4x/step_0312_weights.pt",
+          "sha256": "9438282b48f6a5aa5beb10ba9e078e2806eac91de1d2c09847ff1d4d1515897d",
+          "size_bytes": 5172315,
+          "stage_name": "stage2_W3_W4_progression",
+          "step": 312
+        },
+        {
+          "filename": "step_0700_weights.pt",
+          "includes_optimizer": false,
+          "path": "experiments/stagecraft_trm_compact_01/checkpoints_local/scratch_4x/step_0700_weights.pt",
+          "sha256": "f2fa8c128f2bc04a7cb3314609068b27bae0b5617bcb6fc41e6e955c02277e7e",
+          "size_bytes": 5172379,
+          "stage_name": "stage4_mrv_crystallization_W1_W4_fresh",
+          "step": 700
+        }
+      ],
+      "curve": [
+        {
+          "dev_action_acc": 0.0,
+          "dev_full20_exact": 0.0,
+          "dev_rollout_by_width": {
+            "W1": 0.0,
+            "W2": 0.0,
+            "W3": 0.0,
+            "W4": 0.0
+          },
+          "dev_rollout_correct": 0.0,
+          "elapsed_wall_s": 0.0,
+          "puzzles_streamed": 0,
+          "resource": {
+            "gpu_vram_mib": 0,
+            "host_avail_gib": 21.7,
+            "min_host_avail_gib": 9.09,
+            "peak_rss_gib": 0.3768,
+            "peak_rss_mib": 385.81,
+            "rss_mib": 231.67,
+            "threads": 4,
+            "yield_pauses": 0
+          },
+          "stage": "stage1_W1_W2_base",
+          "step": 0,
+          "train_loss": null
+        },
+        {
+          "dev_action_acc": 0.36207,
+          "dev_by_action_kind": {
+            "ASSIGN": {
+              "acc": 0.11538,
+              "n": 104
+            },
+            "BACKTRACK": {
+              "acc": 0.6087,
+              "n": 46
+            },
+            "DECIDE_UNSAT": {
+              "acc": 0.875,
+              "n": 8
+            },
+            "STOP_SAT": {
+              "acc": 1.0,
+              "n": 16
+            }
+          },
+          "dev_full20_exact": 0.16092,
+          "dev_next_assign_exact": 0.28161,
+          "dev_next_oblig_exact": 0.3046,
+          "dev_rollout_by_width": {
+            "W1": 0.0,
+            "W2": 0.0,
+            "W3": 0.0,
+            "W4": 0.0
+          },
+          "dev_rollout_correct": 0.0,
+          "elapsed_wall_s": 147.57,
+          "lr": 0.000969,
+          "puzzles_streamed": 1144,
+          "resource": {
+            "gpu_vram_mib": 0,
+            "host_avail_gib": 21.29,
+            "min_host_avail_gib": 9.09,
+            "peak_rss_gib": 0.3768,
+            "peak_rss_mib": 385.81,
+            "rss_mib": 314.73,
+            "threads": 4,
+            "yield_pauses": 0
+          },
+          "stage": "stage1_W1_W2_base",
+          "step": 140,
+          "train_loss": 1.26496,
+          "transitions_streamed": 8694
+        },
+        {
+          "dev_action_acc": 0.59195,
+          "dev_by_action_kind": {
+            "ASSIGN": {
+              "acc": 0.31731,
+              "n": 104
+            },
+            "BACKTRACK": {
+              "acc": 1.0,
+              "n": 46
+            },
+            "DECIDE_UNSAT": {
+              "acc": 1.0,
+              "n": 8
+            },
+            "STOP_SAT": {
+              "acc": 1.0,
+              "n": 16
+            }
+          },
+          "dev_full20_exact": 0.47701,
+          "dev_next_assign_exact": 0.6092,
+          "dev_next_oblig_exact": 0.78736,
+          "dev_rollout_by_width": {
+            "W1": 0.33333,
+            "W2": 0.0,
+            "W3": 0.0,
+            "W4": 0.0
+          },
+          "dev_rollout_correct": 0.08333,
+          "elapsed_wall_s": 370.0,
+          "lr": 0.000263,
+          "puzzles_streamed": 2176,
+          "resource": {
+            "gpu_vram_mib": 0,
+            "host_avail_gib": 18.47,
+            "min_host_avail_gib": 9.09,
+            "peak_rss_gib": 0.3768,
+            "peak_rss_mib": 385.81,
+            "rss_mib": 271.86,
+            "threads": 4,
+            "yield_pauses": 0
+          },
+          "stage": "stage2_W3_W4_progression",
+          "step": 312,
+          "train_loss": 0.36662,
+          "transitions_streamed": 19818
+        },
+        {
+          "dev_action_acc": 0.78161,
+          "dev_by_action_kind": {
+            "ASSIGN": {
+              "acc": 0.64423,
+              "n": 104
+            },
+            "BACKTRACK": {
+              "acc": 1.0,
+              "n": 46
+            },
+            "DECIDE_UNSAT": {
+              "acc": 0.875,
+              "n": 8
+            },
+            "STOP_SAT": {
+              "acc": 1.0,
+              "n": 16
+            }
+          },
+          "dev_full20_exact": 0.67241,
+          "dev_next_assign_exact": 0.89655,
+          "dev_next_oblig_exact": 0.85632,
+          "dev_rollout_by_width": {
+            "W1": 0.16667,
+            "W2": 0.16667,
+            "W3": 0.33333,
+            "W4": 0.33333
+          },
+          "dev_rollout_correct": 0.25,
+          "elapsed_wall_s": 909.82,
+          "lr": 6e-05,
+          "puzzles_streamed": 4504,
+          "resource": {
+            "gpu_vram_mib": 0,
+            "host_avail_gib": 18.37,
+            "min_host_avail_gib": 9.09,
+            "peak_rss_gib": 0.3768,
+            "peak_rss_mib": 385.81,
+            "rss_mib": 287.48,
+            "threads": 4,
+            "yield_pauses": 0
+          },
+          "stage": "stage4_mrv_crystallization_W1_W4_fresh",
+          "step": 700,
+          "train_loss": 0.27311,
+          "transitions_streamed": 43959
+        }
+      ],
+      "effective_batch_size": 16,
+      "final_resource": {
+        "gpu_vram_mib": 0,
+        "host_avail_gib": 18.38,
+        "min_host_avail_gib": 9.09,
+        "peak_rss_gib": 0.3768,
+        "peak_rss_mib": 385.81,
+        "rss_mib": 225.24,
+        "threads": 4,
+        "yield_pauses": 0
+      },
+      "final_weights_path": "experiments/stagecraft_trm_compact_01/checkpoints_local/scratch_4x/step_0700_weights.pt",
+      "puzzles_streamed": 4504,
+      "run_id": "scratch_4x",
+      "spec": {
+        "d_model": 224,
+        "dropout": 0.0,
+        "feedback_mode": "direct",
+        "ffn_dims_per_layer": [
+          841,
+          316
+        ],
+        "grad_cycles": 1,
+        "grad_schedule": "full_bptt",
+        "head_dim": 56,
+        "max_seq_len": 64,
+        "n_heads_per_layer": [
+          6,
+          2
+        ],
+        "n_inner": 2,
+        "name": "scratch_4x",
+        "num_tasks": 8,
+        "supervision_steps": 4,
+        "t_cycles": 1,
+        "use_halting_head": true,
+        "vocab_size": 208
+      },
+      "total_steps": 700,
+      "total_wall_s": 918.07,
+      "trainable_params": 1290465,
+      "transitions_streamed": 43959
+    }
+  },
+  "phase": "phase3_matched_scratch_baselines",
+  "receipt_sha256": "4280d3914f54235cfac240634292ff1616fbff99d542cc2a2c064fa47ec5ee8a",
+  "study": "STAGECRAFT-TRM-COMPACT-01",
+  "upstream_pins": {
+    "compactification_theory_cb26": {
+      "commit": "fda0e736588d313abf81eb59094fe39170bb1c10",
+      "file": "environments/compactification_bench/compactification_bench/cb26_zaxis_frontier.py",
+      "pr": 347,
+      "repo": "MoralityLabAI/Compactification-Theory",
+      "sha256": "4dddbdc91b47ecd302f273707d0c2f239a53adf98f9155b1fc43ecc394cca24a"
+    },
+    "gptstoryworld_stagecraft": {
+      "commit": "acda4eb9f0fd9025ca277b0d91084239aa36c950",
+      "file": "storyworlds/stagecraft/stagecraft_engine.py",
+      "repo": "MoralityLabAI/GPTStoryworld",
+      "sha256": "d3262a89921c00f0fbe67f4e6730df8687293ba0fac47236f2aaa6c7c098f68b"
+    },
+    "hybridtrmldt_foundry": {
+      "commit": "d7f5eb2114bfe0fa9ec82b369c9eefbc3d517a6d",
+      "file": "research_gym/trm_foundry/models.py",
+      "pr": 70,
+      "repo": "MoralityLabAI/HybridTRMLDT",
+      "sha256": "b7991cdd824243da596bbbe15add41ff54f8d4f20a78aebe8bc87fad3b232107"
+    }
+  }
+}
