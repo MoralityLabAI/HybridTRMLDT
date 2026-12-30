@@ -334,7 +334,15 @@ def build_addendum_reports() -> dict[str, Any]:
     (EXP_DIR / "VERDICT.md").write_text("\n".join(verdict_lines), encoding="utf-8", newline="\n")
 
     sum_lines: list[str] = []
-    extra = [EXP_DIR / "CHECKPOINT_MANIFEST.json"] if (EXP_DIR / "CHECKPOINT_MANIFEST.json").is_file() else []
+    extra = [
+        p
+        for p in (
+            EXP_DIR / "CHECKPOINT_MANIFEST.json",
+            EXP_DIR / "COMPACTION_POLICY.md",
+            EXP_DIR / "blc_compaction_policy.json",
+        )
+        if p.is_file()
+    ]
     targets = sorted([*RECEIPTS_DIR.glob("*.json"), *extra, EXP_DIR / "REPORT.md", EXP_DIR / "VERDICT.md"])
     for p in targets:
         rel = p.relative_to(EXP_DIR).as_posix()

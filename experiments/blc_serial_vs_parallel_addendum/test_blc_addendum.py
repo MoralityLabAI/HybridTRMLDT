@@ -25,6 +25,7 @@ from research_gym.stagecraft_trm_compact.compact_trm import (
     compute_serial_capacity_imbalance,
     make_foundry_5m_stagecraft_spec,
     measure_serial_layer_plasticity,
+    select_blc_compaction_policy,
 )
 from research_gym.stagecraft_trm_compact.trajectory_env import (
     SafeStagecraftKeyring,
@@ -106,6 +107,36 @@ class TestBLCAddendum(unittest.TestCase):
         self.assertGreater(plast["grad_norm_per_layer"][0], 0.0)
         self.assertGreater(plast["grad_norm_per_layer"][1], 0.0)
         self.assertGreater(plast["activation_eff_rank_per_layer"][1], 1.0)
+
+    def test_03_topology_conditioned_compaction_policy(self) -> None:
+        p_ser_cal = select_blc_compaction_policy(
+            topology="serial_recursive_stack", calibration_steps=100, n_serial_layers=2
+        )
+        self.assertEqual(p_ser_cal.recommended_method, "blc_per_layer_floor")
+        self.assertEqual(p_ser_cal.floor_frac, 0.5)
+        self.assertFalse(p_ser_cal.universal_blc_rule)
+
+        p_ser_a0 = select_blc_compaction_policy(
+            topology="serial_recursive_stack", calibration_steps=0, n_serial_layers=2
+        )
+        self.assertEqual(p_ser_a0.recommended_method, "blc_specialist")
+        self.assertEqual(p_ser_a0.beta, 0.0)
+        self.assertFalse(p_ser_a0.universal_blc_rule)
+
+        p_par = select_blc_compaction_policy(
+            topology="parallel_expert_bank",
+            calibration_steps=100,
+            n_serial_layers=2,
+            exact_symbolic_oracle_available=True,
+        )
+        self.assertEqual(p_par.recommended_method, "blc_specialist")
+        self.assertIsNone(p_par.floor_frac)
+        self.assertTrue(p_par.inside_expert_serial_floor)
+        self.assertTrue(p_par.exact_symbolic_oracle_preferred)
+        self.assertFalse(p_par.universal_blc_rule)
+
+        with self.assertRaises(ValueError):
+            select_blc_compaction_policy(topology="unknown_topology")
 
 
 if __name__ == "__main__":

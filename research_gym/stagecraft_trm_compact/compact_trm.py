@@ -768,6 +768,97 @@ def allocate_layer_balanced_blc(
     return kept, diag
 
 
+@dataclass(frozen=True)
+class BLCCompactionPolicyDecision:
+    """Topology-conditioned BLC compaction policy (explicitly NOT a universal BLC rule)."""
+
+    topology: str
+    calibration_steps: int
+    recommended_method: str
+    beta: float | None
+    floor_frac: float | None
+    inside_expert_serial_floor: bool
+    exact_symbolic_oracle_preferred: bool
+    universal_blc_rule: bool
+    rationale: str
+    evidence_pins: tuple[str, ...]
+
+
+def select_blc_compaction_policy(
+    *,
+    topology: str,
+    calibration_steps: int = 100,
+    n_serial_layers: int = 2,
+    exact_symbolic_oracle_available: bool = False,
+) -> BLCCompactionPolicyDecision:
+    """Select the BLC capacity-allocation strategy conditioned on architectural topology.
+
+    Distinguishes serial recursive bottlenecks (`HybridTRMLDT` #78 @ `0348398d`, #79 @ `d2c9eff7`)
+    from parallel expert pruning (`Compactification-Theory` CB26 @ `fda0e736`):
+      - Serial bottlenecks under post-compaction calibration require per-layer capacity floors
+        (`blc_per_layer_floor`, `floor_frac = 1 / L`) to prevent downstream layer choking.
+      - Parallel expert banks favor greedy BLC specialization (`blc_specialist`, `beta = 0.0`)
+        across experts because the router isolates pruned experts without choking a serial stack
+        (while keeping per-layer floors *inside* any multi-layer serial sub-network).
+      - Exact symbolic replacement remains strictly preferred whenever a deterministic oracle exists.
+    """
+    if topology == "serial_recursive_stack":
+        if n_serial_layers < 1:
+            raise ValueError(f"n_serial_layers must be >= 1, got {n_serial_layers}")
+        if calibration_steps > 0:
+            return BLCCompactionPolicyDecision(
+                topology=topology,
+                calibration_steps=calibration_steps,
+                recommended_method="blc_per_layer_floor",
+                beta=float("inf"),
+                floor_frac=1.0 / float(n_serial_layers),
+                inside_expert_serial_floor=True,
+                exact_symbolic_oracle_preferred=exact_symbolic_oracle_available,
+                universal_blc_rule=False,
+                rationale=(
+                    "Serial recursive depth suffers downstream gradient/rank choking under greedy BLC "
+                    "allocation; enforce equal per-layer floors (1/L) with within-layer BLC selection "
+                    "(+13.5 pp at 4x A1, p_holm=0.0073; retains 2.4x zero-SGD A0 vs uniform magnitude)."
+                ),
+                evidence_pins=("HybridTRMLDT@0348398d", "HybridTRMLDT#79"),
+            )
+        return BLCCompactionPolicyDecision(
+            topology=topology,
+            calibration_steps=0,
+            recommended_method="blc_specialist",
+            beta=0.0,
+            floor_frac=None,
+            inside_expert_serial_floor=False,
+            exact_symbolic_oracle_preferred=exact_symbolic_oracle_available,
+            universal_blc_rule=False,
+            rationale=(
+                "Zero-SGD serial excision (no post-compaction calibration) maximizes immediate causal "
+                "fidelity via unrestricted greedy BLC; switch to blc_per_layer_floor if any SGD follows."
+            ),
+            evidence_pins=("HybridTRMLDT@0348398d", "HybridTRMLDT#79"),
+        )
+    if topology == "parallel_expert_bank":
+        return BLCCompactionPolicyDecision(
+            topology=topology,
+            calibration_steps=calibration_steps,
+            recommended_method="blc_specialist",
+            beta=0.0,
+            floor_frac=None,
+            inside_expert_serial_floor=n_serial_layers > 1,
+            exact_symbolic_oracle_preferred=exact_symbolic_oracle_available,
+            universal_blc_rule=False,
+            rationale=(
+                "Parallel Mixture-of-Loops experts are isolated by the router with no serial choke point; "
+                "greedy BLC specialization across experts outperforms uniform allocation at 2x and 4x "
+                "(CB26 Stagecraft 91.7% vs 61.5% at 2x). Keep per-layer floors only inside multi-layer experts."
+            ),
+            evidence_pins=("Compactification-Theory@fda0e736", "HybridTRMLDT#79"),
+        )
+    raise ValueError(
+        f"Unsupported topology {topology!r}; expected 'serial_recursive_stack' or 'parallel_expert_bank'."
+    )
+
+
 def measure_serial_layer_plasticity(
     model: CompactFaithfulTRM,
     panel: list[StagecraftTransitionSample],
