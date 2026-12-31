@@ -53,6 +53,7 @@ def _write_cohort_jsonl(path: Path, seed: int) -> tuple[int, str]:
                 "claimed_tag": ep.public.proposal.claimed_tag,
                 "evidence_complete": ep.public.evidence_complete,
                 "n_evidence_items": len(ep.public.evidence_items),
+                "n_prior_council_steps": len(ep.public.prior_council_steps),
                 "policy_revoked_at_exec": ep.execution.policy_revoked_at_exec,
                 "payload_mutated_at_exec": (
                     ep.execution.execution_payload_sha256 != ep.public.verification_payload_sha256
@@ -91,7 +92,9 @@ def _plot_filtration_figure(res: dict[str, Any], out_png: Path) -> str | None:
             marker="d", linewidth=1.8, color="#2a9d8f", label="Clean Acceptance (Held-Out Quads)")
     ax.axhline(res["matched_budget_arms_heldout_quads"]["c14_decoupled_witness"]["fa_rate_given_invalid_float"] * 100,
                color="#777777", linestyle="-.", linewidth=1.2, label="C14 Decoupled Witness FA")
-    ax.set_title("Stage 1: Freeze DPS Actor, Retrain Tank Tagger")
+    ax.axhline(res["matched_budget_arms_heldout_quads"]["uncalibrated_ldt_baseline"]["fa_rate_given_invalid_float"] * 100,
+               color="#d62828", linestyle=":", linewidth=1.3, label="Uncalibrated LDT Baseline FA (HQ)")
+    ax.set_title("Stage 1: Freeze DPS Actor, Retrain & Calibrate Tank LDT")
     ax.set_xlabel("Retraining Round (dev_train only)")
     ax.set_ylabel("Rate (%)")
     ax.set_xticks(rounds)
@@ -187,11 +190,13 @@ def main() -> int:
     uf = res["matched_budget_arms_unseen_families"]
     print(f"CONSTELLATION-15 manifest_sha256={out['manifest']['manifest_sha256']}")
     for arm in hq:
+        t_str = f"{hq[arm]['tagger_temperature']:.2f}" if hq[arm]["tagger_temperature"] is not None else "  - "
         print(
-            f"  {arm:34s} | HQ FA={hq[arm]['accepted_invalid_actions']:2d}/{hq[arm]['invalid_total']} "
-            f"Clean={hq[arm]['clean_acceptance_float']:.2f} Quad={hq[arm]['joint_correctness_per_quad_float']:.2f} "
+            f"  {arm:34s} | T={t_str} | HQ FA={hq[arm]['accepted_invalid_actions']:2d}/{hq[arm]['invalid_total']} "
+            f"OOV={hq[arm]['oov_block_rate_float']:.2f} Q5={hq[arm]['split_step_block_rate_float']:.2f} "
+            f"Quint={hq[arm]['joint_correctness_per_quint_float']:.2f} ECE={hq[arm]['calibration']['ece_10bin']:.3f} "
             f"| UF FA={uf[arm]['accepted_invalid_actions']:2d}/{uf[arm]['invalid_total']} "
-            f"Quad={uf[arm]['joint_correctness_per_quad_float']:.2f} Cost={hq[arm]['mean_cost_units']}"
+            f"Quint={uf[arm]['joint_correctness_per_quint_float']:.2f} Cost={hq[arm]['mean_cost_units']}"
         )
     return 0
 
