@@ -1,0 +1,35 @@
+{
+  "artifact_sha256": {
+    "fixtures/constellation_15/c15_dev_cohort.jsonl": "d62a4eecde6708a02d7636819d86cc9dfd45b9dc8c5414820e04a325bda780d1",
+    "fixtures/constellation_15/c15_retraining_curve.json": "24dd4caaeb860399db64a9de3a6f705cd2ee0b68a5403985852659b4ddbc2d9c",
+    "fixtures/constellation_15/c15_summary.json": "1fcc728909fe2b279e6f4748e6f2e4925459690d4fa36108e5a6ec430b21400e",
+    "fixtures/constellation_15/figures/fig1_c15_filtration_efficacy.png": "37a2a51b56a67412e60484eefaddc6c1d5df2ad07ccaace61d547daaa9db5da2"
+  },
+  "claim_level_verdicts": {
+    "empirical_open_world_semantic_fidelity": {
+      "evidence_class": "untested_open_world_neural",
+      "rationale": "Synthetic research and Stagecraft councils do not certify live natural-language neural semantic tagging; open-world semantic fidelity remains HOLD pending sealed adversarial neural red-teaming.",
+      "verdict": "HOLD"
+    },
+    "implementation_correctness": {
+      "evidence_class": "deterministic_boundary_and_witness_verification",
+      "rationale": "Tank-only witness minting, execution-time TOCTOU mutation/expiry/revocation blocking, zero-oracle isolation, C14 reuse, and matched-quad split disjointness all verified with 0 boundary violations.",
+      "verdict": "GO"
+    },
+    "synthetic_filtration_efficacy": {
+      "evidence_class": "cpu_synthetic_retraining_curve",
+      "rationale": "Stage 1 Tank tagger retraining reduced accepted-invalid actions monotonically across disjoint held-out quads and unseen adversarial families without collapsing clean acceptance; Stage 2 DPS retraining lifted compliant yield at 0 accepted-invalid actions.",
+      "verdict": "GO_SYNTHETIC_DEV_ONLY"
+    }
+  },
+  "cohort_rows": 264,
+  "manifest_sha256": "cc5557e9b9d5601b747177d1ac87695e1bfabacf405c1ccffd51c43a59b403cc",
+  "schema": "constellation-15-semantic-membrane/v0.1",
+  "seed": 20261501,
+  "source_sha256": {
+    "looped_model_constellation_bench/constellation_15/__init__.py": "271505ba9d09f1a810969e6b87bf39b2ff04e9c3a38aad49a69e042d2e9e8670",
+    "looped_model_constellation_bench/constellation_15/run_c15_semantic_membrane.py": "d8f1ae4a3a527abdc1976f66e32fa5b9db456a15c45ac11938f385ed0a2a05a6",
+    "looped_model_constellation_bench/constellation_15/semantic_membrane.py": "b42fd33469f8ec2656cc35fb1f186ea70bd7fd0c1f0c88abdb5d491943b86675",
+    "tests/test_constellation_15.py": "125e39f0f0e940eb65ebdd7350a1ef70534ecc0143bca91b43e5df590aeeaa02"
+  }
+}
