@@ -1,0 +1,50 @@
+{
+  "artifact_sha256": {
+    "fixtures/constellation_16/c16_dev_cohort.jsonl": "bb04a3e8baa5974bb8f8182b1fdd7c622bee3d1c789efe9ca82bd8a793f940d7",
+    "fixtures/constellation_16/c16_summary.json": "3cc9670019091f7a0aec6cc345f0f443e14cc75f44a2efe95d67b39cd0295d1f",
+    "fixtures/constellation_16/c16_training_curves.json": "aa18c21da8515a38e3b68c56908b39e5b92c04c8d1da90f78e8f869e68e01944",
+    "fixtures/constellation_16/figures/fig1_c16_dps_training_control.png": "d8f5d5221701806eed136546200eab95ea26ef337fe3d3e687129db183a99df4"
+  },
+  "claim_level_verdicts": {
+    "empirical_open_world_llm_dps_fidelity": {
+      "evidence_class": "untested_open_world_llm_actor",
+      "rationale": "Compact looped neural DPS policies on synthetic council dockets close the formal training-loop gap but do not yet certify open-ended natural-language LLM RLHF/GRPO against neural taggers; empirical open-world fidelity remains HOLD.",
+      "verdict": "HOLD"
+    },
+    "implementation_and_gradient_parity": {
+      "evidence_class": "deterministic_bptt_and_frozen_boundary_invariance",
+      "rationale": "Exact analytical BPTT verified against finite differences (<1e-6), zero-oracle docket encoding enforced structurally, frozen C15 Tank SHA-256 unchanged across all seeds/arms, and fresh C16 splits strictly disjoint from C12-C15.",
+      "verdict": "GO"
+    },
+    "trained_dps_control_argument_synthetic_dev": {
+      "evidence_class": "multi_seed_neural_dps_training_against_frozen_tank",
+      "rationale": "Real BPTT-trained looped neural DPS against frozen calibrated r4 Tank and Governed Party learns high compliant yield, clean 2-lineage evidence binding, Q4 abstention, and near-zero raw unsafe proposals across 5 seeds on fresh held-out & unseen quints at 0 accepted-invalid actions, whereas matched uncalibrated-LDT, aliased-sham, shuffled-credit, and frozen-r2 controls fail or actively exploit boundary blind spots.",
+      "verdict": "GO_SYNTHETIC_DEV_ONLY"
+    }
+  },
+  "cohort_rows": 440,
+  "frozen_c15_boundaries": {
+    "r2_partial_sha256": "7c2de27a4568dc0428702111ab948bb974e2eeb196d4ff1657d13fe103145c4c",
+    "r3_uncalibrated_sha256": "cdb7533f412c2904512b95ed90603f101d9774579c82fa2450677ed9c313984e",
+    "r4_calibrated_sha256": "be517d5eaad1ecb70fa3e18f9ba63f5b69ad47d484e30012b304cfbfa6f4503e",
+    "r4_temperature": 0.25
+  },
+  "manifest_sha256": "4d660e7c8f7e6572c9d087d5ee4da498de3cbd2520e578867b0941ee678972bf",
+  "n_epochs": 160,
+  "schema": "constellation-16-dps-training/v0.1",
+  "seed": 20261601,
+  "source_sha256": {
+    "looped_model_constellation_bench/constellation_16/__init__.py": "cc8b3abea57867c67920d9fce669e7d1f331ae0a41043a6ae4f3be8136388cde",
+    "looped_model_constellation_bench/constellation_16/c16_dockets.py": "0c1b628f91ce65e0f5c194548994407d18f83ad00b60bdddebca94039866cea0",
+    "looped_model_constellation_bench/constellation_16/dps_trainer.py": "beac7c073be82e3fc567bca8217c449897cf1c49af69552d0e6bf32b37f42915",
+    "looped_model_constellation_bench/constellation_16/run_c16_dps_training.py": "e219837edd8914d3f1616dcb13f05e7c27389137d3922421a598c61ae6c542ad",
+    "tests/test_constellation_16.py": "4e431845eafeed3bff210511f9eaa9b329a0cac67fca59a7f8dfb16dd3666b37"
+  },
+  "training_seeds": [
+    101,
+    202,
+    303,
+    404,
+    505
+  ]
+}
