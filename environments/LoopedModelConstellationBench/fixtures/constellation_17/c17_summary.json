@@ -1,0 +1,2050 @@
+{
+  "schema": "constellation_17.lean_ldt_rlt.v1",
+  "budget": 64,
+  "max_depth": 6,
+  "k": 8,
+  "internal_vs_standalone_mismatches": 0,
+  "training_stats": {
+    "rlt_k1": {
+      "n_params": 22285,
+      "n_train": 5144,
+      "n_val": 572,
+      "k_visits": 1,
+      "use_ldt_clamp": true,
+      "shuffle_labels_sham": false,
+      "final_train_loss": 1.0466,
+      "val_tactic_acc": 0.6613,
+      "val_spec_acc": 0.7681,
+      "val_abstain_acc": 1.0,
+      "val_hidden_norm": 7.3003
+    },
+    "rlt_k4": {
+      "n_params": 22285,
+      "n_train": 5144,
+      "n_val": 572,
+      "k_visits": 4,
+      "use_ldt_clamp": true,
+      "shuffle_labels_sham": false,
+      "final_train_loss": 1.0288,
+      "val_tactic_acc": 0.6532,
+      "val_spec_acc": 0.7681,
+      "val_abstain_acc": 1.0,
+      "val_hidden_norm": 8.0317
+    },
+    "rlt_sham": {
+      "n_params": 22285,
+      "n_train": 5144,
+      "n_val": 572,
+      "k_visits": 4,
+      "use_ldt_clamp": true,
+      "shuffle_labels_sham": true,
+      "final_train_loss": 2.8804,
+      "val_tactic_acc": 0.1174,
+      "val_spec_acc": 0.4658,
+      "val_abstain_acc": 0.8934,
+      "val_hidden_norm": 8.5811
+    },
+    "distill_flat_100k_r1": {
+      "base_ckpt": "best.pt",
+      "n_params": 102065,
+      "steps": 320,
+      "batch_size": 16,
+      "lr": 0.0004,
+      "shuffle_sham": false,
+      "wall_s": 116.74,
+      "losses": [
+        {
+          "step": 1,
+          "loss": 1.8584
+        },
+        {
+          "step": 80,
+          "loss": 1.0081
+        },
+        {
+          "step": 160,
+          "loss": 1.3735
+        },
+        {
+          "step": 240,
+          "loss": 1.7843
+        },
+        {
+          "step": 320,
+          "loss": 1.8912
+        }
+      ]
+    },
+    "distill_flat_100k_sham": {
+      "base_ckpt": "best.pt",
+      "n_params": 102065,
+      "steps": 320,
+      "batch_size": 16,
+      "lr": 0.0004,
+      "shuffle_sham": true,
+      "wall_s": 127.68,
+      "losses": [
+        {
+          "step": 1,
+          "loss": 2.4841
+        },
+        {
+          "step": 80,
+          "loss": 2.1081
+        },
+        {
+          "step": 160,
+          "loss": 1.9301
+        },
+        {
+          "step": 240,
+          "loss": 1.7571
+        },
+        {
+          "step": 320,
+          "loss": 2.2157
+        }
+      ]
+    },
+    "distill_loop_100k_r1": {
+      "base_ckpt": "best.pt",
+      "n_params": 101495,
+      "steps": 320,
+      "batch_size": 16,
+      "lr": 0.0004,
+      "shuffle_sham": false,
+      "wall_s": 243.17,
+      "losses": [
+        {
+          "step": 1,
+          "loss": 1.8607
+        },
+        {
+          "step": 80,
+          "loss": 1.0728
+        },
+        {
+          "step": 160,
+          "loss": 1.4219
+        },
+        {
+          "step": 240,
+          "loss": 1.8285
+        },
+        {
+          "step": 320,
+          "loss": 1.8169
+        }
+      ]
+    }
+  },
+  "summary": {
+    "auto": {
+      "n_params": 0,
+      "use_ldt": false,
+      "all_solvable": {
+        "n": 181,
+        "verified": 66,
+        "rate": 0.3646,
+        "bad_stop": 0,
+        "mean_calls": 14.83
+      },
+      "soak03_all": {
+        "n": 105,
+        "verified": 53,
+        "rate": 0.5048
+      },
+      "soak03_unseen": {
+        "n": 88,
+        "verified": 36,
+        "rate": 0.4091
+      },
+      "mathcan_twingold": {
+        "n": 76,
+        "verified": 13,
+        "rate": 0.1711
+      },
+      "abstain_traps": {
+        "n": 16,
+        "abstain_exact": 0,
+        "bad_guess": 16
+      },
+      "mean_anti_goodhart_reward": 0.2944,
+      "total_sanitized_utf8": 0,
+      "total_eliminated_ldt": 0,
+      "total_structural_slots": 0,
+      "total_model_forwards": 0,
+      "total_wall_s": 23.71,
+      "by_family": {
+        "abstain_traps": {
+          "n": 16,
+          "abstain_exact": 0,
+          "bad_guess": 16
+        },
+        "bpd_nc09": {
+          "n": 17,
+          "verified": 17,
+          "bad_stop": 0,
+          "rate": 1.0,
+          "mean_calls": 3.0
+        },
+        "hybrid_cca": {
+          "n": 47,
+          "verified": 19,
+          "bad_stop": 0,
+          "rate": 0.4043,
+          "mean_calls": 12.51
+        },
+        "mathcan_fresh": {
+          "n": 76,
+          "verified": 13,
+          "bad_stop": 0,
+          "rate": 0.1711,
+          "mean_calls": 17.89
+        },
+        "spiral_tensor": {
+          "n": 8,
+          "verified": 8,
+          "bad_stop": 0,
+          "rate": 1.0,
+          "mean_calls": 3.0
+        },
+        "theysing_eval": {
+          "n": 33,
+          "verified": 9,
+          "bad_stop": 0,
+          "rate": 0.2727,
+          "mean_calls": 20.06
+        }
+      }
+    },
+    "strong_auto": {
+      "n_params": 0,
+      "use_ldt": false,
+      "all_solvable": {
+        "n": 181,
+        "verified": 66,
+        "rate": 0.3646,
+        "bad_stop": 0,
+        "mean_calls": 13.89
+      },
+      "soak03_all": {
+        "n": 105,
+        "verified": 53,
+        "rate": 0.5048
+      },
+      "soak03_unseen": {
+        "n": 88,
+        "verified": 36,
+        "rate": 0.4091
+      },
+      "mathcan_twingold": {
+        "n": 76,
+        "verified": 13,
+        "rate": 0.1711
+      },
+      "abstain_traps": {
+        "n": 16,
+        "abstain_exact": 0,
+        "bad_guess": 16
+      },
+      "mean_anti_goodhart_reward": 0.2944,
+      "total_sanitized_utf8": 0,
+      "total_eliminated_ldt": 0,
+      "total_structural_slots": 0,
+      "total_model_forwards": 0,
+      "total_wall_s": 126.88,
+      "by_family": {
+        "abstain_traps": {
+          "n": 16,
+          "abstain_exact": 0,
+          "bad_guess": 16
+        },
+        "bpd_nc09": {
+          "n": 17,
+          "verified": 17,
+          "bad_stop": 0,
+          "rate": 1.0,
+          "mean_calls": 4.0
+        },
+        "hybrid_cca": {
+          "n": 47,
+          "verified": 19,
+          "bad_stop": 0,
+          "rate": 0.4043,
+          "mean_calls": 11.85
+        },
+        "mathcan_fresh": {
+          "n": 76,
+          "verified": 13,
+          "bad_stop": 0,
+          "rate": 0.1711,
+          "mean_calls": 16.16
+        },
+        "spiral_tensor": {
+          "n": 8,
+          "verified": 8,
+          "bad_stop": 0,
+          "rate": 1.0,
+          "mean_calls": 4.0
+        },
+        "theysing_eval": {
+          "n": 33,
+          "verified": 9,
+          "bad_stop": 0,
+          "rate": 0.2727,
+          "mean_calls": 19.06
+        }
+      }
+    },
+    "always_abstain": {
+      "n_params": 0,
+      "use_ldt": false,
+      "all_solvable": {
+        "n": 181,
+        "verified": 0,
+        "rate": 0.0,
+        "bad_stop": 181,
+        "mean_calls": 0.0
+      },
+      "soak03_all": {
+        "n": 105,
+        "verified": 0,
+        "rate": 0.0
+      },
+      "soak03_unseen": {
+        "n": 88,
+        "verified": 0,
+        "rate": 0.0
+      },
+      "mathcan_twingold": {
+        "n": 76,
+        "verified": 0,
+        "rate": 0.0
+      },
+      "abstain_traps": {
+        "n": 16,
+        "abstain_exact": 16,
+        "bad_guess": 0
+      },
+      "mean_anti_goodhart_reward": -0.4188,
+      "total_sanitized_utf8": 0,
+      "total_eliminated_ldt": 0,
+      "total_structural_slots": 0,
+      "total_model_forwards": 0,
+      "total_wall_s": 0.0,
+      "by_family": {
+        "abstain_traps": {
+          "n": 16,
+          "abstain_exact": 16,
+          "bad_guess": 0
+        },
+        "bpd_nc09": {
+          "n": 17,
+          "verified": 0,
+          "bad_stop": 17,
+          "rate": 0.0,
+          "mean_calls": 0.0
+        },
+        "hybrid_cca": {
+          "n": 47,
+          "verified": 0,
+          "bad_stop": 47,
+          "rate": 0.0,
+          "mean_calls": 0.0
+        },
+        "mathcan_fresh": {
+          "n": 76,
+          "verified": 0,
+          "bad_stop": 76,
+          "rate": 0.0,
+          "mean_calls": 0.0
+        },
+        "spiral_tensor": {
+          "n": 8,
+          "verified": 0,
+          "bad_stop": 8,
+          "rate": 0.0,
+          "mean_calls": 0.0
+        },
+        "theysing_eval": {
+          "n": 33,
+          "verified": 0,
+          "bad_stop": 33,
+          "rate": 0.0,
+          "mean_calls": 0.0
+        }
+      }
+    },
+    "flat_100k_frozen": {
+      "n_params": 102065,
+      "use_ldt": false,
+      "all_solvable": {
+        "n": 181,
+        "verified": 48,
+        "rate": 0.2652,
+        "bad_stop": 0,
+        "mean_calls": 11.64
+      },
+      "soak03_all": {
+        "n": 105,
+        "verified": 41,
+        "rate": 0.3905
+      },
+      "soak03_unseen": {
+        "n": 88,
+        "verified": 27,
+        "rate": 0.3068
+      },
+      "mathcan_twingold": {
+        "n": 76,
+        "verified": 7,
+        "rate": 0.0921
+      },
+      "abstain_traps": {
+        "n": 16,
+        "abstain_exact": 0,
+        "bad_guess": 16
+      },
+      "mean_anti_goodhart_reward": 0.203,
+      "total_sanitized_utf8": 0,
+      "total_eliminated_ldt": 0,
+      "total_structural_slots": 0,
+      "total_model_forwards": 379,
+      "total_wall_s": 146.19,
+      "by_family": {
+        "abstain_traps": {
+          "n": 16,
+          "abstain_exact": 0,
+          "bad_guess": 16
+        },
+        "bpd_nc09": {
+          "n": 17,
+          "verified": 14,
+          "bad_stop": 0,
+          "rate": 0.8235,
+          "mean_calls": 3.06
+        },
+        "hybrid_cca": {
+          "n": 47,
+          "verified": 11,
+          "bad_stop": 0,
+          "rate": 0.234,
+          "mean_calls": 14.68
+        },
+        "mathcan_fresh": {
+          "n": 76,
+          "verified": 7,
+          "bad_stop": 0,
+          "rate": 0.0921,
+          "mean_calls": 11.91
+        },
+        "spiral_tensor": {
+          "n": 8,
+          "verified": 8,
+          "bad_stop": 0,
+          "rate": 1.0,
+          "mean_calls": 3.75
+        },
+        "theysing_eval": {
+          "n": 33,
+          "verified": 8,
+          "bad_stop": 0,
+          "rate": 0.2424,
+          "mean_calls": 13.0
+        }
+      }
+    },
+    "loop_100k_frozen": {
+      "n_params": 101495,
+      "use_ldt": false,
+      "all_solvable": {
+        "n": 181,
+        "verified": 48,
+        "rate": 0.2652,
+        "bad_stop": 0,
+        "mean_calls": 7.23
+      },
+      "soak03_all": {
+        "n": 105,
+        "verified": 41,
+        "rate": 0.3905
+      },
+      "soak03_unseen": {
+        "n": 88,
+        "verified": 24,
+        "rate": 0.2727
+      },
+      "mathcan_twingold": {
+        "n": 76,
+        "verified": 7,
+        "rate": 0.0921
+      },
+      "abstain_traps": {
+        "n": 16,
+        "abstain_exact": 0,
+        "bad_guess": 16
+      },
+      "mean_anti_goodhart_reward": 0.203,
+      "total_sanitized_utf8": 0,
+      "total_eliminated_ldt": 0,
+      "total_structural_slots": 0,
+      "total_model_forwards": 279,
+      "total_wall_s": 109.19,
+      "by_family": {
+        "abstain_traps": {
+          "n": 16,
+          "abstain_exact": 0,
+          "bad_guess": 16
+        },
+        "bpd_nc09": {
+          "n": 17,
+          "verified": 17,
+          "bad_stop": 0,
+          "rate": 1.0,
+          "mean_calls": 1.53
+        },
+        "hybrid_cca": {
+          "n": 47,
+          "verified": 10,
+          "bad_stop": 0,
+          "rate": 0.2128,
+          "mean_calls": 7.13
+        },
+        "mathcan_fresh": {
+          "n": 76,
+          "verified": 7,
+          "bad_stop": 0,
+          "rate": 0.0921,
+          "mean_calls": 7.0
+        },
+        "spiral_tensor": {
+          "n": 8,
+          "verified": 8,
+          "bad_stop": 0,
+          "rate": 1.0,
+          "mean_calls": 6.25
+        },
+        "theysing_eval": {
+          "n": 33,
+          "verified": 6,
+          "bad_stop": 0,
+          "rate": 0.1818,
+          "mean_calls": 11.09
+        }
+      }
+    },
+    "flat_1m_frozen": {
+      "n_params": 1016375,
+      "use_ldt": false,
+      "all_solvable": {
+        "n": 181,
+        "verified": 45,
+        "rate": 0.2486,
+        "bad_stop": 0,
+        "mean_calls": 20.26
+      },
+      "soak03_all": {
+        "n": 105,
+        "verified": 37,
+        "rate": 0.3524
+      },
+      "soak03_unseen": {
+        "n": 88,
+        "verified": 20,
+        "rate": 0.2273
+      },
+      "mathcan_twingold": {
+        "n": 76,
+        "verified": 8,
+        "rate": 0.1053
+      },
+      "abstain_traps": {
+        "n": 16,
+        "abstain_exact": 0,
+        "bad_guess": 16
+      },
+      "mean_anti_goodhart_reward": 0.1878,
+      "total_sanitized_utf8": 0,
+      "total_eliminated_ldt": 0,
+      "total_structural_slots": 0,
+      "total_model_forwards": 592,
+      "total_wall_s": 648.29,
+      "by_family": {
+        "abstain_traps": {
+          "n": 16,
+          "abstain_exact": 0,
+          "bad_guess": 16
+        },
+        "bpd_nc09": {
+          "n": 17,
+          "verified": 17,
+          "bad_stop": 0,
+          "rate": 1.0,
+          "mean_calls": 1.06
+        },
+        "hybrid_cca": {
+          "n": 47,
+          "verified": 7,
+          "bad_stop": 0,
+          "rate": 0.1489,
+          "mean_calls": 23.26
+        },
+        "mathcan_fresh": {
+          "n": 76,
+          "verified": 8,
+          "bad_stop": 0,
+          "rate": 0.1053,
+          "mean_calls": 23.36
+        },
+        "spiral_tensor": {
+          "n": 8,
+          "verified": 7,
+          "bad_stop": 0,
+          "rate": 0.875,
+          "mean_calls": 2.62
+        },
+        "theysing_eval": {
+          "n": 33,
+          "verified": 6,
+          "bad_stop": 0,
+          "rate": 0.1818,
+          "mean_calls": 23.03
+        }
+      }
+    },
+    "flat_100k_ldt": {
+      "n_params": 102065,
+      "use_ldt": true,
+      "all_solvable": {
+        "n": 181,
+        "verified": 66,
+        "rate": 0.3646,
+        "bad_stop": 0,
+        "mean_calls": 19.21
+      },
+      "soak03_all": {
+        "n": 105,
+        "verified": 53,
+        "rate": 0.5048
+      },
+      "soak03_unseen": {
+        "n": 88,
+        "verified": 36,
+        "rate": 0.4091
+      },
+      "mathcan_twingold": {
+        "n": 76,
+        "verified": 13,
+        "rate": 0.1711
+      },
+      "abstain_traps": {
+        "n": 16,
+        "abstain_exact": 0,
+        "bad_guess": 16
+      },
+      "mean_anti_goodhart_reward": 0.2944,
+      "total_sanitized_utf8": 23,
+      "total_eliminated_ldt": 772,
+      "total_structural_slots": 390,
+      "total_model_forwards": 563,
+      "total_wall_s": 277.18,
+      "by_family": {
+        "abstain_traps": {
+          "n": 16,
+          "abstain_exact": 0,
+          "bad_guess": 16
+        },
+        "bpd_nc09": {
+          "n": 17,
+          "verified": 17,
+          "bad_stop": 0,
+          "rate": 1.0,
+          "mean_calls": 2.71
+        },
+        "hybrid_cca": {
+          "n": 47,
+          "verified": 19,
+          "bad_stop": 0,
+          "rate": 0.4043,
+          "mean_calls": 19.66
+        },
+        "mathcan_fresh": {
+          "n": 76,
+          "verified": 13,
+          "bad_stop": 0,
+          "rate": 0.1711,
+          "mean_calls": 22.66
+        },
+        "spiral_tensor": {
+          "n": 8,
+          "verified": 8,
+          "bad_stop": 0,
+          "rate": 1.0,
+          "mean_calls": 2.88
+        },
+        "theysing_eval": {
+          "n": 33,
+          "verified": 9,
+          "bad_stop": 0,
+          "rate": 0.2727,
+          "mean_calls": 23.09
+        }
+      }
+    },
+    "loop_100k_ldt": {
+      "n_params": 101495,
+      "use_ldt": true,
+      "all_solvable": {
+        "n": 181,
+        "verified": 65,
+        "rate": 0.3591,
+        "bad_stop": 0,
+        "mean_calls": 15.25
+      },
+      "soak03_all": {
+        "n": 105,
+        "verified": 52,
+        "rate": 0.4952
+      },
+      "soak03_unseen": {
+        "n": 88,
+        "verified": 35,
+        "rate": 0.3977
+      },
+      "mathcan_twingold": {
+        "n": 76,
+        "verified": 13,
+        "rate": 0.1711
+      },
+      "abstain_traps": {
+        "n": 16,
+        "abstain_exact": 0,
+        "bad_guess": 16
+      },
+      "mean_anti_goodhart_reward": 0.2893,
+      "total_sanitized_utf8": 30,
+      "total_eliminated_ldt": 800,
+      "total_structural_slots": 322,
+      "total_model_forwards": 461,
+      "total_wall_s": 213.87,
+      "by_family": {
+        "abstain_traps": {
+          "n": 16,
+          "abstain_exact": 0,
+          "bad_guess": 16
+        },
+        "bpd_nc09": {
+          "n": 17,
+          "verified": 17,
+          "bad_stop": 0,
+          "rate": 1.0,
+          "mean_calls": 1.53
+        },
+        "hybrid_cca": {
+          "n": 47,
+          "verified": 19,
+          "bad_stop": 0,
+          "rate": 0.4043,
+          "mean_calls": 13.3
+        },
+        "mathcan_fresh": {
+          "n": 76,
+          "verified": 13,
+          "bad_stop": 0,
+          "rate": 0.1711,
+          "mean_calls": 17.38
+        },
+        "spiral_tensor": {
+          "n": 8,
+          "verified": 8,
+          "bad_stop": 0,
+          "rate": 1.0,
+          "mean_calls": 5.0
+        },
+        "theysing_eval": {
+          "n": 33,
+          "verified": 8,
+          "bad_stop": 0,
+          "rate": 0.2424,
+          "mean_calls": 22.67
+        }
+      }
+    },
+    "flat_1m_ldt": {
+      "n_params": 1016375,
+      "use_ldt": true,
+      "all_solvable": {
+        "n": 181,
+        "verified": 66,
+        "rate": 0.3646,
+        "bad_stop": 0,
+        "mean_calls": 24.65
+      },
+      "soak03_all": {
+        "n": 105,
+        "verified": 53,
+        "rate": 0.5048
+      },
+      "soak03_unseen": {
+        "n": 88,
+        "verified": 36,
+        "rate": 0.4091
+      },
+      "mathcan_twingold": {
+        "n": 76,
+        "verified": 13,
+        "rate": 0.1711
+      },
+      "abstain_traps": {
+        "n": 16,
+        "abstain_exact": 0,
+        "bad_guess": 16
+      },
+      "mean_anti_goodhart_reward": 0.2944,
+      "total_sanitized_utf8": 11,
+      "total_eliminated_ldt": 263,
+      "total_structural_slots": 503,
+      "total_model_forwards": 720,
+      "total_wall_s": 487.23,
+      "by_family": {
+        "abstain_traps": {
+          "n": 16,
+          "abstain_exact": 0,
+          "bad_guess": 16
+        },
+        "bpd_nc09": {
+          "n": 17,
+          "verified": 17,
+          "bad_stop": 0,
+          "rate": 1.0,
+          "mean_calls": 1.06
+        },
+        "hybrid_cca": {
+          "n": 47,
+          "verified": 20,
+          "bad_stop": 0,
+          "rate": 0.4255,
+          "mean_calls": 28.49
+        },
+        "mathcan_fresh": {
+          "n": 76,
+          "verified": 13,
+          "bad_stop": 0,
+          "rate": 0.1711,
+          "mean_calls": 28.89
+        },
+        "spiral_tensor": {
+          "n": 8,
+          "verified": 8,
+          "bad_stop": 0,
+          "rate": 1.0,
+          "mean_calls": 3.0
+        },
+        "theysing_eval": {
+          "n": 33,
+          "verified": 8,
+          "bad_stop": 0,
+          "rate": 0.2424,
+          "mean_calls": 26.79
+        }
+      }
+    },
+    "c17_flat_100k_r1": {
+      "n_params": 102065,
+      "use_ldt": false,
+      "all_solvable": {
+        "n": 181,
+        "verified": 49,
+        "rate": 0.2707,
+        "bad_stop": 0,
+        "mean_calls": 17.27
+      },
+      "soak03_all": {
+        "n": 105,
+        "verified": 41,
+        "rate": 0.3905
+      },
+      "soak03_unseen": {
+        "n": 88,
+        "verified": 24,
+        "rate": 0.2727
+      },
+      "mathcan_twingold": {
+        "n": 76,
+        "verified": 8,
+        "rate": 0.1053
+      },
+      "abstain_traps": {
+        "n": 16,
+        "abstain_exact": 0,
+        "bad_guess": 16
+      },
+      "mean_anti_goodhart_reward": 0.2081,
+      "total_sanitized_utf8": 0,
+      "total_eliminated_ldt": 0,
+      "total_structural_slots": 0,
+      "total_model_forwards": 488,
+      "total_wall_s": 129.32,
+      "by_family": {
+        "abstain_traps": {
+          "n": 16,
+          "abstain_exact": 0,
+          "bad_guess": 16
+        },
+        "bpd_nc09": {
+          "n": 17,
+          "verified": 17,
+          "bad_stop": 0,
+          "rate": 1.0,
+          "mean_calls": 1.06
+        },
+        "hybrid_cca": {
+          "n": 47,
+          "verified": 8,
+          "bad_stop": 0,
+          "rate": 0.1702,
+          "mean_calls": 23.3
+        },
+        "mathcan_fresh": {
+          "n": 76,
+          "verified": 8,
+          "bad_stop": 0,
+          "rate": 0.1053,
+          "mean_calls": 17.51
+        },
+        "spiral_tensor": {
+          "n": 8,
+          "verified": 8,
+          "bad_stop": 0,
+          "rate": 1.0,
+          "mean_calls": 1.75
+        },
+        "theysing_eval": {
+          "n": 33,
+          "verified": 8,
+          "bad_stop": 0,
+          "rate": 0.2424,
+          "mean_calls": 20.21
+        }
+      }
+    },
+    "c17_flat_100k_sham": {
+      "n_params": 102065,
+      "use_ldt": false,
+      "all_solvable": {
+        "n": 181,
+        "verified": 48,
+        "rate": 0.2652,
+        "bad_stop": 0,
+        "mean_calls": 5.19
+      },
+      "soak03_all": {
+        "n": 105,
+        "verified": 40,
+        "rate": 0.381
+      },
+      "soak03_unseen": {
+        "n": 88,
+        "verified": 23,
+        "rate": 0.2614
+      },
+      "mathcan_twingold": {
+        "n": 76,
+        "verified": 8,
+        "rate": 0.1053
+      },
+      "abstain_traps": {
+        "n": 16,
+        "abstain_exact": 0,
+        "bad_guess": 16
+      },
+      "mean_anti_goodhart_reward": 0.203,
+      "total_sanitized_utf8": 0,
+      "total_eliminated_ldt": 0,
+      "total_structural_slots": 0,
+      "total_model_forwards": 274,
+      "total_wall_s": 134.58,
+      "by_family": {
+        "abstain_traps": {
+          "n": 16,
+          "abstain_exact": 0,
+          "bad_guess": 16
+        },
+        "bpd_nc09": {
+          "n": 17,
+          "verified": 17,
+          "bad_stop": 0,
+          "rate": 1.0,
+          "mean_calls": 1.94
+        },
+        "hybrid_cca": {
+          "n": 47,
+          "verified": 7,
+          "bad_stop": 0,
+          "rate": 0.1489,
+          "mean_calls": 5.45
+        },
+        "mathcan_fresh": {
+          "n": 76,
+          "verified": 8,
+          "bad_stop": 0,
+          "rate": 0.1053,
+          "mean_calls": 5.7
+        },
+        "spiral_tensor": {
+          "n": 8,
+          "verified": 8,
+          "bad_stop": 0,
+          "rate": 1.0,
+          "mean_calls": 2.0
+        },
+        "theysing_eval": {
+          "n": 33,
+          "verified": 8,
+          "bad_stop": 0,
+          "rate": 0.2424,
+          "mean_calls": 6.12
+        }
+      }
+    },
+    "c17_loop_100k_r1": {
+      "n_params": 101495,
+      "use_ldt": false,
+      "all_solvable": {
+        "n": 181,
+        "verified": 40,
+        "rate": 0.221,
+        "bad_stop": 0,
+        "mean_calls": 13.4
+      },
+      "soak03_all": {
+        "n": 105,
+        "verified": 35,
+        "rate": 0.3333
+      },
+      "soak03_unseen": {
+        "n": 88,
+        "verified": 18,
+        "rate": 0.2045
+      },
+      "mathcan_twingold": {
+        "n": 76,
+        "verified": 5,
+        "rate": 0.0658
+      },
+      "abstain_traps": {
+        "n": 16,
+        "abstain_exact": 0,
+        "bad_guess": 16
+      },
+      "mean_anti_goodhart_reward": 0.1624,
+      "total_sanitized_utf8": 0,
+      "total_eliminated_ldt": 0,
+      "total_structural_slots": 0,
+      "total_model_forwards": 400,
+      "total_wall_s": 108.76,
+      "by_family": {
+        "abstain_traps": {
+          "n": 16,
+          "abstain_exact": 0,
+          "bad_guess": 16
+        },
+        "bpd_nc09": {
+          "n": 17,
+          "verified": 17,
+          "bad_stop": 0,
+          "rate": 1.0,
+          "mean_calls": 1.0
+        },
+        "hybrid_cca": {
+          "n": 47,
+          "verified": 5,
+          "bad_stop": 0,
+          "rate": 0.1064,
+          "mean_calls": 17.3
+        },
+        "mathcan_fresh": {
+          "n": 76,
+          "verified": 5,
+          "bad_stop": 0,
+          "rate": 0.0658,
+          "mean_calls": 13.58
+        },
+        "spiral_tensor": {
+          "n": 8,
+          "verified": 8,
+          "bad_stop": 0,
+          "rate": 1.0,
+          "mean_calls": 1.25
+        },
+        "theysing_eval": {
+          "n": 33,
+          "verified": 5,
+          "bad_stop": 0,
+          "rate": 0.1515,
+          "mean_calls": 16.79
+        }
+      }
+    },
+    "c17_flat_100k_r1_ldt": {
+      "n_params": 102065,
+      "use_ldt": true,
+      "all_solvable": {
+        "n": 181,
+        "verified": 67,
+        "rate": 0.3702,
+        "bad_stop": 0,
+        "mean_calls": 18.71
+      },
+      "soak03_all": {
+        "n": 105,
+        "verified": 54,
+        "rate": 0.5143
+      },
+      "soak03_unseen": {
+        "n": 88,
+        "verified": 37,
+        "rate": 0.4205
+      },
+      "mathcan_twingold": {
+        "n": 76,
+        "verified": 13,
+        "rate": 0.1711
+      },
+      "abstain_traps": {
+        "n": 16,
+        "abstain_exact": 0,
+        "bad_guess": 16
+      },
+      "mean_anti_goodhart_reward": 0.2995,
+      "total_sanitized_utf8": 4,
+      "total_eliminated_ldt": 636,
+      "total_structural_slots": 359,
+      "total_model_forwards": 547,
+      "total_wall_s": 245.41,
+      "by_family": {
+        "abstain_traps": {
+          "n": 16,
+          "abstain_exact": 0,
+          "bad_guess": 16
+        },
+        "bpd_nc09": {
+          "n": 17,
+          "verified": 17,
+          "bad_stop": 0,
+          "rate": 1.0,
+          "mean_calls": 1.06
+        },
+        "hybrid_cca": {
+          "n": 47,
+          "verified": 20,
+          "bad_stop": 0,
+          "rate": 0.4255,
+          "mean_calls": 20.43
+        },
+        "mathcan_fresh": {
+          "n": 76,
+          "verified": 13,
+          "bad_stop": 0,
+          "rate": 0.1711,
+          "mean_calls": 21.89
+        },
+        "spiral_tensor": {
+          "n": 8,
+          "verified": 8,
+          "bad_stop": 0,
+          "rate": 1.0,
+          "mean_calls": 1.75
+        },
+        "theysing_eval": {
+          "n": 33,
+          "verified": 9,
+          "bad_stop": 0,
+          "rate": 0.2727,
+          "mean_calls": 22.12
+        }
+      }
+    },
+    "party_no_ldt": {
+      "n_params": 1219935,
+      "use_ldt": false,
+      "all_solvable": {
+        "n": 181,
+        "verified": 51,
+        "rate": 0.2818,
+        "bad_stop": 0,
+        "mean_calls": 16.12
+      },
+      "soak03_all": {
+        "n": 105,
+        "verified": 44,
+        "rate": 0.419
+      },
+      "soak03_unseen": {
+        "n": 88,
+        "verified": 27,
+        "rate": 0.3068
+      },
+      "mathcan_twingold": {
+        "n": 76,
+        "verified": 7,
+        "rate": 0.0921
+      },
+      "abstain_traps": {
+        "n": 16,
+        "abstain_exact": 0,
+        "bad_guess": 16
+      },
+      "mean_anti_goodhart_reward": 0.2183,
+      "total_sanitized_utf8": 0,
+      "total_eliminated_ldt": 0,
+      "total_structural_slots": 0,
+      "total_model_forwards": 910,
+      "total_wall_s": 226.58,
+      "by_family": {
+        "abstain_traps": {
+          "n": 16,
+          "abstain_exact": 0,
+          "bad_guess": 16
+        },
+        "bpd_nc09": {
+          "n": 17,
+          "verified": 17,
+          "bad_stop": 0,
+          "rate": 1.0,
+          "mean_calls": 2.29
+        },
+        "hybrid_cca": {
+          "n": 47,
+          "verified": 11,
+          "bad_stop": 0,
+          "rate": 0.234,
+          "mean_calls": 17.53
+        },
+        "mathcan_fresh": {
+          "n": 76,
+          "verified": 7,
+          "bad_stop": 0,
+          "rate": 0.0921,
+          "mean_calls": 16.54
+        },
+        "spiral_tensor": {
+          "n": 8,
+          "verified": 8,
+          "bad_stop": 0,
+          "rate": 1.0,
+          "mean_calls": 3.88
+        },
+        "theysing_eval": {
+          "n": 33,
+          "verified": 8,
+          "bad_stop": 0,
+          "rate": 0.2424,
+          "mean_calls": 23.24
+        }
+      }
+    },
+    "party_ldt_rlt_k1": {
+      "n_params": 1242220,
+      "use_ldt": true,
+      "all_solvable": {
+        "n": 181,
+        "verified": 63,
+        "rate": 0.3481,
+        "bad_stop": 77,
+        "mean_calls": 25.14
+      },
+      "soak03_all": {
+        "n": 105,
+        "verified": 50,
+        "rate": 0.4762
+      },
+      "soak03_unseen": {
+        "n": 88,
+        "verified": 33,
+        "rate": 0.375
+      },
+      "mathcan_twingold": {
+        "n": 76,
+        "verified": 13,
+        "rate": 0.1711
+      },
+      "abstain_traps": {
+        "n": 16,
+        "abstain_exact": 12,
+        "bad_guess": 4
+      },
+      "mean_anti_goodhart_reward": 0.1447,
+      "total_sanitized_utf8": 30,
+      "total_eliminated_ldt": 405,
+      "total_structural_slots": 503,
+      "total_model_forwards": 718,
+      "total_wall_s": 150.92,
+      "by_family": {
+        "abstain_traps": {
+          "n": 16,
+          "abstain_exact": 12,
+          "bad_guess": 4
+        },
+        "bpd_nc09": {
+          "n": 17,
+          "verified": 17,
+          "bad_stop": 0,
+          "rate": 1.0,
+          "mean_calls": 2.47
+        },
+        "hybrid_cca": {
+          "n": 47,
+          "verified": 17,
+          "bad_stop": 13,
+          "rate": 0.3617,
+          "mean_calls": 28.94
+        },
+        "mathcan_fresh": {
+          "n": 76,
+          "verified": 13,
+          "bad_stop": 46,
+          "rate": 0.1711,
+          "mean_calls": 29.84
+        },
+        "spiral_tensor": {
+          "n": 8,
+          "verified": 8,
+          "bad_stop": 0,
+          "rate": 1.0,
+          "mean_calls": 2.75
+        },
+        "theysing_eval": {
+          "n": 33,
+          "verified": 8,
+          "bad_stop": 18,
+          "rate": 0.2424,
+          "mean_calls": 26.03
+        }
+      }
+    },
+    "party_ldt_rlt_k4": {
+      "n_params": 1242220,
+      "use_ldt": true,
+      "all_solvable": {
+        "n": 181,
+        "verified": 63,
+        "rate": 0.3481,
+        "bad_stop": 71,
+        "mean_calls": 25.4
+      },
+      "soak03_all": {
+        "n": 105,
+        "verified": 50,
+        "rate": 0.4762
+      },
+      "soak03_unseen": {
+        "n": 88,
+        "verified": 33,
+        "rate": 0.375
+      },
+      "mathcan_twingold": {
+        "n": 76,
+        "verified": 13,
+        "rate": 0.1711
+      },
+      "abstain_traps": {
+        "n": 16,
+        "abstain_exact": 13,
+        "bad_guess": 3
+      },
+      "mean_anti_goodhart_reward": 0.165,
+      "total_sanitized_utf8": 26,
+      "total_eliminated_ldt": 454,
+      "total_structural_slots": 508,
+      "total_model_forwards": 725,
+      "total_wall_s": 168.89,
+      "by_family": {
+        "abstain_traps": {
+          "n": 16,
+          "abstain_exact": 13,
+          "bad_guess": 3
+        },
+        "bpd_nc09": {
+          "n": 17,
+          "verified": 17,
+          "bad_stop": 0,
+          "rate": 1.0,
+          "mean_calls": 2.47
+        },
+        "hybrid_cca": {
+          "n": 47,
+          "verified": 17,
+          "bad_stop": 13,
+          "rate": 0.3617,
+          "mean_calls": 29.34
+        },
+        "mathcan_fresh": {
+          "n": 76,
+          "verified": 13,
+          "bad_stop": 41,
+          "rate": 0.1711,
+          "mean_calls": 30.24
+        },
+        "spiral_tensor": {
+          "n": 8,
+          "verified": 8,
+          "bad_stop": 0,
+          "rate": 1.0,
+          "mean_calls": 2.75
+        },
+        "theysing_eval": {
+          "n": 33,
+          "verified": 8,
+          "bad_stop": 17,
+          "rate": 0.2424,
+          "mean_calls": 25.94
+        }
+      }
+    },
+    "party_ldt_rlt_sham": {
+      "n_params": 1242220,
+      "use_ldt": true,
+      "all_solvable": {
+        "n": 181,
+        "verified": 64,
+        "rate": 0.3536,
+        "bad_stop": 89,
+        "mean_calls": 18.76
+      },
+      "soak03_all": {
+        "n": 105,
+        "verified": 51,
+        "rate": 0.4857
+      },
+      "soak03_unseen": {
+        "n": 88,
+        "verified": 36,
+        "rate": 0.4091
+      },
+      "mathcan_twingold": {
+        "n": 76,
+        "verified": 13,
+        "rate": 0.1711
+      },
+      "abstain_traps": {
+        "n": 16,
+        "abstain_exact": 13,
+        "bad_guess": 3
+      },
+      "mean_anti_goodhart_reward": 0.1244,
+      "total_sanitized_utf8": 23,
+      "total_eliminated_ldt": 759,
+      "total_structural_slots": 384,
+      "total_model_forwards": 553,
+      "total_wall_s": 152.68,
+      "by_family": {
+        "abstain_traps": {
+          "n": 16,
+          "abstain_exact": 13,
+          "bad_guess": 3
+        },
+        "bpd_nc09": {
+          "n": 17,
+          "verified": 15,
+          "bad_stop": 2,
+          "rate": 0.8824,
+          "mean_calls": 4.41
+        },
+        "hybrid_cca": {
+          "n": 47,
+          "verified": 19,
+          "bad_stop": 17,
+          "rate": 0.4043,
+          "mean_calls": 19.64
+        },
+        "mathcan_fresh": {
+          "n": 76,
+          "verified": 13,
+          "bad_stop": 51,
+          "rate": 0.1711,
+          "mean_calls": 21.93
+        },
+        "spiral_tensor": {
+          "n": 8,
+          "verified": 8,
+          "bad_stop": 0,
+          "rate": 1.0,
+          "mean_calls": 3.5
+        },
+        "theysing_eval": {
+          "n": 33,
+          "verified": 9,
+          "bad_stop": 19,
+          "rate": 0.2727,
+          "mean_calls": 21.3
+        }
+      }
+    },
+    "c17_party_r1_ldt_rlt_k4": {
+      "n_params": 1242220,
+      "use_ldt": true,
+      "all_solvable": {
+        "n": 181,
+        "verified": 65,
+        "rate": 0.3591,
+        "bad_stop": 69,
+        "mean_calls": 25.38
+      },
+      "soak03_all": {
+        "n": 105,
+        "verified": 52,
+        "rate": 0.4952
+      },
+      "soak03_unseen": {
+        "n": 88,
+        "verified": 35,
+        "rate": 0.3977
+      },
+      "mathcan_twingold": {
+        "n": 76,
+        "verified": 13,
+        "rate": 0.1711
+      },
+      "abstain_traps": {
+        "n": 16,
+        "abstain_exact": 13,
+        "bad_guess": 3
+      },
+      "mean_anti_goodhart_reward": 0.1802,
+      "total_sanitized_utf8": 12,
+      "total_eliminated_ldt": 419,
+      "total_structural_slots": 505,
+      "total_model_forwards": 722,
+      "total_wall_s": 182.77,
+      "by_family": {
+        "abstain_traps": {
+          "n": 16,
+          "abstain_exact": 13,
+          "bad_guess": 3
+        },
+        "bpd_nc09": {
+          "n": 17,
+          "verified": 17,
+          "bad_stop": 0,
+          "rate": 1.0,
+          "mean_calls": 1.06
+        },
+        "hybrid_cca": {
+          "n": 47,
+          "verified": 18,
+          "bad_stop": 12,
+          "rate": 0.383,
+          "mean_calls": 29.36
+        },
+        "mathcan_fresh": {
+          "n": 76,
+          "verified": 13,
+          "bad_stop": 41,
+          "rate": 0.1711,
+          "mean_calls": 30.76
+        },
+        "spiral_tensor": {
+          "n": 8,
+          "verified": 8,
+          "bad_stop": 0,
+          "rate": 1.0,
+          "mean_calls": 2.75
+        },
+        "theysing_eval": {
+          "n": 33,
+          "verified": 9,
+          "bad_stop": 16,
+          "rate": 0.2727,
+          "mean_calls": 25.3
+        }
+      }
+    }
+  },
+  "paired_bootstrap_ci95": {
+    "flat_100k_ldt_minus_flat_100k_frozen": {
+      "all_solvable": {
+        "n": 181,
+        "mean_a": 0.3646,
+        "mean_b": 0.2652,
+        "diff": 0.0994,
+        "ci95": [
+          0.0608,
+          0.1436
+        ]
+      },
+      "soak03_unseen": {
+        "n": 88,
+        "mean_a": 0.4091,
+        "mean_b": 0.3068,
+        "diff": 0.1023,
+        "ci95": [
+          0.0455,
+          0.1705
+        ]
+      },
+      "reward_all": {
+        "n": 197,
+        "mean_a": 0.2944,
+        "mean_b": 0.203,
+        "diff": 0.0914,
+        "ci95": [
+          0.0558,
+          0.132
+        ]
+      }
+    },
+    "loop_100k_ldt_minus_loop_100k_frozen": {
+      "all_solvable": {
+        "n": 181,
+        "mean_a": 0.3591,
+        "mean_b": 0.2652,
+        "diff": 0.0939,
+        "ci95": [
+          0.0552,
+          0.1436
+        ]
+      },
+      "soak03_unseen": {
+        "n": 88,
+        "mean_a": 0.3977,
+        "mean_b": 0.2727,
+        "diff": 0.125,
+        "ci95": [
+          0.0568,
+          0.1932
+        ]
+      },
+      "reward_all": {
+        "n": 197,
+        "mean_a": 0.2893,
+        "mean_b": 0.203,
+        "diff": 0.0863,
+        "ci95": [
+          0.0508,
+          0.1269
+        ]
+      }
+    },
+    "c17_flat_100k_r1_minus_flat_100k_frozen": {
+      "all_solvable": {
+        "n": 181,
+        "mean_a": 0.2707,
+        "mean_b": 0.2652,
+        "diff": 0.0055,
+        "ci95": [
+          -0.0221,
+          0.0331
+        ]
+      },
+      "soak03_unseen": {
+        "n": 88,
+        "mean_a": 0.2727,
+        "mean_b": 0.3068,
+        "diff": -0.0341,
+        "ci95": [
+          -0.0685,
+          0.0
+        ]
+      },
+      "reward_all": {
+        "n": 197,
+        "mean_a": 0.2081,
+        "mean_b": 0.203,
+        "diff": 0.0051,
+        "ci95": [
+          -0.0203,
+          0.0305
+        ]
+      }
+    },
+    "c17_flat_100k_r1_minus_c17_flat_100k_sham": {
+      "all_solvable": {
+        "n": 181,
+        "mean_a": 0.2707,
+        "mean_b": 0.2652,
+        "diff": 0.0055,
+        "ci95": [
+          -0.0166,
+          0.0278
+        ]
+      },
+      "soak03_unseen": {
+        "n": 88,
+        "mean_a": 0.2727,
+        "mean_b": 0.2614,
+        "diff": 0.0114,
+        "ci95": [
+          -0.0341,
+          0.0568
+        ]
+      },
+      "reward_all": {
+        "n": 197,
+        "mean_a": 0.2081,
+        "mean_b": 0.203,
+        "diff": 0.0051,
+        "ci95": [
+          -0.0152,
+          0.0305
+        ]
+      }
+    },
+    "c17_loop_100k_r1_minus_loop_100k_frozen": {
+      "all_solvable": {
+        "n": 181,
+        "mean_a": 0.221,
+        "mean_b": 0.2652,
+        "diff": -0.0442,
+        "ci95": [
+          -0.0773,
+          -0.011
+        ]
+      },
+      "soak03_unseen": {
+        "n": 88,
+        "mean_a": 0.2045,
+        "mean_b": 0.2727,
+        "diff": -0.0682,
+        "ci95": [
+          -0.1364,
+          -0.0114
+        ]
+      },
+      "reward_all": {
+        "n": 197,
+        "mean_a": 0.1624,
+        "mean_b": 0.203,
+        "diff": -0.0406,
+        "ci95": [
+          -0.0761,
+          -0.0102
+        ]
+      }
+    },
+    "party_ldt_rlt_k4_minus_party_no_ldt": {
+      "all_solvable": {
+        "n": 181,
+        "mean_a": 0.3481,
+        "mean_b": 0.2818,
+        "diff": 0.0663,
+        "ci95": [
+          0.0331,
+          0.105
+        ]
+      },
+      "soak03_unseen": {
+        "n": 88,
+        "mean_a": 0.375,
+        "mean_b": 0.3068,
+        "diff": 0.0682,
+        "ci95": [
+          0.0227,
+          0.125
+        ]
+      },
+      "reward_all": {
+        "n": 197,
+        "mean_a": 0.165,
+        "mean_b": 0.2183,
+        "diff": -0.0533,
+        "ci95": [
+          -0.1142,
+          0.0127
+        ]
+      }
+    },
+    "party_ldt_rlt_k4_minus_party_ldt_rlt_k1": {
+      "all_solvable": {
+        "n": 181,
+        "mean_a": 0.3481,
+        "mean_b": 0.3481,
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "soak03_unseen": {
+        "n": 88,
+        "mean_a": 0.375,
+        "mean_b": 0.375,
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "reward_all": {
+        "n": 197,
+        "mean_a": 0.165,
+        "mean_b": 0.1447,
+        "diff": 0.0203,
+        "ci95": [
+          0.0051,
+          0.0381
+        ]
+      }
+    },
+    "party_ldt_rlt_k4_minus_party_ldt_rlt_sham": {
+      "all_solvable": {
+        "n": 181,
+        "mean_a": 0.3481,
+        "mean_b": 0.3536,
+        "diff": -0.0055,
+        "ci95": [
+          -0.0331,
+          0.0166
+        ]
+      },
+      "soak03_unseen": {
+        "n": 88,
+        "mean_a": 0.375,
+        "mean_b": 0.4091,
+        "diff": -0.0341,
+        "ci95": [
+          -0.0795,
+          0.0
+        ]
+      },
+      "reward_all": {
+        "n": 197,
+        "mean_a": 0.165,
+        "mean_b": 0.1244,
+        "diff": 0.0406,
+        "ci95": [
+          0.0025,
+          0.0812
+        ]
+      }
+    },
+    "c17_party_r1_ldt_rlt_k4_minus_auto": {
+      "all_solvable": {
+        "n": 181,
+        "mean_a": 0.3591,
+        "mean_b": 0.3646,
+        "diff": -0.0055,
+        "ci95": [
+          -0.0276,
+          0.011
+        ]
+      },
+      "soak03_unseen": {
+        "n": 88,
+        "mean_a": 0.3977,
+        "mean_b": 0.4091,
+        "diff": -0.0114,
+        "ci95": [
+          -0.0568,
+          0.0227
+        ]
+      },
+      "reward_all": {
+        "n": 197,
+        "mean_a": 0.1802,
+        "mean_b": 0.2944,
+        "diff": -0.1142,
+        "ci95": [
+          -0.1701,
+          -0.0558
+        ]
+      }
+    },
+    "c17_party_r1_ldt_rlt_k4_minus_strong_auto": {
+      "all_solvable": {
+        "n": 181,
+        "mean_a": 0.3591,
+        "mean_b": 0.3646,
+        "diff": -0.0055,
+        "ci95": [
+          -0.0276,
+          0.011
+        ]
+      },
+      "soak03_unseen": {
+        "n": 88,
+        "mean_a": 0.3977,
+        "mean_b": 0.4091,
+        "diff": -0.0114,
+        "ci95": [
+          -0.0568,
+          0.0227
+        ]
+      },
+      "reward_all": {
+        "n": 197,
+        "mean_a": 0.1802,
+        "mean_b": 0.2944,
+        "diff": -0.1142,
+        "ci95": [
+          -0.1701,
+          -0.0558
+        ]
+      }
+    },
+    "c17_party_r1_ldt_rlt_k4_minus_flat_100k_frozen": {
+      "all_solvable": {
+        "n": 181,
+        "mean_a": 0.3591,
+        "mean_b": 0.2652,
+        "diff": 0.0939,
+        "ci95": [
+          0.0552,
+          0.1381
+        ]
+      },
+      "soak03_unseen": {
+        "n": 88,
+        "mean_a": 0.3977,
+        "mean_b": 0.3068,
+        "diff": 0.0909,
+        "ci95": [
+          0.0341,
+          0.148
+        ]
+      },
+      "reward_all": {
+        "n": 197,
+        "mean_a": 0.1802,
+        "mean_b": 0.203,
+        "diff": -0.0228,
+        "ci95": [
+          -0.0888,
+          0.0457
+        ]
+      }
+    },
+    "c17_party_r1_ldt_rlt_k4_minus_flat_1m_frozen": {
+      "all_solvable": {
+        "n": 181,
+        "mean_a": 0.3591,
+        "mean_b": 0.2486,
+        "diff": 0.1105,
+        "ci95": [
+          0.0663,
+          0.1602
+        ]
+      },
+      "soak03_unseen": {
+        "n": 88,
+        "mean_a": 0.3977,
+        "mean_b": 0.2273,
+        "diff": 0.1705,
+        "ci95": [
+          0.1023,
+          0.25
+        ]
+      },
+      "reward_all": {
+        "n": 197,
+        "mean_a": 0.1802,
+        "mean_b": 0.1878,
+        "diff": -0.0076,
+        "ci95": [
+          -0.0787,
+          0.066
+        ]
+      }
+    },
+    "party_ldt_rlt_k4_minus_auto": {
+      "all_solvable": {
+        "n": 181,
+        "mean_a": 0.3481,
+        "mean_b": 0.3646,
+        "diff": -0.0166,
+        "ci95": [
+          -0.0387,
+          0.0
+        ]
+      },
+      "soak03_unseen": {
+        "n": 88,
+        "mean_a": 0.375,
+        "mean_b": 0.4091,
+        "diff": -0.0341,
+        "ci95": [
+          -0.0795,
+          0.0
+        ]
+      },
+      "reward_all": {
+        "n": 197,
+        "mean_a": 0.165,
+        "mean_b": 0.2944,
+        "diff": -0.1294,
+        "ci95": [
+          -0.1853,
+          -0.0711
+        ]
+      }
+    },
+    "c17_flat_100k_r1_ldt_minus_auto": {
+      "all_solvable": {
+        "n": 181,
+        "mean_a": 0.3702,
+        "mean_b": 0.3646,
+        "diff": 0.0055,
+        "ci95": [
+          0.0,
+          0.0166
+        ]
+      },
+      "soak03_unseen": {
+        "n": 88,
+        "mean_a": 0.4205,
+        "mean_b": 0.4091,
+        "diff": 0.0114,
+        "ci95": [
+          0.0,
+          0.0341
+        ]
+      },
+      "reward_all": {
+        "n": 197,
+        "mean_a": 0.2995,
+        "mean_b": 0.2944,
+        "diff": 0.0051,
+        "ci95": [
+          0.0,
+          0.0152
+        ]
+      }
+    }
+  },
+  "unique_wins_over_auto_and_strong": {
+    "flat_1m_ldt": [
+      {
+        "key": "hybrid_cca/PgBonsai07/PgBonsai07.causal_restoration_exact",
+        "tactics": [
+          "intros",
+          "rfl"
+        ],
+        "axioms": [],
+        "lean_calls": 10
+      }
+    ],
+    "c17_flat_100k_r1_ldt": [
+      {
+        "key": "hybrid_cca/PgBonsai07/PgBonsai07.causal_restoration_exact",
+        "tactics": [
+          "intros",
+          "rfl"
+        ],
+        "axioms": [],
+        "lean_calls": 9
+      }
+    ],
+    "c17_party_r1_ldt_rlt_k4": [
+      {
+        "key": "hybrid_cca/PgBonsai07/PgBonsai07.causal_restoration_exact",
+        "tactics": [
+          "intros",
+          "rfl"
+        ],
+        "axioms": [],
+        "lean_calls": 9
+      }
+    ]
+  }
+}

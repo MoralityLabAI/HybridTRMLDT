@@ -1,0 +1,46 @@
+"""CONSTELLATION-17: Lean 4 Math Challenges with Small Transformers, LDT, RLT & Coordinator/Trainer."""
+from .exercises import (
+    ABSTAIN_TRAP_ROOTS,
+    C17_EXERCISES,
+    C17ExerciseRoot,
+    C17Score,
+    balanced_anti_goodhart_reward,
+    build_c17_abstain_trap_file,
+    format_ex1_prompt,
+    format_ex2_repair_prompt,
+    score_c17_episode,
+    verify_tactic_text_safe,
+)
+from .ldt_membrane import (
+    DEFECT_CODES,
+    DEFECT_TO_IDX,
+    GoalSignature,
+    apply_defect_repair_filter,
+    apply_ldt_goal_membrane,
+    extract_goal_signature,
+    is_valid_tactic_syntax,
+    parse_typed_defect,
+    structural_openers,
+)
+
+__all__ = [
+    "ABSTAIN_TRAP_ROOTS",
+    "C17_EXERCISES",
+    "C17ExerciseRoot",
+    "C17Score",
+    "DEFECT_CODES",
+    "DEFECT_TO_IDX",
+    "GoalSignature",
+    "apply_defect_repair_filter",
+    "apply_ldt_goal_membrane",
+    "balanced_anti_goodhart_reward",
+    "build_c17_abstain_trap_file",
+    "extract_goal_signature",
+    "format_ex1_prompt",
+    "format_ex2_repair_prompt",
+    "is_valid_tactic_syntax",
+    "parse_typed_defect",
+    "score_c17_episode",
+    "structural_openers",
+    "verify_tactic_text_safe",
+]
