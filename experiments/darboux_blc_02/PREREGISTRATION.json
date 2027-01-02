@@ -1,0 +1,83 @@
+{
+  "study_id": "DARBOUX-BLC-02",
+  "title": "Locality Capacity Gates, Cheap Screening, and Explicit Anti-Interference Adapter Retention",
+  "preregistered_before_execution": true,
+  "upstream_pins": {
+    "darboux_blc_01": "MoralityLabAI/HybridTRMLDT#82@4216e53fbd3636ed9ce1e6cca30e4ae5d4ed4274",
+    "d_adapter_01": "MoralityLabAI/DataGoblin@163c73d9 (research/d-adapter-01-intertwiner-arena)",
+    "stagecraft_trm_compact_01": "MoralityLabAI/HybridTRMLDT#78@0348398d30e31c008f2db2e4f993f1a6bc657781",
+    "checkpoints_hf": "AlephFunk/stagecraft-trm-compact-01-checkpoints@f4f9ba6574a5ee110cc634a5a44556b719852ee4"
+  },
+  "compute_policy": {
+    "device": "cpu_only",
+    "gpu_vram_mib": 0,
+    "threads": 4,
+    "hard_ram_cap_gib": 5.0,
+    "cloud_spend_usd": 0.0,
+    "sealed_confirm_access": "FORBIDDEN (0 reads)"
+  },
+  "regime1_locality_capacity_gate": {
+    "scopes": [
+      "L0_1blk (1L)",
+      "L1_1blk (1L)",
+      "Core_2blk (2L)",
+      "V0_1vis (6L)",
+      "V1_1vis (6L)",
+      "V2_1vis (6L)",
+      "V3_1vis (6L)",
+      "V0_2vis (12L)",
+      "V0_3vis (18L)",
+      "V0_4vis_global (24L)",
+      "V0_6vis_global (36L)"
+    ],
+    "ranks_audited": [4, 8, 16, 32, 64],
+    "gate_rank": 16,
+    "preregistered_gate_thresholds": {
+      "min_E_causal_r16": 0.70,
+      "min_live_causal_retention_margin_over_rand": 0.25
+    },
+    "mandatory_controls": [
+      "lora_matched",
+      "pca_matched",
+      "darboux_pure",
+      "shuffled_dir_d (R J2 R^T)",
+      "random_orth_sham",
+      "zero_operator_rejected (D=0)"
+    ],
+    "falsification_rule": "If forced transport on gate-failing deep scopes beats shuffled_dir_d cleanly, OR if gate-passing local scopes fail to beat shuffled_dir_d/sham, the capacity gate hypothesis is refuted."
+  },
+  "regime2_cheap_screening_vs_global_d": {
+    "n_specialists": 8,
+    "n_fresh_pairs": 28,
+    "adapter_rank": 8,
+    "screening_methods": [
+      "ordinary_adapter_sim (0 fwd passes)",
+      "cheap_pca_act_screen (O(M) fwd, 0 JVPs)",
+      "cheap_cca_act_screen (O(M) fwd, 0 JVPs)",
+      "local_gated_jvp_screen (gated local scope only)",
+      "ungated_global_d (4-visit 24L global rank-16 D)",
+      "shuffled_dir_d (rotated J2 control)",
+      "shuffled_pred_null (permutation baseline)"
+    ],
+    "pre_arena_commitment": "All 28-pair predictor rankings are frozen & SHA-256 sealed BEFORE evaluating the 28-pair held-out Stagecraft arena.",
+    "promotion_rule": "Global D or local JVP screening is NOT promoted over cheap ordinary_adapter_sim/PCA unless it achieves strictly higher held-out Spearman rho AND lower top-3 regret with Holm-Bonferroni p < 0.05 AND beats shuffled_dir_d."
+  },
+  "regime3_anti_interference_retention": {
+    "n_pairs_tested": 8,
+    "combined_adapter_rank": 16,
+    "methods_compared": [
+      "frozen_base",
+      "naive_linear_blend",
+      "zero_shot_darboux_conj",
+      "naive_joint_sft",
+      "anti_interference_retention_sft",
+      "gated_local_d_plus_retention_sft"
+    ],
+    "non_compensatory_evalmath_frontier": {
+      "axes": ["Acc(Slice_A)", "Acc(Slice_B)", "Acc(Slice_Retain)", "ClosedLoop_Verified_Rollout"],
+      "primary_non_compensatory_metric": "worst_slice_acc = min(Acc_A, Acc_B, Acc_Retain)",
+      "zero_regression_criterion": "Acc_Retain >= Acc_Retain(base) - 0.01 AND Mean_3Slice > Mean_3Slice(base)"
+    },
+    "honest_negative_commitment": "If anti_interference_retention_sft alone matches or beats gated_local_d_plus_retention_sft, bank the simpler pure anti-interference/retention method without claiming transport credit."
+  }
+}
