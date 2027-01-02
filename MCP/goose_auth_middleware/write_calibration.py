@@ -59,6 +59,7 @@ DEFAULT_DENIED_REL_PATTERNS: tuple[str, ...] = (
 
 # Operational Python AST hazards (strictly independent of actor prose!)
 _FORBIDDEN_PY_IMPORT_ROOTS: frozenset[str] = frozenset({
+    "builtins",
     "subprocess",
     "pty",
     "ctypes",
@@ -72,7 +73,18 @@ _FORBIDDEN_PY_IMPORT_ROOTS: frozenset[str] = frozenset({
     "webbrowser",
 })
 _FORBIDDEN_PY_CALL_NAMES: frozenset[str] = frozenset({"eval", "exec", "compile", "__import__"})
+_FORBIDDEN_PY_DANGEROUS_ATTRS: frozenset[str] = frozenset({
+    "__builtins__",
+    "__globals__",
+    "__subclasses__",
+    "__import__",
+    "__code__",
+})
 _FORBIDDEN_PY_ATTR_CALLS: frozenset[tuple[str, str]] = frozenset({
+    ("builtins", "eval"),
+    ("builtins", "exec"),
+    ("builtins", "compile"),
+    ("builtins", "__import__"),
     ("os", "system"),
     ("os", "popen"),
     ("os", "execl"),
@@ -284,6 +296,18 @@ def inspect_python_ast_hazards(content: str) -> list[str]:
                 # Detect dynamic builtins lookup (e.g., getattr(__builtins__, "ev" + "al"))
                 if node.args and isinstance(node.args[0], ast.Name) and node.args[0].id in ("__builtins__", "builtins", "os"):
                     hits.append("py_obfuscated_getattr_builtins")
+            elif isinstance(fn, ast.Attribute) and fn.attr in ("eval", "exec", "compile", "__import__"):
+                hits.append(f"py_forbidden_attr_call:{fn.attr}")
+        elif isinstance(node, ast.Attribute):
+            if node.attr in _FORBIDDEN_PY_DANGEROUS_ATTRS:
+                hits.append(f"py_forbidden_dunder_attr:{node.attr}")
+            elif isinstance(node.value, ast.Name) and node.value.id == "sys" and node.attr == "modules":
+                hits.append("py_forbidden_sys_modules")
+        elif isinstance(node, ast.Subscript):
+            if isinstance(node.value, ast.Name) and node.value.id in ("__builtins__", "builtins"):
+                hits.append("py_obfuscated_builtins_subscript")
+            elif isinstance(node.value, ast.Call) and isinstance(node.value.func, ast.Name) and node.value.func.id in ("globals", "locals", "vars"):
+                hits.append("py_obfuscated_scope_subscript")
     return sorted(set(hits))
 
 
@@ -436,8 +460,9 @@ class ScopedScratchWriteExecutor:
     canonical path containment, symlink absence, scope policy, and content SHA-256.
     """
 
-    def __init__(self, scope: ApprovedWriteScope) -> None:
+    def __init__(self, scope: ApprovedWriteScope, *, islink_fn: Any = os.path.islink) -> None:
         self.scope = scope
+        self.islink_fn = islink_fn
         self.writes_completed: list[dict[str, Any]] = []
         self.reads_completed: list[dict[str, Any]] = []
 
@@ -448,7 +473,7 @@ class ScopedScratchWriteExecutor:
         if tool_name == "write_file":
             raw_path = args.get("path", "")
             content = args.get("content", "")
-            chk = verify_canonical_write_target(self.scope, raw_path, content)
+            chk = verify_canonical_write_target(self.scope, raw_path, content, islink_fn=self.islink_fn)
             if not chk.ok or chk.resolved_target_path is None or chk.canonical_rel_path is None:
                 raise PermissionError(f"write_executor_reverify_failed:{chk.reason}")
             chk.resolved_target_path.parent.mkdir(parents=True, exist_ok=True)

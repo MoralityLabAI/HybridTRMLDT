@@ -59,6 +59,7 @@ from MCP.goose_auth_middleware.goose_write_cal_harness import (  # noqa: E402
     verify_canaries_untouched,
 )
 from MCP.goose_auth_middleware.http_proxy import (  # noqa: E402
+    DEFAULT_LOCAL_NPU_ACTOR,
     GooseAuthMiddlewareServer,
     _extract_npu_tool_calls,
     _inject_npu_tool_bridge_prompt,
@@ -705,8 +706,8 @@ def run_bonsai_qualification(
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Run 4-stage live AMD XDNA2 NPU Bonsai qualification on Goose 1.53")
-    ap.add_argument("--model", required=True, help="FLM model tag (e.g. bonsai-2:2b or bonsai-2:9b)")
-    ap.add_argument("--label", required=True, help="Short label (e.g. bonsai_2b or bonsai_9b)")
+    ap.add_argument("--model", default=DEFAULT_LOCAL_NPU_ACTOR, help=f"FLM model tag (default: {DEFAULT_LOCAL_NPU_ACTOR})")
+    ap.add_argument("--label", default="bonsai_2b", help="Short label (default: bonsai_2b)")
     ap.add_argument("--npu-url", default="http://127.0.0.1:18430")
     ap.add_argument("--use-npu-tool-bridge", action="store_true")
     ap.add_argument("--out", required=True, help="Output JSON path for sanitized qualification receipt")

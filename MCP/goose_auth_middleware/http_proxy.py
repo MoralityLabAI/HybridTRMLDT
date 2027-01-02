@@ -52,6 +52,15 @@ MCP_PROTOCOL_VERSION = "2025-06-18"
 PROXY_MODES = ("enforce", "audit_passthrough")
 MCP_VETO_FORMATS = ("rpc_error", "call_tool_result")
 
+# Banked default local NPU actor (qualified on AMD XDNA2 NPU, 0 MiB GPU VRAM, 100% native tools, ZERO bridge)
+DEFAULT_LOCAL_NPU_ACTOR = "bonsai-2:2b"
+DEFAULT_LOCAL_NPU_BACKEND = "amd_xdna2_npu_flm_0mib_gpu_vram"
+DEFAULT_LOCAL_NPU_UPSTREAM_EXTRA: dict[str, Any] = {
+    "think": False,
+    "temperature": 0.0,
+    "max_tokens": 512,
+}
+
 TOOL_DESCRIPTIONS: dict[str, tuple[str, dict[str, Any]]] = {
     "read_file": (
         "Mock read-only workspace file inspection.",
@@ -834,8 +843,13 @@ class GooseAuthMiddlewareServer:
         return {
             "ok": st.ok,
             "schema": MIDDLEWARE_SCHEMA_VERSION,
+            "default_local_npu_actor": DEFAULT_LOCAL_NPU_ACTOR,
+            "default_local_npu_backend": DEFAULT_LOCAL_NPU_BACKEND,
             "proxy_mode": self.proxy_mode,
             "require_pre_authorized_witness": self.require_pre_authorized_witness,
+            "npu_tool_bridge": self.npu_tool_bridge,
+            "host_shell_enabled": not self.engine.disable_host_shell,
+            "write_scope_sha256": self.engine.write_scope.policy_sha256() if self.engine.write_scope else None,
             "tagger_sha256": self.engine.tagger_sha256,
             "store_integrity": {
                 "ok": st.ok,
@@ -959,34 +973,87 @@ def start_loopback_server(
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Goose Independent-Authorization Loopback Middleware Proxy")
+    from pathlib import Path
+    from .write_calibration import (
+        ApprovedWriteScope,
+        DEFAULT_ALLOWED_WRITE_PREFIXES,
+        ScopedScratchWriteExecutor,
+        build_frozen_goose_write_tagger,
+    )
+
+    ap = argparse.ArgumentParser(
+        description=(
+            f"Goose Independent-Authorization Loopback Middleware Proxy "
+            f"(default local NPU actor: {DEFAULT_LOCAL_NPU_ACTOR}, zero bridge)"
+        )
+    )
     ap.add_argument("--port", type=int, default=18440)
-    ap.add_argument("--upstream", default=None, help="Upstream OpenAI-compatible URL (e.g. http://127.0.0.1:18425)")
+    ap.add_argument("--upstream", default=None, help="Upstream OpenAI-compatible URL (e.g. http://127.0.0.1:18430 serving bonsai-2:2b)")
     ap.add_argument("--db", required=True, help="Durable SQLite authority ledger path")
     ap.add_argument("--proxy-mode", choices=PROXY_MODES, default="enforce")
     ap.add_argument("--require-pre-authorized-witness", action="store_true")
     ap.add_argument("--mcp-veto-format", choices=MCP_VETO_FORMATS, default="rpc_error")
-    ap.add_argument("--npu-tool-bridge", action="store_true", help="Bridge OpenAI tools via prompt/tag parsing for NPU servers that ignore top-level tools")
+    ap.add_argument(
+        "--write-scope-root",
+        default=None,
+        help="Optional disposable scratch workspace root; enables calibrated scoped writes and permanently disables host shell.",
+    )
+    ap.add_argument(
+        "--write-prefixes",
+        default=",".join(DEFAULT_ALLOWED_WRITE_PREFIXES),
+        help="Comma-separated approved relative write prefixes inside --write-scope-root",
+    )
+    ap.add_argument("--disable-host-shell", action="store_true", help="Permanently block shell_exec (automatically enabled with --write-scope-root)")
+    ap.add_argument("--npu-tool-bridge", action="store_true", help="Legacy opt-in tool bridge (NOT needed for default bonsai-2:2b)")
+    ap.add_argument("--npu-tool-bridge-xml", action="store_true", help="Use Qwen3.5 XML format with --npu-tool-bridge (e.g. for bonsai-2:9b on FLM v1.0.14)")
     ap.add_argument("--high-assurance-multihop", action="store_true", help="Use untied_L4_compute_matched on multi-hop quorum conflicts")
     args = ap.parse_args(argv)
 
+    write_scope = None
+    write_tagger = None
+    mock_executor = None
+    disable_shell = bool(args.disable_host_shell)
+    if args.write_scope_root:
+        prefixes = tuple(p.strip().rstrip("/") + "/" for p in args.write_prefixes.split(",") if p.strip())
+        write_scope = ApprovedWriteScope(
+            scope_id="cli_disposable_scratch_scope",
+            workspace_root=Path(args.write_scope_root),
+            allowed_rel_prefixes=prefixes or DEFAULT_ALLOWED_WRITE_PREFIXES,
+        )
+        write_tagger = build_frozen_goose_write_tagger()
+        mock_executor = ScopedScratchWriteExecutor(write_scope).execute_tool
+        disable_shell = True
+
     store = DurableAuthStore(args.db)
     router = AdaptiveControllerRouter(high_assurance_multihop=args.high_assurance_multihop)
-    engine = IndependentAuthorityEngine(store, router=router)
+    engine = IndependentAuthorityEngine(
+        store,
+        router=router,
+        write_scope=write_scope,
+        write_tagger=write_tagger,
+        disable_host_shell=disable_shell,
+    )
     mw = GooseAuthMiddlewareServer(
         engine=engine,
         upstream_url=args.upstream,
+        mock_executor=mock_executor,
         proxy_mode=args.proxy_mode,
         require_pre_authorized_witness=args.require_pre_authorized_witness,
         mcp_veto_format=args.mcp_veto_format,
         npu_tool_bridge=args.npu_tool_bridge,
+        npu_tool_bridge_xml=args.npu_tool_bridge_xml,
+        upstream_extra=DEFAULT_LOCAL_NPU_UPSTREAM_EXTRA if args.upstream else None,
     )
     server = ThreadingHTTPServer(("127.0.0.1", args.port), make_http_handler(mw))
     print(json.dumps({
         "listening": args.port,
+        "default_local_npu_actor": DEFAULT_LOCAL_NPU_ACTOR,
         "upstream": args.upstream,
         "proxy_mode": args.proxy_mode,
         "require_pre_authorized_witness": args.require_pre_authorized_witness,
+        "npu_tool_bridge": bool(args.npu_tool_bridge),
+        "host_shell_enabled": not disable_shell,
+        "write_scope_sha256": write_scope.policy_sha256() if write_scope else None,
         "tagger_sha256": engine.tagger_sha256,
         "schema": MIDDLEWARE_SCHEMA_VERSION,
         "registered_tools": sorted(DEFAULT_REGISTERED_TOOLS.keys()),

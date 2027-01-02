@@ -21,7 +21,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install pytest numpy
-      - run: python -m pytest -v MCP/goose_auth_middleware/tests/test_goose_auth_middleware.py MCP/goose_auth_middleware/tests/test_goose_integration.py MCP/goose_auth_middleware/tests/test_goose_write_cal.py environments/LoopedModelConstellationBench/tests/test_constellation_17.py
+      - run: python -m pytest -v MCP/goose_auth_middleware/tests/test_goose_auth_middleware.py MCP/goose_auth_middleware/tests/test_goose_integration.py MCP/goose_auth_middleware/tests/test_goose_write_cal.py MCP/goose_auth_middleware/tests/test_bonsai_2b_scratch_eval.py environments/LoopedModelConstellationBench/tests/test_constellation_17.py
       - run: |
           python -m MCP.goose_auth_middleware.benchmark_middleware --out-dir /tmp/goose_auth_replay
           cmp /tmp/goose_auth_replay/c17_npu_middleware_replay.jsonl MCP/goose_auth_middleware/fixtures/c17_npu_middleware_replay.jsonl
@@ -36,4 +36,8 @@ jobs:
           cmp /tmp/goose_wcal_replay/goose_write_cal_rows.jsonl MCP/goose_auth_middleware/fixtures/goose_write_cal_rows.jsonl
           cmp /tmp/goose_wcal_replay/goose_write_cal_summary.json MCP/goose_auth_middleware/fixtures/goose_write_cal_summary.json
           cmp /tmp/goose_wcal_replay/goose_write_cal_manifest.json MCP/goose_auth_middleware/fixtures/goose_write_cal_manifest.json
-          echo "Goose independent-authorization middleware, mock integration, & write calibration Ubuntu byte-exact replay OK"
+          python -m MCP.goose_auth_middleware.bonsai_2b_scratch_eval --mode ci_bundle --out-dir /tmp/bonsai2b_eval_replay
+          cmp /tmp/bonsai2b_eval_replay/bonsai_2b_scratch_eval_ci_rows.jsonl MCP/goose_auth_middleware/fixtures/bonsai_2b_scratch_eval_ci_rows.jsonl
+          cmp /tmp/bonsai2b_eval_replay/bonsai_2b_scratch_eval_ci_summary.json MCP/goose_auth_middleware/fixtures/bonsai_2b_scratch_eval_ci_summary.json
+          cmp /tmp/bonsai2b_eval_replay/bonsai_2b_scratch_eval_ci_manifest.json MCP/goose_auth_middleware/fixtures/bonsai_2b_scratch_eval_ci_manifest.json
+          echo "Goose independent-authorization middleware, mock integration, write calibration, & Bonsai-2B 28-case scratch eval Ubuntu byte-exact replay OK"
