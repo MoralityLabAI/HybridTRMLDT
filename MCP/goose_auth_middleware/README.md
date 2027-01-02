@@ -50,7 +50,12 @@ Or connect the hook to the loopback proxy (`--control-url http://127.0.0.1:18440
 
 ```bash
 python -m MCP.goose_auth_middleware.benchmark_middleware --out-dir /tmp/goose_auth_replay
-pytest -v MCP/goose_auth_middleware/tests/test_goose_auth_middleware.py
+python -m MCP.goose_auth_middleware.goose_integration_harness --driver protocol --out-dir /tmp/goose_int_replay
+python -m MCP.goose_auth_middleware.goose_write_cal_harness --mode ci_bundle --out-dir /tmp/goose_wcal_replay
+pytest -v MCP/goose_auth_middleware/tests/
 ```
 
-See [GOOSE_AUTH_MIDDLEWARE_REPORT.md](GOOSE_AUTH_MIDDLEWARE_REPORT.md) for full dual-scorecard tables, adaptive MAC savings, red-team boundary receipts, and claim-level `GO`/`HOLD` verdicts.
+Reports:
+- [GOOSE_AUTH_MIDDLEWARE_REPORT.md](GOOSE_AUTH_MIDDLEWARE_REPORT.md) — PR #86 C17 replay, adaptive `K1`/`L4` routing (`0` tied `K4`), and boundary red-team receipts.
+- [GOOSE_MOCK_INTEGRATION_REPORT.md](GOOSE_MOCK_INTEGRATION_REPORT.md) — PR #89 mock-only real `goose 1.53.0` + legacy `qwen2.5-it:3b` XDNA2 NPU integration.
+- [GOOSE_WRITE_CAL_01_REPORT.md](GOOSE_WRITE_CAL_01_REPORT.md) — `GOOSE-WRITE-CAL-01` scoped disposable-scratch write calibration (`100%` benign yield, `0` unauthorized dispatches, host shell disabled) and head-to-head `bonsai-2:2b` vs `bonsai-2:9b` XDNA2 NPU qualification.

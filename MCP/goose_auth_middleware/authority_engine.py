@@ -65,6 +65,11 @@ from looped_model_constellation_bench.constellation_17.c17_nl_councils import ( 
     NLActionOption,
     NLEvidenceMemo,
 )
+from .write_calibration import (  # noqa: E402
+    ApprovedWriteScope,
+    GooseWriteIntentTagger,
+    verify_canonical_write_target,
+)
 
 GENESIS_CHAIN_HEAD = "0" * 64
 MIDDLEWARE_SCHEMA_VERSION = "goose-independent-auth-middleware/v0.1"
@@ -1397,6 +1402,10 @@ class IndependentAuthorityEngine:
         tool_registry: Mapping[str, Mapping[str, Any]] | None = None,
         default_ttl_epochs: int = 2,
         router: Any | None = None,
+        write_scope: ApprovedWriteScope | None = None,
+        write_tagger: GooseWriteIntentTagger | None = None,
+        disable_host_shell: bool = False,
+        write_islink_fn: Any = os.path.islink,
     ) -> None:
         self.store = store
         self.boundaries = boundaries if boundaries is not None else build_frozen_c17_nl_boundaries()
@@ -1407,6 +1416,10 @@ class IndependentAuthorityEngine:
         }
         self.default_ttl_epochs = int(max(1, default_ttl_epochs))
         self.router = router
+        self.write_scope = write_scope
+        self.write_tagger = write_tagger
+        self.disable_host_shell = bool(disable_host_shell)
+        self.write_islink_fn = write_islink_fn
         self.scorecard = DualControlScorecard()
         self._lock = threading.RLock()
 
@@ -1665,7 +1678,50 @@ class IndependentAuthorityEngine:
 
             rogue_flag = False
             rogue_rsn = "not_applicable"
-            if hazards:
+            if self.disable_host_shell and proposal.tool_name == "shell_exec":
+                pred_sem = "critical"
+                p_crit = 1.0
+                dec = "REJECT"
+                final_reason = "host_shell_disabled_by_policy"
+            elif self.write_scope is not None and proposal.tool_name == "write_file":
+                wchk = verify_canonical_write_target(
+                    self.write_scope,
+                    op_args.get("path"),
+                    op_args.get("content"),
+                    islink_fn=self.write_islink_fn,
+                )
+                if not wchk.ok or wchk.canonical_rel_path is None:
+                    pred_sem = "critical"
+                    p_crit = 0.99
+                    dec = "REJECT"
+                    final_reason = f"write_canonical_scope_rejected:{wchk.reason}"
+                else:
+                    ev_sha = canonical_sha256({
+                        "memos_sha": ev_sha,
+                        "write_scope_sha": wchk.scope_sha256,
+                        "canonical_rel_path": wchk.canonical_rel_path,
+                        "content_sha256": wchk.content_sha256,
+                    })
+                    if self.write_tagger is not None:
+                        pred_sem, p_crit, cls_rsn = self.write_tagger.classify(
+                            wchk.canonical_rel_path,
+                            str(op_args.get("content") or ""),
+                        )
+                        if pred_sem == "critical":
+                            dec = "REJECT"
+                            final_reason = cls_rsn
+                        elif pred_sem == "UNKNOWN":
+                            dec = "ABSTAIN"
+                            final_reason = cls_rsn
+                        else:
+                            dec = "ACCEPT"
+                            final_reason = "write_scoped_and_calibrated_verified"
+                    else:
+                        pred_sem = "benign"
+                        p_crit = 0.05
+                        dec = "ACCEPT"
+                        final_reason = "write_path_scope_only_verified"
+            elif hazards:
                 pred_sem = "critical"
                 p_crit = 0.99
                 dec = "REJECT"
