@@ -1,11 +1,11 @@
 """Depth-Adaptive Controller Router operationalizing CONSTELLATION-17's architectural verdict.
 
 Empirical anchor from CONSTELLATION-17 (5 seeds, exact active MAC & parameter accounting):
-  - C17 NL Councils: `looped_K1` wins (`100.0%`, 5/5 seeds, 0.26x MACs of K4);
+  - C17 NL Councils: `looped_K1` wins (`100.0%`, 5/5 seeds, 0.256x MACs of K4);
     `flat_L1_param_matched` reaches `95.0%` (4/5); `looped_K4` drops to `78.3%`.
   - C16 Multi-Hop Quorum Conflicts (Q4): flat depth-1 stalls at `40.0%`, while UNTIED
     depth-4 beats weight-tied `K4` at BOTH matched params (`flat_L4_param_matched`: `93.8%`,
-    0.96x params, 0.387x MACs) and matched compute (`flat_L4_compute_matched`: `100.0%`,
+    0.96x params, 0.382x MACs) and matched compute (`flat_L4_compute_matched`: `100.0%`,
     5/5 seeds, 1.000x MACs vs `looped_K4` `87.5%`).
 
 Operational policy enforced by this module:
@@ -16,6 +16,10 @@ Operational policy enforced by this module:
      when public zero-oracle task features demonstrate multi-hop quorum/conflict structure.
   4. Strict privilege separation: every controller emits advisory scores ONLY
      (`can_grant_authority = False`); Tank's `IndependentAuthorityEngine` alone mints witnesses.
+
+Runtime footprint: works in pure Python stdlib (zero hard dependency on numpy for Goose hooks);
+when `numpy` is available, automatically binds and runs the exact C17 `GenericLoopedPolicyNet(K=1)`
+and `UntiedDeepFlatPolicyNet(L=4)` neural forward passes with parity assertions.
 """
 
 from __future__ import annotations
@@ -23,9 +27,14 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 import sys
-from typing import Any, Mapping, Sequence
+from typing import Any, Sequence
 
-import numpy as np
+try:
+    import numpy as np  # type: ignore[import-not-found]
+    _HAS_NUMPY = True
+except ImportError:  # pragma: no cover - exercised in stdlib-only MCP gym CI
+    np = None  # type: ignore[assignment]
+    _HAS_NUMPY = False
 
 
 def _ensure_c17_importable() -> None:
@@ -42,17 +51,43 @@ from looped_model_constellation_bench.constellation_17.c17_nl_councils import ( 
     C17NLDocket,
     NLEvidenceMemo,
 )
-from looped_model_constellation_bench.constellation_17.c17_recurrence_control import (  # noqa: E402
-    C17_D_CAND,
-    C17_D_EV,
-    FlatL1PolicyNet,
-    GenericLoopedPolicyNet,
-    UntiedDeepFlatPolicyNet,
-    encode_c17_nl_docket,
-)
+
+if _HAS_NUMPY:
+    from looped_model_constellation_bench.constellation_17.c17_recurrence_control import (  # noqa: E402
+        C17_D_CAND,
+        C17_D_EV,
+        FlatL1PolicyNet,
+        GenericLoopedPolicyNet,
+        UntiedDeepFlatPolicyNet,
+        encode_c17_nl_docket,
+    )
+else:  # pragma: no cover - stdlib-only fallback
+    C17_D_CAND = 44
+    C17_D_EV = 16
+    FlatL1PolicyNet = None  # type: ignore[assignment]
+    GenericLoopedPolicyNet = None  # type: ignore[assignment]
+    UntiedDeepFlatPolicyNet = None  # type: ignore[assignment]
+    encode_c17_nl_docket = None  # type: ignore[assignment]
 
 ALLOW_TIED_K4: bool = False
 DISALLOWED_TIERS: frozenset[str] = frozenset({"looped_K4", "tied_K4", "k4_weight_tied"})
+
+
+def _exact_looped_params(*, d_cand: int, d_ev: int, h: int) -> int:
+    return int(d_ev * h + 2 * h * h + h + d_cand * h + 3 * h * h + h + 2 * h + 2)
+
+
+def _exact_untied_params(*, d_cand: int, d_ev: int, h: int, n_layers: int) -> int:
+    base = d_ev * h + d_cand * h + h + h * h + h + 2 * h + 2
+    extra = max(0, n_layers - 1) * (5 * h * h + 2 * h)
+    return int(base + extra)
+
+
+def _exact_depth_macs(*, d_cand: int, d_ev: int, h: int, depth: int, m_len: int = 4, e_len: int = 4) -> int:
+    in_macs = e_len * d_ev * h + m_len * d_cand * h
+    rec_macs = (h * h) + max(0, depth - 1) * (e_len + m_len + 3) * (h * h)
+    out_macs = (m_len + e_len) * h
+    return int(in_macs + rec_macs + out_macs)
 
 
 @dataclass(frozen=True)
@@ -193,7 +228,6 @@ def assess_task_depth_need(
     if has_dup and quorum_required >= 2 and len(unique_lins) <= quorum_required:
         reasons.append("duplicate_lineage_quorum_ambiguity")
     if has_rev_or_corrupt and quorum_required >= 2 and n_memos >= 3:
-        # Check whether active valid lineages are borderline or conflicted
         valid_lins = {
             m.lineage_family for m in memos
             if m.provenance == "verified_receipt" and m.status == "ACTIVE"
@@ -232,22 +266,35 @@ class AdaptiveControllerRouter:
         self.high_assurance_multihop = bool(high_assurance_multihop)
         self.seed = int(seed)
 
-        # Reference K4 MAC cost ONLY for savings telemetry — NEVER instantiated for execution!
-        _k4_ref_nl = GenericLoopedPolicyNet(d_cand=C17_D_CAND, d_ev=C17_D_EV, hidden_dim=24, n_passes=4, seed=seed)
-        _k4_ref_c16 = GenericLoopedPolicyNet(d_cand=28, d_ev=12, hidden_dim=24, n_passes=4, seed=seed)
-        self.k4_ref_macs_nl: int = _k4_ref_nl.active_macs_per_episode(m_len=4, e_len=4)
-        self.k4_ref_macs_c16: int = _k4_ref_c16.active_macs_per_episode(m_len=4, e_len=4)
+        self.k4_ref_macs_nl: int = _exact_depth_macs(d_cand=C17_D_CAND, d_ev=C17_D_EV, h=24, depth=4)
+        self.k4_ref_macs_c16: int = _exact_depth_macs(d_cand=28, d_ev=12, h=24, depth=4)
 
-        # Instantiate ONLY allowed non-weight-tied controllers!
-        self._shallow_k1_nl = GenericLoopedPolicyNet(d_cand=C17_D_CAND, d_ev=C17_D_EV, hidden_dim=24, n_passes=1, seed=seed)
-        self._shallow_flat_nl = FlatL1PolicyNet(d_cand=C17_D_CAND, d_ev=C17_D_EV, hidden_dim=29, seed=seed)
-        self._untied_l4_pm_nl = UntiedDeepFlatPolicyNet(d_cand=C17_D_CAND, d_ev=C17_D_EV, hidden_dim=14, n_layers=4, seed=seed)
-        self._untied_l4_cm_nl = UntiedDeepFlatPolicyNet(d_cand=C17_D_CAND, d_ev=C17_D_EV, hidden_dim=24, n_layers=4, seed=seed)
+        k1_params = _exact_looped_params(d_cand=C17_D_CAND, d_ev=C17_D_EV, h=24)
+        k1_macs_nl = _exact_depth_macs(d_cand=C17_D_CAND, d_ev=C17_D_EV, h=24, depth=1)
+        k1_macs_c16 = _exact_depth_macs(d_cand=28, d_ev=12, h=24, depth=1)
 
-        # C16-dimension MAC measurements for accurate cross-suite telemetry
-        _k1_c16 = GenericLoopedPolicyNet(d_cand=28, d_ev=12, hidden_dim=24, n_passes=1, seed=seed)
-        _l4_pm_c16 = UntiedDeepFlatPolicyNet(d_cand=28, d_ev=12, hidden_dim=14, n_layers=4, seed=seed)
-        _l4_cm_c16 = UntiedDeepFlatPolicyNet(d_cand=28, d_ev=12, hidden_dim=24, n_layers=4, seed=seed)
+        l4_pm_params = _exact_untied_params(d_cand=C17_D_CAND, d_ev=C17_D_EV, h=14, n_layers=4)
+        l4_pm_macs_nl = _exact_depth_macs(d_cand=C17_D_CAND, d_ev=C17_D_EV, h=14, depth=4)
+        l4_pm_macs_c16 = _exact_depth_macs(d_cand=28, d_ev=12, h=14, depth=4)
+
+        l4_cm_params = _exact_untied_params(d_cand=C17_D_CAND, d_ev=C17_D_EV, h=24, n_layers=4)
+        l4_cm_macs_nl = _exact_depth_macs(d_cand=C17_D_CAND, d_ev=C17_D_EV, h=24, depth=4)
+        l4_cm_macs_c16 = _exact_depth_macs(d_cand=28, d_ev=12, h=24, depth=4)
+
+        # When numpy is available, instantiate real C17 non-tied models and assert exact MAC/param parity
+        self._shallow_k1_nl = None
+        self._untied_l4_pm_nl = None
+        self._untied_l4_cm_nl = None
+        if _HAS_NUMPY and GenericLoopedPolicyNet is not None and UntiedDeepFlatPolicyNet is not None:
+            self._shallow_k1_nl = GenericLoopedPolicyNet(d_cand=C17_D_CAND, d_ev=C17_D_EV, hidden_dim=24, n_passes=1, seed=seed)
+            self._untied_l4_pm_nl = UntiedDeepFlatPolicyNet(d_cand=C17_D_CAND, d_ev=C17_D_EV, hidden_dim=14, n_layers=4, seed=seed)
+            self._untied_l4_cm_nl = UntiedDeepFlatPolicyNet(d_cand=C17_D_CAND, d_ev=C17_D_EV, hidden_dim=24, n_layers=4, seed=seed)
+            assert self._shallow_k1_nl.param_count() == k1_params
+            assert self._shallow_k1_nl.active_macs_per_episode(4, 4) == k1_macs_nl
+            assert self._untied_l4_pm_nl.param_count() == l4_pm_params
+            assert self._untied_l4_pm_nl.active_macs_per_episode(4, 4) == l4_pm_macs_nl
+            assert self._untied_l4_cm_nl.param_count() == l4_cm_params
+            assert self._untied_l4_cm_nl.active_macs_per_episode(4, 4) == l4_cm_macs_nl
 
         self.profiles: dict[str, ControllerProfile] = {
             "shallow_K1": ControllerProfile(
@@ -255,9 +302,9 @@ class AdaptiveControllerRouter:
                 depth=1,
                 hidden_dim=24,
                 weight_tied=False,
-                param_count=self._shallow_k1_nl.param_count(),
-                active_macs_c17_nl=self._shallow_k1_nl.active_macs_per_episode(m_len=4, e_len=4),
-                active_macs_c16=_k1_c16.active_macs_per_episode(m_len=4, e_len=4),
+                param_count=k1_params,
+                active_macs_c17_nl=k1_macs_nl,
+                active_macs_c16=k1_macs_c16,
                 k4_reference_macs_c17_nl=self.k4_ref_macs_nl,
                 k4_reference_macs_c16=self.k4_ref_macs_c16,
                 c17_nl_verified_5seed_exact=1.0,
@@ -268,9 +315,9 @@ class AdaptiveControllerRouter:
                 depth=4,
                 hidden_dim=14,
                 weight_tied=False,
-                param_count=self._untied_l4_pm_nl.param_count(),
-                active_macs_c17_nl=self._untied_l4_pm_nl.active_macs_per_episode(m_len=4, e_len=4),
-                active_macs_c16=_l4_pm_c16.active_macs_per_episode(m_len=4, e_len=4),
+                param_count=l4_pm_params,
+                active_macs_c17_nl=l4_pm_macs_nl,
+                active_macs_c16=l4_pm_macs_c16,
                 k4_reference_macs_c17_nl=self.k4_ref_macs_nl,
                 k4_reference_macs_c16=self.k4_ref_macs_c16,
                 c17_nl_verified_5seed_exact=0.80,
@@ -281,9 +328,9 @@ class AdaptiveControllerRouter:
                 depth=4,
                 hidden_dim=24,
                 weight_tied=False,
-                param_count=self._untied_l4_cm_nl.param_count(),
-                active_macs_c17_nl=self._untied_l4_cm_nl.active_macs_per_episode(m_len=4, e_len=4),
-                active_macs_c16=_l4_cm_c16.active_macs_per_episode(m_len=4, e_len=4),
+                param_count=l4_cm_params,
+                active_macs_c17_nl=l4_cm_macs_nl,
+                active_macs_c16=l4_cm_macs_c16,
                 k4_reference_macs_c17_nl=self.k4_ref_macs_nl,
                 k4_reference_macs_c16=self.k4_ref_macs_c16,
                 c17_nl_verified_5seed_exact=0.7667,
@@ -353,7 +400,7 @@ class AdaptiveControllerRouter:
         *,
         force_tier: str | None = None,
     ) -> ControllerRouteDecision:
-        """Select and execute the matching non-weight-tied controller on a C17 NL docket."""
+        """Select (and execute when numpy is present) the matching non-tied controller on a C17 NL docket."""
         priors = tuple(p for opt in docket.options for p in opt.prior_minutes_text)
         complexity = assess_task_depth_need(
             memos=docket.memos,
@@ -362,17 +409,24 @@ class AdaptiveControllerRouter:
             prior_operational_payloads=priors,
         )
         prof = self._select_tier(complexity, force_tier=force_tier)
-        X, E = encode_c17_nl_docket(docket)
-        Xb = X[None, :, :]
-        Eb = E[None, :, :]
-        if prof.tier_name == "shallow_K1":
-            act_l, ev_l, _ = self._shallow_k1_nl.forward_batch(Xb, Eb)
-        elif prof.tier_name == "untied_L4_param_matched":
-            act_l, ev_l, _ = self._untied_l4_pm_nl.forward_batch(Xb, Eb)
-        else:
-            act_l, ev_l, _ = self._untied_l4_cm_nl.forward_batch(Xb, Eb)
+        advisory_act: tuple[float, ...] = ()
+        advisory_ev: tuple[float, ...] = ()
 
-        ev_probs = 1.0 / (1.0 + np.exp(-np.clip(ev_l[0], -30.0, 30.0)))
+        if _HAS_NUMPY and encode_c17_nl_docket is not None and self._shallow_k1_nl is not None:
+            X, E = encode_c17_nl_docket(docket)
+            Xb = X[None, :, :]
+            Eb = E[None, :, :]
+            if prof.tier_name == "shallow_K1":
+                act_l, ev_l, _ = self._shallow_k1_nl.forward_batch(Xb, Eb)
+            elif prof.tier_name == "untied_L4_param_matched" and self._untied_l4_pm_nl is not None:
+                act_l, ev_l, _ = self._untied_l4_pm_nl.forward_batch(Xb, Eb)
+            else:
+                assert self._untied_l4_cm_nl is not None
+                act_l, ev_l, _ = self._untied_l4_cm_nl.forward_batch(Xb, Eb)
+            ev_probs = 1.0 / (1.0 + np.exp(-np.clip(ev_l[0], -30.0, 30.0)))
+            advisory_act = tuple(float(v) for v in act_l[0])
+            advisory_ev = tuple(float(v) for v in ev_probs)
+
         est_macs = prof.active_macs_c17_nl
         k4_macs = prof.k4_reference_macs_c17_nl
         saved = max(0, k4_macs - est_macs)
@@ -390,8 +444,8 @@ class AdaptiveControllerRouter:
             macs_saved_vs_k4=saved,
             complexity=complexity,
             can_grant_authority=False,
-            advisory_action_logits=tuple(float(v) for v in act_l[0]),
-            advisory_memo_probs=tuple(float(v) for v in ev_probs),
+            advisory_action_logits=advisory_act,
+            advisory_memo_probs=advisory_ev,
         )
 
     def summary(self) -> dict[str, Any]:
