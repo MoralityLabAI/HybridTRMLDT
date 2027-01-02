@@ -1,0 +1,104 @@
+{
+  "study_id": "WIDTH-AIR-TRM-01",
+  "title": "Function-Preserving SwiGLU Width Growth + Explicit Anti-Interference/Retention (AIR): Matched-Data / Matched-Compute Retention Tournament",
+  "status": "PREREGISTERED_FROZEN_BEFORE_TRAINING",
+  "parent_pins": {
+    "darboux_blc_02_pr": "MoralityLabAI/HybridTRMLDT#87",
+    "darboux_blc_02_commit": "3c382b37b90223bfb83bc828cc492772e4757446",
+    "dendrite_trm_01_pr": "MoralityLabAI/HybridTRMLDT#88",
+    "dendrite_trm_01_commit": "4a7ac0b83b939b9946b7faf01dbec431d65b1c8a",
+    "stagecraft_trm_compact_01_pr": "MoralityLabAI/HybridTRMLDT#78",
+    "primary_checkpoint": "foundry_5m_stagecraft/step_0700_weights.pt",
+    "primary_checkpoint_sha256": "c89d7d47b96f5c1bd7479d175827d55d245fba0e82aff69456447436bf824500",
+    "hf_checkpoint_pin": "AlephFunk/stagecraft-trm-compact-01-checkpoints@f4f9ba6574a5ee110cc634a5a44556b719852ee4"
+  },
+  "invariants": {
+    "sealed_confirm_access": "FORBIDDEN (sealed_confirm_attempts == 0)",
+    "shared_recursive_weights": "REQUIRED (model.answer_net is model.net across all recurrent visits)",
+    "paid_compute_usd": 0.0,
+    "cold_flop_accounting": "ALL teacher logit precomputation for AIR is billed directly inside the arm's total FLOP ceiling",
+    "matched_data_guarantee": "All Replay-CE and AIR arms consume bit-identical finite (D_new, D_retain) pools and identical minibatch order per seed"
+  },
+  "track1_continual_retention_tournament": {
+    "description": "2x4 factorial continual capability acquisition (hard K=4 + W3-W4 repair/UNSAT) + base K=3 retention tournament on frozen foundry_5m_stagecraft @ step 700",
+    "seeds": [101, 202, 303],
+    "equal_cold_total_budget_tflops": 65.0,
+    "microbatch_size": 16,
+    "matched_pool_sizes_per_seed": {
+      "n_new_transitions": 2560,
+      "n_retain_transitions": 768
+    },
+    "training_root_bands": {
+      "seed_101": {"new_k4": 310000, "new_k3_hard": 320000, "retain_k3": 370000},
+      "seed_202": {"new_k4": 330000, "new_k3_hard": 340000, "retain_k3": 380000},
+      "seed_303": {"new_k4": 350000, "new_k3_hard": 360000, "retain_k3": 390000}
+    },
+    "dev_root_band": 560000,
+    "fresh_untouched_eval_root_bands": {
+      "fresh_seen_nav_k3": {"root_start": 670000, "n_cases": 108},
+      "fresh_ood_automaton_k3": {"root_start": 780000, "n_cases": 48},
+      "fresh_ood_repair_k3": {"root_start": 785000, "n_cases": 48},
+      "fresh_ood_k4": {"root_start": 790000, "n_cases": 36}
+    },
+    "hyperparameters": {
+      "lr_full_plasticity": 2.0e-4,
+      "lr_frozen_adapter": 1.2e-3,
+      "weight_decay": 0.01,
+      "grad_clip": 1.0,
+      "halting_loss_weight": 0.20,
+      "air_lambda_kl": 0.50,
+      "air_action_kl_weight": 0.50,
+      "width_extra_ffn_per_layer": 98,
+      "lora_rank": 51,
+      "lora_alpha": 51.0
+    },
+    "arms": [
+      "frozen_base",
+      "adamw_new_only",
+      "adamw_replay_ce",
+      "adamw_air",
+      "lora_air",
+      "width_growth_new_only",
+      "width_growth_replay_ce",
+      "width_growth_air",
+      "width_growth_frozen_core_air"
+    ]
+  },
+  "track2_scaled_16pair_composition": {
+    "description": "Scaled 16-pair (2x PR#87 pilot, balanced 4-regular across all 8 Stagecraft specialist domains) multi-specialist composition tournament at strictly matched data & cold FLOPs",
+    "n_specialists": 8,
+    "n_pairs": 16,
+    "dev_root_base": 570000,
+    "holdout_root_base": 680000,
+    "specialist_rank": 8,
+    "specialist_train_tflops": 12.0,
+    "per_pair_cold_budget_tflops": 10.0,
+    "microbatch_size": 16,
+    "width_extra_ffn_per_layer": 98,
+    "lora_rank": 51,
+    "lora_alpha": 51.0,
+    "air_weights": {
+      "lambda_retain_ce": 0.80,
+      "lambda_retain_kl": 0.50,
+      "lambda_anti_kl": 0.40
+    },
+    "arms": [
+      "frozen_base",
+      "naive_linear_blend",
+      "lora_joint_sft",
+      "lora_replay_ce",
+      "lora_air",
+      "width_growth_replay_ce",
+      "width_growth_air"
+    ]
+  },
+  "promotion_gates": {
+    "alpha": 0.05,
+    "multiple_testing": "Holm-Bonferroni across preregistered contrasts",
+    "ci_method": "Root-cluster paired bootstrap (5,000 resamples over independent puzzle roots / specialist pairs)",
+    "gate_1_architecture_synergy": "Track 1: width_growth_air beats BOTH adamw_air and lora_air on fresh combined_240 exact solve rate (delta > 0, Holm p < 0.05, >=2/3 seeds) with strictly lower B=1 latency than lora_air",
+    "gate_2a_anti_forgetting": "Track 1: width_growth_air beats width_growth_new_only on base_k3_retention AND worst_slice_exact_solve (delta > 0, Holm p < 0.05, 3/3 seeds)",
+    "gate_2b_air_kl_over_replay_ce": "Track 1: width_growth_air beats width_growth_replay_ce on base_k3_retention OR worst_slice_exact_solve (delta > 0, Holm p < 0.05) with non-inferior combined_240 solve rate (delta >= -0.015); if Gate 2b fails under cold FLOP parity, honestly bank width_growth_replay_ce as the simpler Track 1 Pareto winner",
+    "gate_3_track2_16pair_composition": "Track 2 (16 pairs): width_growth_air beats BOTH lora_air (PR#87 incumbent) AND width_growth_replay_ce on mean_worst_slice_acc or mean_closed_loop_rollout (Holm p < 0.05) with non-inferior zero-regression pass rate"
+  }
+}
