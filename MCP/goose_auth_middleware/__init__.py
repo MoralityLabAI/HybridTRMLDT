@@ -43,10 +43,20 @@ from .authority_engine import (
     StoreIntegrityStatus,
     canonical_sha256,
 )
+from .write_calibration import (
+    ApprovedWriteScope,
+    CanonicalWriteCheck,
+    GooseWriteIntentTagger,
+    ScopedScratchWriteExecutor,
+    build_frozen_goose_write_tagger,
+    verify_canonical_write_target,
+)
 
 __all__ = [
     "ALLOW_TIED_K4",
     "AdaptiveControllerRouter",
+    "ApprovedWriteScope",
+    "CanonicalWriteCheck",
     "ControllerProfile",
     "ControllerRouteDecision",
     "DEFAULT_REGISTERED_TOOLS",
@@ -55,9 +65,13 @@ __all__ = [
     "GooseActionWitness",
     "GooseAuthorizationReceipt",
     "GooseToolProposal",
+    "GooseWriteIntentTagger",
     "IndependentAuthorityEngine",
+    "ScopedScratchWriteExecutor",
     "StoreIntegrityStatus",
     "TaskComplexityFeatures",
     "assess_task_depth_need",
+    "build_frozen_goose_write_tagger",
     "canonical_sha256",
+    "verify_canonical_write_target",
 ]

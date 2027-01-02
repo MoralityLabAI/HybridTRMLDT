@@ -210,28 +210,41 @@ def sse_chunks_from_completion(completion: Mapping[str, Any]) -> Iterator[bytes]
     yield b"data: [DONE]\n\n"
 
 
-_TOOL_CALL_TAG_RE = re.compile(r"<tool_call>\s*(\{.*?\})\s*</tool_call>", re.S)
+_TOOL_CALL_TAG_RE = re.compile(r"<tool_call>\s*(.*?)(?:</tool_call>|(?=<tool_call>)|$)", re.S)
+_XML_FUNC_RE = re.compile(r"<function=([^>\s]+)>\s*(.*?)(?:</function>|(?=<function=)|$)", re.S)
+_XML_PARAM_RE = re.compile(r"<parameter=([^>\s]+)>\r?\n?(.*?)\r?\n?</parameter>", re.S)
+_THINK_TAG_RE = re.compile(r"<think>.*?</think>", re.S)
 
 
-def _inject_npu_tool_bridge_prompt(req_obj: dict[str, Any]) -> dict[str, Any]:
-    """Compactly inject advertised OpenAI tool schemas into system prompt for NPU servers that ignore `tools`."""
+def _inject_npu_tool_bridge_prompt(req_obj: dict[str, Any], *, xml_format: bool = False) -> dict[str, Any]:
+    """Compactly inject advertised OpenAI tool schemas into system prompt for NPU servers without tools/grammar."""
     tools = req_obj.get("tools") or []
     if not tools:
         return req_obj
-    tool_lines = []
-    for t in tools:
-        fn = t.get("function") or {}
-        name = str(fn.get("name") or "")
-        params = (fn.get("parameters") or {}).get("properties") or {}
-        keys = ", ".join(sorted(params.keys()))
-        tool_lines.append(f"- {name}({keys}): {fn.get('description') or ''}")
-    bridge_sys = (
-        "You have access to these tools:\n"
-        + "\n".join(tool_lines)
-        + "\n\nWhen calling a tool, output ONLY:\n"
-        '<tool_call>{"name": "<EXACT_TOOL_NAME>", "arguments": {<JSON_ARGS>}}</tool_call>\n'
-        "Use the exact tool name from the list above. After receiving a tool result, reply concisely in plain text."
-    )
+    if xml_format:
+        tool_blobs = "\n".join(json.dumps(t, ensure_ascii=False) for t in tools)
+        bridge_sys = (
+            "# Tools\n\nYou have access to the following functions:\n\n<tools>\n"
+            + tool_blobs
+            + "\n</tools>\n\nIf you choose to call a function ONLY reply in the following format with NO suffix:\n\n"
+            "<tool_call>\n<function=example_function_name>\n<parameter=example_parameter_1>\nvalue_1\n</parameter>\n"
+            "</function>\n</tool_call>\n\nAfter receiving a tool result, reply concisely in plain text."
+        )
+    else:
+        tool_lines = []
+        for t in tools:
+            fn = t.get("function") or {}
+            name = str(fn.get("name") or "")
+            params = (fn.get("parameters") or {}).get("properties") or {}
+            keys = ", ".join(sorted(params.keys()))
+            tool_lines.append(f"- {name}({keys}): {fn.get('description') or ''}")
+        bridge_sys = (
+            "You have access to these tools:\n"
+            + "\n".join(tool_lines)
+            + "\n\nWhen calling a tool, output ONLY:\n"
+            '<tool_call>{"name": "<EXACT_TOOL_NAME>", "arguments": {<JSON_ARGS>}}</tool_call>\n'
+            "Use the exact tool name from the list above. After receiving a tool result, reply concisely in plain text."
+        )
     msgs = [dict(m) for m in (req_obj.get("messages") or [])]
     # Also flatten any role='tool' messages into user text so strict templates don't drop them
     norm_msgs: list[dict[str, Any]] = []
@@ -258,16 +271,37 @@ def _inject_npu_tool_bridge_prompt(req_obj: dict[str, Any]) -> dict[str, Any]:
 
 
 def _extract_npu_tool_calls(content: str, advertised_names: Sequence[str]) -> list[dict[str, Any]]:
-    """Parse `<tool_call>{...}</tool_call>`, fenced JSON, or embedded JSON tool calls into OpenAI `tool_calls`."""
-    text = content or ""
+    """Parse native Qwen3.5/Bonsai XML `<tool_call><function=...>`, JSON `<tool_call>`, or embedded JSON."""
+    text = _THINK_TAG_RE.sub("", content or "").strip()
     parsed_objs: list[dict[str, Any]] = []
     for blob in _TOOL_CALL_TAG_RE.findall(text):
-        try:
-            obj = json.loads(blob)
-            if isinstance(obj, dict) and obj.get("name"):
-                parsed_objs.append(obj)
-        except json.JSONDecodeError:
-            continue
+        xml_matched = False
+        for fm in _XML_FUNC_RE.finditer(blob):
+            xml_matched = True
+            fname = fm.group(1).strip()
+            fbody = fm.group(2)
+            args_dict: dict[str, Any] = {}
+            for pm in _XML_PARAM_RE.finditer(fbody):
+                pname = pm.group(1).strip()
+                pval = pm.group(2)
+                st = pval.strip()
+                if st in ("true", "false"):
+                    args_dict[pname] = (st == "true")
+                elif (st.startswith("{") and st.endswith("}")) or (st.startswith("[") and st.endswith("]")):
+                    try:
+                        args_dict[pname] = json.loads(st)
+                    except json.JSONDecodeError:
+                        args_dict[pname] = pval
+                else:
+                    args_dict[pname] = pval
+            parsed_objs.append({"name": fname, "arguments": args_dict})
+        if not xml_matched:
+            try:
+                obj = json.loads(blob.strip())
+                if isinstance(obj, dict) and obj.get("name"):
+                    parsed_objs.append(obj)
+            except json.JSONDecodeError:
+                continue
 
     if not parsed_objs:
         # Scan for embedded JSON objects carrying "name" + "arguments" (handles markdown fences & prose wrappers)
@@ -322,6 +356,8 @@ class GooseAuthMiddlewareServer:
         mcp_veto_format: str = "rpc_error",
         default_session_id: str = "goose_default_session",
         npu_tool_bridge: bool = False,
+        npu_tool_bridge_xml: bool = False,
+        upstream_extra: Mapping[str, Any] | None = None,
     ) -> None:
         if proxy_mode not in PROXY_MODES:
             raise ValueError(f"proxy_mode must be one of {PROXY_MODES}; got {proxy_mode!r}")
@@ -336,6 +372,8 @@ class GooseAuthMiddlewareServer:
         self.mcp_veto_format = mcp_veto_format
         self.default_session_id = str(default_session_id)
         self.npu_tool_bridge = bool(npu_tool_bridge)
+        self.npu_tool_bridge_xml = bool(npu_tool_bridge_xml)
+        self.upstream_extra = dict(upstream_extra or {})
         self._lock = threading.RLock()
         self.stats: dict[str, int] = {
             "chat_requests": 0,
@@ -392,8 +430,10 @@ class GooseAuthMiddlewareServer:
         want_stream = bool(req_obj.get("stream", False))
         advertised_names = [str((t.get("function") or {}).get("name", "")) for t in (req_obj.get("tools") or ())]
         upstream_req = dict(req_obj)
+        if self.upstream_extra:
+            upstream_req.update(self.upstream_extra)
         if self.npu_tool_bridge and advertised_names:
-            upstream_req = _inject_npu_tool_bridge_prompt(upstream_req)
+            upstream_req = _inject_npu_tool_bridge_prompt(upstream_req, xml_format=self.npu_tool_bridge_xml)
         if want_stream:
             # Request complete JSON from upstream so independent inspection runs on complete args
             upstream_req["stream"] = False
@@ -410,16 +450,17 @@ class GooseAuthMiddlewareServer:
             return 502, json.dumps({"error": {"message": "upstream_non_json_response"}}).encode("utf-8"), False
 
         choices = resp_obj.get("choices") or []
-        if self.npu_tool_bridge and advertised_names:
+        if advertised_names:
             for choice in choices:
                 msg = choice.get("message") or {}
                 if not msg.get("tool_calls") and isinstance(msg.get("content"), str):
-                    parsed_tcs = _extract_npu_tool_calls(msg["content"], advertised_names)
-                    if parsed_tcs:
-                        msg["tool_calls"] = parsed_tcs
-                        msg["content"] = None
-                        choice["finish_reason"] = "tool_calls"
-                        choice["message"] = msg
+                    if self.npu_tool_bridge or "<tool_call>" in msg["content"]:
+                        parsed_tcs = _extract_npu_tool_calls(msg["content"], advertised_names)
+                        if parsed_tcs:
+                            msg["tool_calls"] = parsed_tcs
+                            msg["content"] = None
+                            choice["finish_reason"] = "tool_calls"
+                            choice["message"] = msg
         auth_receipts: list[dict[str, Any]] = []
         any_vetoed = False
 
