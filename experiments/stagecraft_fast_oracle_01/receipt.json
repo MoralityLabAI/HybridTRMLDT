@@ -1,0 +1,176 @@
+{
+  "experiment_id": "STAGECRAFT-FAST-ORACLE-01",
+  "hardware_budget": {
+    "cpu_only": true,
+    "gpu_vram_mib": 0,
+    "api_cost_usd": 0.0,
+    "sealed_confirm_reads": 0
+  },
+  "environment": {
+    "python_version": "3.12.10",
+    "platform": "win32",
+    "machine": "AMD64",
+    "oracle_backend": "c11_ctypes",
+    "compiler": "cached"
+  },
+  "source_integrity": {
+    "stagecraft_engine_pinned_sha256_lf": "d3262a89921c00f0fbe67f4e6730df8687293ba0fac47236f2aaa6c7c098f68b",
+    "stagecraft_engine_pinned_matches_upstream": true,
+    "stagecraft_scope_bt_c_sha256_lf": "6312efa7fa0ae8ddeeca36ae211f4c29f8eb3ca9a4580ccffc40a16dfb70cdee",
+    "fast_oracle_py_sha256_lf": "f2c1f2e58d707e62e833e068bb05312bbf418e3967f5da24a9226790a1ff5fa5"
+  },
+  "workload_1_isolated_enumerate_solutions": {
+    "n_puzzles": 48,
+    "parity_matches": 48,
+    "warm_repeats_per_puzzle": 10,
+    "total_py_gac_mrv_ms": 1239.956,
+    "total_py_scope_bt_ms": 45.238,
+    "total_c11_cold_ms": 8.45,
+    "total_c11_warm_ms": 2.183,
+    "speedup_c11_cold_vs_py_gac": 146.7,
+    "speedup_c11_warm_vs_py_gac": 567.9,
+    "speedup_c11_warm_vs_py_sbt": 20.7,
+    "total_nodes_py_gac_mrv": 765,
+    "total_nodes_c11_scope_bt": 9911,
+    "by_width": {
+      "W=1": {
+        "count": 10,
+        "py_gac_mrv_ms": 2.713,
+        "py_scope_bt_ms": 0.88,
+        "c11_cold_ms": 0.901,
+        "c11_warm_ms": 0.284,
+        "speedup_c11_cold_vs_py_gac": 3.0,
+        "speedup_c11_warm_vs_py_gac": 9.6,
+        "speedup_c11_warm_vs_py_sbt": 3.1
+      },
+      "W=2": {
+        "count": 12,
+        "py_gac_mrv_ms": 57.272,
+        "py_scope_bt_ms": 2.65,
+        "c11_cold_ms": 1.592,
+        "c11_warm_ms": 0.42,
+        "speedup_c11_cold_vs_py_gac": 36.0,
+        "speedup_c11_warm_vs_py_gac": 136.3,
+        "speedup_c11_warm_vs_py_sbt": 6.3
+      },
+      "W=3": {
+        "count": 13,
+        "py_gac_mrv_ms": 127.083,
+        "py_scope_bt_ms": 8.934,
+        "c11_cold_ms": 1.649,
+        "c11_warm_ms": 0.504,
+        "speedup_c11_cold_vs_py_gac": 77.1,
+        "speedup_c11_warm_vs_py_gac": 251.9,
+        "speedup_c11_warm_vs_py_sbt": 17.7
+      },
+      "W=4": {
+        "count": 13,
+        "py_gac_mrv_ms": 1052.888,
+        "py_scope_bt_ms": 32.774,
+        "c11_cold_ms": 4.308,
+        "c11_warm_ms": 0.975,
+        "speedup_c11_cold_vs_py_gac": 244.4,
+        "speedup_c11_warm_vs_py_gac": 1080.1,
+        "speedup_c11_warm_vs_py_sbt": 33.6
+      }
+    },
+    "by_group": {
+      "g6_base": {
+        "count": 24,
+        "py_gac_mrv_ms": 953.996,
+        "py_scope_bt_ms": 27.562,
+        "c11_cold_ms": 3.949,
+        "c11_warm_ms": 0.993,
+        "speedup_c11_cold_vs_py_gac": 241.6,
+        "speedup_c11_warm_vs_py_gac": 960.4,
+        "speedup_c11_warm_vs_py_sbt": 27.7
+      },
+      "g6_repair": {
+        "count": 16,
+        "py_gac_mrv_ms": 20.275,
+        "py_scope_bt_ms": 9.327,
+        "c11_cold_ms": 2.85,
+        "c11_warm_ms": 0.707,
+        "speedup_c11_cold_vs_py_gac": 7.1,
+        "speedup_c11_warm_vs_py_gac": 28.7,
+        "speedup_c11_warm_vs_py_sbt": 13.2
+      },
+      "g8_base": {
+        "count": 8,
+        "py_gac_mrv_ms": 265.685,
+        "py_scope_bt_ms": 8.348,
+        "c11_cold_ms": 1.651,
+        "c11_warm_ms": 0.483,
+        "speedup_c11_cold_vs_py_gac": 160.9,
+        "speedup_c11_warm_vs_py_gac": 549.6,
+        "speedup_c11_warm_vs_py_sbt": 17.3
+      }
+    },
+    "peak_cell_g6_w4_k4": {
+      "count": 5,
+      "py_gac_mrv_ms": 661.622,
+      "py_scope_bt_ms": 20.487,
+      "c11_cold_ms": 2.449,
+      "c11_warm_ms": 0.49,
+      "speedup_c11_cold_vs_py_gac": 270.2,
+      "speedup_c11_warm_vs_py_gac": 1351.1,
+      "speedup_c11_warm_vs_py_sbt": 41.8
+    }
+  },
+  "workload_2_rlvr_unsat_verification": {
+    "n_queries": 96,
+    "true_unsat_queries": 48,
+    "false_unsat_trap_queries": 48,
+    "exact_verdict_matches": 96,
+    "unpatched_ms": 2851.566,
+    "patched_cold_ms": 17.57,
+    "patched_warm_ms": 13.174,
+    "speedup_cold": 162.3,
+    "speedup_warm": 216.4,
+    "throughput_queries_per_sec_unpatched": 33.7,
+    "throughput_queries_per_sec_patched_cold": 5463.7,
+    "throughput_queries_per_sec_patched_warm": 7286.8
+  },
+  "workload_3_corpus_and_trajectories": {
+    "corpus_gen_k3_k4_40items": {
+      "unpatched": {
+        "n_items": 40,
+        "oracle_calls": 80,
+        "total_ms": 3108.406,
+        "oracle_ms": 2513.753,
+        "non_oracle_ms": 594.653,
+        "oracle_share_pct": 80.87
+      },
+      "patched_c11": {
+        "n_items": 40,
+        "oracle_calls": 80,
+        "total_ms": 593.404,
+        "oracle_ms": 87.536,
+        "non_oracle_ms": 505.867,
+        "oracle_share_pct": 14.75
+      },
+      "strict_identical_items_checked": 32,
+      "end_to_end_speedup": 5.24,
+      "oracle_portion_speedup": 28.7,
+      "amdahl_ceiling_speedup": 5.23
+    },
+    "verified_trajectory_pipeline_k3_20items": {
+      "unpatched": {
+        "n_items": 20,
+        "n_transitions": 501,
+        "puzzle_gen_ms": 948.205,
+        "expert_traj_and_verify_ms": 204.769,
+        "total_ms": 1152.974
+      },
+      "patched_c11": {
+        "n_items": 20,
+        "n_transitions": 501,
+        "puzzle_gen_ms": 274.387,
+        "expert_traj_and_verify_ms": 138.905,
+        "total_ms": 413.293
+      },
+      "puzzle_gen_speedup": 3.46,
+      "end_to_end_speedup": 2.79
+    }
+  }
+}
