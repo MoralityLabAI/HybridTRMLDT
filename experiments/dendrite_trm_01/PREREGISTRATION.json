@@ -1,0 +1,113 @@
+{
+  "study_id": "DENDRITE-TRM-01",
+  "title": "Parameter-Efficient Residual Recovery via Apache-2.0 Open Dendritic Branches on Shared-Weight Recurrent TRMs",
+  "license_boundary": {
+    "apache_2_0_only": true,
+    "perforatedai_pin": "https://github.com/PerforatedAI/PerforatedAI/tree/37ec78df49e89502943a954c204a5511e0b16b6e",
+    "paper_pin": "Brenner & Itti (2025), arXiv:2501.18018",
+    "perforated_backpropagation_used": false,
+    "training_algorithm": "ordinary_backpropagation_adamw"
+  },
+  "base_pins": {
+    "hybridtrmldt_commit": "4216e53fbd3636ed9ce1e6cca30e4ae5d4ed4274",
+    "stagecraft_compact_commit": "0348398d",
+    "hf_checkpoints_repo": "AlephFunk/stagecraft-trm-compact-01-checkpoints",
+    "hf_checkpoints_commit": "f4f9ba6574a5ee110cc634a5a44556b719852ee4",
+    "primary_checkpoint": "foundry_5m_stagecraft/step_0700_weights.pt",
+    "primary_checkpoint_sha256": "c89d7d47b96f5c1bd7479d175827d55d245fba0e82aff69456447436bf824500",
+    "conditional_2x_checkpoint": "mag_uniform_2x/step_0100_weights.pt",
+    "conditional_2x_checkpoint_sha256": "cc22a2b504d1491e7e519957abb37a85accd9f07e3c1881b3ed6c09163eb390f",
+    "caterpillar_pin": "BPD-caterpillar-cache-01 @ 2bf1f2d1"
+  },
+  "experimental_design": {
+    "seeds": [101, 202, 303],
+    "training_stream_root_starts": {
+      "101": 200000,
+      "202": 220000,
+      "303": 240000
+    },
+    "training_structures_seen_only": [
+      "venetian_clockwork",
+      "jacobean_alchemist",
+      "red_proscenium"
+    ],
+    "permanently_held_out_ood_structure": "automaton_promptbook",
+    "equal_total_cost_budget_tflops": 65.0,
+    "microbatch_size": 16,
+    "lr_full_plasticity": 0.0004,
+    "lr_frozen_adapter": 0.001,
+    "weight_decay": 0.01,
+    "grad_clip": 1.0,
+    "halting_loss_weight": 0.2,
+    "dendrite_config": {
+      "wrapped_projections": [
+        "net.blocks[0].attn.out_proj",
+        "net.blocks[0].mlp.w_down",
+        "net.blocks[1].attn.out_proj",
+        "net.blocks[1].mlp.w_down"
+      ],
+      "max_dendrites": 3,
+      "rank_per_branch": 16,
+      "activation": "sigmoid",
+      "init_std": 0.01,
+      "progressive_val_interval_steps": 24,
+      "progressive_plateau_min_delta": 0.015,
+      "progressive_max_stages": 3
+    },
+    "arms": [
+      "frozen_base",
+      "continued_adamw",
+      "matched_budget_lora",
+      "frozen_base_dendritic",
+      "conventional_width_growth",
+      "fixed_capacity_dendritic",
+      "progressive_open_dendritic",
+      "extra_recurrence_matched_flops"
+    ]
+  },
+  "evaluation_cohorts": {
+    "sealed_confirm_attempts_allowed": 0,
+    "dev_repro_root_start": 500000,
+    "dev_growth_root_start": 510000,
+    "baseline_repro_roots": {
+      "holdout_seen_nav": 600000,
+      "ood_topology_automaton": 700000,
+      "ood_repair": 710000,
+      "ood_domain_k4": 720000
+    },
+    "fresh_untouched_holdout_roots": {
+      "fresh_seen_nav": {"root_start": 650000, "n_cases": 108},
+      "fresh_ood_automaton": {"root_start": 750000, "n_cases": 48},
+      "fresh_ood_repair": {"root_start": 760000, "n_cases": 48},
+      "fresh_ood_k4": {"root_start": 770000, "n_cases": 36}
+    },
+    "primary_k3_n_roots": 204
+  },
+  "preregistered_promotion_gates": {
+    "primary_metric": "fresh_k3_exact_solve_rate_stagecraft_oracle_verify",
+    "bootstrap_resamples": 5000,
+    "bootstrap_cluster_unit": "puzzle_root",
+    "multiple_testing_correction": "holm_bonferroni",
+    "retention_guardrail_min_rate": 0.90,
+    "causal_mirage_guardrail_min_yz_margin": 0.05,
+    "gate_a_full_plasticity_dendrite_win": {
+      "candidates": ["fixed_capacity_dendritic", "progressive_open_dendritic"],
+      "must_beat_all_controls": ["continued_adamw", "conventional_width_growth", "extra_recurrence_matched_flops"],
+      "min_delta": 0.02,
+      "max_p_holm": 0.05,
+      "min_positive_seeds_of_3": 2
+    },
+    "gate_b_frozen_adapter_dendrite_win": {
+      "candidate": "frozen_base_dendritic",
+      "must_beat_control": "matched_budget_lora",
+      "min_delta": 0.02,
+      "max_p_holm": 0.05,
+      "min_positive_seeds_of_3": 2
+    },
+    "conditional_extensions": {
+      "run_2x_compact_mag_uniform_only_if": "gate_a_passes OR gate_b_passes",
+      "run_bae_bpd_visit_localization_and_caterpillar_only_if": "gate_a_passes OR gate_b_passes",
+      "honest_negative_policy": "If neither Gate A nor Gate B passes on fresh untouched roots, do NOT tune on held-out roots; bank honest negative cleanly with complete Pareto, CI, and Holm receipts."
+    }
+  }
+}
