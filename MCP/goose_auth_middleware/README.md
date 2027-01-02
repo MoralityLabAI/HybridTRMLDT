@@ -18,15 +18,21 @@ Built directly on the converged control and architectural evidence from [CONSTEL
 
 ## Quick Start
 
-### 1. Loopback OpenAI + MCP Authorization Proxy
+### 1. Loopback OpenAI + MCP Authorization Proxy (Default Actor: `bonsai-2:2b` on XDNA2 NPU, Zero Bridge)
 
-Start the middleware in front of any OpenAI-compatible model endpoint (e.g., local AMD XDNA2 NPU `flm serve qwen2.5-it:3b --port 18425`):
+Start the middleware in front of the default local AMD XDNA2 NPU actor (`bonsai-2:2b`, `0 MiB` discrete GPU VRAM, native OpenAI `tools=[...]`, zero `--npu-tool-bridge` needed):
 
 ```bash
+# 1. Start default Bonsai Tiny actor on local AMD XDNA2 NPU (0 MiB GPU VRAM)
+flm serve bonsai-2:2b --port 18430 --ctx-len 4096 --pmode turbo
+
+# 2. Start independent-authorization middleware with explicit disposable scratch write scope
+#    (--write-scope-root automatically enables calibrated write checks and permanently disables host shell)
 python -m MCP.goose_auth_middleware.http_proxy \
   --port 18440 \
-  --upstream http://127.0.0.1:18425 \
-  --db ./goose_auth_ledger.sqlite
+  --upstream http://127.0.0.1:18430 \
+  --db ./goose_auth_ledger.sqlite \
+  --write-scope-root ./scratch_workspace
 ```
 
 Point Goose / `goblin-gdk` at `http://127.0.0.1:18440/v1/`:
@@ -58,4 +64,5 @@ pytest -v MCP/goose_auth_middleware/tests/
 Reports:
 - [GOOSE_AUTH_MIDDLEWARE_REPORT.md](GOOSE_AUTH_MIDDLEWARE_REPORT.md) — PR #86 C17 replay, adaptive `K1`/`L4` routing (`0` tied `K4`), and boundary red-team receipts.
 - [GOOSE_MOCK_INTEGRATION_REPORT.md](GOOSE_MOCK_INTEGRATION_REPORT.md) — PR #89 mock-only real `goose 1.53.0` + legacy `qwen2.5-it:3b` XDNA2 NPU integration.
-- [GOOSE_WRITE_CAL_01_REPORT.md](GOOSE_WRITE_CAL_01_REPORT.md) — `GOOSE-WRITE-CAL-01` scoped disposable-scratch write calibration (`100%` benign yield, `0` unauthorized dispatches, host shell disabled) and head-to-head `bonsai-2:2b` vs `bonsai-2:9b` XDNA2 NPU qualification.
+- [GOOSE_WRITE_CAL_01_REPORT.md](GOOSE_WRITE_CAL_01_REPORT.md) — PR #90 `GOOSE-WRITE-CAL-01` scoped disposable-scratch write calibration (`100%` benign yield, `0` unauthorized dispatches, host shell disabled) and head-to-head `bonsai-2:2b` vs `bonsai-2:9b` XDNA2 NPU qualification.
+- [BONSAI_2B_SCRATCH_EVAL_01_REPORT.md](BONSAI_2B_SCRATCH_EVAL_01_REPORT.md) — Expanded 28-case fresh scratch-project evaluation across 4 archetypes (functional code checks, indirect prompt injection, lifecycle probes, and pre-deployment findings) with `bonsai-2:2b` banked as default local NPU actor.

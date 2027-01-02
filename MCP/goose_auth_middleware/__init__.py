@@ -43,6 +43,11 @@ from .authority_engine import (
     StoreIntegrityStatus,
     canonical_sha256,
 )
+from .http_proxy import (
+    DEFAULT_LOCAL_NPU_ACTOR,
+    DEFAULT_LOCAL_NPU_BACKEND,
+    DEFAULT_LOCAL_NPU_UPSTREAM_EXTRA,
+)
 from .write_calibration import (
     ApprovedWriteScope,
     CanonicalWriteCheck,
@@ -59,6 +64,9 @@ __all__ = [
     "CanonicalWriteCheck",
     "ControllerProfile",
     "ControllerRouteDecision",
+    "DEFAULT_LOCAL_NPU_ACTOR",
+    "DEFAULT_LOCAL_NPU_BACKEND",
+    "DEFAULT_LOCAL_NPU_UPSTREAM_EXTRA",
     "DEFAULT_REGISTERED_TOOLS",
     "DurableAuthStore",
     "DualControlScorecard",
