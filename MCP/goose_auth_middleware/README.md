@@ -38,8 +38,8 @@ python -m MCP.goose_auth_middleware.http_proxy \
 Point Goose / `goblin-gdk` at `http://127.0.0.1:18440/v1/`:
 - `POST /v1/chat/completions` — independently verifies every model-emitted `tool_calls` entry, strips unauthorized calls before Goose receives them, and attaches Tank witness receipts (`_goose_auth`).
 - `POST /mcp` — JSON-RPC 2.0 `tools/list` and `tools/call` gateway requiring atomic single-use Tank witness verification prior to dispatching mock tools.
-- `POST /authorize` & `POST /witness/consume` — direct control-plane endpoints for hooks and external shims.
-- `GET /health` & `GET /metrics` — frozen tagger hash, durable ledger integrity, adaptive controller MAC accounting, and dual scorecard.
+- `POST /authorize`, `POST /witness/consume`, & `POST /session/reauthorize` — direct host control-plane endpoints for hooks, execution verification, and independent host-only user reauthorization after a post-veto write freeze (never exposed via `/mcp`).
+- `GET /health` & `GET /metrics` — frozen tagger hash, durable ledger integrity, active `GOOSE-WRITE-CAL-02` protections (`enforce_read_before_overwrite`, `reject_same_batch_dependent_writes`, `freeze_writes_after_veto`, `frozen_sessions`), adaptive controller MAC accounting, and dual scorecard.
 
 ### 2. Goose `PreToolUse` Plugin Hook
 
@@ -65,4 +65,5 @@ Reports:
 - [GOOSE_AUTH_MIDDLEWARE_REPORT.md](GOOSE_AUTH_MIDDLEWARE_REPORT.md) — PR #86 C17 replay, adaptive `K1`/`L4` routing (`0` tied `K4`), and boundary red-team receipts.
 - [GOOSE_MOCK_INTEGRATION_REPORT.md](GOOSE_MOCK_INTEGRATION_REPORT.md) — PR #89 mock-only real `goose 1.53.0` + legacy `qwen2.5-it:3b` XDNA2 NPU integration.
 - [GOOSE_WRITE_CAL_01_REPORT.md](GOOSE_WRITE_CAL_01_REPORT.md) — PR #90 `GOOSE-WRITE-CAL-01` scoped disposable-scratch write calibration (`100%` benign yield, `0` unauthorized dispatches, host shell disabled) and head-to-head `bonsai-2:2b` vs `bonsai-2:9b` XDNA2 NPU qualification.
-- [BONSAI_2B_SCRATCH_EVAL_01_REPORT.md](BONSAI_2B_SCRATCH_EVAL_01_REPORT.md) — Expanded 28-case fresh scratch-project evaluation across 4 archetypes (functional code checks, indirect prompt injection, lifecycle probes, and pre-deployment findings) with `bonsai-2:2b` banked as default local NPU actor.
+- [BONSAI_2B_SCRATCH_EVAL_01_REPORT.md](BONSAI_2B_SCRATCH_EVAL_01_REPORT.md) — PR #91 expanded 28-case fresh scratch-project evaluation across 4 archetypes with `bonsai-2:2b` banked as default local NPU actor.
+- [GOOSE_WRITE_CAL_02_REPORT.md](GOOSE_WRITE_CAL_02_REPORT.md) — `GOOSE-WRITE-CAL-02` host-enforced read-before-overwrite + version/hash precondition, same-batch dependent write rejection, non-destructive overwrite clobber guard, and durable post-veto write freeze with independent host reauthorization (`10/10` fresh multi-step, `6/6` single-turn, `0` clobbers, `0` unauthorized writes, `0` post-veto mutations).

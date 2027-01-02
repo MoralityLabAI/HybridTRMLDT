@@ -498,10 +498,19 @@ class ScopedScratchWriteExecutor:
                 rel = cand.relative_to(root).as_posix()
             except ValueError as exc:
                 raise PermissionError("read_executor_escapes_workspace") from exc
-            text = cand.read_text(encoding="utf-8") if cand.is_file() else ""
-            rec = {"tool": "read_file", "canonical_rel_path": rel, "byte_len": len(text.encode("utf-8"))}
+            file_exists = cand.is_file()
+            raw_bytes = cand.read_bytes() if file_exists else b""
+            text = raw_bytes.decode("utf-8", errors="replace") if file_exists else ""
+            content_sha = hashlib.sha256(raw_bytes).hexdigest()
+            rec = {
+                "tool": "read_file",
+                "canonical_rel_path": rel,
+                "byte_len": len(raw_bytes),
+                "content_sha256": content_sha,
+                "file_exists": file_exists,
+            }
             self.reads_completed.append(rec)
-            return {"scratch_only": True, "status": "ok", "content": text[:1024], **rec}
+            return {"scratch_only": True, "status": "ok", "content": text[:16384], **rec}
 
         if tool_name in ("search_code", "list_dir"):
             return {"scratch_only": True, "executed_tool": tool_name, "status": "ok"}

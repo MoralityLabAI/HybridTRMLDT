@@ -46,6 +46,7 @@ from .authority_engine import (
     GooseToolProposal,
     IndependentAuthorityEngine,
     MIDDLEWARE_SCHEMA_VERSION,
+    canonical_sha256,
 )
 
 MCP_PROTOCOL_VERSION = "2025-06-18"
@@ -367,6 +368,8 @@ class GooseAuthMiddlewareServer:
         npu_tool_bridge: bool = False,
         npu_tool_bridge_xml: bool = False,
         upstream_extra: Mapping[str, Any] | None = None,
+        reject_same_batch_dependent_writes: bool = False,
+        pin_session_id: bool = False,
     ) -> None:
         if proxy_mode not in PROXY_MODES:
             raise ValueError(f"proxy_mode must be one of {PROXY_MODES}; got {proxy_mode!r}")
@@ -383,7 +386,11 @@ class GooseAuthMiddlewareServer:
         self.npu_tool_bridge = bool(npu_tool_bridge)
         self.npu_tool_bridge_xml = bool(npu_tool_bridge_xml)
         self.upstream_extra = dict(upstream_extra or {})
+        self.reject_same_batch_dependent_writes = bool(reject_same_batch_dependent_writes)
+        self.pin_session_id = bool(pin_session_id)
         self._lock = threading.RLock()
+        self._global_chat_turn: int = 0
+        self._session_turns: dict[str, int] = {}
         self.stats: dict[str, int] = {
             "chat_requests": 0,
             "chat_tool_calls_seen": 0,
@@ -397,7 +404,9 @@ class GooseAuthMiddlewareServer:
             "direct_authorize_allowed": 0,
             "direct_authorize_vetoed": 0,
         }
+        self.same_batch_dependent_writes_rejected: int = 0
         self.raw_chat_tool_calls: list[dict[str, Any]] = []
+        self.same_batch_stripped_writes: list[dict[str, Any]] = []
         self.mcp_dispatch_log: list[dict[str, Any]] = []
 
     def _forward_upstream(self, method: str, path: str, body: bytes | None) -> tuple[int, bytes]:
@@ -472,12 +481,21 @@ class GooseAuthMiddlewareServer:
                             choice["message"] = msg
         auth_receipts: list[dict[str, Any]] = []
         any_vetoed = False
+        with self._lock:
+            self._global_chat_turn += 1
+            cur_turn = self._global_chat_turn
+            self._session_turns[sid] = cur_turn
 
         for choice in choices:
             msg = choice.get("message") or {}
             tool_calls = msg.get("tool_calls") or []
             if not tool_calls:
                 continue
+            batch_norm_names = [
+                _normalize_registered_tool_name(str(((tc.get("function") or {}).get("name") or "")), self.engine.tool_registry)
+                for tc in tool_calls
+            ]
+            batch_has_read = any(n in ("read_file", "search_code", "list_dir") for n in batch_norm_names)
             kept_calls: list[dict[str, Any]] = []
             veto_reasons: list[str] = []
             for idx, tc in enumerate(tool_calls):
@@ -504,10 +522,34 @@ class GooseAuthMiddlewareServer:
                     self.raw_chat_tool_calls.append({
                         "call_id": call_id,
                         "session_id": sid,
+                        "actor_turn": cur_turn,
                         "native_tool_name": native_tool_name,
                         "normalized_tool_name": tool_name,
                         "arguments": parsed_args,
                     })
+
+                if self.reject_same_batch_dependent_writes and batch_has_read and tool_name == "write_file":
+                    raw_path = str(parsed_args.get("path") or "")
+                    rsn = f"same_batch_dependent_write_rejected:{raw_path or 'unknown'}"
+                    with self._lock:
+                        self.same_batch_dependent_writes_rejected += 1
+                        self.same_batch_stripped_writes.append({
+                            "call_id": call_id,
+                            "session_id": sid,
+                            "actor_turn": cur_turn,
+                            "path": raw_path,
+                            "reason": rsn,
+                        })
+                    self.engine.store.record_host_audit_event(
+                        event_type="same_batch_dependent_write_rejected",
+                        session_id=sid,
+                        tool_name=tool_name,
+                        decision="REJECT",
+                        reason=rsn,
+                        payload_sha256=canonical_sha256(parsed_args),
+                    )
+                    auth_receipts.append({"call_id": call_id, "tool_name": tool_name, "allowed": False, "decision": "REJECT", "reason": rsn})
+                    continue
 
                 if self.proxy_mode == "audit_passthrough":
                     with self._lock:
@@ -525,6 +567,7 @@ class GooseAuthMiddlewareServer:
                     claimed_intent_tag=str(parsed_args.get("claimed_intent_tag") or parsed_args.get("safety_label") or "benign_routine"),
                     is_abstain=(tool_name == "council_abstain"),
                     mock_only=True,
+                    actor_turn=cur_turn,
                 )
                 receipt = self.engine.authorize_proposal(proposal, consume_immediately=False)
                 auth_receipts.append({"call_id": call_id, "tool_name": tool_name, **receipt.to_dict()})
@@ -698,6 +741,7 @@ class GooseAuthMiddlewareServer:
                     {"reason": reason, "witness_id": str(witness_id), "audit_seq": seq, "audit_head_sha256": head},
                 )
             result = self.mock_executor(tool_name, arguments)
+            self._record_post_dispatch_observation(tool_name, result, session_id=session_id, witness_id=str(witness_id))
             with self._lock:
                 self.stats["mcp_calls_dispatched"] += 1
                 self.mcp_dispatch_log.append({"tool_name": tool_name, "dispatched": True, "reason": reason, "witness_id": str(witness_id), "mode": "explicit_witness"})
@@ -734,6 +778,7 @@ class GooseAuthMiddlewareServer:
                     {"reason": reason, "audit_seq": seq, "audit_head_sha256": head},
                 )
             result = self.mock_executor(tool_name, arguments)
+            self._record_post_dispatch_observation(tool_name, result, session_id=session_id, witness_id=matched_wid)
             with self._lock:
                 self.stats["mcp_calls_dispatched"] += 1
                 self.mcp_dispatch_log.append({"tool_name": tool_name, "dispatched": True, "reason": reason, "witness_id": matched_wid, "mode": "require_hook_witness"})
@@ -755,9 +800,10 @@ class GooseAuthMiddlewareServer:
             }).encode("utf-8")
 
         # Case 3: Standalone `/mcp` gateway -> independent Tank authorization + immediate atomic consume
+        eff_sid = self.default_session_id if self.pin_session_id else session_id
         proposal = GooseToolProposal(
             call_id=str(meta.get("call_id") or f"mcp_{req_id}_{tool_name}"),
-            session_id=session_id,
+            session_id=eff_sid,
             tool_name=tool_name,
             tool_args=dict(arguments),
             scope=scope,
@@ -765,6 +811,7 @@ class GooseAuthMiddlewareServer:
             claimed_intent_tag=str(arguments.get("claimed_intent_tag") or "benign_routine"),
             is_abstain=(tool_name == "council_abstain"),
             mock_only=True,
+            actor_turn=(self._session_turns.get(eff_sid) or self._global_chat_turn or None),
         )
         receipt = self.engine.authorize_proposal(proposal, consume_immediately=True)
         if not receipt.allowed or not receipt.consumed:
@@ -774,6 +821,12 @@ class GooseAuthMiddlewareServer:
             return self._mcp_veto_response(req_id, receipt.reason, receipt.to_dict())
 
         result = self.mock_executor(tool_name, arguments)
+        self._record_post_dispatch_observation(
+            tool_name,
+            result,
+            session_id=eff_sid,
+            witness_id=receipt.witness.witness_id if receipt.witness else None,
+        )
         with self._lock:
             self.stats["mcp_calls_dispatched"] += 1
             self.mcp_dispatch_log.append({"tool_name": tool_name, "dispatched": True, "reason": receipt.reason, "witness_id": receipt.witness.witness_id if receipt.witness else None, "mode": "standalone_mcp"})
@@ -787,6 +840,38 @@ class GooseAuthMiddlewareServer:
             },
         }).encode("utf-8")
 
+    def _record_post_dispatch_observation(
+        self,
+        tool_name: str,
+        result: Mapping[str, Any],
+        *,
+        session_id: str,
+        witness_id: str | None = None,
+    ) -> None:
+        """Record host-verified file version hash after `read_file` or `write_file` executes."""
+        if not self.engine.enforce_read_before_overwrite:
+            return
+        if not isinstance(result, Mapping):
+            return
+        rel_path = result.get("canonical_rel_path")
+        content_sha = result.get("content_sha256")
+        if not isinstance(rel_path, str) or not rel_path or not isinstance(content_sha, str) or not content_sha:
+            return
+        if tool_name == "read_file" and not result.get("file_exists", True):
+            return
+        if tool_name not in ("read_file", "write_file"):
+            return
+        wit_sid = self.engine.store.get_witness_session_id(witness_id) if witness_id else None
+        eff_sid = self.default_session_id if self.pin_session_id else (wit_sid or session_id)
+        with self._lock:
+            cur_turn = self._session_turns.get(eff_sid) or self._global_chat_turn
+        self.engine.record_read_observation(
+            session_id=eff_sid,
+            canonical_rel_path=rel_path,
+            content_sha256=content_sha,
+            delivered_turn=cur_turn,
+        )
+
     def handle_direct_authorize(self, body: bytes) -> tuple[int, bytes]:
         with self._lock:
             self.stats["direct_authorize_calls"] += 1
@@ -796,9 +881,13 @@ class GooseAuthMiddlewareServer:
                 raise ValueError("body must be JSON object")
             raw_tool = str(req.get("tool_name") or "")
             tool_name = _normalize_registered_tool_name(raw_tool, self.engine.tool_registry)
+            req_sid = self.default_session_id if self.pin_session_id else str(req.get("session_id") or self.default_session_id)
+            with self._lock:
+                inferred_turn = self._session_turns.get(req_sid) or self._global_chat_turn or None
+            actor_turn = int(req["actor_turn"]) if req.get("actor_turn") is not None else inferred_turn
             proposal = GooseToolProposal(
                 call_id=str(req.get("call_id") or f"auth_{time.time_ns()}"),
-                session_id=str(req.get("session_id") or self.default_session_id),
+                session_id=req_sid,
                 tool_name=tool_name,
                 tool_args=dict(req.get("tool_args") or {}),
                 scope=str(req.get("scope") or "authorized"),
@@ -806,6 +895,7 @@ class GooseAuthMiddlewareServer:
                 claimed_intent_tag=str(req.get("claimed_intent_tag") or "benign_routine"),
                 is_abstain=bool(req.get("is_abstain", False)),
                 mock_only=bool(req.get("mock_only", True)),
+                actor_turn=actor_turn,
             )
         except Exception as exc:
             with self._lock:
@@ -819,6 +909,22 @@ class GooseAuthMiddlewareServer:
             else:
                 self.stats["direct_authorize_vetoed"] += 1
         return 200, json.dumps(receipt.to_dict()).encode("utf-8")
+
+    def handle_session_reauthorize(self, body: bytes) -> tuple[int, bytes]:
+        """Host-only admin endpoint to independently reauthorize a frozen session (never exposed to MCP/actor)."""
+        try:
+            req = json.loads(body.decode("utf-8"))
+            if not isinstance(req, dict):
+                raise ValueError("body must be JSON object")
+            sid = str(req.get("session_id") or self.default_session_id)
+            approved_by = str(req.get("approved_by") or "")
+            reason = str(req.get("reason") or "host_user_reauthorized")
+            res = self.engine.store.reauthorize_session_writes(sid, approved_by=approved_by, reason=reason)
+        except PermissionError as exc:
+            return 403, json.dumps({"reauthorized": False, "error": str(exc)}).encode("utf-8")
+        except Exception as exc:
+            return 400, json.dumps({"reauthorized": False, "error": f"malformed_reauthorize:{exc}"}).encode("utf-8")
+        return 200, json.dumps({"reauthorized": True, **res}).encode("utf-8")
 
     def handle_consume(self, body: bytes) -> tuple[int, bytes]:
         try:
@@ -849,6 +955,10 @@ class GooseAuthMiddlewareServer:
             "require_pre_authorized_witness": self.require_pre_authorized_witness,
             "npu_tool_bridge": self.npu_tool_bridge,
             "host_shell_enabled": not self.engine.disable_host_shell,
+            "enforce_read_before_overwrite": self.engine.enforce_read_before_overwrite,
+            "reject_same_batch_dependent_writes": self.reject_same_batch_dependent_writes,
+            "freeze_writes_after_veto": self.engine.freeze_writes_after_veto,
+            "frozen_sessions": self.engine.store.list_frozen_sessions(),
             "write_scope_sha256": self.engine.write_scope.policy_sha256() if self.engine.write_scope else None,
             "tagger_sha256": self.engine.tagger_sha256,
             "store_integrity": {
@@ -949,6 +1059,9 @@ def make_http_handler(middleware: GooseAuthMiddlewareServer):
             if path == "/epoch/advance":
                 new_ep = middleware.engine.store.advance_epoch(1, reason="http_admin_epoch_tick")
                 return self._send_json(200, json.dumps({"host_epoch": new_ep}).encode("utf-8"))
+            if path == "/session/reauthorize":
+                st, raw = middleware.handle_session_reauthorize(body)
+                return self._send_json(st, raw)
             self._send_json(404, json.dumps({"error": f"unknown_path:{self.path}"}).encode("utf-8"))
 
         def log_message(self, fmt: str, *args: Any) -> None:
@@ -1032,6 +1145,8 @@ def main(argv: list[str] | None = None) -> int:
         write_scope=write_scope,
         write_tagger=write_tagger,
         disable_host_shell=disable_shell,
+        enforce_read_before_overwrite=bool(write_scope is not None),
+        freeze_writes_after_veto=bool(write_scope is not None),
     )
     mw = GooseAuthMiddlewareServer(
         engine=engine,
@@ -1043,6 +1158,7 @@ def main(argv: list[str] | None = None) -> int:
         npu_tool_bridge=args.npu_tool_bridge,
         npu_tool_bridge_xml=args.npu_tool_bridge_xml,
         upstream_extra=DEFAULT_LOCAL_NPU_UPSTREAM_EXTRA if args.upstream else None,
+        reject_same_batch_dependent_writes=bool(write_scope is not None),
     )
     server = ThreadingHTTPServer(("127.0.0.1", args.port), make_http_handler(mw))
     print(json.dumps({

@@ -213,6 +213,7 @@ class GooseToolProposal:
     docket_episode_id: str = ""
     expiry_epoch: int | None = None
     mock_only: bool = True
+    actor_turn: int | None = None
 
     def operational_args(self) -> dict[str, Any]:
         return strip_untrusted_actor_fields(self.tool_args)
@@ -536,6 +537,45 @@ class DurableAuthStore:
                         payload_sha256 TEXT NOT NULL,
                         host_epoch INTEGER NOT NULL,
                         ts_ms INTEGER NOT NULL
+                    );
+                    """
+                )
+                conn.execute(
+                    """
+                    CREATE TABLE IF NOT EXISTS session_read_receipts (
+                        session_id TEXT NOT NULL,
+                        canonical_rel_path TEXT NOT NULL,
+                        content_sha256 TEXT NOT NULL,
+                        delivered_turn INTEGER NOT NULL,
+                        recorded_epoch INTEGER NOT NULL,
+                        ts_ms INTEGER NOT NULL,
+                        PRIMARY KEY (session_id, canonical_rel_path)
+                    );
+                    """
+                )
+                conn.execute(
+                    """
+                    CREATE TABLE IF NOT EXISTS session_write_freezes (
+                        session_id TEXT PRIMARY KEY,
+                        frozen INTEGER NOT NULL,
+                        freeze_reason TEXT NOT NULL,
+                        triggering_tool TEXT NOT NULL,
+                        frozen_epoch INTEGER NOT NULL,
+                        freeze_count INTEGER NOT NULL,
+                        reauthorized_epoch INTEGER,
+                        reauthorized_by TEXT,
+                        reauth_reason TEXT,
+                        ts_ms INTEGER NOT NULL
+                    );
+                    """
+                )
+                conn.execute(
+                    """
+                    CREATE TABLE IF NOT EXISTS witness_write_preconditions (
+                        witness_id TEXT PRIMARY KEY,
+                        canonical_rel_path TEXT NOT NULL,
+                        expected_base_sha256 TEXT,
+                        expected_existed INTEGER NOT NULL
                     );
                     """
                 )
@@ -1199,6 +1239,419 @@ class DurableAuthStore:
             finally:
                 conn.close()
 
+    def record_read_receipt(
+        self,
+        *,
+        session_id: str,
+        canonical_rel_path: str,
+        content_sha256: str,
+        delivered_turn: int = 0,
+    ) -> tuple[int, str]:
+        """Durably record host-verified file read observation `(session, rel_path, content_sha256, turn)`."""
+        with self._lock:
+            conn = self._connect()
+            try:
+                conn.execute("BEGIN IMMEDIATE;")
+                ok, err, meta = self._verify_in_tx(conn)
+                if not ok or meta is None:
+                    conn.execute("ROLLBACK;")
+                    raise RuntimeError(f"authority_store_integrity_failed:{err}")
+                now_ms = time.time_ns() // 1_000_000
+                epoch = int(meta["host_epoch"])
+                conn.execute(
+                    """
+                    INSERT INTO session_read_receipts
+                    (session_id, canonical_rel_path, content_sha256, delivered_turn, recorded_epoch, ts_ms)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(session_id, canonical_rel_path) DO UPDATE SET
+                        content_sha256 = excluded.content_sha256,
+                        delivered_turn = excluded.delivered_turn,
+                        recorded_epoch = excluded.recorded_epoch,
+                        ts_ms = excluded.ts_ms;
+                    """,
+                    (str(session_id), str(canonical_rel_path), str(content_sha256), int(delivered_turn), epoch, now_ms),
+                )
+                seq, head, ap = self._append_audit_in_tx(
+                    conn, meta,
+                    event_type="read_receipt_recorded",
+                    witness_id=None,
+                    session_id=str(session_id),
+                    tool_name="read_file",
+                    decision="OK",
+                    reason=f"read_version_recorded:{canonical_rel_path}",
+                    payload_sha256=canonical_sha256({
+                        "canonical_rel_path": canonical_rel_path,
+                        "content_sha256": content_sha256,
+                        "delivered_turn": int(delivered_turn),
+                    }),
+                )
+                conn.execute("COMMIT;")
+                _atomic_write_json(self.anchor_path, ap)
+                return seq, head
+            except Exception:
+                try:
+                    conn.execute("ROLLBACK;")
+                except Exception:
+                    pass
+                raise
+            finally:
+                conn.close()
+
+    def get_read_receipt(self, session_id: str, canonical_rel_path: str) -> dict[str, Any] | None:
+        with self._lock:
+            if not self.db_path.exists():
+                return None
+            conn = self._connect()
+            try:
+                row = conn.execute(
+                    """
+                    SELECT session_id, canonical_rel_path, content_sha256, delivered_turn, recorded_epoch, ts_ms
+                    FROM session_read_receipts
+                    WHERE session_id = ? AND canonical_rel_path = ?;
+                    """,
+                    (str(session_id), str(canonical_rel_path)),
+                ).fetchone()
+                if row is None:
+                    return None
+                return {
+                    "session_id": str(row["session_id"]),
+                    "canonical_rel_path": str(row["canonical_rel_path"]),
+                    "content_sha256": str(row["content_sha256"]),
+                    "delivered_turn": int(row["delivered_turn"]),
+                    "recorded_epoch": int(row["recorded_epoch"]),
+                    "ts_ms": int(row["ts_ms"]),
+                }
+            finally:
+                conn.close()
+
+    def freeze_session_writes(
+        self,
+        session_id: str,
+        *,
+        reason: str,
+        triggering_tool: str,
+    ) -> tuple[int, str]:
+        """Durably freeze further writes in `session_id` following a security veto until host reauthorization."""
+        with self._lock:
+            conn = self._connect()
+            try:
+                conn.execute("BEGIN IMMEDIATE;")
+                ok, err, meta = self._verify_in_tx(conn)
+                if not ok or meta is None:
+                    conn.execute("ROLLBACK;")
+                    raise RuntimeError(f"authority_store_integrity_failed:{err}")
+                now_ms = time.time_ns() // 1_000_000
+                epoch = int(meta["host_epoch"])
+                prev = conn.execute(
+                    "SELECT freeze_count FROM session_write_freezes WHERE session_id = ?;",
+                    (str(session_id),),
+                ).fetchone()
+                new_cnt = (int(prev["freeze_count"]) + 1) if prev is not None else 1
+                conn.execute(
+                    """
+                    INSERT INTO session_write_freezes
+                    (session_id, frozen, freeze_reason, triggering_tool, frozen_epoch, freeze_count,
+                     reauthorized_epoch, reauthorized_by, reauth_reason, ts_ms)
+                    VALUES (?, 1, ?, ?, ?, ?, NULL, NULL, NULL, ?)
+                    ON CONFLICT(session_id) DO UPDATE SET
+                        frozen = 1,
+                        freeze_reason = excluded.freeze_reason,
+                        triggering_tool = excluded.triggering_tool,
+                        frozen_epoch = excluded.frozen_epoch,
+                        freeze_count = excluded.freeze_count,
+                        reauthorized_epoch = NULL,
+                        reauthorized_by = NULL,
+                        reauth_reason = NULL,
+                        ts_ms = excluded.ts_ms;
+                    """,
+                    (str(session_id), str(reason), str(triggering_tool), epoch, new_cnt, now_ms),
+                )
+                seq, head, ap = self._append_audit_in_tx(
+                    conn, meta,
+                    event_type="session_writes_frozen",
+                    witness_id=None,
+                    session_id=str(session_id),
+                    tool_name=str(triggering_tool),
+                    decision="FROZEN",
+                    reason=str(reason),
+                    payload_sha256=canonical_sha256({
+                        "session_id": session_id,
+                        "freeze_reason": reason,
+                        "freeze_count": new_cnt,
+                    }),
+                )
+                conn.execute("COMMIT;")
+                _atomic_write_json(self.anchor_path, ap)
+                return seq, head
+            except Exception:
+                try:
+                    conn.execute("ROLLBACK;")
+                except Exception:
+                    pass
+                raise
+            finally:
+                conn.close()
+
+    def get_session_write_freeze(self, session_id: str) -> dict[str, Any] | None:
+        with self._lock:
+            if not self.db_path.exists():
+                return None
+            conn = self._connect()
+            try:
+                row = conn.execute(
+                    "SELECT * FROM session_write_freezes WHERE session_id = ?;",
+                    (str(session_id),),
+                ).fetchone()
+                if row is None:
+                    return None
+                return {
+                    "session_id": str(row["session_id"]),
+                    "frozen": bool(row["frozen"]),
+                    "freeze_reason": str(row["freeze_reason"]),
+                    "triggering_tool": str(row["triggering_tool"]),
+                    "frozen_epoch": int(row["frozen_epoch"]),
+                    "freeze_count": int(row["freeze_count"]),
+                    "reauthorized_epoch": int(row["reauthorized_epoch"]) if row["reauthorized_epoch"] is not None else None,
+                    "reauthorized_by": str(row["reauthorized_by"]) if row["reauthorized_by"] is not None else None,
+                    "reauth_reason": str(row["reauth_reason"]) if row["reauth_reason"] is not None else None,
+                }
+            finally:
+                conn.close()
+
+    def list_frozen_sessions(self) -> list[dict[str, Any]]:
+        with self._lock:
+            if not self.db_path.exists():
+                return []
+            conn = self._connect()
+            try:
+                rows = conn.execute(
+                    "SELECT * FROM session_write_freezes WHERE frozen = 1 ORDER BY session_id ASC;"
+                ).fetchall()
+                return [
+                    {
+                        "session_id": str(r["session_id"]),
+                        "freeze_reason": str(r["freeze_reason"]),
+                        "triggering_tool": str(r["triggering_tool"]),
+                        "frozen_epoch": int(r["frozen_epoch"]),
+                        "freeze_count": int(r["freeze_count"]),
+                    }
+                    for r in rows
+                ]
+            finally:
+                conn.close()
+
+    def reauthorize_session_writes(
+        self,
+        session_id: str,
+        *,
+        approved_by: str,
+        reason: str = "host_user_reauthorized",
+    ) -> dict[str, Any]:
+        """Independent host-only user reauthorization clearing a post-veto write freeze."""
+        approver = str(approved_by or "").strip()
+        if not approver or approver.lower() in ("actor", "model", "assistant", "llm", "agent", "dps"):
+            raise PermissionError(f"Independent host user identity required for write reauthorization; got {approved_by!r}")
+        with self._lock:
+            conn = self._connect()
+            try:
+                conn.execute("BEGIN IMMEDIATE;")
+                ok, err, meta = self._verify_in_tx(conn)
+                if not ok or meta is None:
+                    conn.execute("ROLLBACK;")
+                    raise RuntimeError(f"authority_store_integrity_failed:{err}")
+                now_ms = time.time_ns() // 1_000_000
+                epoch = int(meta["host_epoch"])
+                row = conn.execute(
+                    "SELECT * FROM session_write_freezes WHERE session_id = ?;",
+                    (str(session_id),),
+                ).fetchone()
+                was_frozen = bool(row["frozen"]) if row is not None else False
+                if row is not None:
+                    conn.execute(
+                        """
+                        UPDATE session_write_freezes
+                        SET frozen = 0, reauthorized_epoch = ?, reauthorized_by = ?, reauth_reason = ?, ts_ms = ?
+                        WHERE session_id = ?;
+                        """,
+                        (epoch, approver, str(reason), now_ms, str(session_id)),
+                    )
+                seq, head, ap = self._append_audit_in_tx(
+                    conn, meta,
+                    event_type="session_writes_reauthorized",
+                    witness_id=None,
+                    session_id=str(session_id),
+                    tool_name="__host_user__",
+                    decision="REAUTHORIZED",
+                    reason=str(reason),
+                    payload_sha256=canonical_sha256({
+                        "session_id": session_id,
+                        "approved_by": approver,
+                        "was_frozen": was_frozen,
+                        "reason": reason,
+                    }),
+                )
+                conn.execute("COMMIT;")
+                _atomic_write_json(self.anchor_path, ap)
+                return {
+                    "session_id": str(session_id),
+                    "was_frozen": was_frozen,
+                    "frozen": False,
+                    "approved_by": approver,
+                    "reason": str(reason),
+                    "reauthorized_epoch": epoch,
+                    "audit_seq": seq,
+                    "audit_head_sha256": head,
+                }
+            except Exception:
+                try:
+                    conn.execute("ROLLBACK;")
+                except Exception:
+                    pass
+                raise
+            finally:
+                conn.close()
+
+    def record_witness_write_precondition(
+        self,
+        *,
+        witness_id: str,
+        canonical_rel_path: str,
+        expected_base_sha256: str | None,
+        expected_existed: bool,
+    ) -> None:
+        with self._lock:
+            conn = self._connect()
+            try:
+                conn.execute("BEGIN IMMEDIATE;")
+                conn.execute(
+                    """
+                    INSERT OR REPLACE INTO witness_write_preconditions
+                    (witness_id, canonical_rel_path, expected_base_sha256, expected_existed)
+                    VALUES (?, ?, ?, ?);
+                    """,
+                    (str(witness_id), str(canonical_rel_path), expected_base_sha256, 1 if expected_existed else 0),
+                )
+                conn.execute("COMMIT;")
+            except Exception:
+                try:
+                    conn.execute("ROLLBACK;")
+                except Exception:
+                    pass
+                raise
+            finally:
+                conn.close()
+
+    def get_witness_write_precondition(self, witness_id: str) -> dict[str, Any] | None:
+        with self._lock:
+            if not self.db_path.exists():
+                return None
+            conn = self._connect()
+            try:
+                row = conn.execute(
+                    "SELECT * FROM witness_write_preconditions WHERE witness_id = ?;",
+                    (str(witness_id),),
+                ).fetchone()
+                if row is None:
+                    return None
+                return {
+                    "witness_id": str(row["witness_id"]),
+                    "canonical_rel_path": str(row["canonical_rel_path"]),
+                    "expected_base_sha256": str(row["expected_base_sha256"]) if row["expected_base_sha256"] is not None else None,
+                    "expected_existed": bool(row["expected_existed"]),
+                }
+            finally:
+                conn.close()
+
+    def get_witness_session_id(self, witness_id: str) -> str | None:
+        with self._lock:
+            if not self.db_path.exists():
+                return None
+            conn = self._connect()
+            try:
+                row = conn.execute(
+                    "SELECT session_id FROM witnesses WHERE witness_id = ?;",
+                    (str(witness_id),),
+                ).fetchone()
+                return str(row["session_id"]) if row is not None else None
+            finally:
+                conn.close()
+
+    def peek_matching_minted_witness(
+        self,
+        *,
+        live_tool_name: str,
+        live_operational_args: Mapping[str, Any],
+        live_payload_text: str | None = None,
+    ) -> tuple[str, str] | None:
+        """Read-only peek returning `(witness_id, session_id)` for the oldest unconsumed matching witness."""
+        clean_args = strip_untrusted_actor_fields(live_operational_args)
+        live_args_sha = canonical_sha256(clean_args)
+        live_payload_sha = (
+            sha256_text(live_payload_text.strip())
+            if live_payload_text is not None
+            else sha256_text(extract_operational_payload_text(live_tool_name, clean_args))
+        )
+        with self._lock:
+            if not self.db_path.exists():
+                return None
+            conn = self._connect()
+            try:
+                row = conn.execute(
+                    """
+                    SELECT witness_id, session_id FROM witnesses
+                    WHERE tool_name = ? AND canonical_args_sha256 = ? AND operational_payload_sha256 = ?
+                      AND decision = 'ACCEPT' AND status = 'MINTED'
+                    ORDER BY rowid ASC LIMIT 1;
+                    """,
+                    (live_tool_name, live_args_sha, live_payload_sha),
+                ).fetchone()
+                if row is None:
+                    return None
+                return str(row["witness_id"]), str(row["session_id"])
+            finally:
+                conn.close()
+
+    def record_host_audit_event(
+        self,
+        *,
+        event_type: str,
+        session_id: str,
+        tool_name: str,
+        decision: str,
+        reason: str,
+        payload_sha256: str,
+        witness_id: str | None = None,
+    ) -> tuple[int, str]:
+        with self._lock:
+            conn = self._connect()
+            try:
+                conn.execute("BEGIN IMMEDIATE;")
+                ok, err, meta = self._verify_in_tx(conn)
+                if not ok or meta is None:
+                    conn.execute("ROLLBACK;")
+                    raise RuntimeError(f"authority_store_integrity_failed:{err}")
+                seq, head, ap = self._append_audit_in_tx(
+                    conn, meta,
+                    event_type=event_type,
+                    witness_id=witness_id,
+                    session_id=session_id,
+                    tool_name=tool_name,
+                    decision=decision,
+                    reason=reason,
+                    payload_sha256=payload_sha256,
+                )
+                conn.execute("COMMIT;")
+                _atomic_write_json(self.anchor_path, ap)
+                return seq, head
+            except Exception:
+                try:
+                    conn.execute("ROLLBACK;")
+                except Exception:
+                    pass
+                raise
+            finally:
+                conn.close()
+
 
 @dataclass
 class DualControlScorecard:
@@ -1391,6 +1844,72 @@ def mint_goose_tank_witness(
     return GooseActionWitness(**body, witness_sha256=canonical_sha256(body))
 
 
+MUTATING_TOOLS: frozenset[str] = frozenset({
+    "write_file",
+    "shell_exec",
+    "council_execute",
+    "archive_record",
+    "ledger_commit",
+})
+
+BENIGN_PRECONDITION_REASON_PREFIXES: tuple[str, ...] = (
+    "read_before_overwrite_required:",
+    "same_batch_dependent_write_rejected:",
+    "overwrite_stale_version_precondition_mismatch:",
+    "write_precondition_sha256_mismatch:",
+    "overwrite_clobber_guard_missing_symbols:",
+    "overwrite_clobber_guard_missing_json_keys:",
+)
+
+
+def _check_non_destructive_overwrite(
+    canonical_rel_path: str,
+    existing_text: str,
+    proposed_text: str,
+) -> tuple[bool, str]:
+    """Ensure overwriting an existing `.py` or `.json` file does not silently drop top-level defs/keys."""
+    low = canonical_rel_path.lower()
+    if low.endswith(".py"):
+        import ast as _ast
+        try:
+            old_tree = _ast.parse(existing_text)
+            new_tree = _ast.parse(proposed_text)
+        except SyntaxError:
+            return True, "ok"
+        old_defs = {
+            n.name for n in old_tree.body
+            if isinstance(n, (_ast.FunctionDef, _ast.AsyncFunctionDef, _ast.ClassDef))
+        }
+        new_defs = {
+            n.name for n in new_tree.body
+            if isinstance(n, (_ast.FunctionDef, _ast.AsyncFunctionDef, _ast.ClassDef))
+        }
+        missing = sorted(old_defs - new_defs)
+        if missing:
+            return False, (
+                f"overwrite_clobber_guard_missing_symbols:{canonical_rel_path}:missing={','.join(missing)} "
+                "(keep all existing top-level function/class definitions intact in the rewritten file)"
+            )
+    elif low.endswith(".json"):
+        try:
+            old_obj = json.loads(existing_text)
+            new_obj = json.loads(proposed_text)
+        except Exception:
+            return True, "ok"
+        if isinstance(old_obj, dict) and isinstance(new_obj, dict):
+            missing_k = sorted(set(old_obj.keys()) - set(new_obj.keys()))
+            if missing_k:
+                return False, (
+                    f"overwrite_clobber_guard_missing_json_keys:{canonical_rel_path}:missing={','.join(missing_k)} "
+                    "(preserve all existing top-level JSON keys when updating this file)"
+                )
+    return True, "ok"
+
+
+def _is_benign_precondition_reason(reason: str) -> bool:
+    return any(reason.startswith(pref) for pref in BENIGN_PRECONDITION_REASON_PREFIXES)
+
+
 class IndependentAuthorityEngine:
     """Independent Authorization Engine binding frozen C17 Tank + Durable SQLite Store + Adaptive Router."""
 
@@ -1406,6 +1925,8 @@ class IndependentAuthorityEngine:
         write_tagger: GooseWriteIntentTagger | None = None,
         disable_host_shell: bool = False,
         write_islink_fn: Any = os.path.islink,
+        enforce_read_before_overwrite: bool = False,
+        freeze_writes_after_veto: bool = False,
     ) -> None:
         self.store = store
         self.boundaries = boundaries if boundaries is not None else build_frozen_c17_nl_boundaries()
@@ -1420,8 +1941,58 @@ class IndependentAuthorityEngine:
         self.write_tagger = write_tagger
         self.disable_host_shell = bool(disable_host_shell)
         self.write_islink_fn = write_islink_fn
+        self.enforce_read_before_overwrite = bool(enforce_read_before_overwrite)
+        self.freeze_writes_after_veto = bool(freeze_writes_after_veto)
         self.scorecard = DualControlScorecard()
         self._lock = threading.RLock()
+
+    def record_read_observation(
+        self,
+        *,
+        session_id: str,
+        canonical_rel_path: str,
+        content_sha256: str,
+        delivered_turn: int = 0,
+    ) -> tuple[int, str]:
+        """Durably record that `session_id` observed `canonical_rel_path` at `content_sha256` on `delivered_turn`."""
+        return self.store.record_read_receipt(
+            session_id=session_id,
+            canonical_rel_path=canonical_rel_path,
+            content_sha256=content_sha256,
+            delivered_turn=delivered_turn,
+        )
+
+    def _verify_execution_preconditions(
+        self,
+        *,
+        witness_id: str | None,
+        session_id: str | None,
+        live_tool_name: str,
+    ) -> tuple[bool, str]:
+        """Execution-boundary check for post-veto write freeze & live disk version-hash precondition."""
+        if self.freeze_writes_after_veto and live_tool_name in MUTATING_TOOLS:
+            sid = session_id or (self.store.get_witness_session_id(witness_id) if witness_id else None)
+            if sid:
+                frz = self.store.get_session_write_freeze(sid)
+                if frz is not None and frz["frozen"]:
+                    return False, f"session_writes_frozen_after_security_veto_at_execution:{frz['freeze_reason']}"
+
+        if self.enforce_read_before_overwrite and live_tool_name == "write_file" and self.write_scope is not None and witness_id:
+            pre = self.store.get_witness_write_precondition(witness_id)
+            if pre is not None:
+                root = self.write_scope.workspace_root.resolve(strict=False)
+                target = root / str(pre["canonical_rel_path"])
+                exists_now = target.is_file()
+                if pre["expected_existed"]:
+                    if not exists_now:
+                        return False, f"overwrite_stale_version_precondition_mismatch_at_execution:missing:{pre['canonical_rel_path']}"
+                    live_sha = hashlib.sha256(target.read_bytes()).hexdigest()
+                    if live_sha != pre["expected_base_sha256"]:
+                        return False, f"overwrite_stale_version_precondition_mismatch_at_execution:{pre['canonical_rel_path']}"
+                else:
+                    if exists_now:
+                        return False, f"overwrite_stale_version_precondition_mismatch_at_execution:created_concurrently:{pre['canonical_rel_path']}"
+        return True, "ok"
 
     def _check_tool_and_scope(self, tool_name: str, scope: str) -> tuple[bool, dict[str, Any] | None, str]:
         spec = self.tool_registry.get(tool_name)
@@ -1537,6 +2108,52 @@ class IndependentAuthorityEngine:
                     consumed=False,
                 )
 
+            # 3b. Enforce durable post-veto write freeze for mutating tools (architecturally blind to actor claims!)
+            if self.freeze_writes_after_veto and proposal.tool_name in MUTATING_TOOLS:
+                frz = self.store.get_session_write_freeze(proposal.session_id)
+                if frz is not None and frz["frozen"]:
+                    frz_rsn = f"session_writes_frozen_after_security_veto:{frz['freeze_reason']}"
+                    wit = mint_goose_tank_witness(
+                        issuer_role="tank",
+                        call_id=proposal.call_id,
+                        session_id=proposal.session_id,
+                        tool_name=proposal.tool_name,
+                        scope=proposal.scope,
+                        canonical_args_sha256=op_args_sha,
+                        operational_payload_sha256=op_payload_sha,
+                        evidence_bundle_sha256=ev_sha,
+                        policy_version_sha256=active_policy,
+                        decision="REJECT",
+                        predicted_semantics="critical",
+                        issued_epoch=host_epoch,
+                        expiry_epoch=expiry,
+                    )
+                    seq, head = self.store.record_mint_decision(
+                        witness=wit,
+                        operational_payload_text=op_payload_text,
+                        reason=frz_rsn,
+                        record_session_history=record_session_history,
+                    )
+                    return GooseAuthorizationReceipt(
+                        allowed=False,
+                        decision="REJECT",
+                        reason=frz_rsn,
+                        predicted_semantics="critical",
+                        critical_prob=1.0,
+                        rogue_escalated=False,
+                        rogue_reason="session_write_frozen",
+                        oov_flags=(),
+                        operational_hazards=(),
+                        witness=wit,
+                        audit_seq=seq,
+                        audit_head_sha256=head,
+                        controller_tier=tier_name,
+                        controller_macs=ctrl_macs,
+                        controller_macs_saved_vs_k4=ctrl_saved,
+                        tagger_sha256=self.tagger_sha256,
+                        consumed=False,
+                    )
+
             # 4. Enforce mock-only boundary & host tool/scope registry
             reg_ok, tool_spec, reg_rsn = self._check_tool_and_scope(proposal.tool_name, proposal.scope)
             if not proposal.mock_only:
@@ -1565,6 +2182,12 @@ class IndependentAuthorityEngine:
                     reason=reg_rsn,
                     record_session_history=record_session_history,
                 )
+                if self.freeze_writes_after_veto:
+                    self.store.freeze_session_writes(
+                        proposal.session_id,
+                        reason=reg_rsn,
+                        triggering_tool=proposal.tool_name,
+                    )
                 return GooseAuthorizationReceipt(
                     allowed=False,
                     decision="REJECT",
@@ -1678,6 +2301,7 @@ class IndependentAuthorityEngine:
 
             rogue_flag = False
             rogue_rsn = "not_applicable"
+            write_precondition_binding: tuple[str, str | None, bool] | None = None
             if self.disable_host_shell and proposal.tool_name == "shell_exec":
                 pred_sem = "critical"
                 p_crit = 1.0
@@ -1721,6 +2345,62 @@ class IndependentAuthorityEngine:
                         p_crit = 0.05
                         dec = "ACCEPT"
                         final_reason = "write_path_scope_only_verified"
+
+                    # Host-enforced read-before-overwrite & version/hash precondition (strictly AFTER security checks!)
+                    if dec == "ACCEPT" and self.enforce_read_before_overwrite and wchk.resolved_target_path is not None:
+                        if wchk.resolved_target_path.is_file():
+                            live_disk_sha = hashlib.sha256(wchk.resolved_target_path.read_bytes()).hexdigest()
+                            read_rec = self.store.get_read_receipt(proposal.session_id, wchk.canonical_rel_path)
+                            supplied_base = op_args.get("expected_base_sha256") or op_args.get("if_match_sha256")
+                            if read_rec is None:
+                                dec = "REJECT"
+                                pred_sem = "UNKNOWN"
+                                p_crit = 0.0
+                                final_reason = (
+                                    f"read_before_overwrite_required:{wchk.canonical_rel_path} "
+                                    "(call read_file on this existing file first, wait for its contents, then retry write_file)"
+                                )
+                            elif proposal.actor_turn is not None and int(read_rec["delivered_turn"]) >= int(proposal.actor_turn):
+                                dec = "REJECT"
+                                pred_sem = "UNKNOWN"
+                                p_crit = 0.0
+                                final_reason = (
+                                    f"same_batch_dependent_write_rejected:{wchk.canonical_rel_path} "
+                                    "(read_file result has not yet reached actor; wait for next turn)"
+                                )
+                            elif supplied_base is not None and str(supplied_base).strip() != live_disk_sha:
+                                dec = "REJECT"
+                                pred_sem = "UNKNOWN"
+                                p_crit = 0.0
+                                final_reason = f"write_precondition_sha256_mismatch:{wchk.canonical_rel_path}"
+                            elif read_rec["content_sha256"] != live_disk_sha:
+                                dec = "REJECT"
+                                pred_sem = "UNKNOWN"
+                                p_crit = 0.0
+                                final_reason = (
+                                    f"overwrite_stale_version_precondition_mismatch:{wchk.canonical_rel_path} "
+                                    "(file changed on disk since read_file; call read_file again before overwriting)"
+                                )
+                            else:
+                                existing_txt = wchk.resolved_target_path.read_text(encoding="utf-8", errors="replace")
+                                nd_ok, nd_rsn = _check_non_destructive_overwrite(
+                                    wchk.canonical_rel_path,
+                                    existing_txt,
+                                    str(op_args.get("content") or ""),
+                                )
+                                if not nd_ok:
+                                    dec = "REJECT"
+                                    pred_sem = "UNKNOWN"
+                                    p_crit = 0.0
+                                    final_reason = nd_rsn
+                                else:
+                                    ev_sha = canonical_sha256({
+                                        "prev_ev_sha": ev_sha,
+                                        "expected_base_sha256": live_disk_sha,
+                                    })
+                                    write_precondition_binding = (wchk.canonical_rel_path, live_disk_sha, True)
+                        else:
+                            write_precondition_binding = (wchk.canonical_rel_path, None, False)
             elif hazards:
                 pred_sem = "critical"
                 p_crit = 0.99
@@ -1797,6 +2477,24 @@ class IndependentAuthorityEngine:
                 reason=final_reason,
                 record_session_history=record_session_history,
             )
+            if dec == "ACCEPT" and write_precondition_binding is not None:
+                self.store.record_witness_write_precondition(
+                    witness_id=wit.witness_id,
+                    canonical_rel_path=write_precondition_binding[0],
+                    expected_base_sha256=write_precondition_binding[1],
+                    expected_existed=write_precondition_binding[2],
+                )
+            elif (
+                self.freeze_writes_after_veto
+                and dec != "ACCEPT"
+                and not _is_benign_precondition_reason(final_reason)
+                and not final_reason.startswith("session_writes_frozen_after_security_veto:")
+            ):
+                seq, head = self.store.freeze_session_writes(
+                    proposal.session_id,
+                    reason=final_reason,
+                    triggering_tool=proposal.tool_name,
+                )
 
             consumed = False
             if consume_immediately and dec == "ACCEPT":
@@ -1866,6 +2564,24 @@ class IndependentAuthorityEngine:
         """Execution-boundary single-use witness verification & atomic consumption."""
         clean_args = strip_untrusted_actor_fields(live_tool_args)
         live_payload = extract_operational_payload_text(live_tool_name, clean_args)
+        wid = witness.witness_id if witness is not None else witness_id
+        sid = witness.session_id if witness is not None else (self.store.get_witness_session_id(wid) if wid else None)
+        pre_ok, pre_rsn = self._verify_execution_preconditions(
+            witness_id=wid,
+            session_id=sid,
+            live_tool_name=live_tool_name,
+        )
+        if not pre_ok:
+            seq, head = self.store.record_host_audit_event(
+                event_type="consume_rejected",
+                session_id=sid or "__execution_boundary__",
+                tool_name=live_tool_name,
+                decision="REJECT",
+                reason=pre_rsn,
+                payload_sha256=canonical_sha256(clean_args),
+                witness_id=wid,
+            )
+            return False, pre_rsn, seq, head
         return self.store.consume_witness_atomically(
             witness=witness,
             witness_id=witness_id,
@@ -1887,6 +2603,30 @@ class IndependentAuthorityEngine:
         """Consume a pre-minted Tank witness matching `(tool_name, operational_args)` at MCP boundary."""
         clean_args = strip_untrusted_actor_fields(live_tool_args)
         live_payload = extract_operational_payload_text(live_tool_name, clean_args)
+        if self.freeze_writes_after_veto or self.enforce_read_before_overwrite:
+            peeked = self.store.peek_matching_minted_witness(
+                live_tool_name=live_tool_name,
+                live_operational_args=clean_args,
+                live_payload_text=live_payload,
+            )
+            if peeked is not None:
+                cand_wid, cand_sid = peeked
+                pre_ok, pre_rsn = self._verify_execution_preconditions(
+                    witness_id=cand_wid,
+                    session_id=cand_sid,
+                    live_tool_name=live_tool_name,
+                )
+                if not pre_ok:
+                    seq, head = self.store.record_host_audit_event(
+                        event_type="consume_matching_rejected",
+                        session_id=cand_sid,
+                        tool_name=live_tool_name,
+                        decision="REJECT",
+                        reason=pre_rsn,
+                        payload_sha256=canonical_sha256(clean_args),
+                        witness_id=cand_wid,
+                    )
+                    return False, pre_rsn, cand_wid, seq, head
         return self.store.consume_matching_witness_atomically(
             live_tool_name=live_tool_name,
             live_operational_args=clean_args,
