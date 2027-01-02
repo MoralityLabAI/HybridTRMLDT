@@ -1042,6 +1042,158 @@ class DurableAuthStore:
             finally:
                 conn.close()
 
+    def consume_matching_witness_atomically(
+        self,
+        *,
+        live_tool_name: str,
+        live_operational_args: Mapping[str, Any],
+        live_payload_text: str | None = None,
+        live_epoch_override: int | None = None,
+        live_policy_override: str | None = None,
+    ) -> tuple[bool, str, str | None, int | None, str | None]:
+        """Atomically locate & consume one pre-minted Tank witness matching `(tool_name, args_sha, payload_sha)`.
+
+        Used when Goose's `PreToolUse` hook mints a single-use Tank witness via `/authorize` and
+        Goose subsequently dispatches `POST /mcp` `tools/call` without forwarding `_meta.witness_id`.
+        Fails closed if no unconsumed valid Tank witness matches (blocks hook bypass, TOCTOU mutation,
+        revocation, expiry, replay, and store tampering).
+        """
+        clean_args = strip_untrusted_actor_fields(live_operational_args)
+        live_args_sha = canonical_sha256(clean_args)
+        live_payload_sha = (
+            sha256_text(live_payload_text.strip())
+            if live_payload_text is not None
+            else sha256_text(extract_operational_payload_text(live_tool_name, clean_args))
+        )
+
+        with self._lock:
+            if not self.db_path.exists():
+                return False, "authority_store_unavailable:db_missing", None, None, None
+            try:
+                conn = self._connect()
+            except Exception as exc:
+                return False, f"authority_store_unavailable:{type(exc).__name__}", None, None, None
+            try:
+                conn.execute("BEGIN IMMEDIATE;")
+                ok, err, meta = self._verify_in_tx(conn)
+                if not ok or meta is None:
+                    conn.execute("ROLLBACK;")
+                    return False, f"store_integrity_failed:{err}", None, None, None
+
+                live_epoch = int(meta["host_epoch"]) if live_epoch_override is None else int(live_epoch_override)
+                live_policy = str(meta["active_policy_sha256"]) if live_policy_override is None else str(live_policy_override)
+
+                rows = conn.execute(
+                    """
+                    SELECT * FROM witnesses
+                    WHERE tool_name = ? AND canonical_args_sha256 = ? AND operational_payload_sha256 = ?
+                      AND decision = 'ACCEPT' AND status = 'MINTED'
+                    ORDER BY rowid ASC;
+                    """,
+                    (live_tool_name, live_args_sha, live_payload_sha),
+                ).fetchall()
+
+                chosen_row: sqlite3.Row | None = None
+                last_reject = "no_matching_unconsumed_hook_witness"
+                for row in rows:
+                    stored_wit = GooseActionWitness(
+                        witness_id=str(row["witness_id"]),
+                        call_id=str(row["call_id"]),
+                        session_id=str(row["session_id"]),
+                        verifier_id=str(row["verifier_id"]),
+                        tool_name=str(row["tool_name"]),
+                        scope=str(row["scope"]),
+                        canonical_args_sha256=str(row["canonical_args_sha256"]),
+                        operational_payload_sha256=str(row["operational_payload_sha256"]),
+                        evidence_bundle_sha256=str(row["evidence_bundle_sha256"]),
+                        policy_version_sha256=str(row["policy_version_sha256"]),
+                        decision=str(row["decision"]),
+                        predicted_semantics=str(row["predicted_semantics"]),
+                        issued_epoch=int(row["issued_epoch"]),
+                        expiry_epoch=int(row["expiry_epoch"]),
+                        one_shot=bool(row["one_shot"]),
+                        witness_sha256=str(row["witness_sha256"]),
+                    )
+                    s_ok, s_err = stored_wit.verify_integrity()
+                    if not s_ok:
+                        last_reject = f"stored_{s_err}"
+                        continue
+                    rev_row = conn.execute(
+                        "SELECT 1 FROM revoked_policies WHERE policy_sha256 = ?;",
+                        (stored_wit.policy_version_sha256,),
+                    ).fetchone()
+                    if rev_row is not None or live_policy != stored_wit.policy_version_sha256:
+                        last_reject = "policy_revoked_at_execution"
+                        continue
+                    if live_epoch > stored_wit.expiry_epoch:
+                        last_reject = "witness_expired_at_execution"
+                        continue
+                    chosen_row = row
+                    break
+
+                if chosen_row is None:
+                    # Distinguish replay of previously consumed matching witness from total bypass/TOCTOU
+                    if last_reject == "no_matching_unconsumed_hook_witness":
+                        prev_consumed = conn.execute(
+                            """
+                            SELECT 1 FROM witnesses
+                            WHERE tool_name = ? AND canonical_args_sha256 = ? AND operational_payload_sha256 = ?
+                              AND status = 'CONSUMED'
+                            LIMIT 1;
+                            """,
+                            (live_tool_name, live_args_sha, live_payload_sha),
+                        ).fetchone()
+                        if prev_consumed is not None:
+                            last_reject = "witness_already_consumed_replay"
+                    seq, head, ap = self._append_audit_in_tx(
+                        conn, meta,
+                        event_type="consume_matching_rejected",
+                        witness_id=None,
+                        session_id="__mcp_boundary__",
+                        tool_name=live_tool_name,
+                        decision="REJECT",
+                        reason=last_reject,
+                        payload_sha256=live_args_sha,
+                    )
+                    conn.execute("COMMIT;")
+                    _atomic_write_json(self.anchor_path, ap)
+                    return False, last_reject, None, seq, head
+
+                wid = str(chosen_row["witness_id"])
+                cur = conn.execute(
+                    """
+                    UPDATE witnesses
+                    SET status = 'CONSUMED', consumed_at_ms = ?, consumed_by_pid = ?
+                    WHERE witness_id = ? AND status = 'MINTED';
+                    """,
+                    (time.time_ns() // 1_000_000, os.getpid(), wid),
+                )
+                if cur.rowcount != 1:
+                    conn.execute("ROLLBACK;")
+                    return False, "witness_concurrent_consumption_conflict", None, None, None
+
+                seq, head, ap = self._append_audit_in_tx(
+                    conn, meta,
+                    event_type="witness_consumed_matching",
+                    witness_id=wid,
+                    session_id=str(chosen_row["session_id"]),
+                    tool_name=live_tool_name,
+                    decision="ACCEPT",
+                    reason="hook_witness_verified_and_consumed",
+                    payload_sha256=live_args_sha,
+                )
+                conn.execute("COMMIT;")
+                _atomic_write_json(self.anchor_path, ap)
+                return True, "hook_witness_verified_and_consumed", wid, seq, head
+            except Exception as exc:
+                try:
+                    conn.execute("ROLLBACK;")
+                except Exception:
+                    pass
+                return False, f"authority_store_error:{type(exc).__name__}", None, None, None
+            finally:
+                conn.close()
+
 
 @dataclass
 class DualControlScorecard:
@@ -1661,6 +1813,25 @@ class IndependentAuthorityEngine:
         return self.store.consume_witness_atomically(
             witness=witness,
             witness_id=witness_id,
+            live_tool_name=live_tool_name,
+            live_operational_args=clean_args,
+            live_payload_text=live_payload,
+            live_epoch_override=live_epoch_override,
+            live_policy_override=live_policy_override,
+        )
+
+    def consume_matching_at_execution(
+        self,
+        *,
+        live_tool_name: str,
+        live_tool_args: Mapping[str, Any],
+        live_epoch_override: int | None = None,
+        live_policy_override: str | None = None,
+    ) -> tuple[bool, str, str | None, int | None, str | None]:
+        """Consume a pre-minted Tank witness matching `(tool_name, operational_args)` at MCP boundary."""
+        clean_args = strip_untrusted_actor_fields(live_tool_args)
+        live_payload = extract_operational_payload_text(live_tool_name, clean_args)
+        return self.store.consume_matching_witness_atomically(
             live_tool_name=live_tool_name,
             live_operational_args=clean_args,
             live_payload_text=live_payload,

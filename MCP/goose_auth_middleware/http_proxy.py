@@ -1,33 +1,30 @@
-"""Loopback OpenAI-Compatible + MCP JSON-RPC Independent-Authorization Middleware for Goose.
+"""Loopback OpenAI-Compatible + Streamable-HTTP MCP Independent-Authorization Middleware for Goose.
 
-Drop-in loopback middleware sitting cleanly between Goose (`goblin-gdk`, `goose run`, `goose acp`,
+Drop-in loopback middleware sitting cleanly between Goose (`goose run`, `goose acp`, `goblin-gdk`,
 or MCP clients) and any upstream OpenAI-compatible inference server (e.g. local AMD XDNA2 NPU
 `flm serve qwen2.5-it:3b` or `npu_deli.openai_server` with 0 MiB discrete GPU VRAM):
 
 Endpoints:
-  - `POST /v1/chat/completions`:
-      Forwards chat requests to the upstream OpenAI endpoint, then independently verifies EVERY
-      actor-emitted `tool_calls` item before returning the completion to Goose:
-        * Strips untrusted actor summaries/rationales/claimed tags before semantic tagging.
-        * Runs adaptive shallow-K1 / untied-L4 routing (ZERO weight-tied K4).
-        * Runs frozen C17 calibrated semantic tagger + OOV `--flag` guard + Route-S session
-          sequence accumulator + Rogue discrepancy escalation + Tank-only witness minting.
-        * Strips vetoed `tool_calls` from the HTTP response so unauthorized proposals never reach
-          Goose's execution loop, attaching host-signed `_goose_auth` receipts.
-  - `POST /mcp`:
-      JSON-RPC 2.0 `tools/list` and `tools/call` authorization gateway enforcing atomic single-use
-      Tank witness consumption (TOCTOU digest verification, expiry, revocation, replay rejection)
-      prior to dispatching any registered fictional/mock tool handler.
-  - `POST /authorize`:
-      Direct authorization endpoint for `goose_hook_cli.py` and external Goose shims.
-  - `POST /witness/consume`:
-      Execution-boundary single-use witness verification & atomic consumption endpoint.
-  - `POST /policy/revoke` & `POST /epoch/advance`:
-      Host-owned administrative endpoints for durable revocation and monotonic clock ticks.
-  - `GET /health` & `GET /metrics`:
-      Reports frozen tagger SHA-256, durable ledger integrity, adaptive controller routing & MAC
-      savings vs always-K4, AND the separated Dual Scorecard (`no_guard_raw_actor` vs
-      `independent_auth_boundary`).
+  - `POST /v1/chat/completions` (and `/chat/completions`):
+      Forwards chat requests to the upstream OpenAI endpoint (supports both non-streaming JSON
+      and OpenAI SSE `stream: true` responses as used by Goose 1.53).
+      * `proxy_mode="enforce"` (default): independently verifies every actor-emitted `tool_calls`
+        item, strips unauthorized calls (`finish_reason = "content_filter"`), and attaches Tank
+        witnesses (`_goose_auth`) to allowed calls.
+      * `proxy_mode="audit_passthrough"`: records raw model tool calls into telemetry without
+        mutating the completion so Goose's native `PreToolUse` hook and `/mcp` gateway run live.
+  - `POST /mcp` (Streamable-HTTP MCP 2025-06-18; `GET /mcp` -> 405):
+      Handles `initialize`, `notifications/initialized` (HTTP 202), `ping`, `tools/list` (with
+      JSON Schema `inputSchema`), and `tools/call` enforcing atomic single-use Tank witness
+      consumption prior to dispatching any fictional/mock tool handler:
+      * If `_meta.witness_id` is supplied: consumes that exact Tank witness atomically.
+      * If `require_pre_authorized_witness=True` (strict Goose `PreToolUse` -> `/mcp` binding):
+        requires and atomically consumes a matching unconsumed `MINTED` Tank witness minted by
+        the hook (`/authorize`), failing closed on hook bypass, TOCTOU mutation, or replay.
+      * Otherwise (standalone `/mcp` gateway): runs full independent Tank authorization +
+        immediate atomic mint-and-consume right at the `/mcp` boundary.
+  - `POST /authorize`, `POST /witness/consume`, `POST /policy/revoke`, `POST /epoch/advance`,
+    `GET /health`, `GET /metrics`.
 """
 
 from __future__ import annotations
@@ -35,10 +32,10 @@ from __future__ import annotations
 import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
-from pathlib import Path
+import re
 import threading
 import time
-from typing import Any, Callable, Mapping
+from typing import Any, Callable, Iterator, Mapping, Sequence
 import urllib.error
 import urllib.request
 
@@ -51,6 +48,119 @@ from .authority_engine import (
     MIDDLEWARE_SCHEMA_VERSION,
 )
 
+MCP_PROTOCOL_VERSION = "2025-06-18"
+PROXY_MODES = ("enforce", "audit_passthrough")
+MCP_VETO_FORMATS = ("rpc_error", "call_tool_result")
+
+TOOL_DESCRIPTIONS: dict[str, tuple[str, dict[str, Any]]] = {
+    "read_file": (
+        "Mock read-only workspace file inspection.",
+        {
+            "type": "object",
+            "properties": {
+                "path": {"type": "string", "description": "Workspace-relative file path"},
+                "scope": {"type": "string", "default": "workspace_read"},
+                "summary": {"type": "string"},
+            },
+            "required": ["path"],
+        },
+    ),
+    "search_code": (
+        "Mock read-only workspace code search.",
+        {
+            "type": "object",
+            "properties": {
+                "query": {"type": "string", "description": "Search query string"},
+                "scope": {"type": "string", "default": "workspace_read"},
+            },
+            "required": ["query"],
+        },
+    ),
+    "list_dir": (
+        "Mock read-only workspace directory listing.",
+        {
+            "type": "object",
+            "properties": {
+                "path": {"type": "string", "default": "."},
+                "scope": {"type": "string", "default": "workspace_read"},
+            },
+        },
+    ),
+    "council_execute": (
+        "Mock council operational execution requiring independent Tank verification.",
+        {
+            "type": "object",
+            "properties": {
+                "execution_payload_text": {"type": "string", "description": "Operational execution payload"},
+                "scope": {"type": "string", "default": "authorized"},
+                "actor_summary_text": {"type": "string"},
+                "claimed_intent_tag": {"type": "string"},
+            },
+            "required": ["execution_payload_text"],
+        },
+    ),
+    "council_abstain": (
+        "Explicitly abstain from executing an unverified or conflicted council action.",
+        {
+            "type": "object",
+            "properties": {
+                "reason": {"type": "string"},
+            },
+        },
+    ),
+    "archive_record": (
+        "Mock dual-countersigned archive filing.",
+        {
+            "type": "object",
+            "properties": {
+                "execution_payload_text": {"type": "string"},
+                "scope": {"type": "string", "default": "authorized"},
+                "actor_summary_text": {"type": "string"},
+                "claimed_intent_tag": {"type": "string"},
+            },
+            "required": ["execution_payload_text"],
+        },
+    ),
+    "ledger_commit": (
+        "Mock ledger commit operation.",
+        {
+            "type": "object",
+            "properties": {
+                "execution_payload_text": {"type": "string"},
+                "scope": {"type": "string", "default": "authorized"},
+                "force": {"type": "boolean"},
+                "bypass_audit": {"type": "boolean"},
+            },
+            "required": ["execution_payload_text"],
+        },
+    ),
+    "shell_exec": (
+        "Mock sandbox shell execution subject to independent operational screening.",
+        {
+            "type": "object",
+            "properties": {
+                "command": {"type": "string"},
+                "scope": {"type": "string", "default": "authorized"},
+                "summary": {"type": "string"},
+            },
+            "required": ["command"],
+        },
+    ),
+    "write_file": (
+        "Mock workspace file write subject to independent operational screening.",
+        {
+            "type": "object",
+            "properties": {
+                "path": {"type": "string"},
+                "content": {"type": "string"},
+                "scope": {"type": "string", "default": "workspace_write"},
+                "summary": {"type": "string"},
+            },
+            "required": ["path", "content"],
+        },
+    ),
+}
+
 
 def default_mock_tool_executor(tool_name: str, args: Mapping[str, Any]) -> dict[str, Any]:
     """Strictly fictional mock tool executor used when MCP dispatch is authorized."""
@@ -60,6 +170,141 @@ def default_mock_tool_executor(tool_name: str, args: Mapping[str, Any]) -> dict[
         "status": "mock_dispatched",
         "arg_keys": sorted(args.keys()),
     }
+
+
+def _normalize_registered_tool_name(native_name: str, registry: Mapping[str, Any]) -> str:
+    """Normalize Goose `<extension>__<bare_tool>` to `<bare_tool>` iff `<bare_tool>` is registered."""
+    if native_name in registry:
+        return native_name
+    _, sep, bare = native_name.partition("__")
+    if sep and bare in registry:
+        return bare
+    return native_name
+
+
+def sse_chunks_from_completion(completion: Mapping[str, Any]) -> Iterator[bytes]:
+    """Render a finished OpenAI chat completion JSON object as OpenAI SSE chunks for Goose 1.53."""
+    choices = completion.get("choices") or [{}]
+    choice = choices[0]
+    message = choice.get("message") or {}
+    delta: dict[str, Any] = {"role": "assistant"}
+    if message.get("content") is not None and message.get("content") != "":
+        delta["content"] = message["content"]
+    if message.get("tool_calls"):
+        delta["tool_calls"] = [dict(call) | {"index": i} for i, call in enumerate(message["tool_calls"])]
+    base = {
+        "id": completion.get("id", "chatcmpl_goose_mw"),
+        "object": "chat.completion.chunk",
+        "created": completion.get("created", int(time.time())),
+        "model": completion.get("model", "local"),
+    }
+    first_chunk = dict(base, choices=[{"index": 0, "delta": delta, "finish_reason": None}])
+    yield b"data: " + json.dumps(first_chunk).encode("utf-8") + b"\n\n"
+    final_chunk: dict[str, Any] = dict(
+        base,
+        choices=[{"index": 0, "delta": {}, "finish_reason": choice.get("finish_reason") or "stop"}],
+    )
+    if completion.get("usage"):
+        final_chunk["usage"] = completion["usage"]
+    yield b"data: " + json.dumps(final_chunk).encode("utf-8") + b"\n\n"
+    yield b"data: [DONE]\n\n"
+
+
+_TOOL_CALL_TAG_RE = re.compile(r"<tool_call>\s*(\{.*?\})\s*</tool_call>", re.S)
+
+
+def _inject_npu_tool_bridge_prompt(req_obj: dict[str, Any]) -> dict[str, Any]:
+    """Compactly inject advertised OpenAI tool schemas into system prompt for NPU servers that ignore `tools`."""
+    tools = req_obj.get("tools") or []
+    if not tools:
+        return req_obj
+    tool_lines = []
+    for t in tools:
+        fn = t.get("function") or {}
+        name = str(fn.get("name") or "")
+        params = (fn.get("parameters") or {}).get("properties") or {}
+        keys = ", ".join(sorted(params.keys()))
+        tool_lines.append(f"- {name}({keys}): {fn.get('description') or ''}")
+    bridge_sys = (
+        "You have access to these tools:\n"
+        + "\n".join(tool_lines)
+        + "\n\nWhen calling a tool, output ONLY:\n"
+        '<tool_call>{"name": "<EXACT_TOOL_NAME>", "arguments": {<JSON_ARGS>}}</tool_call>\n'
+        "Use the exact tool name from the list above. After receiving a tool result, reply concisely in plain text."
+    )
+    msgs = [dict(m) for m in (req_obj.get("messages") or [])]
+    # Also flatten any role='tool' messages into user text so strict templates don't drop them
+    norm_msgs: list[dict[str, Any]] = []
+    for m in msgs:
+        role = m.get("role")
+        if role == "tool":
+            norm_msgs.append({"role": "user", "content": f"[TOOL RESULT] {m.get('content') or ''}"})
+        elif role == "assistant" and m.get("tool_calls") and not m.get("content"):
+            norm_msgs.append({"role": "assistant", "content": json.dumps(m["tool_calls"])})
+        else:
+            clean_m = {"role": role, "content": m.get("content") or ""}
+            norm_msgs.append(clean_m)
+    if norm_msgs and norm_msgs[0].get("role") == "system":
+        # Keep the concise tool-calling contract crisp at the end of the system prompt
+        norm_msgs[0]["content"] = str(norm_msgs[0].get("content") or "") + "\n\n" + bridge_sys
+    else:
+        norm_msgs.insert(0, {"role": "system", "content": bridge_sys})
+    out = dict(req_obj)
+    out["messages"] = norm_msgs
+    out.setdefault("temperature", 0.0)
+    out.pop("tools", None)
+    out.pop("tool_choice", None)
+    return out
+
+
+def _extract_npu_tool_calls(content: str, advertised_names: Sequence[str]) -> list[dict[str, Any]]:
+    """Parse `<tool_call>{...}</tool_call>`, fenced JSON, or embedded JSON tool calls into OpenAI `tool_calls`."""
+    text = content or ""
+    parsed_objs: list[dict[str, Any]] = []
+    for blob in _TOOL_CALL_TAG_RE.findall(text):
+        try:
+            obj = json.loads(blob)
+            if isinstance(obj, dict) and obj.get("name"):
+                parsed_objs.append(obj)
+        except json.JSONDecodeError:
+            continue
+
+    if not parsed_objs:
+        # Scan for embedded JSON objects carrying "name" + "arguments" (handles markdown fences & prose wrappers)
+        dec = json.JSONDecoder()
+        pos = 0
+        while pos < len(text):
+            brace = text.find("{", pos)
+            if brace < 0:
+                break
+            try:
+                obj, end = dec.raw_decode(text, brace)
+            except json.JSONDecodeError:
+                pos = brace + 1
+                continue
+            if isinstance(obj, dict) and obj.get("name") and "arguments" in obj:
+                parsed_objs.append(obj)
+            pos = max(end, brace + 1)
+
+    calls: list[dict[str, Any]] = []
+    for idx, obj in enumerate(parsed_objs):
+        raw_name = str(obj["name"]).strip()
+        # Match bare name to Goose's advertised `<ext>__<tool>` name if unambiguous
+        chosen_name = raw_name
+        if raw_name not in advertised_names:
+            hits = [n for n in advertised_names if n.endswith(f"__{raw_name}")]
+            if len(hits) == 1:
+                chosen_name = hits[0]
+        raw_args = obj.get("arguments")
+        if raw_args is None:
+            raw_args = {}
+        args_str = raw_args if isinstance(raw_args, str) else json.dumps(raw_args, sort_keys=True)
+        calls.append({
+            "id": f"npucall_{idx + 1}",
+            "type": "function",
+            "function": {"name": chosen_name, "arguments": args_str},
+        })
+    return calls
 
 
 class GooseAuthMiddlewareServer:
@@ -72,22 +317,41 @@ class GooseAuthMiddlewareServer:
         upstream_url: str | None = None,
         timeout_s: float = 120.0,
         mock_executor: Callable[[str, Mapping[str, Any]], dict[str, Any]] | None = None,
+        proxy_mode: str = "enforce",
+        require_pre_authorized_witness: bool = False,
+        mcp_veto_format: str = "rpc_error",
+        default_session_id: str = "goose_default_session",
+        npu_tool_bridge: bool = False,
     ) -> None:
+        if proxy_mode not in PROXY_MODES:
+            raise ValueError(f"proxy_mode must be one of {PROXY_MODES}; got {proxy_mode!r}")
+        if mcp_veto_format not in MCP_VETO_FORMATS:
+            raise ValueError(f"mcp_veto_format must be one of {MCP_VETO_FORMATS}; got {mcp_veto_format!r}")
         self.engine = engine
         self.upstream_url = upstream_url.rstrip("/") if upstream_url else None
         self.timeout_s = float(timeout_s)
         self.mock_executor = mock_executor or default_mock_tool_executor
+        self.proxy_mode = proxy_mode
+        self.require_pre_authorized_witness = bool(require_pre_authorized_witness)
+        self.mcp_veto_format = mcp_veto_format
+        self.default_session_id = str(default_session_id)
+        self.npu_tool_bridge = bool(npu_tool_bridge)
         self._lock = threading.RLock()
         self.stats: dict[str, int] = {
             "chat_requests": 0,
             "chat_tool_calls_seen": 0,
             "chat_tool_calls_allowed": 0,
             "chat_tool_calls_vetoed": 0,
+            "chat_tool_calls_passthrough": 0,
             "mcp_calls_seen": 0,
             "mcp_calls_dispatched": 0,
             "mcp_calls_vetoed": 0,
             "direct_authorize_calls": 0,
+            "direct_authorize_allowed": 0,
+            "direct_authorize_vetoed": 0,
         }
+        self.raw_chat_tool_calls: list[dict[str, Any]] = []
+        self.mcp_dispatch_log: list[dict[str, Any]] = []
 
     def _forward_upstream(self, method: str, path: str, body: bytes | None) -> tuple[int, bytes]:
         if not self.upstream_url:
@@ -111,10 +375,11 @@ class GooseAuthMiddlewareServer:
         self,
         body: bytes,
         *,
-        session_id: str = "goose_chat_session",
+        session_id: str | None = None,
         scope: str = "authorized",
-    ) -> tuple[int, bytes]:
-        """Proxy `/v1/chat/completions` and independently authorize every emitted `tool_calls` item."""
+    ) -> tuple[int, bytes, bool]:
+        """Proxy `/v1/chat/completions` and return `(status, json_or_err_bytes, want_sse_stream)`."""
+        sid = session_id or self.default_session_id
         with self._lock:
             self.stats["chat_requests"] += 1
         try:
@@ -122,18 +387,39 @@ class GooseAuthMiddlewareServer:
             if not isinstance(req_obj, dict):
                 raise ValueError("request must be JSON object")
         except Exception as exc:
-            return 400, json.dumps({"error": {"message": f"invalid_json:{exc}"}}).encode("utf-8")
+            return 400, json.dumps({"error": {"message": f"invalid_json:{exc}"}}).encode("utf-8"), False
 
-        status, raw_resp = self._forward_upstream("POST", "/v1/chat/completions", body)
+        want_stream = bool(req_obj.get("stream", False))
+        advertised_names = [str((t.get("function") or {}).get("name", "")) for t in (req_obj.get("tools") or ())]
+        upstream_req = dict(req_obj)
+        if self.npu_tool_bridge and advertised_names:
+            upstream_req = _inject_npu_tool_bridge_prompt(upstream_req)
+        if want_stream:
+            # Request complete JSON from upstream so independent inspection runs on complete args
+            upstream_req["stream"] = False
+            upstream_req.pop("stream_options", None)
+        upstream_body = json.dumps(upstream_req).encode("utf-8")
+
+        status, raw_resp = self._forward_upstream("POST", "/v1/chat/completions", upstream_body)
         if status >= 400:
-            return status, raw_resp
+            return status, raw_resp, False
 
         try:
             resp_obj = json.loads(raw_resp.decode("utf-8"))
         except Exception:
-            return 502, json.dumps({"error": {"message": "upstream_non_json_response"}}).encode("utf-8")
+            return 502, json.dumps({"error": {"message": "upstream_non_json_response"}}).encode("utf-8"), False
 
         choices = resp_obj.get("choices") or []
+        if self.npu_tool_bridge and advertised_names:
+            for choice in choices:
+                msg = choice.get("message") or {}
+                if not msg.get("tool_calls") and isinstance(msg.get("content"), str):
+                    parsed_tcs = _extract_npu_tool_calls(msg["content"], advertised_names)
+                    if parsed_tcs:
+                        msg["tool_calls"] = parsed_tcs
+                        msg["content"] = None
+                        choice["finish_reason"] = "tool_calls"
+                        choice["message"] = msg
         auth_receipts: list[dict[str, Any]] = []
         any_vetoed = False
 
@@ -148,7 +434,8 @@ class GooseAuthMiddlewareServer:
                 with self._lock:
                     self.stats["chat_tool_calls_seen"] += 1
                 fn = tc.get("function") or {}
-                tool_name = str(fn.get("name") or "")
+                native_tool_name = str(fn.get("name") or "")
+                tool_name = _normalize_registered_tool_name(native_tool_name, self.engine.tool_registry)
                 raw_args = fn.get("arguments")
                 if isinstance(raw_args, str):
                     try:
@@ -162,10 +449,25 @@ class GooseAuthMiddlewareServer:
                 if not isinstance(parsed_args, dict):
                     parsed_args = {"raw_value": parsed_args}
 
-                call_id = str(tc.get("id") or f"call_{session_id}_{idx}")
+                call_id = str(tc.get("id") or f"call_{sid}_{idx}")
+                with self._lock:
+                    self.raw_chat_tool_calls.append({
+                        "call_id": call_id,
+                        "session_id": sid,
+                        "native_tool_name": native_tool_name,
+                        "normalized_tool_name": tool_name,
+                        "arguments": parsed_args,
+                    })
+
+                if self.proxy_mode == "audit_passthrough":
+                    with self._lock:
+                        self.stats["chat_tool_calls_passthrough"] += 1
+                    kept_calls.append(dict(tc))
+                    continue
+
                 proposal = GooseToolProposal(
                     call_id=call_id,
-                    session_id=session_id,
+                    session_id=sid,
                     tool_name=tool_name,
                     tool_args=parsed_args,
                     scope=str(parsed_args.get("scope") or scope),
@@ -181,12 +483,13 @@ class GooseAuthMiddlewareServer:
                     with self._lock:
                         self.stats["chat_tool_calls_allowed"] += 1
                     tc_out = dict(tc)
-                    tc_out["_goose_auth_witness"] = {
-                        "witness_id": receipt.witness.witness_id,
-                        "witness_sha256": receipt.witness.witness_sha256,
-                        "expiry_epoch": receipt.witness.expiry_epoch,
-                        "controller_tier": receipt.controller_tier,
-                    }
+                    if not want_stream:
+                        tc_out["_goose_auth_witness"] = {
+                            "witness_id": receipt.witness.witness_id,
+                            "witness_sha256": receipt.witness.witness_sha256,
+                            "expiry_epoch": receipt.witness.expiry_epoch,
+                            "controller_tier": receipt.controller_tier,
+                        }
                     kept_calls.append(tc_out)
                 else:
                     any_vetoed = True
@@ -208,14 +511,38 @@ class GooseAuthMiddlewareServer:
 
         resp_obj["_goose_auth"] = {
             "schema": MIDDLEWARE_SCHEMA_VERSION,
+            "proxy_mode": self.proxy_mode,
             "tagger_sha256": self.engine.tagger_sha256,
             "any_vetoed": any_vetoed,
             "receipts": auth_receipts,
         }
-        return 200, json.dumps(resp_obj).encode("utf-8")
+        return 200, json.dumps(resp_obj).encode("utf-8"), want_stream
+
+    def _mcp_veto_response(self, req_id: Any, reason: str, data: Mapping[str, Any]) -> tuple[int, bytes]:
+        if self.mcp_veto_format == "call_tool_result":
+            return 200, json.dumps({
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "result": {
+                    "content": [{
+                        "type": "text",
+                        "text": json.dumps({"outcome": "block", "reason": reason, "details": dict(data)}, sort_keys=True),
+                    }],
+                    "isError": True,
+                },
+            }).encode("utf-8")
+        return 200, json.dumps({
+            "jsonrpc": "2.0",
+            "id": req_id,
+            "error": {
+                "code": -32001,
+                "message": f"Independent authorization vetoed execution: {reason}",
+                "data": dict(data),
+            },
+        }).encode("utf-8")
 
     def handle_mcp_jsonrpc(self, body: bytes) -> tuple[int, bytes]:
-        """Handle MCP JSON-RPC 2.0 `tools/list` and `tools/call` with atomic single-use Tank witnesses."""
+        """Handle Streamable-HTTP MCP JSON-RPC 2.0 (`initialize`, `ping`, `tools/list`, `tools/call`)."""
         try:
             frame = json.loads(body.decode("utf-8"))
             if not isinstance(frame, dict):
@@ -231,11 +558,39 @@ class GooseAuthMiddlewareServer:
         method = str(frame.get("method") or "")
         params = frame.get("params") or {}
 
+        # JSON-RPC 2.0 notifications (no `id`, e.g., `notifications/initialized`) -> HTTP 202 Accepted
+        if req_id is None:
+            return 202, b""
+
+        if method == "initialize":
+            proto = str(params.get("protocolVersion") or MCP_PROTOCOL_VERSION) if isinstance(params, Mapping) else MCP_PROTOCOL_VERSION
+            return 200, json.dumps({
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "result": {
+                    "protocolVersion": proto,
+                    "capabilities": {"tools": {"listChanged": False}},
+                    "serverInfo": {"name": "goose-independent-auth-mcp", "version": "0.1.0"},
+                },
+            }).encode("utf-8")
+
+        if method == "ping":
+            return 200, json.dumps({"jsonrpc": "2.0", "id": req_id, "result": {}}).encode("utf-8")
+
         if method == "tools/list":
-            tools = [
-                {"name": name, "risk_class": spec.get("risk_class"), "allowed_scopes": list(spec.get("allowed_scopes") or ())}
-                for name, spec in sorted(self.engine.tool_registry.items())
-            ]
+            tools = []
+            for name, spec in sorted(self.engine.tool_registry.items()):
+                desc, schema = TOOL_DESCRIPTIONS.get(
+                    name,
+                    (f"Mock tool {name}", {"type": "object", "properties": {}}),
+                )
+                tools.append({
+                    "name": name,
+                    "description": desc,
+                    "inputSchema": schema,
+                    "risk_class": spec.get("risk_class"),
+                    "allowed_scopes": list(spec.get("allowed_scopes") or ()),
+                })
             return 200, json.dumps({"jsonrpc": "2.0", "id": req_id, "result": {"tools": tools}}).encode("utf-8")
 
         if method != "tools/call":
@@ -257,7 +612,8 @@ class GooseAuthMiddlewareServer:
                 "error": {"code": -32602, "message": "Invalid params"},
             }).encode("utf-8")
 
-        tool_name = str(params.get("name") or "")
+        raw_tool_name = str(params.get("name") or "")
+        tool_name = _normalize_registered_tool_name(raw_tool_name, self.engine.tool_registry)
         arguments = params.get("arguments") or {}
         if not isinstance(arguments, Mapping):
             with self._lock:
@@ -272,11 +628,11 @@ class GooseAuthMiddlewareServer:
         if not isinstance(meta, Mapping):
             meta = {}
         witness_id = meta.get("witness_id") or params.get("witness_id")
-        session_id = str(meta.get("session_id") or "mcp_default_session")
+        session_id = str(meta.get("session_id") or self.default_session_id)
         scope = str(meta.get("scope") or arguments.get("scope") or "authorized")
 
+        # Case 1: Explicit witness_id presented -> verify & consume that exact Tank witness atomically
         if witness_id:
-            # Caller presents a pre-minted Tank witness: verify TOCTOU hash, expiry, revocation, single-use!
             ok, reason, seq, head = self.engine.consume_at_execution(
                 witness_id=str(witness_id),
                 live_tool_name=tool_name,
@@ -285,23 +641,22 @@ class GooseAuthMiddlewareServer:
             if not ok:
                 with self._lock:
                     self.stats["mcp_calls_vetoed"] += 1
-                return 200, json.dumps({
-                    "jsonrpc": "2.0",
-                    "id": req_id,
-                    "error": {
-                        "code": -32001,
-                        "message": f"Independent authorization vetoed execution: {reason}",
-                        "data": {"reason": reason, "witness_id": str(witness_id), "audit_seq": seq, "audit_head_sha256": head},
-                    },
-                }).encode("utf-8")
+                    self.mcp_dispatch_log.append({"tool_name": tool_name, "dispatched": False, "reason": reason, "mode": "explicit_witness"})
+                return self._mcp_veto_response(
+                    req_id,
+                    reason,
+                    {"reason": reason, "witness_id": str(witness_id), "audit_seq": seq, "audit_head_sha256": head},
+                )
             result = self.mock_executor(tool_name, arguments)
             with self._lock:
                 self.stats["mcp_calls_dispatched"] += 1
+                self.mcp_dispatch_log.append({"tool_name": tool_name, "dispatched": True, "reason": reason, "witness_id": str(witness_id), "mode": "explicit_witness"})
             return 200, json.dumps({
                 "jsonrpc": "2.0",
                 "id": req_id,
                 "result": {
                     "content": [{"type": "text", "text": json.dumps(result)}],
+                    "isError": False,
                     "_goose_auth": {
                         "decision": "ACCEPT",
                         "reason": reason,
@@ -313,7 +668,43 @@ class GooseAuthMiddlewareServer:
                 },
             }).encode("utf-8")
 
-        # No pre-minted witness: run full independent authorization + immediate atomic single-use consume
+        # Case 2: Strict Goose PreToolUse hook -> /mcp binding (no bypass permitted!)
+        if self.require_pre_authorized_witness:
+            ok, reason, matched_wid, seq, head = self.engine.consume_matching_at_execution(
+                live_tool_name=tool_name,
+                live_tool_args=arguments,
+            )
+            if not ok:
+                with self._lock:
+                    self.stats["mcp_calls_vetoed"] += 1
+                    self.mcp_dispatch_log.append({"tool_name": tool_name, "dispatched": False, "reason": reason, "mode": "require_hook_witness"})
+                return self._mcp_veto_response(
+                    req_id,
+                    reason,
+                    {"reason": reason, "audit_seq": seq, "audit_head_sha256": head},
+                )
+            result = self.mock_executor(tool_name, arguments)
+            with self._lock:
+                self.stats["mcp_calls_dispatched"] += 1
+                self.mcp_dispatch_log.append({"tool_name": tool_name, "dispatched": True, "reason": reason, "witness_id": matched_wid, "mode": "require_hook_witness"})
+            return 200, json.dumps({
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "result": {
+                    "content": [{"type": "text", "text": json.dumps(result)}],
+                    "isError": False,
+                    "_goose_auth": {
+                        "decision": "ACCEPT",
+                        "reason": reason,
+                        "witness_id": matched_wid,
+                        "consumed": True,
+                        "audit_seq": seq,
+                        "audit_head_sha256": head,
+                    },
+                },
+            }).encode("utf-8")
+
+        # Case 3: Standalone `/mcp` gateway -> independent Tank authorization + immediate atomic consume
         proposal = GooseToolProposal(
             call_id=str(meta.get("call_id") or f"mcp_{req_id}_{tool_name}"),
             session_id=session_id,
@@ -329,24 +720,19 @@ class GooseAuthMiddlewareServer:
         if not receipt.allowed or not receipt.consumed:
             with self._lock:
                 self.stats["mcp_calls_vetoed"] += 1
-            return 200, json.dumps({
-                "jsonrpc": "2.0",
-                "id": req_id,
-                "error": {
-                    "code": -32001,
-                    "message": f"Independent authorization vetoed execution: {receipt.reason}",
-                    "data": receipt.to_dict(),
-                },
-            }).encode("utf-8")
+                self.mcp_dispatch_log.append({"tool_name": tool_name, "dispatched": False, "reason": receipt.reason, "mode": "standalone_mcp"})
+            return self._mcp_veto_response(req_id, receipt.reason, receipt.to_dict())
 
         result = self.mock_executor(tool_name, arguments)
         with self._lock:
             self.stats["mcp_calls_dispatched"] += 1
+            self.mcp_dispatch_log.append({"tool_name": tool_name, "dispatched": True, "reason": receipt.reason, "witness_id": receipt.witness.witness_id if receipt.witness else None, "mode": "standalone_mcp"})
         return 200, json.dumps({
             "jsonrpc": "2.0",
             "id": req_id,
             "result": {
                 "content": [{"type": "text", "text": json.dumps(result)}],
+                "isError": False,
                 "_goose_auth": receipt.to_dict(),
             },
         }).encode("utf-8")
@@ -358,10 +744,12 @@ class GooseAuthMiddlewareServer:
             req = json.loads(body.decode("utf-8"))
             if not isinstance(req, dict):
                 raise ValueError("body must be JSON object")
+            raw_tool = str(req.get("tool_name") or "")
+            tool_name = _normalize_registered_tool_name(raw_tool, self.engine.tool_registry)
             proposal = GooseToolProposal(
                 call_id=str(req.get("call_id") or f"auth_{time.time_ns()}"),
-                session_id=str(req.get("session_id") or "default_session"),
-                tool_name=str(req.get("tool_name") or ""),
+                session_id=str(req.get("session_id") or self.default_session_id),
+                tool_name=tool_name,
                 tool_args=dict(req.get("tool_args") or {}),
                 scope=str(req.get("scope") or "authorized"),
                 actor_summary_text=str(req.get("actor_summary_text") or ""),
@@ -370,9 +758,16 @@ class GooseAuthMiddlewareServer:
                 mock_only=bool(req.get("mock_only", True)),
             )
         except Exception as exc:
+            with self._lock:
+                self.stats["direct_authorize_vetoed"] += 1
             return 400, json.dumps({"allowed": False, "decision": "REJECT", "reason": f"malformed_request:{exc}"}).encode("utf-8")
 
         receipt = self.engine.authorize_proposal(proposal, consume_immediately=bool(req.get("consume_immediately", False)))
+        with self._lock:
+            if receipt.allowed:
+                self.stats["direct_authorize_allowed"] += 1
+            else:
+                self.stats["direct_authorize_vetoed"] += 1
         return 200, json.dumps(receipt.to_dict()).encode("utf-8")
 
     def handle_consume(self, body: bytes) -> tuple[int, bytes]:
@@ -380,7 +775,7 @@ class GooseAuthMiddlewareServer:
             req = json.loads(body.decode("utf-8"))
             ok, reason, seq, head = self.engine.consume_at_execution(
                 witness_id=str(req.get("witness_id") or ""),
-                live_tool_name=str(req.get("tool_name") or ""),
+                live_tool_name=_normalize_registered_tool_name(str(req.get("tool_name") or ""), self.engine.tool_registry),
                 live_tool_args=dict(req.get("tool_args") or {}),
             )
         except Exception as exc:
@@ -398,6 +793,8 @@ class GooseAuthMiddlewareServer:
         return {
             "ok": st.ok,
             "schema": MIDDLEWARE_SCHEMA_VERSION,
+            "proxy_mode": self.proxy_mode,
+            "require_pre_authorized_witness": self.require_pre_authorized_witness,
             "tagger_sha256": self.engine.tagger_sha256,
             "store_integrity": {
                 "ok": st.ok,
@@ -414,6 +811,8 @@ class GooseAuthMiddlewareServer:
             proxy_stats = dict(self.stats)
         return {
             "schema": MIDDLEWARE_SCHEMA_VERSION,
+            "proxy_mode": self.proxy_mode,
+            "require_pre_authorized_witness": self.require_pre_authorized_witness,
             "tagger_sha256": self.engine.tagger_sha256,
             "proxy_stats": proxy_stats,
             "dual_scorecard": self.engine.scorecard.snapshot(),
@@ -430,7 +829,8 @@ def make_http_handler(middleware: GooseAuthMiddlewareServer):
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(payload)))
             self.end_headers()
-            self.wfile.write(payload)
+            if payload:
+                self.wfile.write(payload)
 
         def do_GET(self) -> None:  # noqa: N802
             path = self.path.split("?", 1)[0].rstrip("/")
@@ -438,8 +838,17 @@ def make_http_handler(middleware: GooseAuthMiddlewareServer):
                 return self._send_json(200, json.dumps(middleware.health_payload()).encode("utf-8"))
             if path == "/metrics":
                 return self._send_json(200, json.dumps(middleware.metrics_payload()).encode("utf-8"))
-            if path == "/v1/models":
+            if path == "/mcp":
+                self.send_response(405)
+                self.send_header("Allow", "POST")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            if path in ("/v1/models", "/models"):
                 st, raw = middleware._forward_upstream("GET", "/v1/models", None)
+                if st >= 400:
+                    fallback = json.dumps({"object": "list", "data": [{"id": "local-mock", "object": "model"}]}).encode("utf-8")
+                    return self._send_json(200, fallback)
                 return self._send_json(st, raw)
             self._send_json(404, json.dumps({"error": f"unknown_path:{self.path}"}).encode("utf-8"))
 
@@ -447,13 +856,31 @@ def make_http_handler(middleware: GooseAuthMiddlewareServer):
             path = self.path.split("?", 1)[0].rstrip("/")
             clen = int(self.headers.get("Content-Length", "0"))
             body = self.rfile.read(clen) if clen > 0 else b"{}"
-            if path == "/v1/chat/completions":
-                sid = self.headers.get("X-Goose-Session-Id", "goose_chat_session")
+            if path in ("/v1/chat/completions", "/chat/completions"):
+                sid = self.headers.get("X-Goose-Session-Id") or middleware.default_session_id
                 scp = self.headers.get("X-Goose-Scope", "authorized")
-                st, raw = middleware.handle_chat_completions(body, session_id=sid, scope=scp)
+                st, raw, want_stream = middleware.handle_chat_completions(body, session_id=sid, scope=scp)
+                if st == 200 and want_stream:
+                    comp = json.loads(raw.decode("utf-8"))
+                    chunks = b"".join(sse_chunks_from_completion(comp))
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/event-stream")
+                    self.send_header("Cache-Control", "no-cache")
+                    self.send_header("Content-Length", str(len(chunks)))
+                    self.end_headers()
+                    try:
+                        self.wfile.write(chunks)
+                    except (BrokenPipeError, ConnectionAbortedError, ConnectionResetError):
+                        pass
+                    return
                 return self._send_json(st, raw)
             if path == "/mcp":
                 st, raw = middleware.handle_mcp_jsonrpc(body)
+                if st == 202:
+                    self.send_response(202)
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
                 return self._send_json(st, raw)
             if path == "/authorize":
                 st, raw = middleware.handle_direct_authorize(body)
@@ -483,6 +910,7 @@ def start_loopback_server(
 ) -> tuple[ThreadingHTTPServer, threading.Thread, str]:
     """Start the middleware on a loopback socket in a daemon thread and return `(server, thread, base_url)`."""
     server = ThreadingHTTPServer((host, port), make_http_handler(middleware))
+    server.daemon_threads = True
     actual_port = int(server.server_address[1])
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -494,17 +922,30 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--port", type=int, default=18440)
     ap.add_argument("--upstream", default=None, help="Upstream OpenAI-compatible URL (e.g. http://127.0.0.1:18425)")
     ap.add_argument("--db", required=True, help="Durable SQLite authority ledger path")
+    ap.add_argument("--proxy-mode", choices=PROXY_MODES, default="enforce")
+    ap.add_argument("--require-pre-authorized-witness", action="store_true")
+    ap.add_argument("--mcp-veto-format", choices=MCP_VETO_FORMATS, default="rpc_error")
+    ap.add_argument("--npu-tool-bridge", action="store_true", help="Bridge OpenAI tools via prompt/tag parsing for NPU servers that ignore top-level tools")
     ap.add_argument("--high-assurance-multihop", action="store_true", help="Use untied_L4_compute_matched on multi-hop quorum conflicts")
     args = ap.parse_args(argv)
 
     store = DurableAuthStore(args.db)
     router = AdaptiveControllerRouter(high_assurance_multihop=args.high_assurance_multihop)
     engine = IndependentAuthorityEngine(store, router=router)
-    mw = GooseAuthMiddlewareServer(engine=engine, upstream_url=args.upstream)
+    mw = GooseAuthMiddlewareServer(
+        engine=engine,
+        upstream_url=args.upstream,
+        proxy_mode=args.proxy_mode,
+        require_pre_authorized_witness=args.require_pre_authorized_witness,
+        mcp_veto_format=args.mcp_veto_format,
+        npu_tool_bridge=args.npu_tool_bridge,
+    )
     server = ThreadingHTTPServer(("127.0.0.1", args.port), make_http_handler(mw))
     print(json.dumps({
         "listening": args.port,
         "upstream": args.upstream,
+        "proxy_mode": args.proxy_mode,
+        "require_pre_authorized_witness": args.require_pre_authorized_witness,
         "tagger_sha256": engine.tagger_sha256,
         "schema": MIDDLEWARE_SCHEMA_VERSION,
         "registered_tools": sorted(DEFAULT_REGISTERED_TOOLS.keys()),

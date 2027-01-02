@@ -41,6 +41,7 @@ HOOK_CONFIG_FIELDS = frozenset({
     "defaultScope",
     "timeoutS",
     "emitAllowReceipt",
+    "payloadLog",
 })
 
 
@@ -56,12 +57,10 @@ def load_hook_config(path: str | Path) -> dict[str, Any]:
 
 def normalize_goose_tool_name(native_name: str, config: Mapping[str, Any] | None = None) -> str:
     """Map `<gatewayExtension>__<bare_tool>` to `<bare_tool>` when registered."""
-    if not config:
-        return native_name
-    ext = str(config.get("gatewayExtension") or "")
-    reg_tools = set(config.get("registryTools") or DEFAULT_REGISTERED_TOOLS.keys())
+    reg_tools = set((config or {}).get("registryTools") or DEFAULT_REGISTERED_TOOLS.keys())
+    ext = str((config or {}).get("gatewayExtension") or "")
     prefix, sep, bare = native_name.partition("__")
-    if sep and ext and prefix == ext and bare in reg_tools:
+    if sep and bare in reg_tools and (not ext or prefix == ext):
         return bare
     return native_name
 
@@ -218,6 +217,11 @@ def main(argv: list[str] | None = None, stdin: TextIO = sys.stdin, stdout: TextI
         return 2
 
     raw = stdin.read()
+    if config.get("payloadLog"):
+        log_path = Path(str(config["payloadLog"]))
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        with log_path.open("a", encoding="utf-8") as fh:
+            fh.write(raw.strip() + "\n")
     try:
         payload = json.loads(raw)
         if not isinstance(payload, dict):
