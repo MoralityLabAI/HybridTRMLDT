@@ -31,3 +31,26 @@ UPSTREAM_PINS = {
         "sha256": "4dddbdc91b47ecd302f273707d0c2f239a53adf98f9155b1fc43ecc394cca24a",
     },
 }
+
+from .fast_oracle import (
+    FastStagecraftOracle,
+    clear_dense_table_cache,
+    dense_table_cache_stats,
+    fast_oracle_status,
+    install_fast_oracle,
+    is_fast_oracle_installed,
+    patch_stagecraft_oracle,
+    uninstall_fast_oracle,
+)
+
+__all__ = [
+    "UPSTREAM_PINS",
+    "FastStagecraftOracle",
+    "clear_dense_table_cache",
+    "dense_table_cache_stats",
+    "fast_oracle_status",
+    "install_fast_oracle",
+    "is_fast_oracle_installed",
+    "patch_stagecraft_oracle",
+    "uninstall_fast_oracle",
+]
