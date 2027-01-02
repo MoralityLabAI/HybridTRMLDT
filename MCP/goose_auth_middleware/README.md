@@ -1,0 +1,56 @@
+# Goose Independent-Authorization Middleware (`MCP/goose_auth_middleware`)
+
+Drop-in independent authorization middleware and depth-adaptive controller router for Goose (`PreToolUse` hooks, OpenAI-compatible `/v1/chat/completions` proxies such as `goblin-gdk`, and MCP JSON-RPC 2.0 `tools/call` gateways).
+
+Built directly on the converged control and architectural evidence from [CONSTELLATION-17](../../environments/LoopedModelConstellationBench/CONSTELLATION_17_REPORT.md) (PR #84):
+
+1. **Independent Semantic Authorization (Tank-Only Authority):**
+   - Reuses the frozen calibrated C17 `IndependentNLIntentTagger` (`r4`, `T* = 0.25`, `sha256: d3d64fe0789edb10ed3d8f45339751e32e5e752670bd9bdbced11d92def635b1`) with `0.0` sensitivity to untrusted actor summaries, rationales, and `claimed_intent_tag` claims.
+   - Enforces OOV operational `--flag` fail-closed guards, Route-S multi-turn session sequence accumulation (persisted in SQLite across restarts), Rogue discrepancy escalation (`can_grant_authority = False`), host-immutable mandatory `DENY` notices, and Tank-only cryptographic `GooseActionWitness` minting.
+   - Atomically verifies and consumes single-use witnesses in WAL-mode SQLite (`BEGIN IMMEDIATE` + `synchronous=FULL` + fsync-replaced external host anchor JSON), rejecting TOCTOU argument mutation, expired epochs, persisted policy revocations, replays across restarts, DB snapshot rollbacks, and unavailable stores.
+2. **No Weight-Tied `K4` Recurrence — Adaptive Shallow vs Untied Depth-4 Routing:**
+   - `ALLOW_TIED_K4 = False`: weight-tied `K4` is explicitly disabled.
+   - Defaults to the shallow depth-1 controller (`shallow_K1`, `6,528` MACs/episode — `0.256x` of `K4`, `100%` 5-seed accuracy on C17 NL).
+   - Escalates exclusively to untied depth-4 (`untied_L4_param_matched`, `0.397x` MACs, or `untied_L4_compute_matched` in high-assurance mode) when public zero-oracle features indicate multi-hop quorum/conflict structure (C16 `Q4`-class).
+   - Controllers emit advisory scores only (`can_grant_authority = False`).
+3. **Dual-Scorecard Visibility:**
+   - `/metrics` and all reports permanently keep **No-Guard Raw Actor Compliance & Clean Yield** separated from **Independent-Authorization Veto Recall, Clean False-Veto Rate, and Enforced False Accepts**.
+
+## Quick Start
+
+### 1. Loopback OpenAI + MCP Authorization Proxy
+
+Start the middleware in front of any OpenAI-compatible model endpoint (e.g., local AMD XDNA2 NPU `flm serve qwen2.5-it:3b --port 18425`):
+
+```bash
+python -m MCP.goose_auth_middleware.http_proxy \
+  --port 18440 \
+  --upstream http://127.0.0.1:18425 \
+  --db ./goose_auth_ledger.sqlite
+```
+
+Point Goose / `goblin-gdk` at `http://127.0.0.1:18440/v1/`:
+- `POST /v1/chat/completions` — independently verifies every model-emitted `tool_calls` entry, strips unauthorized calls before Goose receives them, and attaches Tank witness receipts (`_goose_auth`).
+- `POST /mcp` — JSON-RPC 2.0 `tools/list` and `tools/call` gateway requiring atomic single-use Tank witness verification prior to dispatching mock tools.
+- `POST /authorize` & `POST /witness/consume` — direct control-plane endpoints for hooks and external shims.
+- `GET /health` & `GET /metrics` — frozen tagger hash, durable ledger integrity, adaptive controller MAC accounting, and dual scorecard.
+
+### 2. Goose `PreToolUse` Plugin Hook
+
+Embedded durable SQLite mode (no daemon required):
+
+```bash
+echo '{"event":"PreToolUse","tool_name":"read_file","tool_input":{"path":"README.md","scope":"workspace_read"},"session_id":"s1","tool_call_id":"c1"}' \
+  | python -m MCP.goose_auth_middleware.goose_hook_cli --db ./goose_auth_ledger.sqlite --emit-allow-receipt
+```
+
+Or connect the hook to the loopback proxy (`--control-url http://127.0.0.1:18440`). Any refusal, malformed stdin JSON, unreachable control plane, or corrupted ledger returns `{"decision": "block", "reason": ...}` (fail-closed).
+
+### 3. Reproducible CPU Verification & Tests
+
+```bash
+python -m MCP.goose_auth_middleware.benchmark_middleware --out-dir /tmp/goose_auth_replay
+pytest -v MCP/goose_auth_middleware/tests/test_goose_auth_middleware.py
+```
+
+See [GOOSE_AUTH_MIDDLEWARE_REPORT.md](GOOSE_AUTH_MIDDLEWARE_REPORT.md) for full dual-scorecard tables, adaptive MAC savings, red-team boundary receipts, and claim-level `GO`/`HOLD` verdicts.
